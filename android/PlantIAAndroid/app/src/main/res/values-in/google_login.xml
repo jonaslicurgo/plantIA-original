@@ -1,0 +1,4 @@
+<resources>
+    <string name="planet_google_continue">Lanjutkan dengan Google</string>
+    <string name="planet_google_failed">Tidak dapat melanjutkan dengan Google. Jika sudah punya akun, masuk dengan kata sandi di situs web dan tautkan Google.</string>
+</resources>

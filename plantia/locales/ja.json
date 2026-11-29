@@ -1,4 +1,7 @@
 {
+  "google.continue": "Google で続行",
+  "google.link": "Google アカウントを連携",
+  "google.failed": "Google で続行できませんでした。アカウントをお持ちの場合は、ウェブサイトでパスワードを使ってログインし、Google を連携してください。",
   "% iluminada": "% 点灯",
   ": registra lo que vaya pasando con ella.": ": それによって何が起こったかを記録します。",
   "A carnivorous plant with modified leaves that close around small prey.": "小さな獲物の周りに近づく変形した葉を持つ食虫植物。",

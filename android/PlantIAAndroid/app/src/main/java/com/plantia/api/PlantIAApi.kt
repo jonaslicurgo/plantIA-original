@@ -34,6 +34,8 @@ import retrofit2.http.Query
 
 data class AccountSession(val access_token: String, val account_id: Int)
 
+data class GoogleLoginChallenge(val client_id: String, val state: String, val nonce: String)
+
 data class HealthStatus(val status: String)
 
 interface PlantIAApi {
@@ -43,6 +45,13 @@ interface PlantIAApi {
     @FormUrlEncoded
     @POST("api/auth/login")
     suspend fun login(@Field("email") email: String, @Field("password") password: String): AccountSession
+
+    @POST("api/auth/google/start")
+    suspend fun googleLoginStart(): GoogleLoginChallenge
+
+    @FormUrlEncoded
+    @POST("api/auth/google")
+    suspend fun googleLogin(@Field("state") state: String, @Field("credential") credential: String): AccountSession
 
     @POST("api/auth/logout")
     suspend fun logout()

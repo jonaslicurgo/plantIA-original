@@ -22,6 +22,19 @@
         {% endif %}
         <button class="btn btn-primary">{{ tr(heading) }}</button>
     </form>
+    {% if google_enabled and action in ("entrar", "cadastro") %}
+    {% if not google_link %}
+    <a class="btn btn-outline" href="/conta/google">{{ tr("google.continue") }}</a>
+    {% endif %}
+    <details>
+        <summary>{{ tr("google.link") }}</summary>
+        <form method="post" action="/conta/google">
+            <label>{{ tr("Email") }} <input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+            <label>{{ tr("Password") }} <input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+            <button class="btn btn-outline">{{ tr("google.link") }}</button>
+        </form>
+    </details>
+    {% endif %}
     {% if action == "verificar" %}
     <form method="post" action="/conta/reenviar">
         <label>{{ tr("Email") }}<input type="email" name="email" autocomplete="email" maxlength="254" required></label>

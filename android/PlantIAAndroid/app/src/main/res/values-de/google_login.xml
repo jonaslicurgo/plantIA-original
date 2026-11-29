@@ -1,0 +1,4 @@
+<resources>
+    <string name="planet_google_continue">Mit Google fortfahren</string>
+    <string name="planet_google_failed">Die Anmeldung mit Google ist fehlgeschlagen. Wenn du bereits ein Konto hast, melde dich auf der Website mit deinem Passwort an und verknüpfe Google.</string>
+</resources>

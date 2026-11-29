@@ -46,6 +46,8 @@ def initialize_accounts():
             species_id TEXT NOT NULL, PRIMARY KEY(account_id, species_id))""")
         db.exec_driver_sql("CREATE TABLE IF NOT EXISTS account_photo_cleanup (name TEXT PRIMARY KEY)")
         db.execute(text("CREATE INDEX IF NOT EXISTS ix_tokens_account ON account_tokens(account_id)"))
+        from plantia.google_login import initialize
+        initialize(db)
         db.execute(text("""CREATE TABLE IF NOT EXISTS rate_windows (
             bucket TEXT PRIMARY KEY, window INTEGER NOT NULL, hits INTEGER NOT NULL)"""))
 

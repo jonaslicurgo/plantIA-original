@@ -2,6 +2,11 @@ package com.plantia.ui.screens
 
 import androidx.compose.ui.res.stringResource
 import com.plantia.R
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -234,7 +239,38 @@ fun SettingsScreen(
                     }
                 },
             ) { Text(stringResource(if (signedIn) R.string.planet_sign_out else R.string.planet_sign_in)) }
-            if (!signedIn) Text(stringResource(R.string.ui_crea_o_recupera_tu_cuenta_desde_la_version_web))
+            if (!signedIn) {
+                Button(enabled = !saving && !testing, onClick = {
+                    saving = true
+                    error = null
+                    result = null
+                    scope.launch {
+                        try {
+                            val url = ServerPreferences.normalizeBaseUrl(serverUrl)
+                            require(url.startsWith("https://"))
+                            prefs.baseUrl = url
+                            val api = PlantIAClient.api(context)
+                            val flow = api.googleLoginStart()
+                            val option = GetSignInWithGoogleOption.Builder(flow.client_id).setNonce(flow.nonce).build()
+                            val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
+                            val credential = CredentialManager.create(context).getCredential(context, request).credential
+                            require(credential is CustomCredential &&
+                                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)
+                            val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
+                            PlantIAClient.setSession(context, api.googleLogin(flow.state, token))
+                            signedIn = true
+                            result = context.getString(R.string.native_sesion_iniciada)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            error = context.getString(R.string.planet_google_failed)
+                        } finally {
+                            saving = false
+                        }
+                    }
+                }) { Text(stringResource(R.string.planet_google_continue)) }
+                Text(stringResource(R.string.ui_crea_o_recupera_tu_cuenta_desde_la_version_web))
+            }
 
             if (result != null) {
                 Text(result!!, color = MaterialTheme.colorScheme.primary)

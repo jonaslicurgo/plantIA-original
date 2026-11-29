@@ -1,0 +1,4 @@
+<resources>
+    <string name="planet_google_continue">المتابعة باستخدام Google</string>
+    <string name="planet_google_failed">تعذرت المتابعة باستخدام Google. إذا كان لديك حساب بالفعل، سجّل الدخول بكلمة مرورك على الموقع واربط حساب Google.</string>
+</resources>

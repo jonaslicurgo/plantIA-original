@@ -1,0 +1,4 @@
+<resources>
+    <string name="planet_google_continue">Continue with Google</string>
+    <string name="planet_google_failed">Could not continue with Google. If you already have an account, sign in with your password on the website and link Google.</string>
+</resources>

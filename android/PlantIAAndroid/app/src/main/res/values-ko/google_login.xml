@@ -1,0 +1,4 @@
+<resources>
+    <string name="planet_google_continue">Google로 계속하기</string>
+    <string name="planet_google_failed">Google로 계속할 수 없습니다. 기존 계정이 있다면 웹사이트에서 비밀번호로 로그인한 후 Google을 연결하세요.</string>
+</resources>

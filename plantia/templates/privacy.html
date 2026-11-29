@@ -9,6 +9,7 @@
     {% if request.state.account_id %}
     <p>{{ tr("privacy.verified") if email_verified else tr("privacy.unverified") }}</p>
     {% if not email_verified %}<p><a href="/conta/verificar">{{ tr("privacy.verify") }}</a></p>{% endif %}
+    {% if google_enabled %}<p><a href="/conta/entrar">{{ tr("google.link") }}</a></p>{% endif %}
     <h2>{{ tr("privacy.delete") }}</h2>
     <p>{{ tr("privacy.deletion") }}</p>
     <form method="post" action="/privacidade/excluir">

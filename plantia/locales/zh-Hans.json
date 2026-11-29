@@ -1,4 +1,7 @@
 {
+  "google.continue": "使用 Google 继续",
+  "google.link": "关联 Google 账号",
+  "google.failed": "无法使用 Google 继续。如果已有账号，请在网站上使用密码登录，然后关联 Google。",
   "% iluminada": "% 照亮",
   ": registra lo que vaya pasando con ella.": ": 记录发生的事情。",
   "A carnivorous plant with modified leaves that close around small prey.": "一种肉食性植物，其叶子经过改造，可以包围小型猎物。",

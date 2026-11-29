@@ -2,13 +2,14 @@
 
 import logging
 import os
+import secrets
 
 from email_validator import EmailNotValidError, validate_email
 from fastapi import APIRouter, Form, HTTPException, Request
 from starlette.background import BackgroundTask
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from plantia import accounts
+from plantia import accounts, google_login
 from plantia.i18n import catalog, locale_for
 from plantia.security import COOKIE, secure_cookie
 
@@ -27,14 +28,8 @@ def render(request, action, message=None, status=200):
         return JSONResponse({"detail": catalog(locale_for(request)).get(message, message)}, status)
     from plantia.api.routes import templates
     return templates.TemplateResponse(request, "account.html",
-        {"action": action, "heading": PAGES[action], "message_key": message}, status_code=status)
-
-
-@router.get("/conta/{action}")
-def account_page(request: Request, action: str):
-    if action not in PAGES:
-        return RedirectResponse("/conta/entrar", 303)
-    return render(request, action)
+        {"action": action, "heading": PAGES[action], "message_key": message,
+         "google_enabled": bool(google_login.client_id()), "google_link": bool(request.state.account_id)}, status_code=status)
 
 
 def normalized(email):
@@ -80,6 +75,102 @@ def login(request: Request, email: str = Form(...), password: str = Form(...)):
     response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
                         httponly=True, secure=secure_cookie(), samesite="lax")
     return response
+
+
+GOOGLE_STATE_COOKIE = "planet_google_state"
+
+
+def _google_redirect(request, owner=None):
+    if not accounts.allow_request(f"google:{request.client.host if request.client else 'unknown'}", 12, 60):
+        return render(request, "entrar", "Too many requests", 429)
+    try:
+        state, nonce, verifier = google_login.start("web", owner)
+    except google_login.GoogleLoginError:
+        return render(request, "entrar", "google.failed", 503)
+    response = RedirectResponse(google_login.authorize_url(state, nonce, verifier), 303)
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.set_cookie(GOOGLE_STATE_COOKIE, state, max_age=google_login.FLOW_AGE, path=google_login.CALLBACK,
+                        httponly=True, secure=True, samesite="lax")
+    return response
+
+
+@router.get("/conta/google")
+def google_start(request: Request):
+    return _google_redirect(request)
+
+
+@router.post("/conta/google")
+def google_link(request: Request, email: str = Form(...), password: str = Form(..., max_length=128)):
+    owner = request.state.account_id
+    email = normalized(email)
+    if not email or not accounts.allow_request(f"google-link:{accounts.digest(email)}", 5, 300):
+        return render(request, "entrar", "google.failed", 400)
+    proof = accounts.login(email, password)
+    proof_owner = accounts.account_for(proof)
+    if proof:
+        accounts.logout(proof)
+    if not proof_owner or (owner is not None and proof_owner != owner):
+        return render(request, "entrar", "google.failed", 400)
+    return _google_redirect(request, proof_owner)
+
+
+def _google_session(credential, flow):
+    subject, email = google_login.claims(credential, flow["nonce"])
+    email = normalized(email)
+    if not email:
+        raise google_login.GoogleLoginError()
+    return google_login.sign_in(subject, email, flow["owner"])
+
+
+@router.get(google_login.CALLBACK)
+def google_callback(request: Request):
+    state = request.query_params.get("state", "")
+    code = request.query_params.get("code", "")
+    # Uvicorn logs the scope when the response starts. Omit OAuth query parameters.
+    request.scope["query_string"] = b""
+    cookie = request.cookies.get(GOOGLE_STATE_COOKIE, "")
+    try:
+        if (len(state) != 43 or not state.isascii() or not cookie.isascii()
+                or not secrets.compare_digest(state, cookie)):
+            raise google_login.GoogleLoginError()
+        flow = google_login.consume(state, "web")
+        if not 1 <= len(code) <= 4096:
+            raise google_login.GoogleLoginError()
+        token, _ = _google_session(google_login.exchange(code, flow["verifier"]), flow)
+        accounts.logout(request.state.token)
+        response = RedirectResponse("/", 303)
+        response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
+                            httponly=True, secure=True, samesite="lax")
+    except google_login.GoogleLoginError:
+        response = render(request, "entrar", "google.failed", 400)
+    response.delete_cookie(GOOGLE_STATE_COOKIE, path=google_login.CALLBACK, secure=True, httponly=True)
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@router.post("/api/auth/google/start")
+def google_android_start():
+    try:
+        state, nonce, _ = google_login.start("android")
+    except google_login.GoogleLoginError:
+        raise HTTPException(503, "google.failed") from None
+    return {"client_id": google_login.client_id(), "state": state, "nonce": nonce}
+
+
+@router.post("/api/auth/google")
+def google_android_login(state: str = Form(..., max_length=43), credential: str = Form(..., max_length=12000)):
+    try:
+        token, owner = _google_session(credential, google_login.consume(state, "android"))
+    except google_login.GoogleLoginError:
+        raise HTTPException(400, "google.failed") from None
+    return {"access_token": token, "token_type": "bearer", "account_id": owner}
+
+
+@router.get("/conta/{action}")
+def account_page(request: Request, action: str):
+    if action not in PAGES:
+        return RedirectResponse("/conta/entrar", 303)
+    return render(request, action)
 
 
 @router.post("/conta/sair")
@@ -172,6 +263,7 @@ def privacy(request: Request):
     owner = request.state.account_id
     return templates.TemplateResponse(request, "privacy.html", {
         "email_verified": accounts.verified(owner) if owner else False,
+        "google_enabled": bool(google_login.client_id()),
         "privacy_contact": normalized(os.getenv("PLANET_PRIVACY_CONTACT", "")),
     })
 

@@ -1,4 +1,7 @@
 {
+  "google.continue": "Continuer avec Google",
+  "google.link": "Associer un compte Google",
+  "google.failed": "Impossible de continuer avec Google. Si vous avez déjà un compte, connectez-vous avec votre mot de passe sur le site et associez Google.",
   "% iluminada": "% éclairé",
   ": registra lo que vaya pasando con ella.": ": enregistre ce qui se passe avec.",
   "A carnivorous plant with modified leaves that close around small prey.": "Plante carnivore aux feuilles modifiées qui se referment autour de petites proies.",

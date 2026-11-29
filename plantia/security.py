@@ -12,9 +12,9 @@ from plantia.config import MAX_IMAGE_SIZE_BYTES
 from plantia.i18n import catalog, locale_for
 
 COOKIE = "planet_session"
-PUBLIC_PAGES = {"/", "/conta/entrar", "/conta/cadastro", "/conta/recuperar",
+PUBLIC_PAGES = {"/conta/google", "/conta/google/callback", "/", "/conta/entrar", "/conta/cadastro", "/conta/recuperar",
                 "/conta/redefinir", "/conta/verificar", "/conta/reenviar", "/privacidade", "/idioma", "/health"}
-AUTH_API = {"/api/auth/login", "/api/auth/register", "/api/auth/recover", "/api/auth/reset",
+AUTH_API = {"/api/auth/google/start", "/api/auth/google", "/api/auth/login", "/api/auth/register", "/api/auth/recover", "/api/auth/reset",
             "/api/auth/verify", "/api/auth/resend-verification"}
 UPLOAD_ROUTES = {"/identificar", "/api/plantas/identificar"}
 

@@ -1,0 +1,4 @@
+<resources>
+    <string name="planet_google_continue">Google से जारी रखें</string>
+    <string name="planet_google_failed">Google से जारी नहीं रख सके। अगर आपका पहले से खाता है, तो वेबसाइट पर अपने पासवर्ड से साइन इन करके Google जोड़ें।</string>
+</resources>

@@ -1,4 +1,7 @@
 {
+  "google.continue": "Google로 계속하기",
+  "google.link": "Google 계정 연결",
+  "google.failed": "Google로 계속할 수 없습니다. 기존 계정이 있다면 웹사이트에서 비밀번호로 로그인한 후 Google을 연결하세요.",
   "% iluminada": "% 조명",
   ": registra lo que vaya pasando con ella.": ": 무슨 일이 일어나는지 기록합니다.",
   "A carnivorous plant with modified leaves that close around small prey.": "작은 먹이 주위를 감싸는 변형된 잎을 가진 식충 식물입니다.",
