@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 from threading import Lock
@@ -34,7 +35,9 @@ class BillingError(Exception):
 
 
 class BillingConflict(BillingError):
-    pass
+    def __init__(self, reason="checkout_conflict"):
+        self.reason = reason
+        super().__init__(reason)
 
 
 class InvalidEvent(BillingError):
@@ -208,6 +211,40 @@ def _check_intro_coupon(coupon_id, product):
         raise BillingError
 
 
+def pending_checkout(db, owner, now):
+    return db.execute(text("SELECT * FROM checkout_pending WHERE account_id=:owner AND expires>:now"),
+                      {"owner": owner, "now": now}).mappings().first()
+
+
+def _reserve_checkout(db, owner, price_id, now):
+    key, expires = f"planet-{mode()}-checkout-{uuid4().hex}", now + 3600
+    db.execute(text("""INSERT INTO checkout_pending VALUES (:owner,:price,:key,:expires,NULL)
+        ON CONFLICT(account_id) DO UPDATE SET price_id=excluded.price_id,
+        request_key=excluded.request_key, expires=excluded.expires, url=NULL"""),
+               {"owner": owner, "price": price_id, "key": key, "expires": expires})
+    return key, expires
+
+
+def _expire_checkout(owner, pending):
+    if not pending["url"]:
+        raise BillingConflict("checkout_creation_pending")
+    path = urlsplit(redirect_url(pending, "checkout.stripe.com")).path
+    prefix = "live" if mode() == "live" else "test"
+    match = re.fullmatch(rf"/c/pay/(cs_{prefix}_[A-Za-z0-9]+)", path)
+    identifier = account_customer(owner)
+    if not match or not identifier:
+        raise BillingConflict("checkout_session_unrecognized")
+    resource = "/checkout/sessions/" + match[1]
+    session = send(resource)
+    if session.get("id") != match[1] or session.get("customer") != identifier:
+        raise BillingConflict("checkout_customer_mismatch")
+    if session.get("status") == "open":
+        session = send(resource + "/expire", {})
+    if (session.get("id") != match[1] or session.get("customer") != identifier
+            or session.get("status") != "expired"):
+        raise BillingConflict("checkout_session_not_expired")
+
+
 def checkout(owner, price_id, accept_intro=False):
     public = origin()
     with LOCKS[owner % len(LOCKS)]:
@@ -215,33 +252,27 @@ def checkout(owner, price_id, accept_intro=False):
         with transaction() as db:
             sub = current_subscription(db, owner)
             if entitled(sub) or (sub and sub["status"] in BLOCK_CHECKOUT):
-                raise BillingConflict
+                raise BillingConflict("subscription_blocked")
             price = db.execute(text("SELECT * FROM commercial_prices WHERE id=:id AND enabled=1"),
                                {"id": price_id}).mappings().first()
             if not price or not price["stripe_price"] or not getattr(rules(db), price["plan"] + "_enabled"):
                 raise BillingError
             if not new_checkout_price(price):
-                raise BillingConflict
+                raise BillingConflict("legacy_price")
             intro = premium_intro(price)
             coupon_id = premium_intro_coupon() if intro else None
             if intro and not accept_intro:
-                raise BillingConflict
+                raise BillingConflict("intro_consent_required")
             if intro and not coupon_id:
                 raise BillingError
-            pending = db.execute(text("SELECT * FROM checkout_pending WHERE account_id=:owner AND expires>:now"),
-                                 {"owner": owner, "now": now}).mappings().first()
-            if pending and pending["price_id"] != price_id:
-                raise BillingConflict
-            if pending and pending["url"]:
+            pending = pending_checkout(db, owner, now)
+            replace_pending = pending and pending["price_id"] != price_id
+            if pending and not replace_pending and pending["url"]:
                 return redirect_url(pending, "checkout.stripe.com")
             if pending:
                 request_key, expires = pending["request_key"], pending["expires"]
             else:
-                request_key, expires = f"planet-{mode()}-checkout-{uuid4().hex}", now + 3600
-                db.execute(text("""INSERT INTO checkout_pending VALUES (:owner,:price,:key,:expires,NULL)
-                    ON CONFLICT(account_id) DO UPDATE SET price_id=excluded.price_id,
-                    request_key=excluded.request_key, expires=excluded.expires, url=NULL"""),
-                           {"owner": owner, "price": price_id, "key": request_key, "expires": expires})
+                request_key, expires = _reserve_checkout(db, owner, price_id, now)
         try:
             configured = send("/prices/" + price["stripe_price"])
             if not configured.get("active") or not _same_price(configured, price):
@@ -249,12 +280,25 @@ def checkout(owner, price_id, accept_intro=False):
             if intro:
                 _check_intro_coupon(coupon_id, configured.get("product"))
         except BillingError:
-            # No Checkout request was made. Release only the unused reservation.
-            with transaction() as db:
-                db.execute(text("""DELETE FROM checkout_pending
-                    WHERE account_id=:owner AND request_key=:key AND url IS NULL"""),
-                    {"owner": owner, "key": request_key})
+            # Only a reservation created by this attempt is eligible for release.
+            if not pending:
+                with transaction() as db:
+                    db.execute(text("""DELETE FROM checkout_pending
+                        WHERE account_id=:owner AND request_key=:key AND url IS NULL"""),
+                        {"owner": owner, "key": request_key})
             raise
+        if replace_pending:
+            _expire_checkout(owner, pending)
+            now = int(time())
+            with transaction() as db:
+                sub = current_subscription(db, owner)
+                current = pending_checkout(db, owner, now)
+                if entitled(sub) or (sub and sub["status"] in BLOCK_CHECKOUT):
+                    raise BillingConflict("subscription_blocked")
+                if not current or current["request_key"] != request_key:
+                    raise BillingConflict("checkout_changed")
+                request_key, expires = _reserve_checkout(db, owner, price_id, now)
+            logging.getLogger(__name__).info("PLANET-IA Stripe Checkout replaced expired session")
         params = {
             "mode": "subscription", "customer": customer(owner), "expires_at": expires,
             "billing_address_collection": "required", "line_items[0][price]": price["stripe_price"],
@@ -374,7 +418,7 @@ def webhook(event):
         ))
         db.execute(text("INSERT INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"),
                    dict(event=event["id"], owner=owner, kind=kind, status=status, now=int(time())))
-        if kind not in INVOICE_EVENTS:
+        if kind not in INVOICE_EVENTS and status in BLOCK_CHECKOUT:
             db.execute(text("DELETE FROM checkout_pending WHERE account_id=:owner"), {"owner": owner})
 
 

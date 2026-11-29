@@ -1,7 +1,9 @@
 """Account subscriptions, signed Stripe events and operator controls."""
 
 from datetime import datetime, timezone
+import logging
 import re
+from time import time
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -58,6 +60,7 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         ready = stripe.ready()
         purchase_blocked = bool(billing.entitled(sub) or (sub and sub["status"] in stripe.BLOCK_CHECKOUT))
         offer_ready = bool(stripe.premium_intro_coupon())
+        pending = stripe.pending_checkout(db, owner, int(time()))
         data = {"usage": billing.allowance(db, owner), "market": market, "markets": markets,
                 "prices": [{**billing.public_price(p), "limit": config.plus_limit if billing.tier(p["plan"]) == "plus" else None,
                             "tier": billing.tier(p["plan"]),
@@ -69,6 +72,8 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)
                            for issue in (_checkout_issue(p, ready, purchase_blocked, offer_ready),)],
                 "purchase_blocked": purchase_blocked,
+                "checkout_pending": {"price_id": pending["price_id"], "ready": bool(pending["url"]),
+                                     "expires_at": _timestamp(pending["expires"])} if pending else None,
                 "free_limit": config.free_limit, "test_mode": stripe.mode() == "test",
                 "benefits": {level: billing.benefits(config, level) for level in ("free", "plus", "premium")},
                 "plus_credits_enabled": config.plus_credits_enabled,
@@ -92,8 +97,10 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
 def _payment(function, *args):
     try:
         return RedirectResponse(function(*args), 303)
-    except stripe.BillingConflict:
-        raise HTTPException(409, "commercial.pending") from None
+    except stripe.BillingConflict as error:
+        logging.getLogger(__name__).warning("PLANET-IA Stripe Checkout blocked reason=%s", error.reason)
+        label = "commercial.intro_accept" if error.reason == "intro_consent_required" else "commercial.pending"
+        raise HTTPException(409, label) from None
     except stripe.BillingError:
         _operational("stripe_unavailable")
         raise HTTPException(503, "commercial.payment_unavailable") from None
