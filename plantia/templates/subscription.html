@@ -78,6 +78,9 @@
             {% endif %}
             <button class="btn btn-primary">{{ tr("commercial.upgrade") }}</button>
         </form>
+        {% else %}
+        <p>{{ tr("commercial.portal_manage_only" if purchase_blocked and portal else
+                "commercial.pending" if purchase_blocked else "commercial.payment_unavailable") }}</p>
         {% endif %}
     </section>
     {% endfor %}

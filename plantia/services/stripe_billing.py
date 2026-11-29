@@ -55,8 +55,9 @@ def mode():
 
 def _setting(name):
     if mode() == "live":
-        return os.getenv("PLANET_STRIPE_LIVE_" + name, "")
-    return os.getenv("PLANET_STRIPE_TEST_" + name, os.getenv("PLANET_STRIPE_" + name, ""))
+        return os.getenv("PLANET_STRIPE_LIVE_" + name, "").strip()
+    return (os.getenv("PLANET_STRIPE_TEST_" + name, "").strip()
+            or os.getenv("PLANET_STRIPE_" + name, "").strip())
 
 
 def ready():

@@ -44,6 +44,8 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         history = db.execute(text("""SELECT kind,status,received_at FROM billing_events
             WHERE account_id=:owner ORDER BY received_at DESC LIMIT 20"""), {"owner": owner}).mappings().all()
         ready = stripe.ready()
+        purchase_blocked = bool(billing.entitled(sub) or (sub and sub["status"] in stripe.BLOCK_CHECKOUT))
+        offer_ready = bool(stripe.premium_intro_coupon())
         data = {"usage": billing.allowance(db, owner), "market": market, "markets": markets,
                 "prices": [{**billing.public_price(p), "limit": config.plus_limit if billing.tier(p["plan"]) == "plus" else None,
                             "tier": billing.tier(p["plan"]),
@@ -52,9 +54,9 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                             "intro_amount": p["amount"] - stripe.PREMIUM_INTRO_DISCOUNT if stripe.premium_intro(p) else None,
                             "intro_cycles": stripe.PREMIUM_INTRO_CYCLES if stripe.premium_intro(p) else None,
                             "checkout": bool(ready and p["stripe_price"] and (not stripe.premium_intro(p)
-                                or stripe.premium_intro_coupon()) and not (
-                                sub and sub["status"] in stripe.BLOCK_CHECKOUT))}
+                                or offer_ready) and not purchase_blocked)}
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)],
+                "purchase_blocked": purchase_blocked,
                 "free_limit": config.free_limit, "test_mode": stripe.mode() == "test",
                 "benefits": {level: billing.benefits(config, level) for level in ("free", "plus", "premium")},
                 "plus_credits_enabled": config.plus_credits_enabled,

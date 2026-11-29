@@ -32,7 +32,8 @@ def validate(environ):
         raise ValueError("Configure Resend credentials and sender before starting email-verified staging")
     if environ.get("PLANET_STRIPE_MODE", "test") != "test" or environ.get("PLANET_STRIPE_LIVE_ENABLED") == "1":
         raise ValueError("Staging must keep Stripe in test mode")
-    stripe_key = environ.get("PLANET_STRIPE_TEST_KEY", environ.get("PLANET_STRIPE_KEY", ""))
+    stripe_key = (environ.get("PLANET_STRIPE_TEST_KEY", "").strip()
+                  or environ.get("PLANET_STRIPE_KEY", "").strip())
     if stripe_key and not stripe_key.startswith(("sk_test_", "rk_test_")):
         raise ValueError("Use only Stripe test credentials in staging")
 

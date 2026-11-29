@@ -1,0 +1,83 @@
+"""Regression coverage for the storefront with legacy Stripe sandbox settings."""
+
+import os
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+
+import test_regression as fixture
+from plantia import commercial
+from plantia.services import stripe_billing
+
+
+class CheckoutAvailability(unittest.TestCase):
+    def test_blank_test_settings_use_legacy_and_all_paid_plans_open_checkout(self):
+        email = "checkout-availability@example.com"
+        fixture.accounts.register(email, fixture.PASSWORD)
+        token = fixture.accounts.login(email, fixture.PASSWORD)
+        owner = fixture.accounts.account_for(token)
+        headers = {"Authorization": f"Bearer {token}", "Accept-Language": "pt-BR"}
+        api = TestClient(fixture.app, base_url="https://testserver")
+        prices = {"plus_monthly": 1990, "plus_annual": 14990, "monthly": 3990, "annual": 19990}
+        objects = {}
+        with commercial.transaction() as db:
+            db.execute(text("DELETE FROM rate_windows"))
+            previous = db.execute(text("SELECT id FROM commercial_prices WHERE market='BR' AND enabled=1")).scalars().all()
+            for plan, amount in prices.items():
+                price = "price_avail" + plan.replace("_", "")
+                commercial.put_price(db, owner, "BR", plan, "BRL", amount, price)
+                objects[price] = {"active": True, "livemode": False, "unit_amount": amount, "currency": "brl",
+                                  "product": "prod_avail", "recurring": {"interval_count": 1,
+                                  "interval": "year" if "annual" in plan else "month"}}
+        self.addCleanup(self.restore, owner, previous, list(objects))
+
+        def send(path, data=None, idempotency=None):
+            if path.startswith("/prices/"):
+                return objects[path.split("/")[-1]]
+            if path.startswith("/coupons/"):
+                return {"id": "fixtureCoupon", "livemode": False, "valid": True, "amount_off": 1000,
+                        "currency": "brl", "duration": "repeating", "duration_in_months": 3,
+                        "applies_to": {"products": ["prod_avail"]}}
+            if path == "/customers":
+                return {"id": "cus_avail"}
+            self.assertEqual(path, "/checkout/sessions")
+            price = objects[data["line_items[0][price]"]]
+            self.assertEqual(data.get("discounts[0][coupon]"), "fixtureCoupon" if price["unit_amount"] == 3990 else None)
+            return {"url": "https://checkout.stripe.com/c/pay/test"}
+
+        config = {
+            "PLANET_STRIPE_MODE": "test",
+            "PLANET_STRIPE_KEY": "sk_test_fixture",
+            "PLANET_STRIPE_WEBHOOK_SECRET": "whsec_fixture",
+            "PLANET_STRIPE_PREMIUM_INTRO_COUPON": "fixtureCoupon",
+            "PLANET_STRIPE_TEST_KEY": " ",
+            "PLANET_STRIPE_TEST_WEBHOOK_SECRET": "",
+            "PLANET_STRIPE_TEST_PREMIUM_INTRO_COUPON": "",
+        }
+        with patch.dict(os.environ, config), patch.object(stripe_billing, "send", side_effect=send):
+            page = api.get("/assinatura", headers=headers)
+            self.assertEqual(page.text.count('action="/assinatura/checkout"'), 4)
+            plans = api.get("/api/assinatura", headers=headers).json()["prices"]
+            self.assertEqual({entry["plan"] for entry in plans}, set(prices))
+            for entry in plans:
+                response = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,
+                                    data={"price": entry["id"], "accept_intro": entry["premium_intro"]})
+                self.assertEqual(response.status_code, 303, response.text)
+                self.assertTrue(response.headers["location"].startswith("https://checkout.stripe.com/"))
+                with commercial.transaction() as db:
+                    db.execute(text("DELETE FROM checkout_pending WHERE account_id=:id"), {"id": owner})
+            with patch.dict(os.environ, {"PLANET_STRIPE_TEST_KEY": "sk_live_fixture"}):
+                page = api.get("/assinatura", headers=headers)
+                self.assertNotIn('action="/assinatura/checkout"', page.text)
+                self.assertIn(fixture.catalog("pt-BR")["commercial.payment_unavailable"], page.text)
+
+    @staticmethod
+    def restore(owner, previous, stripe_prices):
+        with commercial.transaction() as db:
+            db.execute(text("DELETE FROM checkout_pending WHERE account_id=:id"), {"id": owner})
+            for price in stripe_prices:
+                db.execute(text("DELETE FROM commercial_prices WHERE stripe_price=:price"), {"price": price})
+            for price in previous:
+                db.execute(text("UPDATE commercial_prices SET enabled=1 WHERE id=:id"), {"id": price})
