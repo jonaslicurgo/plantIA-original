@@ -17,7 +17,7 @@
         {% endif %}
         {% if action != "recuperar" %}
         <label>{{ tr("Password") }}
-            <input type="password" name="password" autocomplete="{{ 'current-password' if action in ('entrar', 'verificar') else 'new-password' }}" maxlength="128" {% if action != "entrar" %}minlength="12"{% endif %} required>
+            <input type="password" data-password-toggle="{{ tr('auth.show_password') }}" data-password-hide="{{ tr('auth.hide_password') }}" name="password" autocomplete="{{ 'current-password' if action in ('entrar', 'verificar') else 'new-password' }}" maxlength="128" {% if action != "entrar" %}minlength="12"{% endif %} required>
         </label>
         {% endif %}
         <button class="btn btn-primary">{{ tr(heading) }}</button>
@@ -33,7 +33,7 @@
         <summary>{{ tr("google.link") }}</summary>
         <form method="post" action="/conta/google">
             <label>{{ tr("Email") }} <input name="email" type="email" autocomplete="username" maxlength="254" required></label>
-            <label>{{ tr("Password") }} <input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+            <label>{{ tr("Password") }} <input name="password" type="password" data-password-toggle="{{ tr('auth.show_password') }}" data-password-hide="{{ tr('auth.hide_password') }}" autocomplete="current-password" maxlength="128" required></label>
             <button class="btn btn-outline">{{ tr("google.link") }}</button>
         </form>
     </details>
@@ -54,3 +54,5 @@
     </div>
 </section>
 {% endblock %}
+
+{% block scripts %}<script src="/static/js/password-visibility.js" defer></script>{% endblock %}

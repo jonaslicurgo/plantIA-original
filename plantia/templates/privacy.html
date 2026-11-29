@@ -13,10 +13,12 @@
     <h2>{{ tr("privacy.delete") }}</h2>
     <p>{{ tr("privacy.deletion") }}</p>
     <form method="post" action="/privacidade/excluir">
-        <label>{{ tr("Password") }}<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <label>{{ tr("Password") }}<input name="password" type="password" data-password-toggle="{{ tr('auth.show_password') }}" data-password-hide="{{ tr('auth.hide_password') }}" autocomplete="current-password" maxlength="128" required></label>
         <label class="privacy-confirm"><input type="checkbox" name="confirm" value="true" required> {{ tr("privacy.confirm") }}</label>
         <button class="btn btn-outline">{{ tr("privacy.delete") }}</button>
     </form>
     {% endif %}
 </section>
 {% endblock %}
+
+{% block scripts %}<script src="/static/js/password-visibility.js" defer></script>{% endblock %}

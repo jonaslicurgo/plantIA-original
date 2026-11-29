@@ -17,6 +17,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -58,12 +63,15 @@ import com.plantia.ui.components.PlantTopBar
 import com.plantia.util.userMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.TimeoutCancellationException
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     onThemeModeChange: (ThemeMode) -> Unit = {},
+    onAuthenticated: () -> Unit = {},
     onOpenAbout: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -77,6 +85,7 @@ fun SettingsScreen(
     var languagesOpen by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
     var signedIn by remember { mutableStateOf(PlantIAClient.accountScope(context) != null) }
     var serverUrl by remember { mutableStateOf(prefs.baseUrl) }
     var testing by remember { mutableStateOf(false) }
@@ -205,7 +214,14 @@ fun SettingsScreen(
                 OutlinedTextField(value = email, onValueChange = { email = it }, singleLine = true,
                     label = { Text(stringResource(R.string.ui_correo_electronico)) }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = password, onValueChange = { password = it }, singleLine = true,
-                    label = { Text(stringResource(R.string.ui_contrasena)) }, visualTransformation = PasswordVisualTransformation(),
+                    label = { Text(stringResource(R.string.ui_contrasena)) },
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                contentDescription = stringResource(if (passwordVisible) R.string.planet_hide_password else R.string.planet_show_password))
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth())
             }
             Button(
@@ -225,15 +241,17 @@ fun SettingsScreen(
                                 require(url.startsWith("https://")) { context.getString(R.string.native_usa_la_url_https_de_planet_ia) }
                                 prefs.baseUrl = url
                                 PlantIAClient.setSession(context, null)
-                                val session = PlantIAClient.api(context).login(email.trim(), password)
+                                val session = withTimeout(25_000) { PlantIAClient.api(context).login(email.trim(), password) }
                                 PlantIAClient.setSession(context, session)
                                 signedIn = true
                                 result = context.getString(R.string.native_sesion_iniciada)
+                                onAuthenticated()
                             }
                         } catch (e: Exception) {
                             error = e.userMessage(context, context.getString(R.string.native_no_se_pudo_cambiar_la_sesion))
                         } finally {
                             password = ""
+                            passwordVisible = false
                             saving = false
                         }
                     }
@@ -250,16 +268,19 @@ fun SettingsScreen(
                             require(url.startsWith("https://"))
                             prefs.baseUrl = url
                             val api = PlantIAClient.api(context)
-                            val flow = api.googleLoginStart()
+                            val flow = withTimeout(25_000) { api.googleLoginStart() }
                             val option = GetSignInWithGoogleOption.Builder(flow.client_id).setNonce(flow.nonce).build()
                             val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
-                            val credential = CredentialManager.create(context).getCredential(context, request).credential
+                            val credential = withTimeout(120_000) { CredentialManager.create(context).getCredential(context, request).credential }
                             require(credential is CustomCredential &&
                                 credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)
                             val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
-                            PlantIAClient.setSession(context, api.googleLogin(flow.state, token))
+                            PlantIAClient.setSession(context, withTimeout(25_000) { api.googleLogin(flow.state, token) })
                             signedIn = true
                             result = context.getString(R.string.native_sesion_iniciada)
+                            onAuthenticated()
+                        } catch (_: TimeoutCancellationException) {
+                            error = context.getString(R.string.planet_google_failed)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {

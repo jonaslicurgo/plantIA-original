@@ -24,6 +24,7 @@ self.addEventListener("fetch", event => {
     const request = event.request;
     if (request.method !== "GET" || request.mode !== "navigate" ||
         new URL(request.url).origin !== self.location.origin) return;
+    if (["/conta/google", "/conta/google/callback"].includes(new URL(request.url).pathname)) return;
     // Private pages always go to the network. A failure shows a public, generic document.
     event.respondWith(fetch(request, { cache: "no-store" }).catch(async () => {
         const cache = await caches.open(cacheName);

@@ -1,4 +1,6 @@
 {
+  "auth.show_password": "पासवर्ड दिखाएँ",
+  "auth.hide_password": "पासवर्ड छिपाएँ",
   "google.continue": "Google से जारी रखें",
   "google.link": "Google खाता जोड़ें",
   "google.failed": "Google से जारी नहीं रख सके। अगर आपका पहले से खाता है, तो वेबसाइट पर अपने पासवर्ड से साइन इन करके Google जोड़ें।",

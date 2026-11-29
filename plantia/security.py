@@ -47,7 +47,7 @@ async def enforce_security(request, call_next):
         origin = request.headers.get("origin")
         if request.headers.get("sec-fetch-site") == "cross-site":
             return _reject(request, "Request blocked", 403)
-        expected = os.getenv("PLANET_PUBLIC_ORIGIN", f"{request.url.scheme}://{request.url.netloc}").rstrip("/")
+        expected = os.getenv("PLANET_PUBLIC_ORIGIN", f"{request.url.scheme}://{request.url.netloc}").strip().rstrip("/")
         if origin and origin != expected:
             return _reject(request, "Request blocked", 403)
         if request.cookies.get(COOKIE) and not authorization and not origin:

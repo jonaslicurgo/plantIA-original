@@ -1,4 +1,6 @@
 {
+  "auth.show_password": "Passwort anzeigen",
+  "auth.hide_password": "Passwort ausblenden",
   "google.continue": "Mit Google fortfahren",
   "google.link": "Google-Konto verknüpfen",
   "google.failed": "Die Anmeldung mit Google ist fehlgeschlagen. Wenn du bereits ein Konto hast, melde dich auf der Website mit deinem Passwort an und verknüpfe Google.",

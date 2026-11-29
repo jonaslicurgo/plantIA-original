@@ -1,4 +1,6 @@
 {
+  "auth.show_password": "Mostra password",
+  "auth.hide_password": "Nascondi password",
   "google.continue": "Continua con Google",
   "google.link": "Collega account Google",
   "google.failed": "Impossibile continuare con Google. Se hai già un account, accedi al sito con la password e collega Google.",

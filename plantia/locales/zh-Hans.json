@@ -1,4 +1,6 @@
 {
+  "auth.show_password": "显示密码",
+  "auth.hide_password": "隐藏密码",
   "google.continue": "使用 Google 继续",
   "google.link": "关联 Google 账号",
   "google.failed": "无法使用 Google 继续。如果已有账号，请在网站上使用密码登录，然后关联 Google。",

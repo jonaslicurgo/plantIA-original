@@ -1,4 +1,6 @@
 {
+  "auth.show_password": "비밀번호 표시",
+  "auth.hide_password": "비밀번호 숨기기",
   "google.continue": "Google로 계속하기",
   "google.link": "Google 계정 연결",
   "google.failed": "Google로 계속할 수 없습니다. 기존 계정이 있다면 웹사이트에서 비밀번호로 로그인한 후 Google을 연결하세요.",

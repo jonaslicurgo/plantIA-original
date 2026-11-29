@@ -17,18 +17,33 @@ object PlantIAClient {
     private data class BoundSession(val url: String, val value: AccountSession)
     @Volatile private var session: BoundSession? = null
 
+    private var restored = false
+
+    @Synchronized
+    private fun restoreSession(context: Context) {
+        if (restored) return
+        restored = true
+        session = SessionStorage.read(context)?.let { BoundSession(it.first, it.second) }
+    }
+
+    @Synchronized
     fun setSession(context: Context, value: AccountSession?) {
         val url = baseUrl(context)
+        restored = true
         session = value?.let { BoundSession(url, it) }
+        SessionStorage.write(context, url, value)
         ServerPreferences(context).reminderOwner = value?.let { "$url#${it.account_id}" }
         val notifications = context.getSystemService(android.app.NotificationManager::class.java)
         notifications?.cancelAll()
     }
 
-    fun accountScope(context: Context): String? =
-        session?.takeIf { it.url == baseUrl(context) }?.let { "${it.url}#${it.value.account_id}" }
+    fun accountScope(context: Context): String? {
+        restoreSession(context)
+        return session?.takeIf { it.url == baseUrl(context) }?.let { "${it.url}#${it.value.account_id}" }
+    }
 
     fun imageRequest(context: Context, url: String): ImageRequest {
+        restoreSession(context)
         val builder = ImageRequest.Builder(context).data(url)
             .diskCachePolicy(CachePolicy.DISABLED)
             .memoryCachePolicy(CachePolicy.DISABLED)
@@ -70,6 +85,7 @@ object PlantIAClient {
     fun baseUrl(context: Context): String = ServerPreferences(context).baseUrl
 
     fun api(context: Context): PlantIAApi {
+        restoreSession(context)
         val preferences = ServerPreferences(context)
         val url = preferences.baseUrl
         val current = cachedApi

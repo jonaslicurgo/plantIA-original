@@ -1,4 +1,6 @@
 {
+  "auth.show_password": "إظهار كلمة المرور",
+  "auth.hide_password": "إخفاء كلمة المرور",
   "google.continue": "المتابعة باستخدام Google",
   "google.link": "ربط حساب Google",
   "google.failed": "تعذرت المتابعة باستخدام Google. إذا كان لديك حساب بالفعل، سجّل الدخول بكلمة مرورك على الموقع واربط حساب Google.",

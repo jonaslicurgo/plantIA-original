@@ -115,13 +115,36 @@ def logout(token):
                        {"digest": digest(token)})
 
 
+def _issue_email_code(db, account, purpose):
+    now = int(time.time())
+    params = {"id": account, "purpose": purpose, "now": now}
+    db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose=:purpose AND expires<=:now"), params)
+    # A failed resend must not invalidate a code the mailbox already received.
+    available = db.execute(text("SELECT count(*) FROM account_tokens WHERE account_id=:id AND purpose=:purpose"), params).scalar_one()
+    return _issue(db, account, purpose, 1800) if available < 5 else None
+
+
+def finish_email_code(token, purpose):
+    with get_engine().begin() as db:
+        target = db.execute(text("SELECT rowid,account_id FROM account_tokens WHERE digest=:digest AND purpose=:purpose"),
+                             {"digest": digest(token), "purpose": purpose}).first()
+        if target:
+            db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose=:purpose AND rowid<:row"),
+                       {"id": target.account_id, "purpose": purpose, "row": target[0]})
+
+
+def discard_rejected_code(token, purpose):
+    with get_engine().begin() as db:
+        db.execute(text("DELETE FROM account_tokens WHERE digest=:digest AND purpose=:purpose"),
+                   {"digest": digest(token), "purpose": purpose})
+
+
 def issue_recovery(email):
     with get_engine().begin() as db:
         db.exec_driver_sql("BEGIN IMMEDIATE")
         account = db.execute(text("SELECT id FROM accounts WHERE email=:email"), {"email": email}).scalar()
         if account:
-            db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose='reset'"), {"id": account})
-            return _issue(db, account, "reset", 1800)
+            return _issue_email_code(db, account, "reset")
     return None
 
 
@@ -160,18 +183,17 @@ def issue_verification(email):
         account = db.execute(text("""SELECT id FROM accounts
             WHERE email=:email AND suspended=0 AND email_verified=0"""), {"email": email}).scalar()
         if account:
-            db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose='verify'"), {"id": account})
-            return _issue(db, account, "verify", 1800)
+            return _issue_email_code(db, account, "verify")
     return None
 
 
-def verify_email(token, password):
+def verify_email(token, password, *, issue_session=False):
     if len(token) != 43:
         return False
     params = {"digest": digest(token), "now": int(time.time())}
     with get_engine().connect() as db:
         row = db.execute(text("""SELECT a.password FROM account_tokens t JOIN accounts a ON a.id=t.account_id
-            WHERE t.digest=:digest AND t.purpose='verify' AND t.expires>:now AND a.suspended=0"""), params).first()
+            WHERE t.digest=:digest AND t.purpose='verify' AND t.expires>:now AND a.suspended=0 AND a.email_verified=0"""), params).first()
     if not row:
         return False
     try:
@@ -181,13 +203,15 @@ def verify_email(token, password):
         return False
     with get_engine().begin() as db:
         account = db.execute(text("""DELETE FROM account_tokens WHERE digest=:digest AND purpose='verify'
-            AND expires>:now AND account_id IN (SELECT id FROM accounts WHERE suspended=0 AND password=:password)
+            AND expires>:now AND account_id IN (SELECT id FROM accounts WHERE suspended=0 AND email_verified=0 AND password=:password)
             RETURNING account_id"""), {**params, "now": int(time.time()), "password": row.password}).scalar()
         if not account:
             return False
         db.execute(text("UPDATE accounts SET email_verified=1 WHERE id=:id"), {"id": account})
         # Sessions that predate proof of mailbox ownership must never acquire its privileges.
-        db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose='session'"), {"id": account})
+        db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose IN ('session','verify')"), {"id": account})
+        if issue_session:
+            return _issue(db, account, "session", SESSION_AGE)
     return True
 
 

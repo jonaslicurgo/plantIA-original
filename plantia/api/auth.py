@@ -67,13 +67,14 @@ def login(request: Request, email: str = Form(...), password: str = Form(...)):
     if email and not accounts.allow_request(f"login:{accounts.digest(email)}", 8, 60):
         return render(request, "entrar", "Too many requests", 429)
     token = accounts.login(email, password) if email and len(password) <= 128 else None
-    if not token:
+    owner = accounts.account_for(token) if token else None
+    if not owner:
         return render(request, "entrar", "Invalid email or password", 401)
-    if accounts.verification_required() and not accounts.verified(accounts.account_for(token)):
+    if accounts.verification_required() and not accounts.verified(owner):
         accounts.logout(token)
         return render(request, "verificar", "privacy.required", 403)
     if request.url.path.startswith("/api/"):
-        return JSONResponse({"access_token": token, "token_type": "bearer", "account_id": accounts.account_for(token)})
+        return JSONResponse({"access_token": token, "token_type": "bearer", "account_id": owner})
     accounts.logout(request.state.token)
     response = RedirectResponse("/", 303)
     response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
@@ -230,8 +231,11 @@ def recover(request: Request, email: str = Form(...)):
             def deliver():
                 try:
                     accounts.send_recovery(email, token, locale)
+                    accounts.finish_email_code(token, "reset")
                 except (OSError, ValueError, KeyError) as error:
                     _log_email_failure("recovery", error)
+                    if isinstance(error, accounts.ResendDeliveryError) and error.status in {400, 401, 403, 422, 429}:
+                        accounts.discard_rejected_code(token, "reset")
 
             response = render(request, "recuperar", "If the account exists, a recovery code will be sent")
             response.background = BackgroundTask(deliver)
@@ -258,8 +262,11 @@ def _verification_delivery(request, email, response):
             def deliver():
                 try:
                     accounts.send_verification(email, token, locale)
+                    accounts.finish_email_code(token, "verify")
                 except (OSError, ValueError, KeyError) as error:
                     _log_email_failure("verification", error)
+                    if isinstance(error, accounts.ResendDeliveryError) and error.status in {400, 401, 403, 422, 429}:
+                        accounts.discard_rejected_code(token, "verify")
 
             response.background = BackgroundTask(deliver)
     return response
@@ -274,9 +281,17 @@ def resend_verification(request: Request, email: str = Form(...)):
 @router.post("/conta/verificar")
 @router.post("/api/auth/verify")
 def verify(request: Request, token: str = Form(..., max_length=64), password: str = Form(..., max_length=128)):
-    if not accounts.verify_email(token.strip(), password):
+    api = request.url.path.startswith("/api/")
+    result = accounts.verify_email(token.strip(), password, issue_session=not api)
+    if not result:
         return render(request, "verificar", "privacy.invalid", 400)
-    return render(request, "entrar", "privacy.verified")
+    if api:
+        return render(request, "entrar", "privacy.verified")
+    accounts.logout(request.state.token)
+    response = RedirectResponse("/", 303)
+    response.set_cookie(COOKIE, result, max_age=accounts.SESSION_AGE,
+                        httponly=True, secure=secure_cookie(), samesite="lax")
+    return response
 
 
 @router.get("/privacidade")

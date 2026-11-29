@@ -1,4 +1,6 @@
 {
+  "auth.show_password": "パスワードを表示",
+  "auth.hide_password": "パスワードを非表示",
   "google.continue": "Google で続行",
   "google.link": "Google アカウントを連携",
   "google.failed": "Google で続行できませんでした。アカウントをお持ちの場合は、ウェブサイトでパスワードを使ってログインし、Google を連携してください。",

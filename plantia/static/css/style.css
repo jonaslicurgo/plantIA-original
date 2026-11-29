@@ -2291,3 +2291,10 @@ nav {
     display: block; inline-size: 100%; aspect-ratio: 16 / 9; margin-block-start: 1rem;
     border-radius: .9rem; background: #101614; object-fit: contain;
 }
+
+.password-control { position: relative; display: block; min-width: 0; }
+.password-control input { width: 100%; padding-inline-end: 3.25rem; }
+.password-toggle { position: absolute; inset-inline-end: .2rem; inset-block-start: 50%; transform: translateY(-50%);
+    display: grid; place-items: center; min-width: 44px; min-height: 44px; background: transparent; color: inherit;
+    border: 0; border-radius: .35rem; cursor: pointer; }
+.password-toggle[aria-pressed="false"] .password-slash { display: none; }

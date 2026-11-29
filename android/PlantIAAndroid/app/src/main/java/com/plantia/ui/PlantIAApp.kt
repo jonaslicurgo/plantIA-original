@@ -191,6 +191,12 @@ fun PlantIAApp(
                     themeMode = themeMode,
                     onThemeModeChange = onThemeModeChange,
                     onOpenAbout = { navController.navigate(Screen.About.route) },
+                    onAuthenticated = {
+                        navController.navigate(Screen.Plants.route) {
+                            popUpTo(Screen.Plants.route)
+                            launchSingleTop = true
+                        }
+                    },
                 )
             }
             composable(Screen.About.route) {

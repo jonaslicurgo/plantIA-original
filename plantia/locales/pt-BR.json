@@ -1,4 +1,6 @@
 {
+  "auth.show_password": "Mostrar senha",
+  "auth.hide_password": "Ocultar senha",
   "google.continue": "Continuar com Google",
   "google.link": "Vincular conta Google",
   "google.failed": "Não foi possível continuar com Google. Se já tem uma conta, entre com sua senha no site e vincule o Google.",

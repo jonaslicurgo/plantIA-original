@@ -1,4 +1,6 @@
 {
+  "auth.show_password": "Tampilkan kata sandi",
+  "auth.hide_password": "Sembunyikan kata sandi",
   "google.continue": "Lanjutkan dengan Google",
   "google.link": "Tautkan akun Google",
   "google.failed": "Tidak dapat melanjutkan dengan Google. Jika sudah punya akun, masuk dengan kata sandi di situs web dan tautkan Google.",
