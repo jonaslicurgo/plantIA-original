@@ -242,9 +242,19 @@ def checkout(owner, price_id, accept_intro=False):
                     ON CONFLICT(account_id) DO UPDATE SET price_id=excluded.price_id,
                     request_key=excluded.request_key, expires=excluded.expires, url=NULL"""),
                            {"owner": owner, "price": price_id, "key": request_key, "expires": expires})
-        configured = send("/prices/" + price["stripe_price"])
-        if not configured.get("active") or not _same_price(configured, price):
-            raise BillingError
+        try:
+            configured = send("/prices/" + price["stripe_price"])
+            if not configured.get("active") or not _same_price(configured, price):
+                raise BillingError
+            if intro:
+                _check_intro_coupon(coupon_id, configured.get("product"))
+        except BillingError:
+            # No Checkout request was made. Release only the unused reservation.
+            with transaction() as db:
+                db.execute(text("""DELETE FROM checkout_pending
+                    WHERE account_id=:owner AND request_key=:key AND url IS NULL"""),
+                    {"owner": owner, "key": request_key})
+            raise
         params = {
             "mode": "subscription", "customer": customer(owner), "expires_at": expires,
             "billing_address_collection": "required", "line_items[0][price]": price["stripe_price"],
@@ -252,7 +262,6 @@ def checkout(owner, price_id, accept_intro=False):
             "cancel_url": public + "/assinatura",
         }
         if intro:
-            _check_intro_coupon(coupon_id, configured.get("product"))
             params["discounts[0][coupon]"] = coupon_id
             params["subscription_data[metadata][planet_offer]"] = "br-premium-monthly-2990x3-3990-v1"
         result = send("/checkout/sessions", params, request_key)

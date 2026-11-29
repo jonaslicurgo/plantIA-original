@@ -1,4 +1,5 @@
 {
+  "privacy.numeric_code": "अपना ईमेल, छह अंकों का कोड और पासवर्ड दर्ज करें। कोड 15 मिनट में समाप्त हो जाएगा।",
   "auth.show_password": "पासवर्ड दिखाएँ",
   "auth.hide_password": "पासवर्ड छिपाएँ",
   "google.continue": "Google से जारी रखें",

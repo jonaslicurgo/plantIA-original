@@ -2,6 +2,8 @@
 
 from contextlib import closing
 import hashlib
+import hmac
+from html import escape
 from http.client import HTTPException, HTTPSConnection
 import json
 import logging
@@ -26,6 +28,8 @@ HASHER = PasswordHasher()
 HASH_SLOTS = BoundedSemaphore(4)
 DUMMY_HASH = HASHER.hash(secrets.token_urlsafe())
 SESSION_AGE = 7 * 86400
+VERIFICATION_AGE = 15 * 60
+VERIFICATION_PURPOSE = "verify6"
 
 
 def initialize_accounts():
@@ -49,7 +53,10 @@ def initialize_accounts():
         from plantia.google_login import initialize
         initialize(db)
         db.execute(text("""CREATE TABLE IF NOT EXISTS rate_windows (
-            bucket TEXT PRIMARY KEY, window INTEGER NOT NULL, hits INTEGER NOT NULL)"""))
+            bucket TEXT PRIMARY KEY, window INTEGER NOT NULL, hits INTEGER NOT NULL, expires_at INTEGER NOT NULL DEFAULT 0)"""))
+        if "expires_at" not in {row[1] for row in db.exec_driver_sql("PRAGMA table_info(rate_windows)")}:
+            db.exec_driver_sql("ALTER TABLE rate_windows ADD COLUMN expires_at INTEGER NOT NULL DEFAULT 0")
+            db.execute(text("UPDATE rate_windows SET expires_at=:expiry"), {"expiry": int(time.time()) + 3600})
 
 
 def digest(token):
@@ -124,19 +131,30 @@ def _issue_email_code(db, account, purpose):
     return _issue(db, account, purpose, 1800) if available < 5 else None
 
 
-def finish_email_code(token, purpose):
+def _verification_digest(email, token, password_hash):
+    return hmac.new(password_hash.encode(), f"verify6:{email}:{token}".encode(), hashlib.sha256).hexdigest()
+
+
+def _email_code_digest(db, token, purpose, email):
+    if purpose != VERIFICATION_PURPOSE:
+        return digest(token)
+    password_hash = db.execute(text("SELECT password FROM accounts WHERE email=:email"), {"email": email}).scalar()
+    return _verification_digest(email, token, password_hash) if password_hash else None
+
+
+def finish_email_code(token, purpose, *, email=None):
     with get_engine().begin() as db:
         target = db.execute(text("SELECT rowid,account_id FROM account_tokens WHERE digest=:digest AND purpose=:purpose"),
-                             {"digest": digest(token), "purpose": purpose}).first()
+                             {"digest": _email_code_digest(db, token, purpose, email), "purpose": purpose}).first()
         if target:
             db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose=:purpose AND rowid<:row"),
                        {"id": target.account_id, "purpose": purpose, "row": target[0]})
 
 
-def discard_rejected_code(token, purpose):
+def discard_rejected_code(token, purpose, *, email=None):
     with get_engine().begin() as db:
         db.execute(text("DELETE FROM account_tokens WHERE digest=:digest AND purpose=:purpose"),
-                   {"digest": digest(token), "purpose": purpose})
+                   {"digest": _email_code_digest(db, token, purpose, email), "purpose": purpose})
 
 
 def issue_recovery(email):
@@ -178,22 +196,37 @@ def verified(account_id):
 
 
 def issue_verification(email):
+    now = int(time.time())
     with get_engine().begin() as db:
         db.exec_driver_sql("BEGIN IMMEDIATE")
-        account = db.execute(text("""SELECT id FROM accounts
-            WHERE email=:email AND suspended=0 AND email_verified=0"""), {"email": email}).scalar()
-        if account:
-            return _issue_email_code(db, account, "verify")
+        account = db.execute(text("""SELECT id,password FROM accounts
+            WHERE email=:email AND suspended=0 AND email_verified=0"""), {"email": email}).first()
+        if not account:
+            return None
+        params = {"id": account.id, "purpose": VERIFICATION_PURPOSE, "now": now}
+        db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose=:purpose AND expires<=:now"), params)
+        count = db.execute(text("SELECT count(*) FROM account_tokens WHERE account_id=:id AND purpose=:purpose"), params).scalar_one()
+        if count >= 5:
+            return None
+        for _ in range(5):
+            code = f"{secrets.randbelow(1_000_000):06d}"
+            result = db.execute(text("""INSERT OR IGNORE INTO account_tokens VALUES (:digest,:id,:purpose,:expires)"""),
+                                {**params, "digest": _verification_digest(email, code, account.password),
+                                 "expires": now + VERIFICATION_AGE})
+            if result.rowcount == 1:
+                return code
     return None
 
 
-def verify_email(token, password, *, issue_session=False):
-    if len(token) != 43:
+def verify_email(token, password, *, email=None, issue_session=False):
+    numeric = len(token) == 6 and token.isascii() and token.isdigit()
+    if not numeric and len(token) != 43:
         return False
-    params = {"digest": digest(token), "now": int(time.time())}
+    purpose = VERIFICATION_PURPOSE if numeric else "verify"
     with get_engine().connect() as db:
+        params = {"digest": _email_code_digest(db, token, purpose, email), "now": int(time.time()), "purpose": purpose}
         row = db.execute(text("""SELECT a.password FROM account_tokens t JOIN accounts a ON a.id=t.account_id
-            WHERE t.digest=:digest AND t.purpose='verify' AND t.expires>:now AND a.suspended=0 AND a.email_verified=0"""), params).first()
+            WHERE t.digest=:digest AND t.purpose=:purpose AND t.expires>:now AND a.suspended=0 AND a.email_verified=0"""), params).first()
     if not row:
         return False
     try:
@@ -202,14 +235,14 @@ def verify_email(token, password, *, issue_session=False):
     except VerifyMismatchError:
         return False
     with get_engine().begin() as db:
-        account = db.execute(text("""DELETE FROM account_tokens WHERE digest=:digest AND purpose='verify'
+        account = db.execute(text("""DELETE FROM account_tokens WHERE digest=:digest AND purpose=:purpose
             AND expires>:now AND account_id IN (SELECT id FROM accounts WHERE suspended=0 AND email_verified=0 AND password=:password)
             RETURNING account_id"""), {**params, "now": int(time.time()), "password": row.password}).scalar()
         if not account:
             return False
         db.execute(text("UPDATE accounts SET email_verified=1 WHERE id=:id"), {"id": account})
         # Sessions that predate proof of mailbox ownership must never acquire its privileges.
-        db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose IN ('session','verify')"), {"id": account})
+        db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose IN ('session','verify','verify6')"), {"id": account})
         if issue_session:
             return _issue(db, account, "session", SESSION_AGE)
     return True
@@ -314,17 +347,33 @@ def send_recovery(email, token, locale):
 
 
 def send_verification(email, token, locale):
-    _send_code(email, token, locale, "privacy.verify", "privacy.code", "verificar")
+    strings = catalog(locale)
+    url = os.environ["PLANET_PUBLIC_ORIGIN"].strip().rstrip("/") + "/conta/verificar"
+    title = strings["privacy.verify"]
+    instructions = strings["privacy.numeric_code"]
+    text_body = f"{title}\n\n{token}\n{instructions}\n\n{url}"
+    direction = "rtl" if locale == "ar" else "ltr"
+    html = f"""<div lang="{escape(locale)}" dir="{direction}" style="background:#edf5ef;padding:24px;font-family:Arial,sans-serif;color:#173c2c">
+      <div style="max-width:520px;margin:auto;background:#fff;padding:24px;border:1px solid #c8dbce;border-radius:12px">
+        <strong>PLANET-IA</strong><h1 style="font-size:24px">{escape(title)}</h1>
+        <p dir="ltr" style="font-size:32px;letter-spacing:.25em;font-weight:bold;background:#edf5ef;padding:12px">{escape(token)}</p>
+        <p>{escape(instructions)}</p>
+        <a href="{escape(url, quote=True)}" style="color:#176339;font-weight:bold">{escape(title)}</a>
+      </div>
+    </div>"""
+    send_email(email, f"PLANET-IA · {title}", text_body, html=html)
 
 
 def _send_code(email, token, locale, subject, code, page):
     strings = catalog(locale)
-    payload = {
-        "from": os.environ["PLANET_RESEND_FROM"].strip(),
-        "to": [email],
-        "subject": f"PLANET-IA · {strings[subject]}",
-        "text": f"{os.environ['PLANET_PUBLIC_ORIGIN'].strip().rstrip('/')}/conta/{page}\n\n{strings[code]}\n{token}",
-    }
+    send_email(email, f"PLANET-IA · {strings[subject]}",
+               f"{os.environ['PLANET_PUBLIC_ORIGIN'].strip().rstrip('/')}/conta/{page}\n\n{strings[code]}\n{token}")
+
+
+def send_email(email, subject, body, *, html=None):
+    payload = {"from": os.environ["PLANET_RESEND_FROM"].strip(), "to": [email], "subject": subject, "text": body}
+    if html:
+        payload["html"] = html
     headers = {
         "Authorization": "Bearer " + os.environ["PLANET_RESEND_API_KEY"].strip(),
         "Content-Type": "application/json",
@@ -355,10 +404,10 @@ def allow_request(bucket, limit, seconds):
     now = int(time.time())
     window = now // seconds
     with get_engine().begin() as db:
-        count = db.execute(text("""INSERT INTO rate_windows VALUES (:bucket,:window,1)
+        count = db.execute(text("""INSERT INTO rate_windows(bucket,window,hits,expires_at) VALUES (:bucket,:window,1,:expiry)
             ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN window=:window THEN hits+1 ELSE 1 END,
-            window=:window RETURNING hits"""), {"bucket": bucket, "window": window}).scalar_one()
+            window=:window, expires_at=:expiry RETURNING hits"""),
+            {"bucket": bucket, "window": window, "expiry": (window + 1) * seconds}).scalar_one()
         if secrets.randbelow(128) == 0:
-            db.execute(text("DELETE FROM rate_windows WHERE window < CASE WHEN bucket LIKE 'ai:%' THEN :hour ELSE :minute END"),
-                       {"hour": now // 3600 - 2, "minute": now // 60 - 2})
+            db.execute(text("DELETE FROM rate_windows WHERE expires_at<=:now"), {"now": now})
     return count <= limit

@@ -41,14 +41,14 @@ class Staging(unittest.TestCase):
             replacement = sender.call_args.args[1]
             self.assertNotEqual(code, replacement)
             for token, password in ((code, fixture.PASSWORD), (replacement, fixture.NEW_PASSWORD)):
-                self.assertEqual(self.client.post("/api/auth/verify", data={"token": token, "password": password}).status_code, 400)
-            verify = {"token": replacement, "password": fixture.PASSWORD}
+                self.assertEqual(self.client.post("/api/auth/verify", data={"email": email, "token": token, "password": password}).status_code, 400)
+            verify = {"email": email, "token": replacement, "password": fixture.PASSWORD}
             self.assertEqual(self.client.post("/api/auth/verify", data=verify).status_code, 200)
             self.assertEqual(self.client.post("/api/auth/verify", data=verify).status_code, 400)
             session = self.client.post("/api/auth/login", data=login).json()
             self.assertEqual(self.client.post("/api/auth/register", data=other).status_code, 202)
             self.assertEqual(self.client.post("/api/auth/verify", data={
-                "password": fixture.PASSWORD, "token": sender.call_args.args[1]
+                "email": other["email"], "password": fixture.PASSWORD, "token": sender.call_args.args[1]
             }).status_code, 200)
             other_session = self.client.post("/api/auth/login", data=other).json()
             a = {"Authorization": "Bearer " + session["access_token"]}
@@ -142,8 +142,13 @@ class Staging(unittest.TestCase):
                 self.assertEqual(mail["from"], "onboarding@resend.dev")
                 self.assertEqual(mail["to"], ["recipient@example.com"])
                 self.assertEqual(kwargs["headers"]["Authorization"], "Bearer re_fixture")
-                self.assertIn(f"https://testserver/conta/{page}\n", mail["text"])
-                self.assertTrue(mail["text"].endswith("fixture-code"))
+                self.assertIn(f"https://testserver/conta/{page}", mail["text"])
+                self.assertIn("fixture-code", mail["text"])
+                if page == "verificar":
+                    self.assertIn("15 minutos", mail["html"])
+                    self.assertIn("fixture-code", mail["html"])
+                else:
+                    self.assertNotIn("html", mail)
             https.assert_called_with("api.resend.com", timeout=10)
             for status, reason in ((307, "redirect_rejected"), (401, "authentication"),
                                    (403, "forbidden"), (429, "rate_or_quota_limit"), (500, "provider_unavailable")):

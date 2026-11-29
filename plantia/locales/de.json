@@ -1,4 +1,5 @@
 {
+  "privacy.numeric_code": "Gib deine E-Mail-Adresse, den sechsstelligen Code und dein Passwort ein. Der Code ist 15 Minuten gültig.",
   "auth.show_password": "Passwort anzeigen",
   "auth.hide_password": "Passwort ausblenden",
   "google.continue": "Mit Google fortfahren",

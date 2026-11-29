@@ -10,9 +10,13 @@
             <input type="email" name="email" autocomplete="email" maxlength="254" required>
         </label>
         {% endif %}
+        {% if action == "verificar" %}
+        <label>{{ tr("Email") }}<input type="email" name="email" autocomplete="email" maxlength="254"></label>
+        <p>{{ tr("privacy.numeric_code") }}</p>
+        {% endif %}
         {% if action in ("redefinir", "verificar") %}
         <label>{{ tr("privacy.code" if action == "verificar" else "Recovery code") }}
-            <input name="token" autocomplete="one-time-code" maxlength="64" dir="ltr" required>
+            <input name="token" autocomplete="one-time-code" {% if action == "verificar" %}inputmode="numeric"{% endif %} maxlength="64" dir="ltr" required>
         </label>
         {% endif %}
         {% if action != "recuperar" %}

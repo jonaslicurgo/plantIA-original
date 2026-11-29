@@ -262,11 +262,11 @@ def _verification_delivery(request, email, response):
             def deliver():
                 try:
                     accounts.send_verification(email, token, locale)
-                    accounts.finish_email_code(token, "verify")
+                    accounts.finish_email_code(token, accounts.VERIFICATION_PURPOSE, email=email)
                 except (OSError, ValueError, KeyError) as error:
                     _log_email_failure("verification", error)
                     if isinstance(error, accounts.ResendDeliveryError) and error.status in {400, 401, 403, 422, 429}:
-                        accounts.discard_rejected_code(token, "verify")
+                        accounts.discard_rejected_code(token, accounts.VERIFICATION_PURPOSE, email=email)
 
             response.background = BackgroundTask(deliver)
     return response
@@ -280,9 +280,17 @@ def resend_verification(request: Request, email: str = Form(...)):
 
 @router.post("/conta/verificar")
 @router.post("/api/auth/verify")
-def verify(request: Request, token: str = Form(..., max_length=64), password: str = Form(..., max_length=128)):
+def verify(request: Request, token: str = Form(..., max_length=64), password: str = Form(..., max_length=128),
+           email: str = Form("", max_length=254)):
+    token = token.strip()
+    address = normalized(email) if email else None
+    if len(token) == 6:
+        if not address:
+            return render(request, "verificar", "privacy.numeric_code", 400)
+        if not accounts.allow_request(f"verify-attempt:{accounts.digest(address)}", 6, accounts.VERIFICATION_AGE):
+            return render(request, "verificar", "Too many requests", 429)
     api = request.url.path.startswith("/api/")
-    result = accounts.verify_email(token.strip(), password, issue_session=not api)
+    result = accounts.verify_email(token, password, email=address, issue_session=not api)
     if not result:
         return render(request, "verificar", "privacy.invalid", 400)
     if api:

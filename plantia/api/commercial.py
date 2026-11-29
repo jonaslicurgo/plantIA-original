@@ -27,6 +27,18 @@ def _render(request, template, data):
     return templates.TemplateResponse(request, template, data)
 
 
+def _checkout_issue(price, ready, blocked, offer_ready):
+    if blocked:
+        return "subscription_blocked"
+    if not ready:
+        return "stripe_unavailable"
+    if not price["stripe_price"]:
+        return "price_unmapped"
+    if stripe.premium_intro(price) and not offer_ready:
+        return "intro_coupon_missing"
+    return None
+
+
 def _timestamp(value):
     return datetime.fromtimestamp(value, timezone.utc).isoformat() if value else None
 
@@ -53,9 +65,9 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                             "premium_intro": stripe.premium_intro(p),
                             "intro_amount": p["amount"] - stripe.PREMIUM_INTRO_DISCOUNT if stripe.premium_intro(p) else None,
                             "intro_cycles": stripe.PREMIUM_INTRO_CYCLES if stripe.premium_intro(p) else None,
-                            "checkout": bool(ready and p["stripe_price"] and (not stripe.premium_intro(p)
-                                or offer_ready) and not purchase_blocked)}
-                           for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)],
+                            "checkout": issue is None, "checkout_issue": issue}
+                           for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)
+                           for issue in (_checkout_issue(p, ready, purchase_blocked, offer_ready),)],
                 "purchase_blocked": purchase_blocked,
                 "free_limit": config.free_limit, "test_mode": stripe.mode() == "test",
                 "benefits": {level: billing.benefits(config, level) for level in ("free", "plus", "premium")},

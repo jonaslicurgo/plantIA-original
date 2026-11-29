@@ -90,6 +90,9 @@ class PremiumIntroduction(unittest.TestCase):
             coupon["duration_in_months"] = 2
             self.assertEqual(checkout(True).status_code, 503)
             self.assertFalse(requests)
+            with commercial.transaction() as db:
+                self.assertIsNone(db.execute(text("SELECT 1 FROM checkout_pending WHERE account_id=:id"),
+                                             {"id": owner}).scalar())
             coupon["duration_in_months"] = 3
             self.assertEqual(checkout(True).status_code, 303)
             self.assertEqual(requests[0][0]["discounts[0][coupon]"], "introFixture")

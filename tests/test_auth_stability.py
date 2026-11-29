@@ -26,13 +26,20 @@ class AuthStability(unittest.TestCase):
         with patch(sender_path) as sender:
             self.assertEqual(self.api.post("/conta/cadastro", data=data, headers=self.headers).status_code, 202)
             code = sender.call_args.args[1]
+        self.assertRegex(code, r"^[0-9]{6}$")
+        with fixture.get_engine().connect() as db:
+            stored = db.execute(text("SELECT digest, expires FROM account_tokens WHERE purpose='verify6' AND account_id=(SELECT id FROM accounts WHERE email=:email)"), {"email": email}).first()
+        self.assertEqual(len(stored.digest), 64)
+        self.assertNotEqual(stored.digest, fixture.accounts.digest(code))
+        from time import time
+        self.assertIn(stored.expires - int(time()), range(895, 901))
         error = fixture.accounts.ResendDeliveryError("sender_domain_unverified", 403)
         with patch(sender_path, side_effect=error) as sender:
             self.assertEqual(self.api.post("/conta/reenviar", data={"email": email}, headers=self.headers).status_code, 202)
             rejected = sender.call_args.args[1]
-        self.assertEqual(self.api.post("/conta/verificar", data={"token": rejected, "password": fixture.PASSWORD},
+        self.assertEqual(self.api.post("/conta/verificar", data={"email": email, "token": rejected, "password": fixture.PASSWORD},
                                       headers=self.headers).status_code, 400)
-        verified = self.api.post("/conta/verificar", data={"token": code, "password": fixture.PASSWORD},
+        verified = self.api.post("/conta/verificar", data={"email": email, "token": code, "password": fixture.PASSWORD},
                                  headers=self.headers, follow_redirects=False)
         self.assertEqual(verified.status_code, 303)
         self.assertEqual(verified.headers["location"], "/")
@@ -46,6 +53,30 @@ class AuthStability(unittest.TestCase):
         signed = self.api.post("/conta/entrar", data=data, headers=self.headers, follow_redirects=False)
         self.assertEqual(signed.status_code, 303)
         self.assertEqual(signed.headers["location"], "/")
+
+    def test_verification_is_bound_to_email_and_limits_attempts(self):
+        email = "attempt-limit@example.com"
+        fixture.accounts.register(email, fixture.PASSWORD)
+        code = fixture.accounts.issue_verification(email)
+        with self.subTest("wrong email"):
+            response = self.api.post("/api/auth/verify", data={"email": "unrelated@example.com",
+                                     "token": code, "password": fixture.PASSWORD})
+            self.assertEqual(response.status_code, 400)
+        for _ in range(6):
+            response = self.api.post("/api/auth/verify", data={"email": email,
+                                     "token": code, "password": "wrong-password"})
+            self.assertEqual(response.status_code, 400)
+        response = self.api.post("/api/auth/verify", data={"email": email,
+                                 "token": code, "password": fixture.PASSWORD})
+        self.assertEqual(response.status_code, 429)
+        self.assertFalse(fixture.accounts.verified(fixture.accounts.account_for(fixture.accounts.login(email, fixture.PASSWORD))))
+
+    def test_rate_cleanup_preserves_active_windows_of_different_lengths(self):
+        with patch("plantia.accounts.time.time", return_value=1_800_000_001), \
+             patch("plantia.accounts.secrets.randbelow", return_value=0):
+            self.assertTrue(fixture.accounts.allow_request("fixture:long", 1, 900))
+            self.assertTrue(fixture.accounts.allow_request("fixture:short", 1, 60))
+            self.assertFalse(fixture.accounts.allow_request("fixture:long", 1, 900))
 
     def test_password_recovery_survives_provider_rejection(self):
         email = "stability-recovery@example.com"
