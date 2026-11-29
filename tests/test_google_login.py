@@ -70,7 +70,12 @@ class GoogleLogin(unittest.TestCase):
         owner = fixture.accounts.account_for(token)
         fixture.grant_fixture_subscription(owner, "plus_monthly")
         state, nonce = self.open_google()
-        self.assertEqual(self.callback(state, nonce, "existing-fixture", email).status_code, 400)
+        with self.assertLogs("plantia.api.auth", "WARNING") as logs:
+            collision = self.callback(state, nonce, "existing-fixture", email)
+        self.assertEqual(collision.status_code, 400)
+        self.assertIn("<details open>", collision.text)
+        self.assertIn("reason=existing_account_requires_link", logs.output[0])
+        self.assertNotIn(email, logs.output[0])
         self.assertFalse(fixture.accounts.verified(owner))
         denied = self.api.post("/conta/google", data={"email": email, "password": "incorrect-fixture"},
                                follow_redirects=False)
@@ -81,6 +86,25 @@ class GoogleLogin(unittest.TestCase):
         self.assertEqual(fixture.accounts.account_for(self.api.cookies.get("planet_session")), owner)
         self.assertTrue(fixture.accounts.verified(owner))
         self.assertEqual(self.api.get("/api/assinatura").json()["usage"]["tier"], "plus")
+
+    def test_alias_host_redirects_before_setting_state_cookie(self):
+        alias = TestClient(fixture.app, base_url="https://alias.example.com")
+        page = alias.get("/conta/entrar")
+        self.assertIn('href="https://testserver/conta/google"', page.text)
+        response = alias.get("/conta/google", follow_redirects=False)
+        self.assertEqual(response.headers["location"], "https://testserver/conta/google")
+        self.assertNotIn("set-cookie", response.headers)
+
+    def test_exchange_logs_only_a_known_provider_reason(self):
+        state, _ = self.open_google()
+        with patch.object(google_login.requests, "post") as post, self.assertLogs("plantia.api.auth", "WARNING") as logs:
+            reply = post.return_value.__enter__.return_value
+            reply.status_code = 401
+            reply.json.return_value = {"error": "invalid_client", "error_description": "private-fixture"}
+            result = self.api.get(google_login.CALLBACK, params={"state": state, "code": "private-fixture"})
+        self.assertEqual(result.status_code, 400)
+        self.assertIn("step=callback reason=invalid_client", logs.output[0])
+        self.assertNotIn("private-fixture", logs.output[0])
 
     def test_android_validates_nonce_verified_email_and_replay(self):
         for invalid in ("nonce", "email", None):

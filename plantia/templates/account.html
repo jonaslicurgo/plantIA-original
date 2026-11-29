@@ -24,9 +24,12 @@
     </form>
     {% if google_enabled and action in ("entrar", "cadastro") %}
     {% if not google_link %}
-    <a class="btn btn-outline" href="/conta/google">{{ tr("google.continue") }}</a>
+    <a class="btn btn-outline" href="{{ google_start_url }}">{{ tr("google.continue") }}</a>
     {% endif %}
-    <details>
+    {% if not google_canonical %}
+    <a href="{{ google_login_url }}">{{ tr("google.link") }}</a>
+    {% else %}
+    <details{% if open_google_link %} open{% endif %}>
         <summary>{{ tr("google.link") }}</summary>
         <form method="post" action="/conta/google">
             <label>{{ tr("Email") }} <input name="email" type="email" autocomplete="username" maxlength="254" required></label>
@@ -34,6 +37,7 @@
             <button class="btn btn-outline">{{ tr("google.link") }}</button>
         </form>
     </details>
+    {% endif %}
     {% endif %}
     {% if action == "verificar" %}
     <form method="post" action="/conta/reenviar">

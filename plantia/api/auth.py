@@ -3,6 +3,7 @@
 import logging
 import os
 import secrets
+from urllib.parse import urlsplit
 
 from email_validator import EmailNotValidError, validate_email
 from fastapi import APIRouter, Form, HTTPException, Request
@@ -23,13 +24,16 @@ PAGES = {
 }
 
 
-def render(request, action, message=None, status=200):
+def render(request, action, message=None, status=200, *, open_google_link=False):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"detail": catalog(locale_for(request)).get(message, message)}, status)
     from plantia.api.routes import templates
     return templates.TemplateResponse(request, "account.html",
         {"action": action, "heading": PAGES[action], "message_key": message,
-         "google_enabled": bool(google_login.client_id()), "google_link": bool(request.state.account_id)}, status_code=status)
+         "google_enabled": bool(google_login.client_id()), "google_link": bool(request.state.account_id),
+         "open_google_link": open_google_link, "google_canonical": _canonical_google_host(request),
+         "google_start_url": "/conta/google" if _canonical_google_host(request) else google_login.public_origin() + "/conta/google",
+         "google_login_url": google_login.public_origin() + "/conta/entrar"}, status_code=status)
 
 
 def normalized(email):
@@ -85,7 +89,8 @@ def _google_redirect(request, owner=None):
         return render(request, "entrar", "Too many requests", 429)
     try:
         state, nonce, verifier = google_login.start("web", owner)
-    except google_login.GoogleLoginError:
+    except google_login.GoogleLoginError as error:
+        _log_google_failure("start", error)
         return render(request, "entrar", "google.failed", 503)
     response = RedirectResponse(google_login.authorize_url(state, nonce, verifier), 303)
     response.headers["Referrer-Policy"] = "no-referrer"
@@ -94,13 +99,26 @@ def _google_redirect(request, owner=None):
     return response
 
 
+def _canonical_google_host(request):
+    return request.url.netloc.lower() == urlsplit(google_login.public_origin()).netloc.lower()
+
+
+def _log_google_failure(step, error):
+    logging.getLogger(__name__).warning("PLANET-IA Google login failed step=%s reason=%s", step, error.reason)
+
+
 @router.get("/conta/google")
 def google_start(request: Request):
+    if google_login.client_id() and not _canonical_google_host(request):
+        # The state cookie must be issued by the same host that receives the callback.
+        return RedirectResponse(google_login.public_origin() + "/conta/google", 303)
     return _google_redirect(request)
 
 
 @router.post("/conta/google")
 def google_link(request: Request, email: str = Form(...), password: str = Form(..., max_length=128)):
+    if google_login.client_id() and not _canonical_google_host(request):
+        return RedirectResponse(google_login.public_origin() + "/conta/entrar", 303)
     owner = request.state.account_id
     email = normalized(email)
     if not email or not accounts.allow_request(f"google-link:{accounts.digest(email)}", 5, 300):
@@ -110,7 +128,7 @@ def google_link(request: Request, email: str = Form(...), password: str = Form(.
     if proof:
         accounts.logout(proof)
     if not proof_owner or (owner is not None and proof_owner != owner):
-        return render(request, "entrar", "google.failed", 400)
+        return render(request, "entrar", "google.failed", 400, open_google_link=True)
     return _google_redirect(request, proof_owner)
 
 
@@ -129,20 +147,24 @@ def google_callback(request: Request):
     # Uvicorn logs the scope when the response starts. Omit OAuth query parameters.
     request.scope["query_string"] = b""
     cookie = request.cookies.get(GOOGLE_STATE_COOKIE, "")
+    flow = None
     try:
         if (len(state) != 43 or not state.isascii() or not cookie.isascii()
                 or not secrets.compare_digest(state, cookie)):
-            raise google_login.GoogleLoginError()
+            raise google_login.GoogleLoginError("state_cookie_mismatch")
         flow = google_login.consume(state, "web")
         if not 1 <= len(code) <= 4096:
-            raise google_login.GoogleLoginError()
+            raise google_login.GoogleLoginError("authorization_denied_or_code_missing")
         token, _ = _google_session(google_login.exchange(code, flow["verifier"]), flow)
         accounts.logout(request.state.token)
         response = RedirectResponse("/", 303)
         response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
                             httponly=True, secure=True, samesite="lax")
-    except google_login.GoogleLoginError:
-        response = render(request, "entrar", "google.failed", 400)
+    except google_login.GoogleLoginError as error:
+        _log_google_failure("callback", error)
+        response = render(request, "entrar", "google.failed", 400,
+                          open_google_link=isinstance(error, google_login.GoogleLinkRequired)
+                          or (flow is not None and flow["owner"] is not None))
     response.delete_cookie(GOOGLE_STATE_COOKIE, path=google_login.CALLBACK, secure=True, httponly=True)
     response.headers["Referrer-Policy"] = "no-referrer"
     return response

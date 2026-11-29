@@ -21,11 +21,22 @@ CALLBACK = "/conta/google/callback"
 
 
 class GoogleLoginError(Exception):
-    pass
+    def __init__(self, reason="invalid_identity"):
+        super().__init__(reason)
+        self.reason = reason
+
+
+class GoogleLinkRequired(GoogleLoginError):
+    def __init__(self):
+        super().__init__("existing_account_requires_link")
+
+
+def public_origin():
+    return os.getenv("PLANET_PUBLIC_ORIGIN", "").strip().rstrip("/")
 
 
 def client_id():
-    origin = os.getenv("PLANET_PUBLIC_ORIGIN", "").strip().rstrip("/")
+    origin = public_origin()
     try:
         url = urlsplit(origin)
     except ValueError:
@@ -47,7 +58,7 @@ def initialize(db):
 
 def start(channel, owner=None):
     if not client_id():
-        raise GoogleLoginError()
+        raise GoogleLoginError("configuration_missing_or_invalid")
     state, nonce, verifier = (secrets.token_urlsafe(32) for _ in range(3))
     with get_engine().begin() as db:
         db.execute(text("DELETE FROM google_login_flows WHERE expires<=:now"), {"now": int(time.time())})
@@ -66,12 +77,12 @@ def consume(state, channel):
             RETURNING nonce,verifier,owner"""),
             dict(state=accounts.digest(state), channel=channel, now=int(time.time()))).mappings().first()
     if flow is None:
-        raise GoogleLoginError()
+        raise GoogleLoginError("state_expired_or_used")
     return flow
 
 
 def _redirect_uri():
-    return os.environ["PLANET_PUBLIC_ORIGIN"].strip().rstrip("/") + CALLBACK
+    return public_origin() + CALLBACK
 
 
 def authorize_url(state, nonce, verifier):
@@ -91,10 +102,21 @@ def exchange(code, verifier):
             "grant_type": "authorization_code",
         }, timeout=8, allow_redirects=False) as response:
             if response.status_code != 200:
-                raise GoogleLoginError()
+                reason = "token_exchange_rejected"
+                try:
+                    provider_error = response.json().get("error")
+                except (ValueError, AttributeError):
+                    provider_error = None
+                if isinstance(provider_error, str) and provider_error in {
+                    "invalid_client", "invalid_grant", "redirect_uri_mismatch", "unauthorized_client",
+                }:
+                    reason = provider_error
+                raise GoogleLoginError(reason)
             token = response.json().get("id_token")
-    except (requests.RequestException, ValueError, AttributeError, KeyError):
-        raise GoogleLoginError() from None
+    except requests.RequestException:
+        raise GoogleLoginError("token_exchange_network_error") from None
+    except (ValueError, AttributeError, KeyError):
+        raise GoogleLoginError("token_exchange_invalid_response") from None
     if not isinstance(token, str) or len(token) > 12000:
         raise GoogleLoginError()
     return token
@@ -143,7 +165,7 @@ def sign_in(subject, email, owner=None):
                     db.execute(text("UPDATE accounts SET email_verified=1 WHERE id=:id"), {"id": owner})
             elif account:
                 # Matching emails alone never authorize linking to a password account.
-                raise GoogleLoginError()
+                raise GoogleLinkRequired()
             else:
                 account_id = db.execute(text("""INSERT INTO accounts(email,password,email_verified)
                     VALUES (:email,:password,1)"""), {"email": email, "password": accounts.DUMMY_HASH}).lastrowid
