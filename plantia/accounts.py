@@ -144,6 +144,7 @@ def _email_code_digest(db, token, purpose, email):
 
 def finish_email_code(token, purpose, *, email=None):
     with get_engine().begin() as db:
+        db.exec_driver_sql("BEGIN IMMEDIATE")
         target = db.execute(text("SELECT rowid,account_id FROM account_tokens WHERE digest=:digest AND purpose=:purpose"),
                              {"digest": _email_code_digest(db, token, purpose, email), "purpose": purpose}).first()
         if target:
@@ -195,7 +196,7 @@ def verified(account_id):
         return bool(db.execute(text("SELECT email_verified FROM accounts WHERE id=:id"), {"id": account_id}).scalar())
 
 
-def issue_verification(email, *, skip_if_pending=False):
+def issue_verification(email):
     now = int(time.time())
     with get_engine().begin() as db:
         db.exec_driver_sql("BEGIN IMMEDIATE")
@@ -206,7 +207,7 @@ def issue_verification(email, *, skip_if_pending=False):
         params = {"id": account.id, "purpose": VERIFICATION_PURPOSE, "now": now}
         db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose=:purpose AND expires<=:now"), params)
         count = db.execute(text("SELECT count(*) FROM account_tokens WHERE account_id=:id AND purpose=:purpose"), params).scalar_one()
-        if count >= 5 or (skip_if_pending and count):
+        if count >= 5:
             return None
         for _ in range(5):
             code = f"{secrets.randbelow(1_000_000):06d}"
@@ -361,7 +362,14 @@ def send_verification(email, token, locale):
         <a href="{escape(url, quote=True)}" style="color:#176339;font-weight:bold">{escape(title)}</a>
       </div>
     </div>"""
-    send_email(email, f"PLANET-IA · {title}", text_body, html=html)
+    key = "planet-verification-" + secrets.token_urlsafe(24)
+    try:
+        send_email(email, f"PLANET-IA · {title}", text_body, html=html, idempotency_key=key)
+    except ResendDeliveryError as error:
+        if error.reason not in {"connection_timeout", "connection_failure", "invalid_response"}:
+            raise
+        # A lost response may follow acceptance. Retry the same message under the same key.
+        send_email(email, f"PLANET-IA · {title}", text_body, html=html, idempotency_key=key)
 
 
 def _send_code(email, token, locale, subject, code, page):
@@ -370,7 +378,7 @@ def _send_code(email, token, locale, subject, code, page):
                f"{os.environ['PLANET_PUBLIC_ORIGIN'].strip().rstrip('/')}/conta/{page}\n\n{strings[code]}\n{token}")
 
 
-def send_email(email, subject, body, *, html=None):
+def send_email(email, subject, body, *, html=None, idempotency_key=None):
     payload = {"from": os.environ["PLANET_RESEND_FROM"].strip(), "to": [email], "subject": subject, "text": body}
     if html:
         payload["html"] = html
@@ -379,6 +387,8 @@ def send_email(email, subject, body, *, html=None):
         "Content-Type": "application/json",
         "User-Agent": "PLANET-IA/1.0",
     }
+    if idempotency_key:
+        headers["Idempotency-Key"] = idempotency_key
     # Use system TLS verification and never follow redirects with the key or code.
     try:
         with closing(HTTPSConnection("api.resend.com", timeout=10)) as connection:

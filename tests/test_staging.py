@@ -37,10 +37,13 @@ class Staging(unittest.TestCase):
             self.assertEqual(self.client.post("/api/auth/register", data=login).status_code, 202)
             code = sender.call_args.args[1]
             self.assertEqual(self.client.post("/api/auth/login", data=login).status_code, 403)
+            login_code = sender.call_args.args[1]
+            self.assertNotEqual(code, login_code)
             self.assertEqual(self.client.post("/api/auth/resend-verification", data={"email": email}).status_code, 202)
             replacement = sender.call_args.args[1]
             self.assertNotEqual(code, replacement)
-            for token, password in ((code, fixture.PASSWORD), (replacement, fixture.NEW_PASSWORD)):
+            for token, password in ((code, fixture.PASSWORD), (login_code, fixture.PASSWORD),
+                                    (replacement, fixture.NEW_PASSWORD)):
                 self.assertEqual(self.client.post("/api/auth/verify", data={"email": email, "token": token, "password": password}).status_code, 400)
             verify = {"email": email, "token": replacement, "password": fixture.PASSWORD}
             self.assertEqual(self.client.post("/api/auth/verify", data=verify).status_code, 200)

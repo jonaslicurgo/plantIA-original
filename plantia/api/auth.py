@@ -265,12 +265,12 @@ def _verification_delivery(request, email, *, disclose=False, status=202, messag
         return page(message, status)
     if disclose and not accounts.allow_request(f"verify-login:{accounts.digest(email)}", 2, 60):
         return page(message, status)
-    token = accounts.issue_verification(email, skip_if_pending=disclose)
-    if not token:
-        return page(message, status)
     locale = locale_for(request)
 
     def deliver():
+        token = accounts.issue_verification(email)
+        if not token:
+            return None
         try:
             accounts.send_verification(email, token, locale)
             accounts.finish_email_code(token, accounts.VERIFICATION_PURPOSE, email=email)
@@ -282,7 +282,10 @@ def _verification_delivery(request, email, *, disclose=False, status=202, messag
         return True
 
     if disclose:
-        return page("privacy.sent", status) if deliver() else page("privacy.unavailable", 503)
+        delivered = deliver()
+        if delivered is False:
+            return page("privacy.unavailable", 503)
+        return page("privacy.sent" if delivered else message, status)
     response = page(message, status)
     response.background = BackgroundTask(deliver)
     return response

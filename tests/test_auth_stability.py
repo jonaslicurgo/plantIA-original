@@ -89,6 +89,37 @@ class AuthStability(unittest.TestCase):
                                   headers=self.headers, follow_redirects=False)
         self.assertEqual(confirmed.status_code, 303)
 
+    def test_pending_code_after_interrupted_delivery_does_not_block_login_retry(self):
+        email = "stability-interrupted-delivery@example.com"
+        password = fixture.PASSWORD
+        self.assertTrue(fixture.accounts.register(email, password))
+        orphan = fixture.accounts.issue_verification(email)
+        data = {"email": email, "password": password}
+        error = fixture.accounts.ResendDeliveryError("connection_timeout")
+        with patch.object(fixture.accounts, "send_verification", side_effect=error):
+            self.assertEqual(self.api.post("/conta/entrar", data=data, headers=self.headers).status_code, 503)
+        with patch.object(fixture.accounts, "send_verification") as sender:
+            self.assertEqual(self.api.post("/conta/entrar", data=data, headers=self.headers).status_code, 403)
+        code = sender.call_args.args[1]
+        self.assertNotEqual(code, orphan)
+        fixture.accounts.initialize_accounts()
+        self.assertFalse(fixture.accounts.verify_email(orphan, password, email=email))
+        confirmed = self.api.post("/conta/verificar", data={**data, "token": code},
+                                  headers=self.headers, follow_redirects=False)
+        self.assertEqual(confirmed.status_code, 303)
+        session = self.api.cookies.get("planet_session")
+        fixture.accounts.initialize_accounts()
+        self.assertIsNotNone(fixture.accounts.account_for(session))
+        self.assertEqual(self.api.get("/api/assinatura").status_code, 200)
+
+    def test_resend_transport_retry_reuses_key_and_message(self):
+        error = fixture.accounts.ResendDeliveryError("connection_timeout")
+        with patch.object(fixture.accounts, "send_email", side_effect=[error, None]) as sender:
+            fixture.accounts.send_verification("retry@example.com", "012345", "pt-BR")
+        first, second = sender.call_args_list
+        self.assertEqual(first, second)
+        self.assertTrue(first.kwargs["idempotency_key"].startswith("planet-verification-"))
+
     def test_verification_is_bound_to_email_and_limits_attempts(self):
         email = "attempt-limit@example.com"
         fixture.accounts.register(email, fixture.PASSWORD)
