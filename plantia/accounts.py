@@ -8,6 +8,8 @@ import logging
 from pathlib import Path
 import os
 import secrets
+import socket
+import ssl
 import time
 from threading import BoundedSemaphore
 
@@ -242,6 +244,39 @@ def clean_deleted_photos():
                 logging.getLogger(__name__).warning("PLANET-IA pending photo cleanup")
 
 
+class ResendDeliveryError(OSError):
+    def __init__(self, reason, status=None):
+        super().__init__(reason)
+        self.reason = reason
+        self.status = status
+
+
+def _resend_rejection(response):
+    status = response.status
+    reason = {
+        400: "invalid_request", 401: "authentication", 403: "forbidden",
+        422: "invalid_request", 429: "rate_or_quota_limit",
+    }.get(status, "provider_unavailable" if status >= 500 else "unexpected_status")
+    if 300 <= status < 400:
+        reason = "redirect_rejected"
+    if status == 403:
+        try:
+            payload = json.loads(response.read(8192))
+        except (OSError, HTTPException, TypeError, ValueError):
+            payload = None
+        if isinstance(payload, dict):
+            message = payload.get("message")
+            message = message.lower() if isinstance(message, str) else ""
+            name = payload.get("name")
+            if "only send testing emails to your own email address" in message:
+                reason = "test_sender_recipient_restricted"
+            elif "domain is not verified" in message or name == "not_verified":
+                reason = "sender_domain_unverified"
+            elif name in ("invalid_api_key", "missing_api_key", "restricted_api_key"):
+                reason = "authentication_or_key_scope"
+    return ResendDeliveryError(reason, status)
+
+
 def email_delivery_configured():
     return all(os.getenv(key, "").strip() for key in (
         "PLANET_PUBLIC_ORIGIN", "PLANET_RESEND_API_KEY", "PLANET_RESEND_FROM",
@@ -262,7 +297,7 @@ def _send_code(email, token, locale, subject, code, page):
         "from": os.environ["PLANET_RESEND_FROM"].strip(),
         "to": [email],
         "subject": f"PLANET-IA · {strings[subject]}",
-        "text": f"{os.environ['PLANET_PUBLIC_ORIGIN'].rstrip('/')}/conta/{page}\n\n{strings[code]}\n{token}",
+        "text": f"{os.environ['PLANET_PUBLIC_ORIGIN'].strip().rstrip('/')}/conta/{page}\n\n{strings[code]}\n{token}",
     }
     headers = {
         "Authorization": "Bearer " + os.environ["PLANET_RESEND_API_KEY"].strip(),
@@ -275,9 +310,19 @@ def _send_code(email, token, locale, subject, code, page):
             connection.request("POST", "/emails", body=json.dumps(payload).encode("utf-8"), headers=headers)
             with closing(connection.getresponse()) as response:
                 if not 200 <= response.status < 300:
-                    raise OSError(f"Resend rejected email (HTTP {response.status})")
+                    raise _resend_rejection(response)
+    except ResendDeliveryError:
+        raise
+    except TimeoutError:
+        raise ResendDeliveryError("connection_timeout") from None
+    except socket.gaierror:
+        raise ResendDeliveryError("dns_failure") from None
+    except ssl.SSLError:
+        raise ResendDeliveryError("tls_failure") from None
     except HTTPException:
-        raise OSError("Invalid response from Resend") from None
+        raise ResendDeliveryError("invalid_response") from None
+    except OSError:
+        raise ResendDeliveryError("connection_failure") from None
 
 
 def allow_request(bucket, limit, seconds):

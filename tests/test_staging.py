@@ -145,24 +145,47 @@ class Staging(unittest.TestCase):
                 self.assertIn(f"https://testserver/conta/{page}\n", mail["text"])
                 self.assertTrue(mail["text"].endswith("fixture-code"))
             https.assert_called_with("api.resend.com", timeout=10)
-            for status in (307, 403, 429, 500):
+            for status, reason in ((307, "redirect_rejected"), (401, "authentication"),
+                                   (403, "forbidden"), (429, "rate_or_quota_limit"), (500, "provider_unavailable")):
                 response.status = status
-                with self.assertRaisesRegex(OSError, rf"^Resend rejected email \(HTTP {status}\)$"):
+                with self.assertRaises(fixture.accounts.ResendDeliveryError) as failure:
                     fixture.accounts.send_verification("recipient@example.com", "fixture-code", "pt-BR")
-            self.assertEqual(conn.request.call_count, 6)
-            response.read.assert_not_called()
+                self.assertEqual((failure.exception.reason, failure.exception.status), (reason, status))
+            self.assertEqual(conn.request.call_count, 7)
+            response.read.assert_called_once_with(8192)
 
     def test_resend_error_does_not_expose_response_body_or_change_public_reply(self):
-        self.client.post("/api/auth/register", data={
-            "email": "resend-failure@example.com", "password": fixture.PASSWORD,
-        })
         with patch("plantia.accounts.HTTPSConnection") as https, self.assertLogs("plantia.api.auth", "WARNING") as logs:
             response = https.return_value.getresponse.return_value
             response.status = 403
-            result = self.client.post("/api/auth/recover", data={"email": "resend-failure@example.com"})
-        self.assertEqual(result.status_code, 200)
-        self.assertEqual(logs.output, ["WARNING:plantia.api.auth:PLANET-IA recovery email delivery failed"])
-        response.read.assert_not_called()
+            response.read.return_value = json.dumps({
+                "name": "validation_error",
+                "message": "You can only send testing emails to your own email address (fixture-private@example.com).",
+            }).encode()
+            email = "resend-failure@example.com"
+            with patch.dict("os.environ", {"PLANET_REQUIRE_VERIFIED_EMAIL": "1"}):
+                registered = self.client.post("/api/auth/register", data={"email": email, "password": fixture.PASSWORD})
+                resent = self.client.post("/api/auth/resend-verification", data={"email": email})
+            recovered = self.client.post("/api/auth/recover", data={"email": email})
+        self.assertEqual((registered.status_code, resent.status_code, recovered.status_code), (202, 202, 200))
+        self.assertEqual(len(logs.output), 3)
+        for line in logs.output:
+            self.assertIn("provider=resend reason=test_sender_recipient_restricted http_status=403", line)
+            self.assertNotIn("@", line)
+        self.assertEqual(response.read.call_count, 3)
+
+    def test_resend_transport_failures_have_safe_reasons(self):
+        import socket
+        import ssl
+
+        failures = [(TimeoutError, "connection_timeout"), (socket.gaierror, "dns_failure"),
+                    (ssl.SSLError, "tls_failure"), (ConnectionError, "connection_failure")]
+        for error, reason in failures:
+            with self.subTest(reason=reason), patch("plantia.accounts.HTTPSConnection", side_effect=error("private")):
+                with self.assertRaises(fixture.accounts.ResendDeliveryError) as failure:
+                    fixture.accounts.send_recovery("recipient@example.com", "fixture-code", "pt-BR")
+                self.assertEqual(str(failure.exception), reason)
+                self.assertIsNone(failure.exception.status)
 
     def test_public_pwa_and_private_cache_headers(self):
         self.assertEqual(self.client.get("/health").json(), {"status": "ok"})

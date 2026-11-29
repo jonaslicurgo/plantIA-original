@@ -92,6 +92,17 @@ def logout(request: Request):
     return response
 
 
+def _log_email_failure(purpose, error):
+    if isinstance(error, accounts.ResendDeliveryError):
+        reason, status = error.reason, error.status
+    else:
+        reason, status = "local_delivery_error", None
+    logging.getLogger(__name__).warning(
+        "PLANET-IA %s email delivery failed provider=resend reason=%s http_status=%s",
+        purpose, reason, status if status is not None else "-",
+    )
+
+
 @router.post("/conta/recuperar")
 @router.post("/api/auth/recover")
 def recover(request: Request, email: str = Form(...)):
@@ -106,8 +117,8 @@ def recover(request: Request, email: str = Form(...)):
             def deliver():
                 try:
                     accounts.send_recovery(email, token, locale)
-                except (OSError, ValueError, KeyError):
-                    logging.getLogger(__name__).warning("PLANET-IA recovery email delivery failed")
+                except (OSError, ValueError, KeyError) as error:
+                    _log_email_failure("recovery", error)
 
             response = render(request, "recuperar", "If the account exists, a recovery code will be sent")
             response.background = BackgroundTask(deliver)
@@ -134,8 +145,8 @@ def _verification_delivery(request, email, response):
             def deliver():
                 try:
                     accounts.send_verification(email, token, locale)
-                except (OSError, ValueError, KeyError):
-                    logging.getLogger(__name__).warning("PLANET-IA verification email delivery failed")
+                except (OSError, ValueError, KeyError) as error:
+                    _log_email_failure("verification", error)
 
             response.background = BackgroundTask(deliver)
     return response
