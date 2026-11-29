@@ -54,6 +54,41 @@ class AuthStability(unittest.TestCase):
         self.assertEqual(signed.status_code, 303)
         self.assertEqual(signed.headers["location"], "/")
 
+    def test_verified_legacy_account_signs_in_after_schema_initialization_without_email(self):
+        email = "stability-legacy-verified@example.com"
+        password = "legacy-pass"
+        self.assertTrue(fixture.accounts.register(email, password))
+        with fixture.get_engine().begin() as db:
+            db.execute(text("UPDATE accounts SET email_verified=1 WHERE email=:email"), {"email": email})
+        fixture.accounts.initialize_accounts()
+        with patch.object(fixture.accounts, "send_verification") as sender:
+            response = self.api.post("/conta/entrar", data={"email": email, "password": password},
+                                     headers=self.headers, follow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(response.headers["location"], "/")
+        self.assertEqual(self.api.get("/api/assinatura").status_code, 200)
+        sender.assert_not_called()
+
+    def test_pending_login_retries_delivery_and_reports_provider_failure_without_a_session(self):
+        email = "stability-pending-login@example.com"
+        password = "legacy-pass"
+        self.assertTrue(fixture.accounts.register(email, password))
+        data = {"email": email, "password": password}
+        error = fixture.accounts.ResendDeliveryError("sender_domain_unverified", 403)
+        with patch.object(fixture.accounts, "send_verification", side_effect=error):
+            failed = self.api.post("/conta/entrar", data=data, headers=self.headers)
+        self.assertEqual(failed.status_code, 503)
+        self.assertEqual(self.api.get("/api/assinatura").status_code, 401)
+        with patch.object(fixture.accounts, "send_verification") as sender:
+            retry = self.api.post("/conta/entrar", data=data, headers=self.headers)
+        self.assertEqual(retry.status_code, 403)
+        self.assertIn(f'value="{email}"', retry.text)
+        self.assertNotIn('minlength="12"', retry.text)
+        code = sender.call_args.args[1]
+        confirmed = self.api.post("/conta/verificar", data={**data, "token": code},
+                                  headers=self.headers, follow_redirects=False)
+        self.assertEqual(confirmed.status_code, 303)
+
     def test_verification_is_bound_to_email_and_limits_attempts(self):
         email = "attempt-limit@example.com"
         fixture.accounts.register(email, fixture.PASSWORD)

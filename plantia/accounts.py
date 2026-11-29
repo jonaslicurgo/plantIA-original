@@ -195,7 +195,7 @@ def verified(account_id):
         return bool(db.execute(text("SELECT email_verified FROM accounts WHERE id=:id"), {"id": account_id}).scalar())
 
 
-def issue_verification(email):
+def issue_verification(email, *, skip_if_pending=False):
     now = int(time.time())
     with get_engine().begin() as db:
         db.exec_driver_sql("BEGIN IMMEDIATE")
@@ -206,7 +206,7 @@ def issue_verification(email):
         params = {"id": account.id, "purpose": VERIFICATION_PURPOSE, "now": now}
         db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND purpose=:purpose AND expires<=:now"), params)
         count = db.execute(text("SELECT count(*) FROM account_tokens WHERE account_id=:id AND purpose=:purpose"), params).scalar_one()
-        if count >= 5:
+        if count >= 5 or (skip_if_pending and count):
             return None
         for _ in range(5):
             code = f"{secrets.randbelow(1_000_000):06d}"

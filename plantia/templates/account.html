@@ -11,7 +11,7 @@
         </label>
         {% endif %}
         {% if action == "verificar" %}
-        <label>{{ tr("Email") }}<input type="email" name="email" autocomplete="email" maxlength="254"></label>
+        <label>{{ tr("Email") }}<input type="email" name="email" autocomplete="email" maxlength="254" value="{{ verification_email or '' }}"></label>
         <p>{{ tr("privacy.numeric_code") }}</p>
         {% endif %}
         {% if action in ("redefinir", "verificar") %}
@@ -21,7 +21,7 @@
         {% endif %}
         {% if action != "recuperar" %}
         <label>{{ tr("Password") }}
-            <input type="password" data-password-toggle="{{ tr('auth.show_password') }}" data-password-hide="{{ tr('auth.hide_password') }}" name="password" autocomplete="{{ 'current-password' if action in ('entrar', 'verificar') else 'new-password' }}" maxlength="128" {% if action != "entrar" %}minlength="12"{% endif %} required>
+            <input type="password" data-password-toggle="{{ tr('auth.show_password') }}" data-password-hide="{{ tr('auth.hide_password') }}" name="password" autocomplete="{{ 'current-password' if action in ('entrar', 'verificar') else 'new-password' }}" maxlength="128" {% if action in ("cadastro", "redefinir") %}minlength="12"{% endif %} required>
         </label>
         {% endif %}
         <button class="btn btn-primary">{{ tr(heading) }}</button>
@@ -45,7 +45,7 @@
     {% endif %}
     {% if action == "verificar" %}
     <form method="post" action="/conta/reenviar">
-        <label>{{ tr("Email") }}<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+        <label>{{ tr("Email") }}<input type="email" name="email" autocomplete="email" maxlength="254" value="{{ verification_email or '' }}" required></label>
         <button class="btn btn-outline">{{ tr("privacy.resend") }}</button>
     </form>
     {% endif %}

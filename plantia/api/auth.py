@@ -24,14 +24,14 @@ PAGES = {
 }
 
 
-def render(request, action, message=None, status=200, *, open_google_link=False):
+def render(request, action, message=None, status=200, *, open_google_link=False, verification_email=None):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"detail": catalog(locale_for(request)).get(message, message)}, status)
     from plantia.api.routes import templates
     return templates.TemplateResponse(request, "account.html",
         {"action": action, "heading": PAGES[action], "message_key": message,
          "google_enabled": bool(google_login.client_id()), "google_link": bool(request.state.account_id),
-         "open_google_link": open_google_link, "google_canonical": _canonical_google_host(request),
+         "open_google_link": open_google_link, "verification_email": verification_email, "google_canonical": _canonical_google_host(request),
          "google_start_url": "/conta/google" if _canonical_google_host(request) else google_login.public_origin() + "/conta/google",
          "google_login_url": google_login.public_origin() + "/conta/entrar"}, status_code=status)
 
@@ -53,8 +53,9 @@ def register(request: Request, email: str = Form(...), password: str = Form(...)
         return render(request, "cadastro", "Enter a valid email and a password of 12–128 characters", 400)
     created = accounts.register(email, password)
     if accounts.verification_required():
-        response = render(request, "verificar", "privacy.sent", 202)
-        return _verification_delivery(request, email, response) if created else response
+        if created:
+            return _verification_delivery(request, email)
+        return render(request, "verificar", "privacy.sent", 202, verification_email=email)
     if request.url.path.startswith("/api/"):
         return render(request, "entrar", "You can now try signing in", 202)
     return render(request, "entrar", "You can now try signing in")
@@ -72,7 +73,8 @@ def login(request: Request, email: str = Form(...), password: str = Form(...)):
         return render(request, "entrar", "Invalid email or password", 401)
     if accounts.verification_required() and not accounts.verified(owner):
         accounts.logout(token)
-        return render(request, "verificar", "privacy.required", 403)
+        return _verification_delivery(request, email, disclose=True, status=403,
+                                      message="privacy.required")
     if request.url.path.startswith("/api/"):
         return JSONResponse({"access_token": token, "token_type": "bearer", "account_id": owner})
     accounts.logout(request.state.token)
@@ -251,31 +253,45 @@ def reset(request: Request, token: str = Form(...), password: str = Form(...)):
     return render(request, "entrar", "Password updated. Sign in again")
 
 
-def _verification_delivery(request, email, response):
+def _verification_delivery(request, email, *, disclose=False, status=202, message="privacy.sent"):
+    def page(key, code):
+        return render(request, "verificar", key, code, verification_email=email)
+
     if not accounts.email_delivery_configured():
-        return render(request, "verificar", "privacy.unavailable", 503)
-    if email and accounts.allow_request(f"verify:{accounts.digest(email)}", 2, 60):
-        token = accounts.issue_verification(email)
-        if token:
-            locale = locale_for(request)
+        return page("privacy.unavailable", 503)
+    if not email:
+        return page(message, status)
+    if not disclose and not accounts.allow_request(f"verify:{accounts.digest(email)}", 2, 60):
+        return page(message, status)
+    if disclose and not accounts.allow_request(f"verify-login:{accounts.digest(email)}", 2, 60):
+        return page(message, status)
+    token = accounts.issue_verification(email, skip_if_pending=disclose)
+    if not token:
+        return page(message, status)
+    locale = locale_for(request)
 
-            def deliver():
-                try:
-                    accounts.send_verification(email, token, locale)
-                    accounts.finish_email_code(token, accounts.VERIFICATION_PURPOSE, email=email)
-                except (OSError, ValueError, KeyError) as error:
-                    _log_email_failure("verification", error)
-                    if isinstance(error, accounts.ResendDeliveryError) and error.status in {400, 401, 403, 422, 429}:
-                        accounts.discard_rejected_code(token, accounts.VERIFICATION_PURPOSE, email=email)
+    def deliver():
+        try:
+            accounts.send_verification(email, token, locale)
+            accounts.finish_email_code(token, accounts.VERIFICATION_PURPOSE, email=email)
+        except (OSError, ValueError, KeyError) as error:
+            _log_email_failure("verification", error)
+            if isinstance(error, accounts.ResendDeliveryError) and error.status in {400, 401, 403, 422, 429}:
+                accounts.discard_rejected_code(token, accounts.VERIFICATION_PURPOSE, email=email)
+            return False
+        return True
 
-            response.background = BackgroundTask(deliver)
+    if disclose:
+        return page("privacy.sent", status) if deliver() else page("privacy.unavailable", 503)
+    response = page(message, status)
+    response.background = BackgroundTask(deliver)
     return response
 
 
 @router.post("/conta/reenviar")
 @router.post("/api/auth/resend-verification")
 def resend_verification(request: Request, email: str = Form(...)):
-    return _verification_delivery(request, normalized(email), render(request, "verificar", "privacy.sent", 202))
+    return _verification_delivery(request, normalized(email))
 
 
 @router.post("/conta/verificar")
@@ -292,7 +308,7 @@ def verify(request: Request, token: str = Form(..., max_length=64), password: st
     api = request.url.path.startswith("/api/")
     result = accounts.verify_email(token, password, email=address, issue_session=not api)
     if not result:
-        return render(request, "verificar", "privacy.invalid", 400)
+        return render(request, "verificar", "privacy.invalid", 400, verification_email=address)
     if api:
         return render(request, "entrar", "privacy.verified")
     accounts.logout(request.state.token)
