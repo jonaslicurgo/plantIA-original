@@ -355,9 +355,15 @@ def create_app():
     init_database()
 
     accounts.initialize_accounts()
+    from plantia import verification_outbox
+    from plantia.database import get_engine
+
+    with get_engine().begin() as db:
+        verification_outbox.initialize(db)
     commercial.init()
     accounts.clean_deleted_photos()
     app = FastAPI(
+        lifespan=verification_outbox.lifespan,
         docs_url=None, redoc_url=None, openapi_url=None,
         title="PLANET-IA",
         description="Identificación de plantas con Gemini",

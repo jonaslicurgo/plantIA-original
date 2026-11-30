@@ -347,7 +347,7 @@ def send_recovery(email, token, locale):
     _send_code(email, token, locale, "Reset password", "Recovery code", "redefinir")
 
 
-def send_verification(email, token, locale):
+def send_verification(email, token, locale, *, delivery_id=None):
     strings = catalog(locale)
     url = os.environ["PLANET_PUBLIC_ORIGIN"].strip().rstrip("/") + "/conta/verificar"
     title = strings["privacy.verify"]
@@ -362,11 +362,11 @@ def send_verification(email, token, locale):
         <a href="{escape(url, quote=True)}" style="color:#176339;font-weight:bold">{escape(title)}</a>
       </div>
     </div>"""
-    key = "planet-verification-" + secrets.token_urlsafe(24)
+    key = "planet-verification-" + (delivery_id or secrets.token_urlsafe(24))
     try:
         send_email(email, f"PLANET-IA · {title}", text_body, html=html, idempotency_key=key)
     except ResendDeliveryError as error:
-        if error.reason not in {"connection_timeout", "connection_failure", "invalid_response"}:
+        if delivery_id or error.reason not in {"connection_timeout", "connection_failure", "invalid_response"}:
             raise
         # A lost response may follow acceptance. Retry the same message under the same key.
         send_email(email, f"PLANET-IA · {title}", text_body, html=html, idempotency_key=key)

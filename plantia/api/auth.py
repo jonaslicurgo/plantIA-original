@@ -10,7 +10,8 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from starlette.background import BackgroundTask
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from plantia import accounts, google_login
+from plantia import accounts, google_login, verification_outbox
+from sqlalchemy.exc import SQLAlchemyError
 from plantia.i18n import catalog, locale_for
 from plantia.security import COOKIE, secure_cookie
 
@@ -258,18 +259,31 @@ def _verification_delivery(request, email, *, disclose=False, status=202, messag
         return render(request, "verificar", key, code, verification_email=email)
 
     if not accounts.email_delivery_configured():
+        verification_outbox.record("provider_unconfigured")
         return page("privacy.unavailable", 503)
     if not email:
+        verification_outbox.record("invalid_email")
         return page(message, status)
-    if not disclose and not accounts.allow_request(f"verify:{accounts.digest(email)}", 2, 60):
-        return page(message, status)
-    if disclose and not accounts.allow_request(f"verify-login:{accounts.digest(email)}", 2, 60):
-        return page(message, status)
+    try:
+        bucket = "verify-login" if disclose else "verify"
+        if not accounts.allow_request(f"{bucket}:{accounts.digest(email)}", 2, 60):
+            verification_outbox.record("frequency_limited")
+            return page(message, status)
+        if not disclose:
+            job = verification_outbox.enqueue(email, locale_for(request))
+            response = page(message, status)
+            if job:
+                response.background = BackgroundTask(verification_outbox.process, job)
+            return response
+    except SQLAlchemyError:
+        verification_outbox.record("database_error")
+        return page("privacy.unavailable", 503)
     locale = locale_for(request)
 
     def deliver():
         token = accounts.issue_verification(email)
         if not token:
+            verification_outbox.record("login_code_not_issued")
             return None
         try:
             accounts.send_verification(email, token, locale)
@@ -281,14 +295,14 @@ def _verification_delivery(request, email, *, disclose=False, status=202, messag
             return False
         return True
 
-    if disclose:
+    try:
         delivered = deliver()
-        if delivered is False:
-            return page("privacy.unavailable", 503)
-        return page("privacy.sent" if delivered else message, status)
-    response = page(message, status)
-    response.background = BackgroundTask(deliver)
-    return response
+    except SQLAlchemyError:
+        verification_outbox.record("database_error")
+        return page("privacy.unavailable", 503)
+    if delivered is False:
+        return page("privacy.unavailable", 503)
+    return page("privacy.sent" if delivered else message, status)
 
 
 @router.post("/conta/reenviar")

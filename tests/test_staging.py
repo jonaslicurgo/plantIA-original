@@ -163,7 +163,7 @@ class Staging(unittest.TestCase):
             response.read.assert_called_once_with(8192)
 
     def test_resend_error_does_not_expose_response_body_or_change_public_reply(self):
-        with patch("plantia.accounts.HTTPSConnection") as https, self.assertLogs("plantia.api.auth", "WARNING") as logs:
+        with patch("plantia.accounts.HTTPSConnection") as https, self.assertLogs("plantia", "INFO") as logs:
             response = https.return_value.getresponse.return_value
             response.status = 403
             response.read.return_value = json.dumps({
@@ -176,9 +176,10 @@ class Staging(unittest.TestCase):
                 resent = self.client.post("/api/auth/resend-verification", data={"email": email})
             recovered = self.client.post("/api/auth/recover", data={"email": email})
         self.assertEqual((registered.status_code, resent.status_code, recovered.status_code), (202, 202, 200))
-        self.assertEqual(len(logs.output), 3)
-        for line in logs.output:
-            self.assertIn("provider=resend reason=test_sender_recipient_restricted http_status=403", line)
+        rejected = [line for line in logs.output if "test_sender_recipient_restricted" in line]
+        self.assertEqual(len(rejected), 3)
+        for line in rejected:
+            self.assertIn("http_status=403", line)
             self.assertNotIn("@", line)
         self.assertEqual(response.read.call_count, 3)
 
