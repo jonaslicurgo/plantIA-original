@@ -116,6 +116,8 @@ def init():
               SELECT 'BR',:plan,'BRL',:amount,NULL,1
               WHERE NOT EXISTS (SELECT 1 FROM commercial_prices WHERE market='BR' AND plan=:plan)"""),
                        {"plan": plan, "amount": amount})
+        if "session_id" not in {row[1] for row in db.exec_driver_sql("PRAGMA table_info(checkout_pending)")}:
+            db.exec_driver_sql("ALTER TABLE checkout_pending ADD COLUMN session_id TEXT")
         from plantia.services.stripe_billing import bind_database
         bind_database(db)
 

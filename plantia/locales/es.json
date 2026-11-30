@@ -317,6 +317,8 @@
   "commercial.minor_units": "Precio en unidades monetarias menores",
   "commercial.mrr": "Ingresos recurrentes mensuales simulados",
   "commercial.payment_unavailable": "Los pagos de prueba de Stripe no están disponibles temporalmente.",
+  "commercial.checkout_resume": "Reanudar el pago",
+  "commercial.checkout_cancel": "Cancelar el pago",
   "commercial.pending": "Una suscripción o pago existente requiere atención.",
   "commercial.period_end": "Finaliza el periodo actual",
   "commercial.plan": "Planificar",

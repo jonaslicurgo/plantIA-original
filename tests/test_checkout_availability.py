@@ -22,6 +22,7 @@ class CheckoutAvailability(unittest.TestCase):
         api = TestClient(fixture.app, base_url="https://testserver")
         prices = {"plus_monthly": 1990, "plus_annual": 14990, "monthly": 3990, "annual": 19990}
         objects, sessions = {}, {}
+        failed = set()
         second_email = "checkout-isolated@example.com"
         fixture.accounts.register(second_email, fixture.PASSWORD)
         second_token = fixture.accounts.login(second_email, fixture.PASSWORD)
@@ -49,6 +50,9 @@ class CheckoutAvailability(unittest.TestCase):
                         "applies_to": {"products": ["prod_avail"]}}
             if path == "/customers":
                 return {"id": f"cus_avail{data['metadata[planet_account]']}"}
+            if path.startswith("/checkout/sessions?"):
+                return {"data": [dict(session, url=f"https://checkout.stripe.com/custom/hosted-{sid}#fragment")
+                                 for sid, session in sessions.items()]}
             if path.startswith("/checkout/sessions/"):
                 session = sessions[path.split("/")[3]]
                 if path.endswith("/expire"):
@@ -58,9 +62,11 @@ class CheckoutAvailability(unittest.TestCase):
             self.assertEqual(path, "/checkout/sessions")
             price = objects[data["line_items[0][price]"]]
             self.assertEqual(data.get("discounts[0][coupon]"), "fixtureCoupon" if price["unit_amount"] == 3990 else None)
+            if price["unit_amount"] in failed:
+                raise stripe_billing.StripeAPIError(400)
             identifier = f"cs_test_fixture{len(sessions)}"
             sessions[identifier] = {"id": identifier, "customer": data["customer"], "status": "open"}
-            return {"url": f"https://checkout.stripe.com/c/pay/{identifier}"}
+            return {"id": identifier, "url": f"https://checkout.stripe.com/custom/hosted-{identifier}#fragment"}
 
         config = {
             "PLANET_STRIPE_MODE": "test",
@@ -76,11 +82,30 @@ class CheckoutAvailability(unittest.TestCase):
             self.assertEqual(page.text.count('action="/assinatura/checkout"'), 4)
             plans = api.get("/api/assinatura", headers=headers).json()["prices"]
             self.assertEqual({entry["plan"] for entry in plans}, set(prices))
+            failed.add(3990)
+            premium = next(entry for entry in plans if entry["premium_intro"])
+            denied = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,
+                              data={"price": premium["id"], "accept_intro": True})
+            self.assertEqual(denied.status_code, 503)
+            self.assertIsNone(api.get("/api/assinatura", headers=headers).json()["checkout_pending"])
+            failed.clear()
             for entry in plans:
                 response = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,
                                     data={"price": entry["id"], "accept_intro": entry["premium_intro"]})
                 self.assertEqual(response.status_code, 303, response.text)
                 self.assertTrue(response.headers["location"].startswith("https://checkout.stripe.com/"))
+            current = sessions["cs_test_fixture3"]
+            self.assertEqual(api.post("/assinatura/checkout/retomar", headers=headers,
+                                      follow_redirects=False).status_code, 303)
+            with commercial.transaction() as db:
+                # Legacy rows only have a URL; use the Stripe customer-scoped lookup.
+                db.execute(text("UPDATE checkout_pending SET session_id=NULL WHERE account_id=:id"), {"id": owner})
+            self.assertEqual(api.post("/assinatura/checkout/cancelar", headers=second_headers,
+                                      follow_redirects=False).headers["location"], "/assinatura")
+            self.assertEqual(current["status"], "open")
+            self.assertEqual(api.post("/assinatura/checkout/cancelar", headers=headers,
+                                      follow_redirects=False).headers["location"], "/assinatura")
+            self.assertEqual(current["status"], "expired")
             first_session = sessions["cs_test_fixture0"]
             self.assertEqual(first_session["status"], "expired")
             self.assertIsNone(api.get("/api/assinatura", headers=second_headers).json()["checkout_pending"])
@@ -88,10 +113,10 @@ class CheckoutAvailability(unittest.TestCase):
             second = api.post("/assinatura/checkout", headers=second_headers, follow_redirects=False,
                               data={"price": premium["id"], "accept_intro": True})
             self.assertEqual(second.status_code, 303)
-            second_id = second.headers["location"].rsplit("/", 1)[-1]
+            second_id = second.headers["location"].rsplit("/hosted-", 1)[-1].split("#")[0]
             self.assertNotEqual(sessions[second_id]["customer"], first_session["customer"])
             self.assertEqual(api.get("/api/assinatura", headers=second_headers).json()["checkout_pending"]["price_id"], premium["id"])
-            self.assertEqual(sessions["cs_test_fixture3"]["status"], "open")
+            self.assertEqual(sessions["cs_test_fixture3"]["status"], "expired")
             resumed = api.post("/assinatura/checkout", headers=second_headers, follow_redirects=False,
                                data={"price": premium["id"], "accept_intro": True})
             self.assertEqual(resumed.headers["location"], second.headers["location"])

@@ -622,7 +622,9 @@ class Regression(unittest.TestCase):
             if path == "/checkout/sessions":
                 self.assertIn("planet-test-checkout-", idempotency)
                 self.assertEqual(data["mode"], "subscription")
-                return {"url":"https://checkout.stripe.com/c/pay/test"}
+                return {"id": "cs_test_fixture", "url": "https://checkout.stripe.com/c/pay/cs_test_fixture"}
+            if path == "/checkout/sessions/cs_test_fixture":
+                return {"id": "cs_test_fixture", "customer": "cus_fixture", "status": "open"}
             if path == "/billing_portal/configurations/bpc_fixture":
                 return {"id": "bpc_fixture", "active": True, "livemode": False,
                         "features": {"subscription_update": {"enabled": False}}}
@@ -637,7 +639,7 @@ class Regression(unittest.TestCase):
             self.assertEqual(upgraded.status_code, 303, upgraded.text)
             self.assertTrue(upgraded.headers["location"].startswith("https://checkout.stripe.com/"))
             self.assertEqual(self.a.post("/assinatura/checkout", data={"price":offer}, headers=a, follow_redirects=False).status_code,303)
-            self.assertEqual(stripe.call_count, 3)
+            self.assertEqual(stripe.call_count, 4)
             self.assertEqual(self.a.post("/assinatura/portal", headers=a, follow_redirects=False).headers["location"],
                              "https://billing.stripe.com/p/session/test")
             self.assertEqual(self.b.post("/assinatura/portal", headers=b, follow_redirects=False).status_code, 503)

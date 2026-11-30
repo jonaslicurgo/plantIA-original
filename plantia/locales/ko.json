@@ -317,6 +317,8 @@
   "commercial.minor_units": "소수 통화 단위의 가격",
   "commercial.mrr": "시뮬레이션된 월별 반복 수익",
   "commercial.payment_unavailable": "스트라이프 테스트 결제를 일시적으로 사용할 수 없습니다.",
+  "commercial.checkout_resume": "결제 재개",
+  "commercial.checkout_cancel": "결제 취소",
   "commercial.pending": "기존 구독 또는 결제에 주의가 필요합니다.",
   "commercial.period_end": "현재 기간이 종료됩니다",
   "commercial.plan": "계획",

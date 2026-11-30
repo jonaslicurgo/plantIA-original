@@ -317,6 +317,8 @@
   "commercial.minor_units": "लघु मुद्रा इकाइयों में मूल्य",
   "commercial.mrr": "सिम्युलेटेड मासिक आवर्ती राजस्व",
   "commercial.payment_unavailable": "स्ट्राइप परीक्षण भुगतान अस्थायी रूप से अनुपलब्ध हैं।",
+  "commercial.checkout_resume": "चेकआउट फिर से शुरू करें",
+  "commercial.checkout_cancel": "चेकआउट रद्द करें",
   "commercial.pending": "मौजूदा सदस्यता या चेकआउट पर ध्यान देने की आवश्यकता है।",
   "commercial.period_end": "वर्तमान अवधि समाप्त होती है",
   "commercial.plan": "योजना",

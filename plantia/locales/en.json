@@ -317,6 +317,8 @@
   "commercial.minor_units": "Price in minor currency units",
   "commercial.mrr": "Simulated monthly recurring revenue",
   "commercial.payment_unavailable": "Stripe test payments are temporarily unavailable.",
+  "commercial.checkout_resume": "Resume checkout",
+  "commercial.checkout_cancel": "Cancel checkout",
   "commercial.pending": "An existing subscription or checkout requires attention.",
   "commercial.period_end": "Current period ends",
   "commercial.plan": "Plan",

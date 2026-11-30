@@ -22,6 +22,10 @@
         <time class="billing-date" datetime="{{ subscription.period_end }}">{{ subscription.period_end[:10] }}</time>{% endif %}
     </p>
     {% endif %}
+    {% if checkout_pending and checkout_pending.ready and not purchase_blocked %}
+    <form method="post" action="/assinatura/checkout/retomar"><button class="btn btn-outline">{{ tr("commercial.checkout_resume") }}</button></form>
+    <form method="post" action="/assinatura/checkout/cancelar"><button class="btn btn-outline">{{ tr("commercial.checkout_cancel") }}</button></form>
+    {% endif %}
     {% if portal %}
     <p>{{ tr("commercial.portal_manage_only") }}</p>
     <form method="post" action="/assinatura/portal"><button class="btn btn-outline">{{ tr("commercial.manage") }}</button></form>

@@ -317,6 +317,8 @@
   "commercial.minor_units": "マイナー通貨単位での価格",
   "commercial.mrr": "毎月の経常収益のシミュレーション",
   "commercial.payment_unavailable": "Stripe テストの支払いは一時的に利用できなくなります。",
+  "commercial.checkout_resume": "決済を再開",
+  "commercial.checkout_cancel": "決済をキャンセル",
   "commercial.pending": "既存のサブスクリプションまたはチェックアウトには注意が必要です。",
   "commercial.period_end": "現在の期間が終了します",
   "commercial.plan": "計画",

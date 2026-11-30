@@ -8,7 +8,7 @@ import os
 import re
 from threading import Lock
 from time import time, time_ns
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
@@ -32,6 +32,12 @@ PREMIUM_INTRO_CYCLES = 3
 
 class BillingError(Exception):
     pass
+
+
+class StripeAPIError(BillingError):
+    def __init__(self, status):
+        self.status = status
+        super().__init__(status)
 
 
 class BillingConflict(BillingError):
@@ -116,8 +122,25 @@ def send(path, data=None, idempotency=None):
     try:
         with CLIENT.open(Request("https://api.stripe.com/v1" + path, headers=headers, data=payload), timeout=8) as res:
             result = json.loads(res.read(1024 * 1024))
-    except (URLError, OSError, ValueError) as exc:
-        raise BillingError from exc
+    except HTTPError as exc:
+        with exc:
+            try:
+                error = json.loads(exc.read(4096)).get("error", {})
+                code = error.get("code")
+            except (AttributeError, OSError, ValueError):
+                code = None
+        diagnostic = code if code in (
+            "resource_missing", "parameter_invalid_integer", "parameter_unknown",
+            "coupon_expired", "idempotency_key_in_use", "checkout_session_not_open",
+            "api_key_expired", "rate_limit", "permission_denied",
+        ) else "other"
+        operation = path.split("/", 2)[1]
+        logging.getLogger(__name__).warning("PLANET-IA Stripe request failed operation=%s status=%s code=%s",
+                                            operation, exc.code, diagnostic)
+        raise StripeAPIError(exc.code) from None
+    except (URLError, OSError, ValueError):
+        logging.getLogger(__name__).warning("PLANET-IA Stripe transport or response error")
+        raise BillingError from None
     if not isinstance(result, dict) or ("livemode" in result and result["livemode"] is not (mode() == "live")):
         raise BillingError
     return result
@@ -200,14 +223,19 @@ def premium_intro_coupon():
 
 def _check_intro_coupon(coupon_id, product):
     coupon = send("/coupons/" + coupon_id + "?expand%5B%5D=applies_to")
-    if (
-        coupon.get("id") != coupon_id or coupon.get("livemode") is not (mode() == "live")
-        or coupon.get("valid") is not True or coupon.get("amount_off") != PREMIUM_INTRO_DISCOUNT
-        or coupon.get("currency") != "brl" or coupon.get("duration") != "repeating"
-        or coupon.get("duration_in_months") != PREMIUM_INTRO_CYCLES or not product
-        or (coupon.get("applies_to") or {}).get("products") != [product]
-        or coupon.get("max_redemptions") is not None or coupon.get("redeem_by") is not None
-    ):
+    required = {
+        "id": coupon_id, "livemode": mode() == "live", "valid": True,
+        "amount_off": PREMIUM_INTRO_DISCOUNT, "currency": "brl", "duration": "repeating",
+        "duration_in_months": PREMIUM_INTRO_CYCLES, "max_redemptions": None, "redeem_by": None,
+    }
+    invalid = [field for field, expected in required.items() if coupon.get(field) != expected]
+    for field in ("livemode", "valid"):
+        if type(coupon.get(field)) is not bool and field not in invalid:
+            invalid.append(field)
+    if not product or (coupon.get("applies_to") or {}).get("products") != [product]:
+        invalid.append("applies_to")
+    if invalid:
+        logging.getLogger(__name__).warning("PLANET-IA Stripe promotion validation failed fields=%s", ",".join(invalid))
         raise BillingError
 
 
@@ -218,29 +246,56 @@ def pending_checkout(db, owner, now):
 
 def _reserve_checkout(db, owner, price_id, now):
     key, expires = f"planet-{mode()}-checkout-{uuid4().hex}", now + 3600
-    db.execute(text("""INSERT INTO checkout_pending VALUES (:owner,:price,:key,:expires,NULL)
+    db.execute(text("""INSERT INTO checkout_pending(account_id,price_id,request_key,expires,url,session_id)
+        VALUES (:owner,:price,:key,:expires,NULL,NULL)
         ON CONFLICT(account_id) DO UPDATE SET price_id=excluded.price_id,
-        request_key=excluded.request_key, expires=excluded.expires, url=NULL"""),
+        request_key=excluded.request_key, expires=excluded.expires, url=NULL, session_id=NULL"""),
                {"owner": owner, "price": price_id, "key": key, "expires": expires})
     return key, expires
 
 
-def _expire_checkout(owner, pending):
+def _release_unused(owner, key):
+    with transaction() as db:
+        db.execute(text("""DELETE FROM checkout_pending
+            WHERE account_id=:owner AND request_key=:key AND url IS NULL"""),
+                   {"owner": owner, "key": key})
+
+
+def _session_id(value):
+    prefix = "live" if mode() == "live" else "test"
+    if isinstance(value, str) and re.fullmatch(rf"cs_{prefix}_[A-Za-z0-9_]+", value):
+        return value
+    return None
+
+
+def _pending_session(owner, pending):
     if not pending["url"]:
         raise BillingConflict("checkout_creation_pending")
-    path = urlsplit(redirect_url(pending, "checkout.stripe.com")).path
-    prefix = "live" if mode() == "live" else "test"
-    match = re.fullmatch(rf"/c/pay/(cs_{prefix}_[A-Za-z0-9]+)", path)
+    url = redirect_url(pending, "checkout.stripe.com")
+    path_id = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+    session_id = _session_id(pending["session_id"]) or _session_id(path_id)
     identifier = account_customer(owner)
-    if not match or not identifier:
+    if not identifier:
         raise BillingConflict("checkout_session_unrecognized")
-    resource = "/checkout/sessions/" + match[1]
+    if not session_id:
+        matches = send("/checkout/sessions?" + urlencode({"customer": identifier, "limit": 100}))
+        session_id = next((_session_id(item.get("id")) for item in matches.get("data", [])
+                           if item.get("url") == url), None)
+    if not session_id:
+        raise BillingConflict("checkout_session_unrecognized")
+    resource = "/checkout/sessions/" + session_id
     session = send(resource)
-    if session.get("id") != match[1] or session.get("customer") != identifier:
+    if session.get("id") != session_id or session.get("customer") != identifier:
         raise BillingConflict("checkout_customer_mismatch")
+    return resource, session
+
+
+def _expire_checkout(owner, pending):
+    resource, session = _pending_session(owner, pending)
+    session_id, identifier = session["id"], session["customer"]
     if session.get("status") == "open":
         session = send(resource + "/expire", {})
-    if (session.get("id") != match[1] or session.get("customer") != identifier
+    if (session.get("id") != session_id or session.get("customer") != identifier
             or session.get("status") != "expired"):
         raise BillingConflict("checkout_session_not_expired")
 
@@ -267,25 +322,28 @@ def checkout(owner, price_id, accept_intro=False):
                 raise BillingError
             pending = pending_checkout(db, owner, now)
             replace_pending = pending and pending["price_id"] != price_id
-            if pending and not replace_pending and pending["url"]:
-                return redirect_url(pending, "checkout.stripe.com")
             if pending:
                 request_key, expires = pending["request_key"], pending["expires"]
             else:
                 request_key, expires = _reserve_checkout(db, owner, price_id, now)
+        if pending and not replace_pending and pending["url"]:
+            _, session = _pending_session(owner, pending)
+            if session.get("status") == "open":
+                return redirect_url(pending, "checkout.stripe.com")
+            if session.get("status") != "expired":
+                raise BillingConflict("checkout_session_not_expired")
+            replace_pending = True
         try:
             configured = send("/prices/" + price["stripe_price"])
             if not configured.get("active") or not _same_price(configured, price):
+                logging.getLogger(__name__).warning("PLANET-IA Stripe price validation failed plan=%s", price["plan"])
                 raise BillingError
             if intro:
                 _check_intro_coupon(coupon_id, configured.get("product"))
         except BillingError:
             # Only a reservation created by this attempt is eligible for release.
             if not pending:
-                with transaction() as db:
-                    db.execute(text("""DELETE FROM checkout_pending
-                        WHERE account_id=:owner AND request_key=:key AND url IS NULL"""),
-                        {"owner": owner, "key": request_key})
+                _release_unused(owner, request_key)
             raise
         if replace_pending:
             _expire_checkout(owner, pending)
@@ -299,8 +357,15 @@ def checkout(owner, price_id, accept_intro=False):
                     raise BillingConflict("checkout_changed")
                 request_key, expires = _reserve_checkout(db, owner, price_id, now)
             logging.getLogger(__name__).info("PLANET-IA Stripe Checkout replaced expired session")
+        fresh = not pending or replace_pending
+        try:
+            identifier = customer(owner)
+        except BillingError:
+            if fresh:
+                _release_unused(owner, request_key)
+            raise
         params = {
-            "mode": "subscription", "customer": customer(owner), "expires_at": expires,
+            "mode": "subscription", "customer": identifier, "expires_at": expires,
             "billing_address_collection": "required", "line_items[0][price]": price["stripe_price"],
             "line_items[0][quantity]": 1, "success_url": public + "/assinatura",
             "cancel_url": public + "/assinatura",
@@ -308,12 +373,48 @@ def checkout(owner, price_id, accept_intro=False):
         if intro:
             params["discounts[0][coupon]"] = coupon_id
             params["subscription_data[metadata][planet_offer]"] = "br-premium-monthly-2990x3-3990-v1"
-        result = send("/checkout/sessions", params, request_key)
+        try:
+            result = send("/checkout/sessions", params, request_key)
+        except StripeAPIError as error:
+            if fresh and error.status in {400, 401, 403, 404}:
+                _release_unused(owner, request_key)
+            raise
         url = redirect_url(result, "checkout.stripe.com")
         with transaction() as db:
-            db.execute(text("UPDATE checkout_pending SET url=:url WHERE account_id=:owner AND request_key=:key"),
-                       {"url": url, "owner": owner, "key": request_key})
+            db.execute(text("UPDATE checkout_pending SET url=:url, session_id=:id WHERE account_id=:owner AND request_key=:key"),
+                       {"url": url, "id": _session_id(result.get("id")), "owner": owner, "key": request_key})
         return url
+
+
+def manage_checkout(owner, *, cancel=False):
+    with LOCKS[owner % len(LOCKS)]:
+        with get_engine().connect() as db:
+            sub = current_subscription(db, owner)
+            if entitled(sub) or (sub and sub["status"] in BLOCK_CHECKOUT):
+                raise BillingConflict("subscription_blocked")
+            pending = pending_checkout(db, owner, int(time()))
+        if not pending:
+            return "/assinatura"
+        if cancel:
+            _expire_checkout(owner, pending)
+        else:
+            _, session = _pending_session(owner, pending)
+            if session.get("status") == "open":
+                return redirect_url(pending, "checkout.stripe.com")
+            if session.get("status") != "expired":
+                raise BillingConflict("checkout_session_not_expired")
+        with transaction() as db:
+            db.execute(text("DELETE FROM checkout_pending WHERE account_id=:owner AND request_key=:key"),
+                       {"owner": owner, "key": pending["request_key"]})
+        return "/assinatura"
+
+
+def resume_checkout(owner):
+    return manage_checkout(owner)
+
+
+def cancel_checkout(owner):
+    return manage_checkout(owner, cancel=True)
 
 
 def portal(owner):

@@ -111,6 +111,16 @@ def checkout(request: Request, price: int = Form(...), accept_intro: bool = Form
     return _payment(stripe.checkout, request.state.account_id, price, accept_intro)
 
 
+@router.post("/assinatura/checkout/retomar")
+def resume_checkout(request: Request):
+    return _payment(stripe.resume_checkout, request.state.account_id)
+
+
+@router.post("/assinatura/checkout/cancelar")
+def cancel_checkout(request: Request):
+    return _payment(stripe.cancel_checkout, request.state.account_id)
+
+
 @router.post("/assinatura/portal")
 def portal(request: Request):
     return _payment(stripe.portal, request.state.account_id)

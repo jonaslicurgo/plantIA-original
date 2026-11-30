@@ -317,6 +317,8 @@
   "commercial.minor_units": "Harga dalam satuan mata uang minor",
   "commercial.mrr": "Simulasi pendapatan berulang bulanan",
   "commercial.payment_unavailable": "Pembayaran pengujian Stripe untuk sementara tidak tersedia.",
+  "commercial.checkout_resume": "Lanjutkan pembayaran",
+  "commercial.checkout_cancel": "Batalkan pembayaran",
   "commercial.pending": "Langganan atau pembayaran yang sudah ada memerlukan perhatian.",
   "commercial.period_end": "Periode saat ini berakhir",
   "commercial.plan": "Rencana",

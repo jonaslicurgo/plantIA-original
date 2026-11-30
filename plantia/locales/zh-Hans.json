@@ -317,6 +317,8 @@
   "commercial.minor_units": "以次要货币单位表示的价格",
   "commercial.mrr": "模拟每月经常性收入",
   "commercial.payment_unavailable": "Stripe 测试付款暂时不可用。",
+  "commercial.checkout_resume": "继续结账",
+  "commercial.checkout_cancel": "取消结账",
   "commercial.pending": "现有的订阅或结帐需要注意。",
   "commercial.period_end": "本期结束",
   "commercial.plan": "计划",

@@ -317,6 +317,8 @@
   "commercial.minor_units": "Prix en unités monétaires mineures",
   "commercial.mrr": "Revenus récurrents mensuels simulés",
   "commercial.payment_unavailable": "Les paiements par test Stripe sont temporairement indisponibles.",
+  "commercial.checkout_resume": "Reprendre le paiement",
+  "commercial.checkout_cancel": "Annuler le paiement",
   "commercial.pending": "Un abonnement ou un paiement existant nécessite une attention particulière.",
   "commercial.period_end": "Fin de la période en cours",
   "commercial.plan": "Planifier",

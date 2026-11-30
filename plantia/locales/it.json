@@ -317,6 +317,8 @@
   "commercial.minor_units": "Prezzo in unità valutarie minori",
   "commercial.mrr": "Entrate ricorrenti mensili simulate",
   "commercial.payment_unavailable": "I pagamenti di prova con stripe sono temporaneamente non disponibili.",
+  "commercial.checkout_resume": "Riprendi il pagamento",
+  "commercial.checkout_cancel": "Annulla il pagamento",
   "commercial.pending": "Un abbonamento o un checkout esistente richiede attenzione.",
   "commercial.period_end": "Il periodo corrente termina",
   "commercial.plan": "Piano",

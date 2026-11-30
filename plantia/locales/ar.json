@@ -317,6 +317,8 @@
   "commercial.minor_units": "السعر بوحدات العملة الثانوية",
   "commercial.mrr": "محاكاة الإيرادات المتكررة الشهرية",
   "commercial.payment_unavailable": "مدفوعات اختبار الشريط غير متاحة مؤقتًا.",
+  "commercial.checkout_resume": "متابعة الدفع",
+  "commercial.checkout_cancel": "إلغاء عملية الدفع",
   "commercial.pending": "يتطلب الاشتراك أو الخروج الحالي الاهتمام.",
   "commercial.period_end": "تنتهي الفترة الحالية",
   "commercial.plan": "خطة",
