@@ -45,6 +45,11 @@ def _timestamp(value):
     return datetime.fromtimestamp(value, timezone.utc).isoformat() if value else None
 
 
+@router.get("/termos")
+def terms(request: Request):
+    return _render(request, "subscription_terms.html", {})
+
+
 @router.get("/assinatura")
 @router.get("/api/assinatura")
 def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}$")):

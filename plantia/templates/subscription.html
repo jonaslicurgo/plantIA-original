@@ -6,8 +6,9 @@
     {% if test_mode %}<p>{{ tr("commercial.test_mode") }}</p>{% endif %}
 </header>
 {% if operator %}<p><a href="/admin/comercial">{{ tr("commercial.dashboard") }}</a></p>{% endif %}
-<section class="commercial-panel">
-    <h2>{{ tr("commercial.current") }} · {{ tr("commercial.plan." ~ usage.plan) }}</h2>
+<section class="commercial-panel subscription-current">
+    <p class="subscription-current-label">{{ tr("commercial.current") }}</p>
+    <h2>{{ tr("commercial.plan." ~ usage.plan) }}</h2>
     {% if usage.limit is none %}
     <p>{{ tr("commercial.unlimited") }}</p>
     {% else %}
@@ -22,24 +23,31 @@
         <time class="billing-date" datetime="{{ subscription.period_end }}">{{ subscription.period_end[:10] }}</time>{% endif %}
     </p>
     {% endif %}
-    {% if self_service_renewal %}
-    <a class="btn btn-primary" href="/assinatura/trocar">{{ tr("commercial.change_title") }}</a>
-    {% endif %}
+    <div class="subscription-actions">
+        {% if self_service_renewal %}
+        <a class="btn btn-primary" href="/assinatura/trocar">{{ tr("commercial.change_title") }}</a>
+        {% endif %}
+        {% if portal %}
+        <form method="post" action="/assinatura/portal"><button class="btn btn-outline">{{ tr("commercial.manage_payment") }}</button></form>
+        {% endif %}
+        {% if checkout_pending and checkout_pending.ready and not purchase_blocked %}
+        <form method="post" action="/assinatura/checkout/retomar"><button class="btn btn-outline">{{ tr("commercial.checkout_resume") }}</button></form>
+        <form method="post" action="/assinatura/checkout/cancelar"><button class="btn btn-outline">{{ tr("commercial.checkout_cancel") }}</button></form>
+        {% endif %}
+    </div>
     {% if self_service_renewal and subscription.period_end %}
-    <form method="post" action="/assinatura/renovacao">
-        <input type="hidden" name="action" value="{{ 'resume' if subscription.cancel_pending else 'cancel' }}">
-        <p>{{ tr("commercial.renewal_resume_details" if subscription.cancel_pending else "commercial.renewal_cancel_details") }}</p>
-        <label><input type="checkbox" name="confirm" value="true" required> {{ tr("commercial.renewal_confirm") }}</label>
-        <button class="btn btn-outline">{{ tr("commercial.renewal_resume" if subscription.cancel_pending else "commercial.renewal_cancel") }}</button>
-    </form>
-    {% endif %}
-    {% if checkout_pending and checkout_pending.ready and not purchase_blocked %}
-    <form method="post" action="/assinatura/checkout/retomar"><button class="btn btn-outline">{{ tr("commercial.checkout_resume") }}</button></form>
-    <form method="post" action="/assinatura/checkout/cancelar"><button class="btn btn-outline">{{ tr("commercial.checkout_cancel") }}</button></form>
-    {% endif %}
-    {% if portal %}
-    <p>{{ tr("commercial.portal_manage_only") }}</p>
-    <form method="post" action="/assinatura/portal"><button class="btn btn-outline">{{ tr("commercial.manage") }}</button></form>
+    <details class="subscription-renewal">
+        <summary class="btn btn-outline">{{ tr("commercial.renewal_resume" if subscription.cancel_pending else "commercial.renewal_cancel") }}</summary>
+        <form method="post" action="/assinatura/renovacao">
+            <input type="hidden" name="action" value="{{ 'resume' if subscription.cancel_pending else 'cancel' }}">
+            {% if subscription.cancel_pending %}
+            <p>{{ tr("commercial.renewal_resume_details") }}</p>
+            {% else %}
+            <p>{{ tr("commercial.cancel_access_until") }} <time class="billing-date" datetime="{{ subscription.period_end }}">{{ subscription.period_end[:10] }}</time>. {{ tr("commercial.cancel_no_future_charges") }}</p>
+            {% endif %}
+            <button class="btn btn-outline" name="confirm" value="true">{{ tr("commercial.renewal_confirm") }}</button>
+        </form>
+    </details>
     {% endif %}
 </section>
 <form class="plant-garden-filter" method="get" action="/assinatura">
@@ -48,7 +56,7 @@
     </label>
     <button class="btn btn-outline">{{ tr("commercial.show_prices") }}</button>
 </form>
-<details class="botany-group" open>
+<details class="botany-group subscription-policy">
     <summary>{{ tr("commercial.fair_title") }}</summary>
     <p>{{ tr("commercial.fair_policy") }}</p>
 </details>
@@ -59,7 +67,11 @@
 {% if level == "plus" and plus_credits_enabled %}<li>{{ tr("commercial.credits") }}</li>{% endif %}
 </ul>
 {% endmacro %}
-<div class="commercial-plans">
+{% if purchase_blocked and not self_service_renewal and not portal %}
+<p role="status">{{ tr("commercial.pending") }}</p>
+{% endif %}
+<p>{% if not purchase_blocked %}{{ tr("commercial.terms_auto_renewal") }} {% endif %}<a href="/termos">{{ tr("commercial.terms") }}</a></p>
+<div class="commercial-plans subscription-plans">
     <section class="commercial-panel"><h2>{{ tr("commercial.plan.free") }}</h2>
         <p>{{ tr("commercial.free") }}</p><p>{{ free_limit }} {{ tr("commercial.requests_month") }}</p>{{ features("free") }}
     </section>
@@ -93,9 +105,8 @@
             {% endif %}
             <button class="btn btn-primary">{{ tr("commercial.upgrade") }}</button>
         </form>
-        {% else %}
-        <p>{{ tr("commercial.portal_manage_only" if purchase_blocked and portal else
-                "commercial.pending" if purchase_blocked else "commercial.payment_unavailable") }}</p>
+        {% elif not purchase_blocked %}
+        <p>{{ tr("commercial.payment_unavailable") }}</p>
         {% endif %}
     </section>
     {% endfor %}

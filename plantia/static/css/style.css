@@ -2225,6 +2225,28 @@ nav {
     background: var(--surface); color: inherit; border: 1px solid var(--border); border-radius: .4rem;
 }
 
+/* Subscription summary and actions. */
+.subscription-current {
+    border-inline-start: .3rem solid var(--green-700);
+    padding: clamp(1rem, 3vw, 1.6rem);
+}
+.subscription-current h2 { margin-block: .2rem .5rem; font-size: clamp(1.45rem, 4vw, 2rem); }
+.subscription-current-label { font-weight: 650; }
+.subscription-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.subscription-actions:empty { display: none; }
+.subscription-actions > *, .subscription-renewal > summary { max-inline-size: 100%; }
+.subscription-renewal > summary { cursor: pointer; list-style: none; }
+.subscription-renewal > summary::-webkit-details-marker { display: none; }
+.subscription-renewal form { margin-block-start: .7rem; }
+.subscription-renewal form p { margin-block: 0 .65rem; }
+.subscription-policy { margin-block: 1rem; }
+.subscription-plans > section { display: flex; flex-direction: column; }
+.subscription-plans > section > form { margin-block-start: auto; padding-block-start: .7rem; }
+@media (max-width: 480px) {
+    .subscription-actions { flex-direction: column; align-items: stretch; }
+    .subscription-actions .btn, .subscription-renewal .btn { inline-size: 100%; white-space: normal; }
+}
+
 .library-photo { margin: 1rem auto; max-inline-size: 32rem; overflow-wrap: anywhere; }
 .library-photo img { display: block; max-inline-size: 100%; max-block-size: 26rem; margin-inline: auto; object-fit: contain; }
 .library-photo figcaption { margin-block-start: .5rem; }

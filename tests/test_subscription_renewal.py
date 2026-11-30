@@ -55,7 +55,17 @@ class SubscriptionRenewal(unittest.TestCase):
             self.assertEqual(client.post(path, data=cancel).status_code, 401)
             self.assertEqual(client.post(path, data=cancel, headers=other).status_code, 409)
             self.assertEqual(client.post(path, data={"action": "cancel"}, headers=headers).status_code, 400)
-            self.assertIn('action="/assinatura/renovacao"', client.get("/assinatura", headers=headers).text)
+            for locale in fixture.LANGUAGES:
+                localized = {**headers, "Accept-Language": locale}
+                public = client.get("/termos", headers={"Accept-Language": locale})
+                self.assertEqual(public.status_code, 200)
+                self.assertIn(fixture.catalog(locale)["commercial.terms_cancellation"], public.text)
+                page = client.get("/assinatura", headers=localized).text
+                self.assertIn('action="/assinatura/renovacao"', page)
+                self.assertIn(fixture.catalog(locale)["commercial.cancel_no_future_charges"], page)
+                self.assertNotIn(fixture.catalog(locale)["commercial.renewal_cancel_details"], page)
+                self.assertNotIn(fixture.catalog(locale)["commercial.portal_manage_only"], page)
+
             self.assertEqual(client.post(path, data=cancel, headers=headers, follow_redirects=False).status_code, 303)
             self.assertEqual(client.post(path, data=cancel, headers=headers, follow_redirects=False).status_code, 303)
             self.assertEqual(client.get("/api/assinatura", headers=headers).json()["usage"]["tier"], "plus")
