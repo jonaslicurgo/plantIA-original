@@ -417,6 +417,45 @@ def cancel_checkout(owner):
     return manage_checkout(owner, cancel=True)
 
 
+def _active_stripe_subscription(owner):
+    customer_id = account_customer(owner)
+    with get_engine().connect() as db:
+        local = current_subscription(db, owner)
+    if not customer_id or not entitled(local) or local["provider"] != "stripe":
+        raise BillingConflict("subscription_not_manageable")
+    identifier = local["external_id"]
+    if not re.fullmatch(r"sub_[A-Za-z0-9]+", identifier):
+        raise BillingError
+    resource = "/subscriptions/" + identifier
+    current = send(resource)
+    if (current.get("id") != identifier or current.get("customer") != customer_id
+            or current.get("livemode") is not False
+            or current.get("status") not in {"active", "trialing"}):
+        raise BillingConflict("subscription_not_manageable")
+    return resource, current
+
+
+def set_renewal(owner, cancel_at_period_end):
+    # Enable direct renewal management in staging without changing the live portal.
+    if mode() != "test" or not ready():
+        raise BillingError
+    with LOCKS[owner % len(LOCKS)]:
+        resource, current = _active_stripe_subscription(owner)
+        if current.get("schedule"):
+            raise BillingConflict("subscription_has_schedule")
+        if bool(current.get("cancel_at_period_end")) == cancel_at_period_end:
+            if current.get("cancel_at") and not cancel_at_period_end:
+                raise BillingConflict("subscription_has_schedule")
+            return "/assinatura"
+        changed = send(resource, {"cancel_at_period_end": str(cancel_at_period_end).lower()},
+                       f"planet-test-renewal-{uuid4().hex}")
+        if (changed.get("id") != current["id"] or changed.get("customer") != current["customer"]
+                or changed.get("cancel_at_period_end") is not cancel_at_period_end):
+            raise BillingError
+    # The signed webhook reconciles the local period and benefits.
+    return "/assinatura"
+
+
 def portal(owner):
     identifier = account_customer(owner)
     configuration_id = portal_configuration()

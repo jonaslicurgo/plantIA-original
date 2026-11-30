@@ -72,6 +72,8 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)
                            for issue in (_checkout_issue(p, ready, purchase_blocked, offer_ready),)],
                 "purchase_blocked": purchase_blocked,
+                "self_service_renewal": bool(ready and stripe.mode() == "test" and billing.entitled(sub)
+                                             and sub["provider"] == "stripe"),
                 "checkout_pending": {"price_id": pending["price_id"], "ready": bool(pending["url"]),
                                      "expires_at": _timestamp(pending["expires"])} if pending else None,
                 "free_limit": config.free_limit, "test_mode": stripe.mode() == "test",
@@ -119,6 +121,14 @@ def resume_checkout(request: Request):
 @router.post("/assinatura/checkout/cancelar")
 def cancel_checkout(request: Request):
     return _payment(stripe.cancel_checkout, request.state.account_id)
+
+
+@router.post("/assinatura/renovacao")
+def renewal(request: Request, action: Literal["cancel", "resume"] = Form(...),
+            confirm: bool = Form(False)):
+    if not confirm:
+        raise HTTPException(400, "commercial.renewal_confirm")
+    return _payment(stripe.set_renewal, request.state.account_id, action == "cancel")
 
 
 @router.post("/assinatura/portal")
