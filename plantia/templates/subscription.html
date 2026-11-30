@@ -22,6 +22,9 @@
         <time class="billing-date" datetime="{{ subscription.period_end }}">{{ subscription.period_end[:10] }}</time>{% endif %}
     </p>
     {% endif %}
+    {% if self_service_renewal %}
+    <a class="btn btn-primary" href="/assinatura/trocar">{{ tr("commercial.change_title") }}</a>
+    {% endif %}
     {% if self_service_renewal and subscription.period_end %}
     <form method="post" action="/assinatura/renovacao">
         <input type="hidden" name="action" value="{{ 'resume' if subscription.cancel_pending else 'cancel' }}">

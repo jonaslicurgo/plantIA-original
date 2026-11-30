@@ -16,7 +16,7 @@ from starlette.responses import RedirectResponse
 from plantia import accounts, commercial as billing
 from plantia.database import get_engine
 from plantia.i18n import catalog, locale_for
-from plantia.services import stripe_billing as stripe
+from plantia.services import plan_changes, stripe_billing as stripe
 
 router = APIRouter()
 CURRENCIES = ("BRL", "USD", "EUR", "GBP", "JPY", "CAD", "AUD", "MXN", "INR", "SAR", "KRW", "CNY", "CHF")
@@ -121,6 +121,57 @@ def resume_checkout(request: Request):
 @router.post("/assinatura/checkout/cancelar")
 def cancel_checkout(request: Request):
     return _payment(stripe.cancel_checkout, request.state.account_id)
+
+
+def _change_result(request, operation, *args):
+    try:
+        return operation(request.state.account_id, *args)
+    except stripe.BillingConflict:
+        raise HTTPException(409, "commercial.change_conflict") from None
+    except stripe.BillingError:
+        _operational("stripe_plan_change_unavailable")
+        raise HTTPException(503, "commercial.payment_unavailable") from None
+
+
+@router.get("/assinatura/trocar")
+def change_options(request: Request):
+    owner = request.state.account_id
+    with get_engine().connect() as db:
+        current = billing.current_subscription(db, owner)
+        if not stripe.ready() or stripe.mode() != "test" or not billing.entitled(current) or current["provider"] != "stripe":
+            raise HTTPException(409, "commercial.change_conflict")
+        config = billing.rules(db)
+        offers = db.execute(text("""SELECT * FROM commercial_prices WHERE market=:market
+            AND currency=:currency AND enabled=1 AND plan<>:plan AND stripe_price IS NOT NULL ORDER BY amount"""),
+            {"market": current["market"], "currency": current["currency"], "plan": current["plan"]}).mappings()
+        options = [billing.public_price(row) for row in offers
+                   if getattr(config, row["plan"] + "_enabled") and stripe.new_checkout_price(row)]
+    date = _change_result(request, plan_changes.scheduled)
+    return _render(request, "plan_change.html", {"options": options, "scheduled": _timestamp(date)})
+
+
+@router.post("/assinatura/trocar/previsualizar")
+def change_preview(request: Request, price: int = Form(...)):
+    quote = _change_result(request, plan_changes.quote, price)
+    quote["effective"] = _timestamp(quote["effective"])
+    quote["next_bill"] = _timestamp(quote["next_bill"])
+    return _render(request, "plan_change.html", {"quote": quote})
+
+
+@router.post("/assinatura/trocar/confirmar")
+def change_confirm(request: Request, quote: str = Form(..., max_length=2048), confirm: bool = Form(False)):
+    if not confirm:
+        raise HTTPException(400, "commercial.renewal_confirm")
+    result = _change_result(request, plan_changes.confirm, quote)
+    return _render(request, "plan_change.html", {"result": result})
+
+
+@router.post("/assinatura/trocar/desfazer")
+def change_undo(request: Request, confirm: bool = Form(False)):
+    if not confirm:
+        raise HTTPException(400, "commercial.renewal_confirm")
+    _change_result(request, plan_changes.undo)
+    return RedirectResponse("/assinatura/trocar", 303)
 
 
 @router.post("/assinatura/renovacao")

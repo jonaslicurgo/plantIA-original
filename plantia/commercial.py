@@ -80,6 +80,9 @@ def init():
             """CREATE TABLE IF NOT EXISTS checkout_pending (
                 account_id INTEGER PRIMARY KEY REFERENCES accounts(id), price_id INTEGER NOT NULL,
                 request_key TEXT NOT NULL, expires INTEGER NOT NULL, url TEXT)""",
+            """CREATE TABLE IF NOT EXISTS commercial_change_lock (
+                owner INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+                key TEXT NOT NULL, expires INTEGER NOT NULL)""",
             """CREATE TABLE IF NOT EXISTS site_media (
                 key TEXT PRIMARY KEY, url TEXT NOT NULL)""",
             """CREATE TABLE IF NOT EXISTS commercial_audit (
