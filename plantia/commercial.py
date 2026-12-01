@@ -113,15 +113,16 @@ def init():
             payload["free_limit"] = 3
             db.execute(text("UPDATE commercial_rules SET payload=:rules WHERE id=1"),
                        {"rules": Rules.model_validate(payload).model_dump_json()})
+        from plantia.services.stripe_billing import bind_database, mode, PREMIUM_INTRO_BASE_AMOUNT
+        monthly = PREMIUM_INTRO_BASE_AMOUNT if mode() == "live" else 2990
         for plan, amount in {"plus_monthly": 1990, "plus_annual": 14990,
-                             "monthly": 2990, "annual": 19990}.items():
+                             "monthly": monthly, "annual": 19990}.items():
             db.execute(text("""INSERT INTO commercial_prices(market,plan,currency,amount,stripe_price,enabled)
               SELECT 'BR',:plan,'BRL',:amount,NULL,1
               WHERE NOT EXISTS (SELECT 1 FROM commercial_prices WHERE market='BR' AND plan=:plan)"""),
                        {"plan": plan, "amount": amount})
         if "session_id" not in {row[1] for row in db.exec_driver_sql("PRAGMA table_info(checkout_pending)")}:
             db.exec_driver_sql("ALTER TABLE checkout_pending ADD COLUMN session_id TEXT")
-        from plantia.services.stripe_billing import bind_database
         bind_database(db)
 
 

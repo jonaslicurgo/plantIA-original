@@ -72,6 +72,10 @@ class StripeModes(unittest.TestCase):
                     commercial.init()
                     with db_engine.connect() as db:
                         self.assertEqual(db.execute(text("SELECT mode FROM stripe_database_mode")).scalar_one(), mode)
+                        prices = dict(db.execute(text("SELECT plan,amount FROM commercial_prices")).all())
+                        self.assertEqual(prices, {"plus_monthly": 1990, "plus_annual": 14990,
+                                                  "monthly": 3990 if mode == "live" else 2990, "annual": 19990})
+
                     other = LIVE if mode == "test" else TEST
                     with patch.dict(os.environ, other, clear=True), self.assertRaisesRegex(RuntimeError, "different mode"):
                         commercial.init()

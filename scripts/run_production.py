@@ -3,6 +3,9 @@
 import os
 from pathlib import Path
 import re
+import sqlite3
+from contextlib import closing
+from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 
 LIVE_SETTINGS = {
@@ -24,18 +27,12 @@ def validate(environ):
     root = Path(data).resolve()
     if root == Path("/") or Path(mount).resolve() != root or not root.is_dir() or not os.access(root, os.W_OK):
         raise ValueError("Mount the writable production volume at PLANET_DATA_DIR")
-    database = root / "plantia.db"
-    uploads = root / "uploads"
-    if database.is_symlink() or uploads.is_symlink() or not database.is_file() or not uploads.is_dir():
-        raise ValueError("Verify the production volume contains plantia.db and uploads")
-    try:
-        with database.open("rb") as existing:
-            if existing.read(16) != b"SQLite format 3\x00":
-                raise ValueError("The production database is not a SQLite file")
-    except OSError:
-        raise ValueError("The production database is unreadable") from None
-    if not os.access(database, os.R_OK | os.W_OK) or not os.access(uploads, os.W_OK):
-        raise ValueError("The production database and uploads must be writable")
+    bootstrap = environ.get("PLANET_INITIALIZE_EMPTY_DB", "0")
+    if bootstrap not in {"0", "1"}:
+        raise ValueError("Use PLANET_INITIALIZE_EMPTY_DB=0 or 1")
+    if bootstrap == "1" and environ.get("PLANET_STRIPE_LIVE_ENABLED") != "0":
+        raise ValueError("Initialize the empty production database with Stripe disabled")
+    _validate_storage(root, bootstrap == "1")
 
     try:
         origin = urlsplit(environ.get("PLANET_PUBLIC_ORIGIN", ""))
@@ -80,11 +77,76 @@ def validate(environ):
     return int(port_value)
 
 
+def _validate_storage(root, bootstrap):
+    database, uploads = root / "plantia.db", root / "uploads"
+    if database.is_symlink() or uploads.is_symlink():
+        raise ValueError("The production database and uploads must not be symbolic links")
+    if not database.exists() and bootstrap:
+        if any(os.path.lexists(root / f"plantia.db{suffix}") for suffix in ("-wal", "-shm", "-journal")):
+            raise ValueError("An existing SQLite sidecar requires recovery before initialization")
+        if uploads.exists() and (not uploads.is_dir() or any(uploads.iterdir())):
+            raise ValueError("Existing uploads require review before initializing a new database")
+        return
+    if not database.is_file() or not uploads.is_dir():
+        raise ValueError("Verify the production volume contains plantia.db and uploads")
+    try:
+        with database.open("rb") as existing:
+            if existing.read(16) != b"SQLite format 3\x00":
+                raise ValueError("The production database is not a SQLite file")
+    except OSError:
+        raise ValueError("The production database is unreadable") from None
+    if not os.access(database, os.R_OK | os.W_OK) or not os.access(uploads, os.W_OK):
+        raise ValueError("The production database and uploads must be writable")
+
+
+def _validate_catalog(environ, root):
+    catalog = Path(environ.get("PLANET_BOTANICAL_INDEX", str(root / "botanical.sqlite"))).resolve()
+    if not catalog.is_relative_to(root) or catalog == root / "plantia.db" or not catalog.is_file():
+        raise ValueError("Provision the GBIF botanical SQLite index on the production volume")
+    try:
+        with closing(sqlite3.connect(catalog.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+            count = int(db.execute("SELECT value FROM metadata WHERE key='species'").fetchone()[0])
+            if count < 100_000:
+                raise ValueError
+            for table in ("taxa", "names", "names_search"):
+                db.execute(f"SELECT rowid FROM {table} LIMIT 1").fetchone()
+    except (sqlite3.Error, TypeError, ValueError):
+        raise ValueError("Provide a valid GBIF index with at least 100000 species") from None
+
+
+def prepare_volume(environ):
+    service_port = validate(environ)
+    root = Path(environ["PLANET_DATA_DIR"]).resolve()
+    database = root / "plantia.db"
+    if environ.get("PLANET_INITIALIZE_EMPTY_DB") == "1":
+        _validate_catalog(environ, root)
+        if not database.exists():
+            try:
+                (root / "uploads").mkdir(exist_ok=True)
+                with NamedTemporaryFile(prefix=".plantia-bootstrap-", dir=root) as staged:
+                    with closing(sqlite3.connect(staged.name)) as db:
+                        db.execute("VACUUM")
+                    try:
+                        os.link(staged.name, database)
+                    except FileExistsError:
+                        # Another initializer won; keep its database and validate it.
+                        pass
+                    directory = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+                    try:
+                        os.fsync(directory)
+                    finally:
+                        os.close(directory)
+            except (OSError, sqlite3.Error):
+                raise ValueError("Could not initialize the production database on the mounted volume") from None
+            _validate_storage(root, False)
+    return service_port
+
+
 if __name__ == "__main__":
     import uvicorn
 
     try:
-        service_port = validate(os.environ)
+        service_port = prepare_volume(os.environ)
     except ValueError as error:
         raise SystemExit(str(error)) from None
     uvicorn.run("main:app", host="0.0.0.0", port=service_port, workers=1)

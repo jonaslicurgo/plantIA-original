@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.run_production import validate
+from scripts.run_production import prepare_volume, validate
 
 
 class ProductionLauncher(unittest.TestCase):
@@ -54,3 +54,57 @@ class ProductionLauncher(unittest.TestCase):
         (self.root / "plantia.db").unlink()
         with self.assertRaisesRegex(ValueError, "plantia.db"):
             validate(self.env)
+
+
+    def _catalog(self):
+        with sqlite3.connect(self.root / "botanical.sqlite") as db:
+            db.executescript("""CREATE TABLE metadata (key, value);
+                INSERT INTO metadata VALUES ('species', '444376');
+                CREATE TABLE taxa (id);
+                CREATE TABLE names (taxon);
+                CREATE VIRTUAL TABLE names_search USING fts5(name);
+            """)
+
+    def test_explicit_bootstrap_creates_once_without_replacing_database_or_catalog(self):
+        database = self.root / "plantia.db"
+        database.unlink()
+        (self.root / "uploads").rmdir()
+        env = {**self.env, "PLANET_INITIALIZE_EMPTY_DB": "1"}
+        with self.assertRaisesRegex(ValueError, "GBIF"):
+            prepare_volume(env)
+        self.assertFalse(database.exists())
+        self._catalog()
+        index = self.root / "botanical.sqlite"
+        original = index.read_bytes()
+        self.assertEqual(prepare_volume(env), 8080)
+        self.assertTrue((self.root / "uploads").is_dir())
+        inode = database.stat().st_ino
+        with sqlite3.connect(database) as db:
+            db.execute("CREATE TABLE marker (value TEXT)")
+            db.execute("INSERT INTO marker VALUES ('preserved')")
+        self.assertEqual(prepare_volume(env), 8080)
+        self.assertEqual(prepare_volume(self.env), 8080)
+        self.assertEqual(database.stat().st_ino, inode)
+        with sqlite3.connect(database) as db:
+            self.assertEqual(db.execute("SELECT value FROM marker").fetchone()[0], "preserved")
+        self.assertEqual(index.read_bytes(), original)
+
+    def test_bootstrap_refuses_existing_paths_and_enabled_billing(self):
+        database = self.root / "plantia.db"
+        env = {**self.env, "PLANET_INITIALIZE_EMPTY_DB": "1"}
+        with self.assertRaisesRegex(ValueError, "Stripe disabled"):
+            prepare_volume({**env, "PLANET_STRIPE_LIVE_ENABLED": "1"})
+        database.write_bytes(b"invalid database")
+        with self.assertRaisesRegex(ValueError, "not a SQLite file"):
+            prepare_volume(env)
+        self.assertEqual(database.read_bytes(), b"invalid database")
+        database.unlink()
+        sidecar = self.root / "plantia.db-wal"
+        sidecar.touch()
+        with self.assertRaisesRegex(ValueError, "sidecar"):
+            prepare_volume(env)
+        sidecar.unlink()
+        (self.root / "uploads" / "existing.jpg").touch()
+        with self.assertRaisesRegex(ValueError, "Existing uploads"):
+            prepare_volume(env)
+        self.assertFalse(database.exists())
