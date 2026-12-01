@@ -1,4 +1,5 @@
 {
+  "nav.home": "Início",
   "privacy.numeric_code": "Informe seu e-mail, o código de seis dígitos e sua senha. O código vale por 15 minutos.",
   "auth.show_password": "Mostrar senha",
   "auth.hide_password": "Ocultar senha",

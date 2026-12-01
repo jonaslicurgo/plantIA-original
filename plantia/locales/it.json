@@ -1,4 +1,5 @@
 {
+  "nav.home": "Home",
   "privacy.numeric_code": "Inserisci email, codice di sei cifre e password. Il codice scade dopo 15 minuti.",
   "auth.show_password": "Mostra password",
   "auth.hide_password": "Nascondi password",

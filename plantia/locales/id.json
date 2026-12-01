@@ -1,4 +1,5 @@
 {
+  "nav.home": "Beranda",
   "privacy.numeric_code": "Masukkan email, kode enam digit, dan kata sandi Anda. Kode kedaluwarsa dalam 15 menit.",
   "auth.show_password": "Tampilkan kata sandi",
   "auth.hide_password": "Sembunyikan kata sandi",

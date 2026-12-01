@@ -59,7 +59,7 @@
             </button>
 
             <nav id="main-nav">
-                <a href="/" class="nav-link{% if request.url.path == '/' %} active{% endif %}">{{ tr("Identificar") }}</a>
+                <a href="/" class="nav-link{% if request.url.path == '/' %} active{% endif %}">{{ tr("nav.home") }}</a>
                 {% if request.state.account_id %}<a href="/plantas" class="nav-link{% if request.url.path.startswith('/plantas') %} active{% endif %}">{{ tr("Mis plantas") }}</a>
                 <a href="/assinatura" class="nav-link">{{ tr("commercial.title") }}</a>
                 <a href="/jardim" class="nav-link">{{ tr("garden.title") }}</a>

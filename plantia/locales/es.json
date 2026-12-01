@@ -1,4 +1,5 @@
 {
+  "nav.home": "Inicio",
   "privacy.numeric_code": "Introduce tu correo, el código de seis dígitos y tu contraseña. El código caduca en 15 minutos.",
   "auth.show_password": "Mostrar contraseña",
   "auth.hide_password": "Ocultar contraseña",

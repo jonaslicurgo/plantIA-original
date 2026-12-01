@@ -1,4 +1,5 @@
 {
+  "nav.home": "Accueil",
   "privacy.numeric_code": "Saisissez votre adresse e-mail, le code à six chiffres et votre mot de passe. Le code expire après 15 minutes.",
   "auth.show_password": "Afficher le mot de passe",
   "auth.hide_password": "Masquer le mot de passe",

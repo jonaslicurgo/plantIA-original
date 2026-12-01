@@ -1,4 +1,5 @@
 {
+  "nav.home": "ホーム",
   "privacy.numeric_code": "メールアドレス、6桁のコード、パスワードを入力してください。コードの有効期限は15分です。",
   "auth.show_password": "パスワードを表示",
   "auth.hide_password": "パスワードを非表示",
