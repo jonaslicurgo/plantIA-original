@@ -429,15 +429,14 @@ def _active_stripe_subscription(owner):
     resource = "/subscriptions/" + identifier
     current = send(resource)
     if (current.get("id") != identifier or current.get("customer") != customer_id
-            or current.get("livemode") is not False
+            or current.get("livemode") is not (mode() == "live")
             or current.get("status") not in {"active", "trialing"}):
         raise BillingConflict("subscription_not_manageable")
     return resource, current
 
 
 def set_renewal(owner, cancel_at_period_end):
-    # Enable direct renewal management in staging without changing the live portal.
-    if mode() != "test" or not ready():
+    if not ready():
         raise BillingError
     with LOCKS[owner % len(LOCKS)]:
         resource, current = _active_stripe_subscription(owner)
@@ -448,8 +447,9 @@ def set_renewal(owner, cancel_at_period_end):
                 raise BillingConflict("subscription_has_schedule")
             return "/assinatura"
         changed = send(resource, {"cancel_at_period_end": str(cancel_at_period_end).lower()},
-                       f"planet-test-renewal-{uuid4().hex}")
+                       f"planet-{mode()}-renewal-{uuid4().hex}")
         if (changed.get("id") != current["id"] or changed.get("customer") != current["customer"]
+                or changed.get("livemode") is not (mode() == "live")
                 or changed.get("cancel_at_period_end") is not cancel_at_period_end):
             raise BillingError
     # The signed webhook reconciles the local period and benefits.

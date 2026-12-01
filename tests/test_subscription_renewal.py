@@ -1,6 +1,7 @@
 """Exercise staging renewal actions without requesting real Stripe mutations."""
 
 from time import time
+import os
 import unittest
 from unittest.mock import patch
 
@@ -10,6 +11,7 @@ from sqlalchemy import text
 import test_regression as fixture
 from plantia import commercial
 from plantia.services import stripe_billing
+from test_stripe_modes import LIVE
 
 
 class SubscriptionRenewal(unittest.TestCase):
@@ -42,7 +44,7 @@ class SubscriptionRenewal(unittest.TestCase):
             self.assertEqual(path, "/subscriptions/" + new_id)
             if data is not None:
                 mutations.append(data)
-                self.assertTrue(idempotency.startswith("planet-test-renewal-"))
+                self.assertTrue(idempotency.startswith(f"planet-{stripe_billing.mode()}-renewal-"))
                 self.assertEqual(set(data), {"cancel_at_period_end"})
                 state["cancel_at_period_end"] = data["cancel_at_period_end"] == "true"
             return state.copy()
@@ -73,6 +75,12 @@ class SubscriptionRenewal(unittest.TestCase):
             self.assertEqual(mutations, [{"cancel_at_period_end": "true"}, {"cancel_at_period_end": "false"}])
             state["customer"] = "cus_wrongFixture"
             self.assertEqual(client.post(path, data=cancel, headers=headers).status_code, 409)
-            with patch.object(stripe_billing, "mode", return_value="live"):
-                self.assertEqual(client.post(path, data=cancel, headers=headers).status_code, 503)
-            self.assertEqual(len(mutations), 2)
+            state["customer"] = "cus_renewalFixture"
+            with patch.dict(os.environ, LIVE):
+                # A test-mode subscription must never be modified by the live operation.
+                self.assertEqual(client.post(path, data=cancel, headers=headers).status_code, 409)
+                self.assertEqual(len(mutations), 2)
+                state["livemode"] = True
+                self.assertEqual(client.post(path, data=cancel, headers=headers, follow_redirects=False).status_code, 303)
+                self.assertEqual(client.post(path, data=resume, headers=headers, follow_redirects=False).status_code, 303)
+            self.assertEqual(mutations, [{"cancel_at_period_end": value} for value in ("true", "false") * 2])

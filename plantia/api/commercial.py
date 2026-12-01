@@ -77,7 +77,7 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)
                            for issue in (_checkout_issue(p, ready, purchase_blocked, offer_ready),)],
                 "purchase_blocked": purchase_blocked,
-                "self_service_renewal": bool(ready and stripe.mode() == "test" and billing.entitled(sub)
+                "self_service_renewal": bool(ready and billing.entitled(sub)
                                              and sub["provider"] == "stripe"),
                 "checkout_pending": {"price_id": pending["price_id"], "ready": bool(pending["url"]),
                                      "expires_at": _timestamp(pending["expires"])} if pending else None,
@@ -143,7 +143,7 @@ def change_options(request: Request):
     owner = request.state.account_id
     with get_engine().connect() as db:
         current = billing.current_subscription(db, owner)
-        if not stripe.ready() or stripe.mode() != "test" or not billing.entitled(current) or current["provider"] != "stripe":
+        if not stripe.ready() or not billing.entitled(current) or current["provider"] != "stripe":
             raise HTTPException(409, "commercial.change_conflict")
         config = billing.rules(db)
         offers = db.execute(text("""SELECT * FROM commercial_prices WHERE market=:market

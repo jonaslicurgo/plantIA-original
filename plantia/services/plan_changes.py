@@ -1,4 +1,4 @@
-"""Stripe sandbox plan changes on an existing subscription."""
+"""Stripe plan changes on an existing subscription."""
 
 from contextlib import contextmanager
 import hashlib
@@ -39,7 +39,7 @@ def _locked(owner):
 
 
 def _guard():
-    if stripe.mode() != "test" or not stripe.ready():
+    if not stripe.ready():
         raise stripe.BillingError
 
 
@@ -49,7 +49,8 @@ def _schedule(resource, expected):
     path = "/subscription_schedules/" + resource
     result = stripe.send(path)
     if (result.get("id") != resource or result.get("subscription") != expected["id"]
-            or result.get("customer") != expected["customer"] or result.get("status") != "active"):
+            or result.get("customer") != expected["customer"] or result.get("status") != "active"
+            or result.get("livemode") is not (stripe.mode() == "live")):
         raise stripe.BillingConflict("schedule_unavailable")
     return path, result
 
@@ -230,7 +231,7 @@ def confirm(owner, token):
             subscription, source, price, end, defer
         ) or _preview(context, at) != amounts:
             raise stripe.BillingConflict("plan_quote_changed")
-        key = "planet-test-plan-" + signature
+        key = f"planet-{stripe.mode()}-plan-" + signature
         if deferred:
             _apply_schedule(context, key)
             return "scheduled"
@@ -244,7 +245,8 @@ def confirm(owner, token):
         if reanchor:
             params["billing_cycle_anchor"] = "now"
         result = stripe.send(resource, params, key)
-        if result.get("id") != subscription or result.get("customer") != current["customer"]:
+        if (result.get("id") != subscription or result.get("customer") != current["customer"]
+                or result.get("livemode") is not (stripe.mode() == "live")):
             raise stripe.BillingError
         return "payment_pending" if result.get("pending_update") else "updated"
 
@@ -257,4 +259,4 @@ def undo(owner):
             path, schedule = _schedule(current["schedule"], current)
             if not _effective_date(schedule):
                 raise stripe.BillingConflict("schedule_unavailable")
-            stripe.send(path + "/release", {}, "planet-test-release-" + schedule["id"])
+            stripe.send(path + "/release", {}, f"planet-{stripe.mode()}-release-" + schedule["id"])
