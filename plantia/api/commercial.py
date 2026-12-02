@@ -15,7 +15,7 @@ from starlette.responses import RedirectResponse
 
 from plantia import accounts, commercial as billing
 from plantia.database import get_engine
-from plantia.i18n import catalog, locale_for
+from plantia.i18n import catalog, legal_catalog, locale_for
 from plantia.services import plan_changes, stripe_billing as stripe
 
 router = APIRouter()
@@ -47,7 +47,12 @@ def _timestamp(value):
 
 @router.get("/termos")
 def terms(request: Request):
-    return _render(request, "subscription_terms.html", {})
+    return _render(request, "subscription_terms.html", {"legal": legal_catalog(locale_for(request)), "policy": "terms"})
+
+
+@router.get("/cancelamento-e-reembolso")
+def refund_policy(request: Request):
+    return _render(request, "subscription_terms.html", {"legal": legal_catalog(locale_for(request)), "policy": "refunds"})
 
 
 @router.get("/assinatura")

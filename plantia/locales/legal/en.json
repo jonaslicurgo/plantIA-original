@@ -1,0 +1,54 @@
+{
+  "draft": "Draft for legal review",
+  "terms": {
+    "title": "Terms of Service",
+    "sections": [
+      [
+        "Service and AI",
+        "PLANET-IA offers plant identification, botanical information and care tools. Gemini processes the photos and context you submit. Results can be incomplete or wrong. Do not rely on photo identification to decide whether a plant is edible, safe or suitable for treatment. Seek urgent professional advice if poisoning is suspected. Share only content you are entitled to share and avoid other people's personal data."
+      ],
+      [
+        "Subscriptions, prices and offers",
+        "Monthly and annual plans renew automatically at the stated interval until canceled. Check the term, amount, currency, displayed taxes and post-promotion price in Stripe Checkout. Offers, currencies and payment methods vary by market. Your card issuer may apply exchange rates or fees to international purchases."
+      ],
+      [
+        "Plan changes and rights",
+        "The preview shows the effective date, charge and applicable credits. Eligible upgrades and monthly-to-annual changes can be immediate. Downgrades and annual-to-monthly changes occur at renewal. If both rules apply, renewal timing takes precedence. Immediate changes that require payment depend on confirmation. Mandatory consumer rights remain in force. See the cancellation policy and its support channel."
+      ]
+    ]
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "sections": [
+      [
+        "Data and purposes",
+        "We process account and session data, photos, plant records, tasks, and subscription, payment and usage references. We use them to provide the service, authenticate users, send operational messages, prevent abuse and keep necessary records. Where applicable, LGPD and GDPR require a lawful basis for each purpose, such as contract performance, legal obligation, permitted legitimate interests or consent where required."
+      ],
+      [
+        "Providers, storage and transfers",
+        "Railway hosts the application. Gemini receives submitted photos and context for analysis. Stripe processes payments and Resend sends operational emails. If you choose Google sign-in, Google provides verified identity details. The app uses cookies for sessions and language. Processing may involve other countries depending on providers and infrastructure, subject to safeguards required by applicable law."
+      ],
+      [
+        "Retention, deletion and rights",
+        "Data is kept as needed for its purposes and applicable obligations. Request deletion in your account. Billing or administrator accounts may require manual review, and legally required records may be kept. Depending on applicable law, you can request access, correction, deletion, portability, restriction or objection, withdraw consent or complain to a competent authority. Use the contact shown here when available."
+      ]
+    ]
+  },
+  "refunds": {
+    "title": "Cancellation and Refund Policy",
+    "sections": [
+      [
+        "Cancel renewal",
+        "Use the Subscription page or the payment portal when available. Access generally continues to the end of the paid period and renewal stops. Canceling renewal does not trigger an automatic prorated refund."
+      ],
+      [
+        "Withdrawal and eligible refunds",
+        "In Brazil, where Article 49 of the Consumer Defense Code applies, withdrawal is available within seven days from signing or receipt, as applicable. In the EU, distance purchases generally have a 14-day withdrawal period, subject to applicable rules and exceptions for services and digital content. Other markets are subject to mandatory local rights. Incorrect charges, service failures and other legally eligible grounds are assessed case by case."
+      ],
+      [
+        "How to request",
+        "Use the support channel on your receipt or, when available, the contact on the Privacy page. Include your account email, charge reference and reason. Never send a full card number or password. Approved or legally required refunds follow the applicable method and time frame, with Stripe processing for payments it handled."
+      ]
+    ]
+  }
+}

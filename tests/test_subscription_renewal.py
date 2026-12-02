@@ -10,6 +10,7 @@ from sqlalchemy import text
 
 import test_regression as fixture
 from plantia import commercial
+from plantia.i18n import legal_catalog
 from plantia.services import stripe_billing
 from test_stripe_modes import LIVE
 
@@ -61,7 +62,7 @@ class SubscriptionRenewal(unittest.TestCase):
                 localized = {**headers, "Accept-Language": locale}
                 public = client.get("/termos", headers={"Accept-Language": locale})
                 self.assertEqual(public.status_code, 200)
-                self.assertIn(fixture.catalog(locale)["commercial.terms_cancellation"], public.text)
+                self.assertIn(legal_catalog(locale)["terms"]["sections"][1][1], public.text)
                 page = client.get("/assinatura", headers=localized).text
                 self.assertIn('action="/assinatura/renovacao"', page)
                 self.assertIn(fixture.catalog(locale)["commercial.cancel_no_future_charges"], page)

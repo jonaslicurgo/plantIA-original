@@ -1,0 +1,54 @@
+{
+  "draft": "Projet soumis à validation juridique",
+  "terms": {
+    "title": "Conditions de service",
+    "sections": [
+      [
+        "Service et intelligence artificielle",
+        "PLANET-IA propose l’identification des plantes, des informations botaniques et des outils d’entretien. Gemini analyse les photos et le contexte transmis. Les résultats peuvent être incomplets ou erronés. Ne vous fiez pas à une photo pour décider si une plante est comestible, sans danger ou adaptée à un traitement. En cas de suspicion d’intoxication, demandez une aide professionnelle urgente. Partagez uniquement des contenus autorisés et évitez les données personnelles de tiers."
+      ],
+      [
+        "Abonnements, tarifs et promotions",
+        "Les offres mensuelles et annuelles sont renouvelées automatiquement au rythme annoncé jusqu’à résiliation. Vérifiez la durée, le montant, la devise, les taxes affichées et le prix après promotion sur Stripe Checkout. Les offres, devises et moyens de paiement dépendent du marché. L’émetteur de la carte peut appliquer des frais ou une conversion de devise à l’international."
+      ],
+      [
+        "Changements et droits",
+        "Le récapitulatif indique la date, le montant et les crédits applicables. Une montée en gamme admissible ou un passage du mensuel à l’annuel peut être immédiat. Une baisse de gamme ou un passage de l’annuel au mensuel s’applique au renouvellement, qui prévaut en cas de conflit. Un changement immédiat payant dépend de la confirmation du paiement. Vos droits impératifs de consommateur restent applicables. Consultez la politique d’annulation et son canal de contact."
+      ]
+    ]
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "sections": [
+      [
+        "Données et finalités",
+        "Nous traitons les données de compte et de session, les photos, fiches, tâches et références d’abonnement, de paiement et d’utilisation pour fournir le service, authentifier, envoyer des communications opérationnelles, prévenir les abus et conserver les éléments nécessaires. La LGPD et le RGPD, lorsqu’ils s’appliquent, exigent une base juridique par finalité, notamment le contrat, une obligation légale, l’intérêt légitime autorisé ou le consentement requis."
+      ],
+      [
+        "Prestataires, stockage et transferts",
+        "Railway héberge l’application. Gemini reçoit les photos et le contexte à analyser. Stripe traite les paiements et Resend envoie les e-mails opérationnels. Google fournit des données d’identité vérifiée si vous utilisez sa connexion. L’application utilise des cookies de session et de langue. Des traitements peuvent avoir lieu à l’étranger, selon les prestataires et sous réserve des garanties légales applicables."
+      ],
+      [
+        "Conservation, suppression et droits",
+        "Les données sont conservées selon les finalités et obligations applicables. La suppression peut être demandée depuis le compte. Les comptes liés à la facturation ou à l’administration peuvent nécessiter un examen manuel et certains dossiers peuvent être conservés légalement. Selon la loi applicable, vous pouvez demander accès, rectification, effacement, portabilité, limitation, vous opposer, retirer votre consentement ou saisir l’autorité compétente. Utilisez le contact affiché ici s’il est disponible."
+      ]
+    ]
+  },
+  "refunds": {
+    "title": "Politique d’annulation et de remboursement",
+    "sections": [
+      [
+        "Arrêt du renouvellement",
+        "Résiliez depuis Abonnement ou le portail de paiement disponible. L’accès se poursuit normalement jusqu’à la fin de la période payée, puis les renouvellements cessent. Aucun remboursement au prorata n’est automatique."
+      ],
+      [
+        "Rétractation et remboursements admissibles",
+        "Au Brésil, lorsque l’article 49 du Code de défense du consommateur s’applique, le délai est de sept jours après la conclusion ou la réception, selon le cas. Dans l’UE, les achats à distance ouvrent généralement un délai de 14 jours, sous réserve des règles et exceptions pour les services et contenus numériques. Ailleurs, les droits locaux impératifs s’appliquent. Les erreurs de facturation, défauts du service et autres motifs légaux sont examinés au cas par cas."
+      ],
+      [
+        "Demande",
+        "Utilisez le canal figurant sur le reçu ou, si disponible, le contact de la page Confidentialité. Indiquez l’e-mail du compte, la référence du débit et le motif. N’envoyez jamais le numéro complet de carte ni votre mot de passe. Les remboursements approuvés ou légalement dus suivent le mode et le délai applicables, via Stripe si le paiement y a été traité."
+      ]
+    ]
+  }
+}

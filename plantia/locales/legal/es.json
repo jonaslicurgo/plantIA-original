@@ -1,0 +1,54 @@
+{
+  "draft": "Borrador para revisión jurídica",
+  "terms": {
+    "title": "Términos del Servicio",
+    "sections": [
+      [
+        "Servicio e inteligencia artificial",
+        "PLANET-IA ofrece identificación de plantas, información botánica y herramientas de cuidado. Gemini analiza las fotos y el contexto enviados. Los resultados pueden ser erróneos o incompletos. No utilices una identificación fotográfica para decidir si una planta es comestible, segura o apta para tratamientos. Ante una posible intoxicación, busca ayuda profesional urgente. Comparte solo contenido autorizado y evita datos personales ajenos."
+      ],
+      [
+        "Suscripciones, precios y ofertas",
+        "Los planes mensuales y anuales se renuevan automáticamente en el ciclo indicado hasta su cancelación. Comprueba el período, importe, moneda, tributos mostrados y precio posterior a la promoción en Stripe Checkout. Las ofertas, monedas y medios de pago dependen del mercado. En compras internacionales, el emisor puede aplicar conversión o comisiones."
+      ],
+      [
+        "Cambios de plan y derechos",
+        "La vista previa muestra fecha, cobro y créditos aplicables. Las mejoras elegibles y el paso de mensual a anual pueden ser inmediatos. Los descensos y el paso de anual a mensual se aplican al renovar. Si coinciden ambas reglas, prevalece la renovación. Los cambios inmediatos con cobro requieren confirmación del pago. Se mantienen los derechos obligatorios del consumidor. Consulta la política de cancelación y su canal de atención."
+      ]
+    ]
+  },
+  "privacy": {
+    "title": "Política de Privacidad",
+    "sections": [
+      [
+        "Datos y finalidades",
+        "Tratamos datos de cuenta y sesión, fotos, registros de plantas, tareas y referencias de suscripción, pago y uso para prestar el servicio, autenticar, enviar mensajes operativos, prevenir abusos y conservar registros necesarios. Cuando correspondan, la LGPD y el RGPD exigen una base legal por finalidad, como contrato, obligación legal, interés legítimo permitido o consentimiento cuando se requiera."
+      ],
+      [
+        "Proveedores, almacenamiento y transferencias",
+        "Railway aloja la aplicación. Gemini recibe fotos y contexto para el análisis. Stripe procesa pagos y Resend envía correos operativos. Con el acceso mediante Google, recibimos datos de identidad verificada. Usamos cookies de sesión e idioma. El tratamiento puede realizarse en otros países, sujeto a las garantías exigidas por la normativa aplicable."
+      ],
+      [
+        "Retención, eliminación y derechos",
+        "Conservamos los datos mientras sean necesarios para sus fines y obligaciones. Solicita su eliminación desde tu cuenta. Los vínculos de facturación o administración pueden requerir revisión, y los registros obligatorios pueden conservarse. Según la ley aplicable, puedes ejercer acceso, rectificación, supresión, portabilidad, limitación, oposición, retirar consentimiento y reclamar a la autoridad competente. Usa el contacto indicado aquí cuando esté disponible."
+      ]
+    ]
+  },
+  "refunds": {
+    "title": "Política de Cancelación y Reembolso",
+    "sections": [
+      [
+        "Cancelar la renovación",
+        "Cancela en Suscripción o en el portal de pago disponible. Normalmente el acceso continúa hasta el final del período pagado y cesan las renovaciones. Cancelar la renovación no genera un reembolso proporcional automático."
+      ],
+      [
+        "Desistimiento y reembolsos elegibles",
+        "En Brasil, si se aplica el artículo 49 del Código de Defensa del Consumidor, el plazo es de siete días desde la firma o la recepción, según corresponda. En la UE, las compras a distancia suelen tener un plazo de 14 días, sujeto a reglas y excepciones para servicios y contenido digital. En otros mercados se aplican los derechos locales obligatorios. Los cobros indebidos, fallos del servicio y otros supuestos legales se evalúan caso por caso."
+      ],
+      [
+        "Cómo solicitarlo",
+        "Usa el canal del recibo o el contacto de Privacidad cuando esté disponible. Indica correo de la cuenta, referencia del cobro y motivo. Nunca envíes el número completo de tarjeta ni tu contraseña. El reembolso aprobado o legalmente debido se procesa según el medio y plazo aplicables, mediante Stripe si gestionó el pago."
+      ]
+    ]
+  }
+}

@@ -44,6 +44,12 @@ def catalog(locale):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=len(LANGUAGES))
+def legal_catalog(locale):
+    path = Path(__file__).with_name("locales") / "legal" / f"{locale}.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def translations(request):
     locale = locale_for(request)
     messages = catalog(locale)

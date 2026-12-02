@@ -1,0 +1,54 @@
+{
+  "draft": "Draf untuk tinjauan hukum",
+  "terms": {
+    "title": "Ketentuan Layanan",
+    "sections": [
+      [
+        "Layanan dan AI",
+        "PLANET-IA menyediakan identifikasi tanaman, informasi botani, dan alat perawatan. Gemini menganalisis foto dan konteks yang dikirim. Hasil dapat keliru atau tidak lengkap. Jangan mengandalkan foto untuk menentukan apakah tanaman aman, dapat dimakan, atau cocok untuk pengobatan. Segera cari bantuan profesional jika dicurigai keracunan. Bagikan hanya konten yang diizinkan dan hindari data pribadi pihak lain."
+      ],
+      [
+        "Langganan, harga, dan penawaran",
+        "Paket bulanan dan tahunan diperpanjang otomatis sesuai siklus hingga dibatalkan. Periksa durasi, jumlah, mata uang, pajak yang ditampilkan, dan harga setelah promosi di Stripe Checkout. Penawaran, mata uang, dan metode pembayaran bergantung pada pasar. Penerbit kartu dapat menerapkan konversi atau biaya untuk pembelian internasional."
+      ],
+      [
+        "Perubahan paket dan hak",
+        "Pratinjau menampilkan tanggal, tagihan, dan kredit. Peningkatan yang memenuhi syarat dan perubahan bulanan ke tahunan dapat berlaku segera. Penurunan paket dan perubahan tahunan ke bulanan berlaku saat perpanjangan. Jika keduanya berlaku, waktu perpanjangan didahulukan. Perubahan langsung berbayar menunggu konfirmasi pembayaran. Hak konsumen yang wajib tetap berlaku. Lihat kebijakan pembatalan dan kanal bantuannya."
+      ]
+    ]
+  },
+  "privacy": {
+    "title": "Kebijakan Privasi",
+    "sections": [
+      [
+        "Data dan tujuan",
+        "Kami memproses data akun dan sesi, foto, catatan tanaman, tugas, serta referensi langganan, pembayaran, dan penggunaan untuk menyediakan layanan, autentikasi, pesan operasional, pencegahan penyalahgunaan, dan pencatatan yang diperlukan. Jika berlaku, LGPD dan GDPR mewajibkan dasar hukum per tujuan, seperti pelaksanaan kontrak, kewajiban hukum, kepentingan sah yang diizinkan, atau persetujuan yang diwajibkan."
+      ],
+      [
+        "Penyedia, penyimpanan, dan transfer",
+        "Railway menyediakan hosting. Gemini menerima foto dan konteks untuk analisis. Stripe memproses pembayaran dan Resend mengirim email operasional. Jika masuk dengan Google, kami menerima identitas terverifikasi. Cookie digunakan untuk sesi dan bahasa. Pemrosesan dapat terjadi di negara lain sesuai penyedia dan infrastruktur, dengan perlindungan yang diwajibkan hukum."
+      ],
+      [
+        "Retensi, penghapusan, dan hak",
+        "Data disimpan sesuai tujuan dan kewajiban. Ajukan penghapusan dari akun. Akun tertaut penagihan atau administrator dapat memerlukan peninjauan, dan catatan yang diwajibkan hukum dapat disimpan. Sesuai hukum, Anda dapat meminta akses, koreksi, penghapusan, portabilitas, pembatasan, mengajukan keberatan, menarik persetujuan, atau mengadu kepada otoritas. Gunakan kontak yang ditampilkan jika tersedia."
+      ]
+    ]
+  },
+  "refunds": {
+    "title": "Kebijakan Pembatalan dan Pengembalian Dana",
+    "sections": [
+      [
+        "Membatalkan perpanjangan",
+        "Gunakan halaman Langganan atau portal pembayaran yang tersedia. Akses biasanya berlaku hingga periode berbayar berakhir. Perpanjangan berhenti dan pembatalan tidak memicu pengembalian dana prorata secara otomatis."
+      ],
+      [
+        "Hak membatalkan pembelian dan pengembalian dana",
+        "Di Brasil, jika Pasal 49 Kode Perlindungan Konsumen berlaku, batasnya tujuh hari sejak penandatanganan atau penerimaan. Di UE, pembelian jarak jauh biasanya memiliki batas 14 hari, dengan aturan dan pengecualian bagi layanan dan konten digital. Di pasar lain, hak lokal wajib berlaku. Tagihan salah, kegagalan layanan, dan dasar hukum lain dinilai per kasus."
+      ],
+      [
+        "Cara mengajukan",
+        "Gunakan kanal pada bukti pembayaran atau kontak Privasi jika tersedia. Sertakan email akun, referensi pembayaran, dan alasan. Jangan kirim nomor kartu lengkap atau kata sandi. Pengembalian dana yang disetujui atau diwajibkan hukum mengikuti metode dan waktu yang berlaku dan diproses melalui Stripe apabila pembayarannya ditangani Stripe."
+      ]
+    ]
+  }
+}

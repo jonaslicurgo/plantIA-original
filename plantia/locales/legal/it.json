@@ -1,0 +1,54 @@
+{
+  "draft": "Bozza per revisione legale",
+  "terms": {
+    "title": "Termini di Servizio",
+    "sections": [
+      [
+        "Servizio e intelligenza artificiale",
+        "PLANET-IA offre identificazione di piante, informazioni botaniche e strumenti di cura. Gemini analizza foto e contesto inviati. I risultati possono essere incompleti o errati. Non usare una foto per decidere se una pianta è commestibile, sicura o adatta a un trattamento. In caso di sospetta intossicazione rivolgiti subito a un professionista. Condividi solo contenuti autorizzati ed evita dati personali altrui."
+      ],
+      [
+        "Abbonamenti, prezzi e offerte",
+        "I piani mensili e annuali si rinnovano automaticamente alla frequenza indicata fino alla disdetta. Verifica su Stripe Checkout durata, importo, valuta, imposte mostrate e prezzo dopo la promozione. Offerte, valute e metodi dipendono dal mercato. Per acquisti internazionali l’emittente può applicare conversioni o commissioni."
+      ],
+      [
+        "Cambi di piano e diritti",
+        "L’anteprima indica data, addebito e crediti applicabili. Upgrade idonei e passaggi da mensile ad annuale possono essere immediati. I downgrade e i passaggi da annuale a mensile si applicano al rinnovo, che prevale se le regole coincidono. I cambi immediati a pagamento richiedono conferma. Restano validi i diritti inderogabili del consumatore. Consulta la politica di cancellazione e il relativo contatto."
+      ]
+    ]
+  },
+  "privacy": {
+    "title": "Informativa sulla Privacy",
+    "sections": [
+      [
+        "Dati e finalità",
+        "Trattiamo dati di account e sessione, foto, schede, attività e riferimenti di abbonamento, pagamento e utilizzo per erogare il servizio, autenticare, inviare messaggi operativi, prevenire abusi e conservare i dati necessari. Ove applicabili, LGPD e GDPR richiedono una base giuridica per finalità, come contratto, obbligo legale, legittimo interesse consentito o consenso richiesto."
+      ],
+      [
+        "Fornitori, conservazione e trasferimenti",
+        "Railway ospita l’applicazione. Gemini riceve immagini e contesto per l’analisi. Stripe elabora i pagamenti e Resend invia messaggi operativi. Se usi l’accesso Google, riceviamo dati di identità verificata. Usiamo cookie di sessione e lingua. Il trattamento può avvenire in altri paesi con le garanzie richieste dalla legge."
+      ],
+      [
+        "Conservazione, cancellazione e diritti",
+        "I dati sono conservati per le finalità e gli obblighi applicabili. Puoi richiedere la cancellazione dall’account. Gli account legati a fatturazione o amministrazione possono richiedere verifica manuale e i dati obbligatori possono essere conservati. A seconda della legge puoi chiedere accesso, rettifica, cancellazione, portabilità, limitazione, opporti, revocare il consenso o rivolgerti all’autorità competente. Usa il contatto qui indicato, se disponibile."
+      ]
+    ]
+  },
+  "refunds": {
+    "title": "Politica di Cancellazione e Rimborso",
+    "sections": [
+      [
+        "Disdetta del rinnovo",
+        "Usa la sezione Abbonamento o il portale di pagamento disponibile. L’accesso normalmente prosegue fino alla fine del periodo pagato, senza ulteriori rinnovi. La disdetta non genera automaticamente un rimborso proporzionale."
+      ],
+      [
+        "Recesso e rimborsi",
+        "In Brasile, quando si applica l’articolo 49 del Codice di difesa del consumatore, il termine è di sette giorni dalla sottoscrizione o ricezione, secondo il caso. Nell’UE gli acquisti a distanza hanno generalmente un termine di 14 giorni, con regole ed eccezioni per servizi e contenuti digitali. Negli altri mercati valgono i diritti locali inderogabili. Addebiti errati, difetti del servizio e altri casi previsti dalla legge sono valutati singolarmente."
+      ],
+      [
+        "Richiesta",
+        "Usa il canale indicato nella ricevuta o il contatto Privacy, se disponibile. Indica e-mail dell’account, riferimento e motivo. Non inviare il numero completo della carta o la password. Il rimborso approvato o dovuto segue modalità e termini applicabili e passa da Stripe per i pagamenti gestiti da Stripe."
+      ]
+    ]
+  }
+}
