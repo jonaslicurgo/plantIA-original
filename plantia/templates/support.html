@@ -13,6 +13,22 @@
 <h2>{{ tr("support.category.refund") }}</h2>
 <p>{{ tr("support.refund_info") }} <a href="/cancelamento-e-reembolso">{{ tr("support.refund_policy") }}</a></p>
 {% if can_submit %}<p><a href="#support-request">{{ tr("support.send") }}</a></p>{% endif %}
+{% if can_submit %}
+<details><summary>{{ tr("support.refund_submit") }}</summary>
+<form method="post" action="/suporte" class="support-panel">
+    <input type="hidden" name="category" value="refund">
+    <label>{{ tr("support.name") }}<input name="name" maxlength="80" autocomplete="given-name" required></label>
+    <label>{{ tr("support.refund_invoice") }}<input name="invoice" dir="ltr" maxlength="183" pattern="in_[A-Za-z0-9]+" required></label>
+    <label>{{ tr("support.subject") }}<select name="refund_reason" required>
+        <option value="withdrawal">{{ tr("support.refund_reason.withdrawal") }}</option>
+        <option value="duplicate">{{ tr("support.refund_reason.duplicate") }}</option>
+    </select></label>
+    <label>{{ tr("support.message") }}<textarea name="message" maxlength="4000" required></textarea></label>
+    <p>{{ tr("support.refund_withdrawal_note") }}</p>
+    <button class="btn btn-primary">{{ tr("support.refund_submit") }}</button>
+</form>
+</details>
+{% endif %}
 {% if contact %}<p><a href="mailto:{{ contact }}">{{ tr("support.email") }}</a></p>{% endif %}
 {% if whatsapp %}<p><a href="https://wa.me/{{ whatsapp[1:] }}" rel="noreferrer">WhatsApp</a></p>{% endif %}
 </section>

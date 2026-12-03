@@ -4,6 +4,14 @@
 {% set root = '/admin/suporte/ficha/' if admin else '/suporte/' %}
 <a href="{{ '/admin/suporte' if admin else '/suporte' }}">{{ tr("support.title") }}</a>
 <h1>{{ tr("support.category." ~ ticket.category) }}</h1>
+{% if refund %}
+<section class="commercial-panel">
+    <h2>{{ tr("support.refund_submit") }}</h2>
+    <p>{{ tr("support.refund_reason." ~ refund.reason) }} · {{ tr("support.refund_state." ~ refund.status) }}</p>
+    {% if refund.amount is not none %}<p data-currency="{{ refund.currency|upper }}" data-money="{{ refund.amount if refund.currency in ('jpy','krw') else refund.amount / 100 }}">{{ refund.currency|upper }} {{ refund.amount if refund.currency in ('jpy','krw') else "%.2f"|format(refund.amount / 100) }}</p>{% endif %}
+</section>
+{% endif %}
+
 <p>{{ ticket.id }} · {{ tr("support.status." ~ ticket.status) }}</p>
 {% if admin %}<p>{{ ticket.name }} · <a href="/admin/suporte?owner={{ ticket.owner }}">{{ tr("support.history") }}</a></p>{% endif %}
 {% for message in messages %}

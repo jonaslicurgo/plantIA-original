@@ -66,10 +66,15 @@ def enqueue(db, ticket, kind):
                {"id": token_hex(16), "ticket": ticket, "kind": kind, "due": int(time())})
 
 
-def create(owner, name, category, country, locale, message, image):
+def create(owner, name, category, country, locale, message, image, *, invoice="", refund_reason=""):
     ticket = "PI-" + token_hex(8).upper()
     now = int(time())
     with commercial.transaction() as db:
+        if invoice:
+            from plantia import refunds
+            previous = refunds.existing(db, owner, invoice, refund_reason)
+            if previous:
+                return previous
         db.execute(text("""INSERT INTO support_tickets(id,owner,name,category,country,locale,status,created,updated)
             VALUES (:id,:owner,:name,:category,:country,:locale,'pending',:now,:now)"""),
             dict(id=ticket, owner=owner, name=name, category=category, country=country, locale=locale, now=now))
@@ -78,6 +83,8 @@ def create(owner, name, category, country, locale, message, image):
             db.execute(text("INSERT INTO support_messages(ticket,kind,body,created,photo) VALUES (:id,:kind,:body,:now,:photo)"),
                        dict(id=ticket, kind=kind, body=body, now=now, photo=photo))
         enqueue(db, ticket, "confirmation")
+        if invoice:
+            refunds.register(db, ticket, owner, invoice, refund_reason)
     return ticket
 
 

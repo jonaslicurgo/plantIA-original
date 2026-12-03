@@ -13,7 +13,7 @@ from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import RedirectResponse
 
-from plantia import accounts, commercial as billing
+from plantia import accounts, commercial as billing, refunds
 from plantia.database import get_engine
 from plantia.i18n import catalog, legal_catalog, locale_for
 from plantia.security import admin_origin
@@ -211,7 +211,9 @@ async def webhook(request: Request):
         payload.extend(chunk)
     try:
         event = stripe.verify(bytes(payload), request.headers.get("stripe-signature", ""))
-        await run_in_threadpool(stripe.webhook, event)
+        kind = event.get("type")
+        handler = refunds.event if isinstance(kind, str) and kind in refunds.EVENTS else stripe.webhook
+        await run_in_threadpool(handler, event)
     except stripe.InvalidEvent:
         raise HTTPException(400, "Invalid request") from None
     except stripe.BillingError:

@@ -30,7 +30,10 @@
 <ul class="botany-results">{% for ticket in tickets %}
 <li><a href="/admin/suporte/ficha/{{ ticket.id }}">{{ ticket.id }}</a> ·
 {{ tr("support.category." ~ ticket.category) }} · {{ tr("support.status." ~ ticket.status) }}
-· {{ ticket.country or "—" }} · {{ ticket.locale }} · {{ timestamp(ticket.created) }}</li>
+· {{ ticket.country or "—" }} · {{ ticket.locale }} · {{ timestamp(ticket.created) }}
+{% if ticket.id in refund_rows %}{% set refund = refund_rows[ticket.id] %}
+· {{ tr("support.refund_state." ~ refund.status) }}
+{% endif %}</li>
 {% endfor %}</ul>
 {% set args = {'category': filters.category, 'status': filters.status, 'locale': filters.locale, 'country': filters.country, 'since': since or '', 'until': until or '', 'owner': filters.owner or ''} | urlencode %}
 <nav class="pagination">

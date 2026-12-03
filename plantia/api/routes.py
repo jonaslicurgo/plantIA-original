@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from plantia import accounts, commercial, support
+from plantia import accounts, commercial, refunds, support
 from plantia.admin_auth import router as admin_router
 from plantia.api.auth import router as auth_router
 from plantia.api.commercial import router as commercial_router
@@ -368,6 +368,7 @@ def create_app():
         verification_outbox.initialize(db)
     commercial.init()
     support.init()
+    refunds.init()
     accounts.clean_deleted_photos()
     async def retry_support_mail():
         while True:
@@ -377,6 +378,14 @@ def create_app():
             except Exception:
                 logging.getLogger(__name__).warning("Support outbox retry unavailable")
 
+    async def retry_refunds():
+        while True:
+            await asyncio.sleep(5)
+            try:
+                await run_in_threadpool(refunds.process_one)
+            except Exception:
+                logging.getLogger(__name__).warning("Refund worker retry unavailable")
+
     @asynccontextmanager
     async def lifespan(_app):
         async with verification_outbox.lifespan(_app):
@@ -385,13 +394,14 @@ def create_app():
 
     @asynccontextmanager
     async def admin_lifespan(_app):
-        worker = asyncio.create_task(retry_support_mail())
+        workers = [asyncio.create_task(job()) for job in (retry_support_mail, retry_refunds)]
         try:
             yield
         finally:
-            worker.cancel()
+            for worker in workers:
+                worker.cancel()
             with suppress(asyncio.CancelledError):
-                await worker
+                await asyncio.gather(*workers)
 
     app = FastAPI(
         lifespan=lifespan,

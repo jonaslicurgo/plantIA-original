@@ -2,6 +2,7 @@
 from datetime import date, datetime, timezone
 from time import time
 from typing import Literal
+import json
 import os
 import re
 
@@ -11,7 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import RedirectResponse, Response
 from sqlalchemy import text
 
-from plantia import accounts, commercial, support
+from plantia import accounts, commercial, refunds, support
 from plantia.api.auth import normalized
 from plantia.api.commercial import _require
 from plantia.database import get_engine
@@ -82,16 +83,23 @@ async def new_ticket(request: Request, category: Category = Form(...),
                      name: str = Form(..., min_length=1, max_length=80),
                      country: str = Form("", max_length=2),
                      message: str = Form(..., min_length=1, max_length=4000),
-                     photo: UploadFile | None = File(None)):
+                     photo: UploadFile | None = File(None),
+                     invoice: str = Form("", max_length=183),
+                     refund_reason: str = Form("", max_length=16)):
     owner = request.state.account_id
     country = country.strip().upper()
     if not name.strip() or not message.strip() or (country and not re.fullmatch(r"[A-Z]{2}", country)):
         raise HTTPException(400, "Invalid request")
     if not await run_in_threadpool(accounts.allow_request, f"support:{owner}", 5, 3600):
         raise HTTPException(429, "Too many requests")
+    invoice = invoice.strip()
+    if (invoice or refund_reason) and (category != "refund" or not refunds.invoice_id(invoice)
+                                      or refund_reason not in refunds.REASONS):
+        raise HTTPException(400, "support.refund_invalid")
     image = await _safe_photo(photo)
     protocol = await run_in_threadpool(support.create, owner, name.strip(), category, country,
-                                        locale_for(request), message.strip(), image)
+                                        locale_for(request), message.strip(), image,
+                                        invoice=invoice, refund_reason=refund_reason)
     background = BackgroundTask(support.notify_due)
     if request.url.path.startswith("/api/"):
         from fastapi.responses import JSONResponse
@@ -155,14 +163,16 @@ def thread(request: Request, protocol: str, page: int = Query(1, ge=1, le=200)):
         ticket = _ticket(db, protocol, request.state.account_id, staff=admin)
         if not admin:
             db.execute(text("UPDATE support_tickets SET client_unread=0 WHERE id=:id"), {"id": protocol})
+        refund = db.execute(text("""SELECT reason,status,amount,currency,requested FROM refund_cases
+            WHERE ticket=:id"""), {"id": protocol}).mappings().first()
         messages = db.execute(text("""SELECT id,kind,body,created,photo IS NOT NULL as has_photo
             FROM support_messages WHERE ticket=:id ORDER BY id LIMIT 51 OFFSET :offset"""),
                               {"id": protocol, "offset": (page - 1) * 50}).mappings().all()
     if request.url.path.startswith("/api/"):
         return {"ticket": {k: ticket[k] for k in ("id", "category", "status", "created", "updated")},
-                "messages": [dict(row) for row in messages[:50]], "more": len(messages) > 50}
+                "refund": dict(refund) if refund else None, "messages": [dict(row) for row in messages[:50]], "more": len(messages) > 50}
     return render(request, "support_thread.html", ticket=ticket, messages=messages[:50],
-                  admin=admin, editable=editable, states=support.STATES, timestamp=_timestamp,
+                  refund=refund, admin=admin, editable=editable, states=support.STATES, timestamp=_timestamp,
                   page=page, more=len(messages) > 50)
 
 
@@ -207,13 +217,18 @@ def queue(request: Request, category: str = "", status: str = "", locale: str = 
         _, role = _require(db, request)
         rows = db.execute(text("SELECT id,owner,category,status,country,locale,created FROM support_tickets "
                                + filters + " ORDER BY updated DESC,id DESC LIMIT 41 OFFSET :offset"), params).mappings().all()
+        refund_rows = db.execute(text("""SELECT r.ticket,r.reason,r.status,r.amount,r.currency
+            FROM refund_cases r JOIN support_tickets t ON t.id=r.ticket
+            WHERE r.ticket IN (SELECT id FROM json_each(:tickets))"""),
+            {"tickets": json.dumps([row["id"] for row in rows[:40]])}).mappings().all()
+        refund_rows = {row["ticket"]: row for row in refund_rows}
         mail_failed = db.exec_driver_sql("SELECT count(*) FROM support_mail WHERE due=-1").scalar()
         stats = db.execute(text("""SELECT status,count(*) total FROM support_tickets GROUP BY status""")).mappings().all()
         whatsapp = db.exec_driver_sql("SELECT whatsapp FROM support_contacts WHERE id=1").scalar()
         report = db.execute(text("""SELECT category,count(*) total,avg(first_reply-created) first_seconds,
                        avg(resolved-created) resolution_seconds FROM support_tickets """
                        + filters + " GROUP BY category"), params).mappings().all()
-    return render(request, "support_queue.html", editable=role == "admin", mail_failed=mail_failed, tickets=rows[:40], stats=stats, report=report,
+    return render(request, "support_queue.html", editable=role == "admin", mail_failed=mail_failed, tickets=rows[:40], stats=stats, report=report, refund_rows=refund_rows,
                   whatsapp=whatsapp, filters=params, categories=support.CATEGORIES, states=support.STATES, since=since, until=until,
                   timestamp=_timestamp, page=page, more=len(rows) > 40)
 
