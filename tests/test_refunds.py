@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from time import time
+import json
 import unittest
 from unittest.mock import patch
 
@@ -10,7 +11,7 @@ from sqlalchemy import text
 import test_regression as fixture
 from plantia import accounts, commercial, refunds, support
 from plantia.services import stripe_billing as stripe
-from test_stripe_modes import LIVE, TEST
+from test_stripe_modes import LIVE, TEST, signature
 
 
 class Refunds(unittest.TestCase):
@@ -60,6 +61,9 @@ class Refunds(unittest.TestCase):
                 recorded.append((data, idempotency))
                 if len(recorded) == 1:
                     raise stripe.BillingError("simulated connection loss after provider accepted")
+                return {"id": "re_refundFixture", "livemode": False, "status": "pending",
+                        "charge": "ch_refundFixture", "amount": 1990, "currency": "brl"}
+            if path == "/refunds/re_refundFixture":
                 return {"id": "re_refundFixture", "livemode": False, "status": "succeeded",
                         "charge": "ch_refundFixture", "amount": 1990, "currency": "brl"}
             if path.startswith("/subscriptions/") and kwargs["method"] == "DELETE":
@@ -81,7 +85,19 @@ class Refunds(unittest.TestCase):
             with ThreadPoolExecutor(max_workers=4) as pool:
                 list(pool.map(lambda _: refunds.process_one(), range(4)))
             self.assertEqual(recorded, [(recorded[0][0], "planet-test-refund-" + ticket)] * 2)
+            self.assertEqual(canceled, [])
+            body = json.dumps({"id": "evt_refundFixture", "type": "refund.updated", "livemode": False,
+                               "data": {"object": {"id": "re_refundFixture", "status": "succeeded"}}}).encode()
+            endpoint = "/api/stripe/webhook"
+            self.assertEqual(client.post(endpoint, content=body).status_code, 400)
+            refunds.process_one()
+            self.assertEqual(canceled, [])
+            signed = {"Stripe-Signature": signature(body, config["PLANET_STRIPE_TEST_WEBHOOK_SECRET"])}
+            for _ in range(2):
+                self.assertEqual(client.post(endpoint, content=body, headers=signed).status_code, 200)
+                refunds.process_one()
             self.assertEqual(len(canceled), 1)
+            self.assertEqual(len(recorded), 2)
         with commercial.transaction() as db:
             row = db.execute(text("SELECT status,amount,refund FROM refund_cases WHERE ticket=:ticket"), {"ticket": ticket}).one()
             self.assertEqual(tuple(row), ("succeeded", 1990, "re_refundFixture"))
