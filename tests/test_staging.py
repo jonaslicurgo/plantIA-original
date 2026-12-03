@@ -78,7 +78,7 @@ class Staging(unittest.TestCase):
             self.assertEqual(self.client.post(f"/api/jardim/{plant}/tarefas/{task.json()['id']}/concluir",
                 headers=a).status_code, 200)
             self.assertEqual(self.client.get("/api/assinatura", headers=a).json()["usage"]["remaining"], 1)
-            self.assertEqual(self.client.get("/admin/comercial", headers=a).status_code, 403)
+            self.assertEqual(self.client.get("/admin/comercial", headers=a).status_code, 404)
             self.assertEqual(self.client.post("/api/auth/delete", data={"password": fixture.PASSWORD}, headers=a).status_code, 400)
             self.assertEqual(self.client.post("/api/auth/delete", data={"password": fixture.NEW_PASSWORD, "confirm": True}, headers=a).status_code, 403)
             self.assertEqual(self.client.post("/api/auth/delete", data={"password": fixture.PASSWORD, "confirm": True}, headers=a).status_code, 200)
@@ -106,7 +106,7 @@ class Staging(unittest.TestCase):
                 headers = {"Authorization": "Bearer " + token}
                 with patch.dict(os.environ, {"PLANET_REQUIRE_VERIFIED_EMAIL": "1"}):
                     self.assertEqual(self.client.get("/admin/comercial", headers=headers, follow_redirects=False)
-                                     .headers["location"], "/conta/verificar")
+                                     .status_code, 404)
                     self.assertEqual(self.client.post("/api/auth/delete", data={
                         "password": fixture.PASSWORD, "confirm": True
                     }, headers=headers).status_code, 409)

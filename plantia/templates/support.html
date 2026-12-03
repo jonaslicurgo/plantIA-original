@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("support.title") }} · PLANET-IA{% endblock %}
+{% block content %}
+<h1>{{ tr("support.title") }}</h1>
+<section class="botany-group support-panel">
+<h2>{{ tr("support.faq") }}</h2>
+{% for key in ("identification", "subscription", "payment", "usage") %}
+<details><summary>{{ tr("support.faq." ~ key ~ ".question") }}</summary>
+<p>{{ tr("support.faq." ~ key ~ ".answer") }}</p></details>
+{% endfor %}
+</section>
+<section class="botany-group support-panel">
+<h2>{{ tr("support.category.refund") }}</h2>
+<p>{{ tr("support.refund_info") }} <a href="/cancelamento-e-reembolso">{{ tr("support.refund_policy") }}</a></p>
+{% if can_submit %}<p><a href="#support-request">{{ tr("support.send") }}</a></p>{% endif %}
+{% if contact %}<p><a href="mailto:{{ contact }}">{{ tr("support.email") }}</a></p>{% endif %}
+{% if whatsapp %}<p><a href="https://wa.me/{{ whatsapp[1:] }}" rel="noreferrer">WhatsApp</a></p>{% endif %}
+</section>
+{% if can_submit %}
+<div class="support-grid">
+<section class="botany-group support-panel">
+<form id="support-request" method="post" action="/suporte" enctype="multipart/form-data">
+    <label>{{ tr("support.subject") }}<select name="category" required>
+    {% for kind in categories %}<option value="{{ kind }}">{{ tr("support.category." ~ kind) }}</option>{% endfor %}</select></label>
+    <label>{{ tr("support.name") }}<input name="name" maxlength="80" autocomplete="given-name" required></label>
+    <label>{{ tr("support.country") }}<input name="country" maxlength="2" pattern="[A-Za-z]{2}" placeholder="BR"></label>
+    <label>{{ tr("support.message") }}<textarea name="message" rows="5" maxlength="4000" required></textarea></label>
+    <label>{{ tr("support.attachment") }}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <button class="btn btn-primary">{{ tr("support.send") }}</button>
+</form>
+</section>
+<section class="botany-group support-panel">
+<h2>{{ tr("support.mine") }}{% if unread %} · {{ unread }}{% endif %}</h2>
+<ul>{% for ticket in tickets %}<li><a href="/suporte/{{ ticket.id }}">{{ ticket.id }} · {{ tr("support.category." ~ ticket.category) }}</a>
+· {{ tr("support.status." ~ ticket.status) }}{% if ticket.client_unread %} · {{ tr("support.new") }}{% endif %}</li>{% endfor %}</ul>
+{% if page > 1 %}<a href="?page={{ page - 1 }}">{{ tr("garden.previous") }}</a>{% endif %}
+{% if more %}<a href="?page={{ page + 1 }}">{{ tr("garden.next") }}</a>{% endif %}
+</section>
+</div>
+{% else %}
+{% if request.state.account_id %}<a class="btn btn-primary" href="/conta/verificar">{{ tr("privacy.verify") }}</a>
+{% else %}<a class="btn btn-primary" href="/conta/entrar">{{ tr("Sign in") }}</a>{% endif %}
+{% endif %}
+{% endblock %}

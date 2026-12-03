@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}PLANET-IA ADMIN · {{ tr("support.title") }}{% endblock %}
+{% block content %}
+<h1>{{ tr("support.title") }}</h1>
+{% if mail_failed %}<p>{{ tr("support.mail_failed") }} · {{ mail_failed }}</p>{% endif %}
+{% if editable %}
+<p><a href="/admin/suporte/modelos">{{ tr("support.templates") }}</a></p>
+<form class="botany-filters support-panel" action="/admin/suporte/contato" method="post">
+<label>WhatsApp <input name="whatsapp" type="tel" maxlength="16" value="{{ whatsapp or '' }}" dir="ltr"></label>
+<p>{{ tr("support.whatsapp_invalid") }}</p>
+<button class="btn btn-outline">{{ tr("Apply") }}</button>
+</form>
+{% endif %}
+<div class="commercial-metrics">{% for row in stats %}
+<a class="commercial-panel" href="?status={{ row.status }}">{{ tr("support.status." ~ row.status) }} · {{ row.total }}</a>
+{% endfor %}</div>
+<form class="botany-filters support-panel" action="/admin/suporte" method="get">
+<label>{{ tr("support.subject") }}<select name="category"><option value="">{{ tr("botany.all") }}</option>
+{% for value in categories %}<option value="{{ value }}"{% if filters.category == value %} selected{% endif %}>{{ tr("support.category." ~ value) }}</option>{% endfor %}</select></label>
+<label>{{ tr("support.status") }}<select name="status"><option value="">{{ tr("botany.all") }}</option>
+{% for value in states %}<option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ tr("support.status." ~ value) }}</option>{% endfor %}</select></label>
+<label>{{ tr("Language") }}<select name="locale"><option value="">{{ tr("botany.all") }}</option>
+{% for code, names in languages.items() %}<option value="{{ code }}"{% if filters.locale == code %} selected{% endif %}>{{ names[0] }}</option>{% endfor %}</select></label>
+<label>{{ tr("support.country") }}<input name="country" maxlength="2" value="{{ filters.country }}"></label>
+<label>{{ tr("support.since") }}<input type="date" name="since" value="{{ since or '' }}"></label>
+<label>{{ tr("support.until") }}<input type="date" name="until" value="{{ until or '' }}"></label>
+{% if filters.owner %}<input type="hidden" name="owner" value="{{ filters.owner }}">{% endif %}
+<button class="btn btn-outline">{{ tr("Apply") }}</button>
+</form>
+<ul class="botany-results">{% for ticket in tickets %}
+<li><a href="/admin/suporte/ficha/{{ ticket.id }}">{{ ticket.id }}</a> ·
+{{ tr("support.category." ~ ticket.category) }} · {{ tr("support.status." ~ ticket.status) }}
+· {{ ticket.country or "—" }} · {{ ticket.locale }} · {{ timestamp(ticket.created) }}</li>
+{% endfor %}</ul>
+{% set args = {'category': filters.category, 'status': filters.status, 'locale': filters.locale, 'country': filters.country, 'since': since or '', 'until': until or '', 'owner': filters.owner or ''} | urlencode %}
+<nav class="pagination">
+{% if page > 1 %}<a href="?{{ args }}&amp;page={{ page-1 }}">{{ tr("garden.previous") }}</a>{% endif %}
+{% if more %}<a href="?{{ args }}&amp;page={{ page+1 }}">{{ tr("garden.next") }}</a>{% endif %}
+</nav>
+<section class="botany-group support-panel">
+<h2>{{ tr("support.report") }}</h2>
+<ul>{% for row in report %}<li>{{ tr("support.category." ~ row.category) }} · {{ row.total }}
+· {{ tr("support.first_hours") }} {{ (row.first_seconds / 3600) | round(2) if row.first_seconds is not none else "—" }}
+· {{ tr("support.resolved_hours") }} {{ (row.resolution_seconds / 3600) | round(2) if row.resolution_seconds is not none else "—" }}
+</li>{% endfor %}</ul>
+</section>
+{% endblock %}

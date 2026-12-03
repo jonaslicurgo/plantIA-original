@@ -22,6 +22,7 @@ os.environ["GEMINI_API_KEY"] = ""
 os.environ["PLANET_BOTANICAL_ENRICHMENT"] = "0"
 os.environ["GEMINI_MODEL"] = "gemini-3.1-flash-lite"
 os.environ["PLANET_PUBLIC_ORIGIN"] = "https://testserver"
+os.environ["PLANET_ADMIN_ORIGIN"] = "https://admin.testserver"
 os.environ["PLANET_INSECURE_LOCAL_HTTP"] = "0"
 os.environ["PLANET_REQUIRE_VERIFIED_EMAIL"] = "0"
 os.environ["PLANET_STRIPE_KEY"] = ""
@@ -58,6 +59,21 @@ def grant_fixture_subscription(owner, plan, *, checked_at=1, status="active", pe
             provider="fixture", external_id=external_id or f"test-plan-{owner}", account_id=owner,
             plan=plan, status=status, period_end=period_end if period_end is not None else int(time()) + 86400,
             cancel_pending=False, currency="BRL", amount=1990, market="BR", checked_at=checked_at))
+
+
+ADMIN_ORIGIN = "https://admin.testserver"
+
+
+def staff_headers(headers):
+    """Fixture for commercial tests. The separate support suite exercises the real login."""
+    from plantia import commercial
+    from plantia.security import ADMIN_COOKIE
+
+    owner = accounts.account_for(headers["Authorization"].split()[1])
+    with commercial.transaction() as db:
+        db.execute(text("UPDATE accounts SET email_verified=1 WHERE id=:id"), {"id": owner})
+        token = accounts._issue(db, owner, "admin", 3600)
+    return {"Host": "admin.testserver", "Origin": ADMIN_ORIGIN, "Cookie": f"{ADMIN_COOKIE}={token}"}
 
 
 class Regression(unittest.TestCase):
@@ -551,18 +567,20 @@ class Regression(unittest.TestCase):
         b = self.account(self.b, "commercial-auditor@example.com")
         owner = accounts.account_for(a["Authorization"].split()[1])
         other = accounts.account_for(b["Authorization"].split()[1])
-        self.assertEqual(self.b.get("/admin/comercial", headers=b).status_code, 403)
+        self.assertEqual(self.b.get("/admin/comercial", headers=b).status_code, 404)
         with commercial.transaction() as db:
             db.execute(text("UPDATE accounts SET commercial_role='admin' WHERE id=:id"), {"id":owner})
             db.execute(text("UPDATE accounts SET commercial_role='auditor' WHERE id=:id"), {"id":other})
-        view = self.a.get("/admin/comercial", headers=a)
+        admin = staff_headers(a)
+        auditor = staff_headers(b)
+        view = self.a.get("/admin/comercial", headers=admin)
         self.assertEqual(view.status_code, 200, view.text)
         self.assertIn("commercial-admin@example.com", view.text)
-        self.assertNotIn("commercial-admin@example.com", self.b.get("/admin/comercial", headers=b).text)
+        self.assertNotIn("commercial-admin@example.com", self.b.get("/admin/comercial", headers=auditor).text)
         price = {"market":"US","plan":"annual","currency":"USD","amount":"4499",
                  "stripe_price":"price_adminUSD","enabled":"true"}
-        self.assertEqual(self.b.post("/admin/comercial/preco", headers=b, data=price).status_code, 403)
-        self.assertEqual(self.a.post("/admin/comercial/preco", headers=a, data=price, follow_redirects=False).status_code, 303)
+        self.assertEqual(self.b.post("/admin/comercial/preco", headers=auditor, data=price).status_code, 403)
+        self.assertEqual(self.a.post("/admin/comercial/preco", headers=admin, data=price, follow_redirects=False).status_code, 303)
         user_view = self.b.get("/api/assinatura?market=US", headers=b).json()
         self.assertEqual(user_view["prices"][0]["currency"], "USD")
         self.assertNotIn("price_adminUSD", str(user_view))
@@ -570,8 +588,8 @@ class Regression(unittest.TestCase):
             baseline = commercial.rules(db)
         settings = baseline.model_dump()
         settings["diagnosis"] = False
-        self.assertEqual(self.b.post("/admin/comercial/configuracao", headers=b, data=settings).status_code, 403)
-        self.assertEqual(self.a.post("/admin/comercial/configuracao", headers=a, data=settings, follow_redirects=False).status_code, 303)
+        self.assertEqual(self.b.post("/admin/comercial/configuracao", headers=auditor, data=settings).status_code, 403)
+        self.assertEqual(self.a.post("/admin/comercial/configuracao", headers=admin, data=settings, follow_redirects=False).status_code, 303)
         try:
             plant = self.a.post("/api/plantas/identificar", files=photo(), headers=a).json()["id"]
             with patch("plantia.services.health.analyze") as analyze:
@@ -581,9 +599,9 @@ class Regression(unittest.TestCase):
         finally:
             with commercial.transaction() as db:
                 db.execute(text("UPDATE commercial_rules SET payload=:value"), {"value":baseline.model_dump_json()})
-        self.assertEqual(self.a.post(f"/admin/comercial/contas/{owner}", headers=a,
+        self.assertEqual(self.a.post(f"/admin/comercial/contas/{owner}", headers=admin,
             data={"role":"member","suspended":"true"}).status_code, 409)
-        self.assertEqual(self.a.post(f"/admin/comercial/contas/{other}", headers=a,
+        self.assertEqual(self.a.post(f"/admin/comercial/contas/{other}", headers=admin,
             data={"role":"member","suspended":"true"}, follow_redirects=False).status_code, 303)
         self.assertEqual(self.b.get("/api/assinatura", headers=b).status_code, 401)
         self.assertEqual(self.b.post("/api/auth/login", data={"email":"commercial-auditor@example.com","password":PASSWORD}).status_code, 401)

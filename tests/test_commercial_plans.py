@@ -104,8 +104,9 @@ class CommercialPlans(unittest.TestCase):
             db.execute(text("""INSERT INTO ai_meter(account_id,feature,created_at,state)
                 VALUES (:owner,'identify',:created,'success')"""),
                        [{"owner": owner, "created": commercial.month_start() + 1}] * 50)
+        admin_headers = fixture.staff_headers(admin_headers)
         address = f"/admin/comercial/contas/{owner}/creditos"
-        self.assertEqual(self.api.post(address, data={"quantity": 2}, headers=headers).status_code, 403)
+        self.assertEqual(self.api.post(address, data={"quantity": 2}, headers=headers).status_code, 404)
         self.assertEqual(self.api.post(address, data={"quantity": 2}, headers=admin_headers,
                                        follow_redirects=False).status_code, 303)
         for expected in (1, 0):

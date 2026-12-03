@@ -2318,6 +2318,18 @@ nav {
     border-radius: .9rem; background: #101614; object-fit: contain;
 }
 
+.support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: 1rem; }
+.support-panel { padding: 1rem; overflow-wrap: anywhere; }
+.support-panel label { display: grid; gap: .35rem; margin-block-end: .75rem; }
+.support-panel input, .support-panel select, .support-panel textarea { inline-size: 100%; min-inline-size: 0; }
+.support-message { white-space: pre-wrap; }
+
+@media (min-width: 1081px) {
+    .header-inner { height: auto; min-height: 60px; gap: .75rem; }
+    #main-nav { min-inline-size: 0; flex-wrap: wrap; justify-content: flex-end; padding-block: .35rem; }
+}
+
+
 .password-control { position: relative; display: block; min-width: 0; }
 .password-control input { width: 100%; padding-inline-end: 3.25rem; }
 .password-toggle { position: absolute; inset-inline-end: .2rem; inset-block-start: 50%; transform: translateY(-50%);

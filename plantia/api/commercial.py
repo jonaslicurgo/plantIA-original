@@ -16,6 +16,7 @@ from starlette.responses import RedirectResponse
 from plantia import accounts, commercial as billing
 from plantia.database import get_engine
 from plantia.i18n import catalog, legal_catalog, locale_for
+from plantia.security import admin_origin
 from plantia.services import plan_changes, stripe_billing as stripe
 
 router = APIRouter()
@@ -90,7 +91,7 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                 "benefits": {level: billing.benefits(config, level) for level in ("free", "plus", "premium")},
                 "plus_credits_enabled": config.plus_credits_enabled,
                 "portal": ready and bool(stripe.portal_configuration() and stripe.account_customer(owner)),
-                "operator": billing.role(db, owner) in {"admin", "auditor"},
+                "operator": not admin_origin() and billing.role(db, owner) in {"admin", "auditor"},
                 "subscription": {**{k: sub[k] for k in ("plan", "provider")},
                                  "status": "expired" if sub["status"] in billing.ACTIVE and not billing.entitled(sub) else sub["status"],
                                  "cancel_pending": bool(sub["cancel_pending"]),
@@ -336,7 +337,7 @@ def edit_account(request: Request, owner: int, role: Literal["member", "auditor"
                             {"role": role, "suspended": int(suspended), "owner": owner})
         if not result.rowcount:
             raise HTTPException(404, "Not found")
-        if suspended or (accounts.verification_required() and role != target.commercial_role):
+        if suspended or role != target.commercial_role:
             db.execute(text("DELETE FROM account_tokens WHERE account_id=:owner"), {"owner": owner})
         billing.audit(db, actor, "account.edit", owner, {"role": role, "suspended": suspended})
     return RedirectResponse("/admin/comercial", 303)

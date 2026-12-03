@@ -25,12 +25,12 @@ class IntroductionVideo(unittest.TestCase):
 
         with fixture.get_engine().begin() as db:
             db.execute(text("DELETE FROM rate_windows"))
-        admin = member("video-admin@example.com", "admin")
-        auditor = member("video-auditor@example.com", "auditor")
+        admin = fixture.staff_headers(member("video-admin@example.com", "admin"))
+        auditor = fixture.staff_headers(member("video-auditor@example.com", "auditor"))
         original = "https://media.example.com/intro.mp4"
         replacement = "https://media.example.com/new.webm"
         self.assertNotIn("planet-intro-player", client.get("/").text)
-        self.assertEqual(client.post(path, data={"url": original}).status_code, 401)
+        self.assertEqual(client.post(path, data={"url": original}).status_code, 404)
         self.assertEqual(client.post(path, headers=auditor, data={"url": original}).status_code, 403)
         self.assertNotIn(path, client.get("/admin/comercial", headers=auditor).text)
         for invalid in ("http://example.com/video.mp4", "javascript:alert(1)", "https://u:p@example.com/x.mp4",
