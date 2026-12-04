@@ -792,5 +792,6 @@
   "health.diagnosis_title": "Diagnostic des maladies et des ravageurs",
   "health.diagnose_with_ai": "Diagnostiquer avec l’IA",
   "health.diagnosis_description": "Analysez une photo de votre plante pour repérer des signes de maladies ou de ravageurs et obtenir des conseils de soin.",
-  "health.diagnosis_reused": "Le diagnostic précédent a été réutilisé car la photo et les informations sont identiques. Le résultat conserve sa date d’origine et aucune nouvelle requête n’a été décomptée."
+  "health.diagnosis_reused": "Le diagnostic précédent a été réutilisé car la photo et les informations sont identiques. Le résultat conserve sa date d’origine et aucune nouvelle requête n’a été décomptée.",
+  "commercial.card_subscribe": "S’abonner maintenant"
 }

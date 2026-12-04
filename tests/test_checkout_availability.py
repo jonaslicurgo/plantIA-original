@@ -77,16 +77,40 @@ class CheckoutAvailability(unittest.TestCase):
             "PLANET_STRIPE_TEST_WEBHOOK_SECRET": "",
             "PLANET_STRIPE_TEST_PREMIUM_INTRO_COUPON": "",
         }
+        real_send = stripe_billing.send
         with patch.dict(os.environ, config), patch.object(stripe_billing, "send", side_effect=send):
             page = api.get("/assinatura", headers=headers)
             for locale in fixture.LANGUAGES:
                 localized = api.get("/assinatura", headers={**headers, "Accept-Language": locale}).text
                 messages = fixture.catalog(locale)
-                self.assertEqual(localized.count(messages["commercial.card_choose"]), 4)
+                self.assertEqual(localized.count(messages["commercial.card_subscribe"]), 4)
                 self.assertIn(messages["commercial.card_current"], localized)
             self.assertEqual(page.text.count('action="/assinatura/checkout"'), 4)
             plans = api.get("/api/assinatura", headers=headers).json()["prices"]
             self.assertEqual({entry["plan"] for entry in plans}, set(prices))
+            live_disabled = {
+                "PLANET_STRIPE_MODE": "live",
+                "PLANET_DEPLOYMENT": "production",
+                "RAILWAY_ENVIRONMENT_NAME": "production",
+                "PLANET_STRIPE_LIVE_ENABLED": "0",
+                "PLANET_STRIPE_LIVE_KEY": "sk_live_fixture",
+                "PLANET_STRIPE_LIVE_WEBHOOK_SECRET": "whsec_live_fixture",
+                "PLANET_STRIPE_LIVE_PREMIUM_INTRO_COUPON": "fixtureCoupon",
+            }
+            with patch.dict(os.environ, live_disabled), patch.object(stripe_billing, "send", real_send), patch.object(
+                stripe_billing.CLIENT, "open"
+            ) as upstream:
+                page = api.get("/assinatura", headers=headers)
+                self.assertEqual(page.status_code, 200)
+                self.assertEqual(page.text.count('type="button" disabled aria-describedby="plan-unavailable-'), 4)
+                self.assertEqual(page.text.count(fixture.catalog("pt-BR")["commercial.card_subscribe"]), 4)
+                self.assertNotIn('action="/assinatura/checkout"', page.text)
+                for offer in plans:
+                    response = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,
+                                        data={"price": offer["id"], "accept_intro": True})
+                    self.assertEqual(response.status_code, 503)
+                upstream.assert_not_called()
+                self.assertIsNone(api.get("/api/assinatura", headers=headers).json()["checkout_pending"])
             failed.add(3990)
             premium = next(entry for entry in plans if entry["premium_intro"])
             denied = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,
