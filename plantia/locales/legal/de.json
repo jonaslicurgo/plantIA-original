@@ -1,0 +1,54 @@
+{
+  "draft": "Entwurf zur rechtlichen Prüfung",
+  "terms": {
+    "title": "Nutzungsbedingungen",
+    "sections": [
+      [
+        "Dienst und KI",
+        "PLANET-IA bietet Pflanzenbestimmung, botanische Informationen und Pflegewerkzeuge. Gemini verarbeitet die eingereichten Bilder und den Kontext. Ergebnisse können unvollständig oder falsch sein. Leiten Sie aus einem Foto keine Aussagen zur Essbarkeit, Sicherheit oder Behandlungseignung ab. Holen Sie bei Vergiftungsverdacht umgehend fachliche Hilfe. Teilen Sie nur zulässige Inhalte und vermeiden Sie personenbezogene Daten Dritter."
+      ],
+      [
+        "Abonnements, Preise und Angebote",
+        "Monats- und Jahresabos verlängern sich automatisch im angegebenen Rhythmus bis zur Kündigung. Prüfen Sie in Stripe Checkout Laufzeit, Betrag, Währung, angezeigte Steuern und den Preis nach dem Angebot. Angebote, Währungen und Zahlungsarten sind marktabhängig. Bei Auslandskäufen kann der Kartenanbieter Gebühren oder Umrechnungskurse anwenden."
+      ],
+      [
+        "Tarifwechsel und Rechte",
+        "Die Vorschau zeigt Datum, Belastung und anwendbare Gutschriften. Berechtigte Upgrades und Wechsel von monatlich zu jährlich können sofort gelten. Downgrades und Wechsel von jährlich zu monatlich gelten zur Verlängerung. Bei Überschneidungen hat der Verlängerungszeitpunkt Vorrang. Kostenpflichtige Sofortwechsel setzen die Zahlung voraus. Zwingende Verbraucherrechte bleiben bestehen. Beachten Sie die Kündigungsrichtlinie und ihren Kontaktweg."
+      ]
+    ]
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "sections": [
+      [
+        "Daten und Zwecke",
+        "Wir verarbeiten Konto- und Sitzungsdaten, Fotos, Pflanzenaufzeichnungen, Aufgaben und Angaben zu Abo, Zahlung und Nutzung zur Leistungserbringung, Anmeldung, betrieblichen Kommunikation, Missbrauchsprävention und erforderlichen Dokumentation. Soweit anwendbar, verlangen LGPD und DSGVO eine Grundlage je Zweck, etwa Vertrag, gesetzliche Pflicht, zulässiges berechtigtes Interesse oder erforderliche Einwilligung."
+      ],
+      [
+        "Anbieter, Speicherung und Übermittlung",
+        "Railway hostet die Anwendung. Gemini erhält Bilder und Kontext zur Analyse. Stripe verarbeitet Zahlungen, Resend versendet betriebliche E-Mails. Bei Google-Anmeldung erhalten wir verifizierte Identitätsdaten. Cookies dienen der Sitzung und Sprache. Die Verarbeitung kann im Ausland erfolgen, unter den gesetzlich erforderlichen Schutzvorkehrungen."
+      ],
+      [
+        "Aufbewahrung, Löschung und Rechte",
+        "Daten werden entsprechend den Zwecken und Pflichten gespeichert. Löschung kann im Konto beantragt werden. Abrechnungs- oder Administratorkonten können eine manuelle Prüfung erfordern. Gesetzlich erforderliche Unterlagen können erhalten bleiben. Je nach Recht können Sie Auskunft, Berichtigung, Löschung, Übertragbarkeit oder Einschränkung beantragen, widersprechen, Einwilligung widerrufen oder sich beschweren. Verwenden Sie den hier angezeigten Kontakt, sofern verfügbar."
+      ]
+    ]
+  },
+  "refunds": {
+    "title": "Kündigungs- und Erstattungsrichtlinie",
+    "sections": [
+      [
+        "Verlängerung kündigen",
+        "Nutzen Sie den Abobereich oder das verfügbare Zahlungsportal. Der Zugang bleibt normalerweise bis zum Ende des bezahlten Zeitraums bestehen. Weitere Verlängerungen entfallen. Eine anteilige Erstattung erfolgt nicht automatisch."
+      ],
+      [
+        "Widerruf und Erstattungen",
+        "In Brasilien gilt bei Anwendbarkeit von Artikel 49 des Verbraucherschutzgesetzes eine Frist von sieben Tagen ab Abschluss oder Erhalt. In der EU gilt bei Fernabsatz im Allgemeinen eine Frist von 14 Tagen, vorbehaltlich der Regeln und Ausnahmen für Dienste und digitale Inhalte. Sonst gelten zwingende lokale Rechte. Falschbelastungen, Leistungsfehler und weitere gesetzliche Fälle werden einzeln geprüft."
+      ],
+      [
+        "Antrag",
+        "Nutzen Sie den Kontakt auf dem Beleg oder auf der Datenschutzseite, sofern verfügbar. Nennen Sie Konto-E-Mail, Zahlungsreferenz und Grund. Senden Sie niemals vollständige Kartennummern oder Passwörter. Genehmigte oder gesetzlich geschuldete Erstattungen folgen den geltenden Methoden und Fristen und werden bei Stripe-Zahlungen über Stripe abgewickelt."
+      ]
+    ]
+  }
+}

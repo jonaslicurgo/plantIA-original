@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from plantia import accounts, google_login, verification_outbox
 from sqlalchemy.exc import SQLAlchemyError
-from plantia.i18n import catalog, locale_for
+from plantia.i18n import catalog, legal_catalog, locale_for
 from plantia.security import COOKIE, secure_cookie
 
 router = APIRouter()
@@ -340,6 +340,8 @@ def privacy(request: Request):
     from plantia.api.routes import templates
     owner = request.state.account_id
     return templates.TemplateResponse(request, "privacy.html", {
+        "legal": legal_catalog(locale_for(request)),
+        "policy": "privacy",
         "email_verified": accounts.verified(owner) if owner else False,
         "google_enabled": bool(google_login.client_id()),
         "privacy_contact": normalized(os.getenv("PLANET_PRIVACY_CONTACT", "")),

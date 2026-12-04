@@ -108,7 +108,7 @@ def bind_database(db):
         db.execute(text("INSERT INTO stripe_database_mode VALUES (1,:mode)"), {"mode": selected})
 
 
-def send(path, data=None, idempotency=None):
+def send(path, data=None, idempotency=None, *, method=None):
     if not ready():
         raise BillingError
     headers = {"Authorization": "Bearer " + _setting("KEY"),
@@ -120,7 +120,7 @@ def send(path, data=None, idempotency=None):
     if idempotency:
         headers["Idempotency-Key"] = idempotency
     try:
-        with CLIENT.open(Request("https://api.stripe.com/v1" + path, headers=headers, data=payload), timeout=8) as res:
+        with CLIENT.open(Request("https://api.stripe.com/v1" + path, headers=headers, data=payload, method=method), timeout=8) as res:
             result = json.loads(res.read(1024 * 1024))
     except HTTPError as exc:
         with exc:

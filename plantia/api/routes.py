@@ -4,6 +4,8 @@ Rutas FastAPI: páginas HTML y API REST.
 
 from __future__ import annotations
 
+import asyncio
+from contextlib import asynccontextmanager, suppress
 import hashlib
 import logging
 import re
@@ -17,9 +19,11 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from plantia import accounts, commercial
+from plantia import accounts, commercial, refunds, support
+from plantia.admin_auth import router as admin_router
 from plantia.api.auth import router as auth_router
 from plantia.api.commercial import router as commercial_router
+from plantia.api.support import router as support_router
 from plantia.api.garden import router as garden_router
 from plantia.api.health import router as health_router
 from plantia.api.encyclopedia import router as encyclopedia_router
@@ -131,8 +135,8 @@ def service_worker():
 def set_language(request: Request, language: str = Form(...), page: str = Form("/")):
     if language not in LANGUAGES:
         raise HTTPException(400, "Invalid language")
-    allowed = {"/", "/plantas", "/enciclopedia", "/enciclopedia/pessoal", "/jardim", "/assinatura", "/admin/comercial", "/conta/entrar", "/conta/cadastro", "/conta/recuperar", "/conta/redefinir", "/conta/verificar", "/privacidade"}
-    response = RedirectResponse(page if page in allowed or re.fullmatch(r"/(?:(?:plantas|enciclopedia|jardim)/[0-9]+|plantas/[0-9]+/saude|enciclopedia/especies/[a-z0-9-]+)", page) else "/", 303)
+    allowed = {"/", "/plantas", "/enciclopedia", "/enciclopedia/pessoal", "/jardim", "/assinatura", "/admin/comercial", "/conta/entrar", "/conta/cadastro", "/conta/recuperar", "/conta/redefinir", "/conta/verificar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/suporte", "/admin/suporte", "/admin/suporte/modelos", "/admin/entrar", "/admin/verificar"}
+    response = RedirectResponse(page if page in allowed or re.fullmatch(r"/(?:(?:plantas|enciclopedia|jardim)/[0-9]+|plantas/[0-9]+/saude|enciclopedia/especies/[a-z0-9-]+|(?:admin/suporte/ficha|suporte)/PI-[A-F0-9]{16})", page) else "/", 303)
     response.set_cookie("planet_language", language, max_age=31536000, httponly=True,
                         secure=secure_cookie(), samesite="lax")
     return response
@@ -158,6 +162,8 @@ def _introduction_video():
 
 @router.get("/", response_class=HTMLResponse)
 async def pagina_inicio(request: Request):
+    if request.state.admin_site:
+        return RedirectResponse("/admin/comercial" if request.state.account_id else "/admin/entrar", 303)
     owner = request.state.account_id
     identify_available = owner is not None and (await run_in_threadpool(ai_meter.available_features, owner))["identify"]
     return templates.TemplateResponse(
@@ -361,9 +367,44 @@ def create_app():
     with get_engine().begin() as db:
         verification_outbox.initialize(db)
     commercial.init()
+    support.init()
+    refunds.init()
     accounts.clean_deleted_photos()
+    async def retry_support_mail():
+        while True:
+            await asyncio.sleep(60)
+            try:
+                await run_in_threadpool(support.notify_due)
+            except Exception:
+                logging.getLogger(__name__).warning("Support outbox retry unavailable")
+
+    async def retry_refunds():
+        while True:
+            await asyncio.sleep(5)
+            try:
+                await run_in_threadpool(refunds.process_one)
+            except Exception:
+                logging.getLogger(__name__).warning("Refund worker retry unavailable")
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        async with verification_outbox.lifespan(_app):
+            async with admin_lifespan(_app):
+                yield
+
+    @asynccontextmanager
+    async def admin_lifespan(_app):
+        workers = [asyncio.create_task(job()) for job in (retry_support_mail, retry_refunds)]
+        try:
+            yield
+        finally:
+            for worker in workers:
+                worker.cancel()
+            with suppress(asyncio.CancelledError):
+                await asyncio.gather(*workers)
+
     app = FastAPI(
-        lifespan=verification_outbox.lifespan,
+        lifespan=lifespan,
         docs_url=None, redoc_url=None, openapi_url=None,
         title="PLANET-IA",
         description="Identificación de plantas con Gemini",
@@ -385,8 +426,10 @@ def create_app():
     app.add_exception_handler(StarletteHTTPException, error_handler)
     app.add_exception_handler(RequestValidationError, error_handler)
     app.middleware("http")(enforce_security)
+    app.include_router(admin_router)
     app.include_router(auth_router)
     app.include_router(commercial_router)
+    app.include_router(support_router)
     app.include_router(health_router)
     app.include_router(garden_router)
     app.include_router(encyclopedia_router)

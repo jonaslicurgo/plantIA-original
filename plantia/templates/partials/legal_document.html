@@ -1,0 +1,13 @@
+<h1>{{ legal[policy].title }}</h1>
+<p><strong>{{ legal.draft }}</strong></p>
+{% for heading, paragraph in legal[policy].sections %}
+<section>
+    <h2>{{ heading }}</h2>
+    <p>{{ paragraph }}</p>
+</section>
+{% endfor %}
+<ul class="commercial-list">
+    {% for key, url in (("terms", "/termos"), ("privacy", "/privacidade"), ("refunds", "/cancelamento-e-reembolso")) %}
+    {% if key != policy %}<li><a href="{{ url }}">{{ legal[key].title }}</a></li>{% endif %}
+    {% endfor %}
+</ul>

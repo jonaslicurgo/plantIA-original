@@ -106,13 +106,13 @@ def login(email, password):
     return None
 
 
-def account_for(token):
+def account_for(token, purpose="session"):
     if not token or len(token) != 43:
         return None
     with get_engine().connect() as db:
         return db.execute(text("""SELECT account_id FROM account_tokens
-            WHERE digest=:digest AND expires>:now AND purpose='session' AND account_id IN (SELECT id FROM accounts WHERE suspended=0)"""),
-            {"digest": digest(token), "now": int(time.time())}).scalar()
+            WHERE digest=:digest AND expires>:now AND purpose=:purpose AND account_id IN (SELECT id FROM accounts WHERE suspended=0)"""),
+            {"digest": digest(token), "now": int(time.time()), "purpose": purpose}).scalar()
 
 
 def logout(token):
@@ -378,7 +378,7 @@ def _send_code(email, token, locale, subject, code, page):
                f"{os.environ['PLANET_PUBLIC_ORIGIN'].strip().rstrip('/')}/conta/{page}\n\n{strings[code]}\n{token}")
 
 
-def send_email(email, subject, body, *, html=None, idempotency_key=None):
+def send_email(email, subject, body, idempotency_key=None, *, html=None):
     payload = {"from": os.environ["PLANET_RESEND_FROM"].strip(), "to": [email], "subject": subject, "text": body}
     if html:
         payload["html"] = html

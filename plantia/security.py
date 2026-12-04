@@ -12,8 +12,27 @@ from plantia.config import MAX_IMAGE_SIZE_BYTES
 from plantia.i18n import catalog, locale_for
 
 COOKIE = "planet_session"
+ADMIN_COOKIE = "__Host-planet_admin"
+ADMIN_PUBLIC = {"/", "/admin/entrar", "/admin/verificar"}
+
+
+def admin_origin():
+    candidate = os.getenv("PLANET_ADMIN_ORIGIN", "").rstrip("/")
+    try:
+        parts = urlsplit(candidate)
+        public = urlsplit(os.getenv("PLANET_PUBLIC_ORIGIN", ""))
+        port = parts.port
+    except ValueError:
+        return ""
+    if (parts.scheme == "https" and parts.hostname and not parts.username and not parts.password
+            and not parts.path and not parts.query and not parts.fragment
+            and port != 0 and parts.hostname != public.hostname):
+        return candidate
+    return ""
+
+
 PUBLIC_PAGES = {"/conta/google", "/conta/google/callback", "/", "/conta/entrar", "/conta/cadastro", "/conta/recuperar",
-                "/conta/redefinir", "/conta/verificar", "/conta/reenviar", "/privacidade", "/termos", "/idioma", "/health"}
+                "/conta/redefinir", "/conta/verificar", "/conta/reenviar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/idioma", "/health"}
 AUTH_API = {"/api/auth/google/start", "/api/auth/google", "/api/auth/login", "/api/auth/register", "/api/auth/recover", "/api/auth/reset",
             "/api/auth/verify", "/api/auth/resend-verification"}
 UPLOAD_ROUTES = {"/identificar", "/api/plantas/identificar"}
@@ -28,13 +47,24 @@ async def enforce_security(request, call_next):
     method = request.method
     web = not path.startswith(("/api/", "/uploads/"))
     request.state.account_id = None
+    origin_admin = admin_origin()
+    admin_site = bool(origin_admin and request.url.netloc == urlsplit(origin_admin).netloc)
+    request.state.admin_site = admin_site
+    legacy_commercial = not origin_admin and (path == "/admin/comercial" or path.startswith("/admin/comercial/"))
+    if ((path == "/admin" or path.startswith("/admin/")) and not admin_site and not legacy_commercial
+            or admin_site and path not in {"/", "/idioma", "/health"}
+            and not path.startswith(("/admin/", "/static/"))):
+        return _reject(request, "Not found", 404)
     if path.startswith("/static/") or path in {"/health", "/sw.js"} or (path in {"/api/stripe/webhook", "/api/stripe/webhook/live"} and method == "POST"):
         return await call_next(request)
     if path in {"/salir", "/configuracion", "/docs", "/redoc", "/openapi.json"}:
         return JSONResponse({"detail": catalog(locale_for(request)).get("Not found", "Not found")}, 404)
 
     authorization = request.headers.get("authorization", "")
-    if authorization:
+    if admin_site:
+        token = request.cookies.get(ADMIN_COOKIE)
+        authorization = ""
+    elif authorization:
         token = authorization[7:] if authorization.startswith("Bearer ") else None
     else:
         token = request.cookies.get(COOKIE)
@@ -47,30 +77,44 @@ async def enforce_security(request, call_next):
         origin = request.headers.get("origin")
         if request.headers.get("sec-fetch-site") == "cross-site":
             return _reject(request, "Request blocked", 403)
-        expected = os.getenv("PLANET_PUBLIC_ORIGIN", f"{request.url.scheme}://{request.url.netloc}").strip().rstrip("/")
+        expected = origin_admin if admin_site else os.getenv("PLANET_PUBLIC_ORIGIN", f"{request.url.scheme}://{request.url.netloc}").strip().rstrip("/")
         if origin and origin != expected:
             return _reject(request, "Request blocked", 403)
-        if request.cookies.get(COOKIE) and not authorization and not origin:
+        if (admin_site or request.cookies.get(COOKIE) and not authorization) and not origin:
             referer = urlsplit(request.headers.get("referer", ""))
             if f"{referer.scheme}://{referer.netloc}" != expected:
                 return _reject(request, "Request blocked", 403)
         health_upload = re.fullmatch(r"/(?:api/)?plantas/[0-9]+/saude/(?:avaliar|acompanhar)", path)
         cap = MAX_IMAGE_SIZE_BYTES + 64 * 1024 if path in UPLOAD_ROUTES else 64 * 1024
+        support_upload = path in {"/suporte", "/api/suporte"} or re.fullmatch(r"/(?:api/)?suporte/PI-[A-F0-9]{16}/mensagem", path)
+        if support_upload:
+            cap += 2 * 1024 * 1024
         if health_upload:
             cap += 2 * 1024 * 1024
         length = request.headers.get("content-length", "")
-        if (length or request.headers.get("transfer-encoding") or path in UPLOAD_ROUTES or health_upload) and (not length.isdecimal() or len(length) > 12):
+        if (length or request.headers.get("transfer-encoding") or path in UPLOAD_ROUTES or health_upload or support_upload) and (not length.isdecimal() or len(length) > 12):
             return _reject(request, "Content-Length required", 411)
         if length and int(length) > cap:
             return _reject(request, "File or request too large", 413)
 
-    request.state.account_id = await run_in_threadpool(accounts.account_for, token) if token else None
-    if path not in (PUBLIC_PAGES | AUTH_API) and not request.state.account_id:
+    purpose = "admin" if admin_site else "session"
+    request.state.account_id = await run_in_threadpool(accounts.account_for, token, purpose) if token else None
+    if admin_site:
+        from plantia.admin_auth import operator
+        if request.state.account_id and not await run_in_threadpool(operator, request.state.account_id):
+            request.state.account_id = None
+        if path not in ADMIN_PUBLIC | {"/idioma"} and not request.state.account_id:
+            if method == "GET":
+                return RedirectResponse("/admin/entrar", 303)
+            return _reject(request, "Sign in to continue", 401)
+        return _private_headers(await call_next(request))
+    public_support = path == "/suporte" and method in {"GET", "HEAD"}
+    if path not in (PUBLIC_PAGES | AUTH_API) and not public_support and not request.state.account_id:
         if web and method == "GET":
             return RedirectResponse("/conta/entrar", 303)
         return _reject(request, "Sign in to continue", 401)
 
-    if (request.state.account_id and accounts.verification_required()
+    if (request.state.account_id and not public_support and accounts.verification_required()
             and path not in PUBLIC_PAGES | AUTH_API | {"/conta/sair", "/api/auth/logout", "/privacidade/excluir", "/api/auth/delete"}
             and not await run_in_threadpool(accounts.verified, request.state.account_id)):
         if web and method == "GET":
@@ -88,7 +132,10 @@ async def enforce_security(request, call_next):
         if not await run_in_threadpool(accounts.allow_request, "ai:global", 120, 3600):
             return _reject(request, "Too many requests", 429)
 
-    response = await call_next(request)
+    return _private_headers(await call_next(request))
+
+
+def _private_headers(response):
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"

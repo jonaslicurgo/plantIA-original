@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.id }} · PLANET-IA{% endblock %}
+{% block content %}
+{% set root = '/admin/suporte/ficha/' if admin else '/suporte/' %}
+<a href="{{ '/admin/suporte' if admin else '/suporte' }}">{{ tr("support.title") }}</a>
+<h1>{{ tr("support.category." ~ ticket.category) }}</h1>
+{% if refund %}
+<section class="commercial-panel">
+    <h2>{{ tr("support.refund_submit") }}</h2>
+    <p>{{ tr("support.refund_reason." ~ refund.reason) }} · {{ tr("support.refund_state." ~ refund.status) }}</p>
+    {% if refund.amount is not none %}<p data-currency="{{ refund.currency|upper }}" data-money="{{ refund.amount if refund.currency in ('jpy','krw') else refund.amount / 100 }}">{{ refund.currency|upper }} {{ refund.amount if refund.currency in ('jpy','krw') else "%.2f"|format(refund.amount / 100) }}</p>{% endif %}
+</section>
+{% endif %}
+
+<p>{{ ticket.id }} · {{ tr("support.status." ~ ticket.status) }}</p>
+{% if admin %}<p>{{ ticket.name }} · <a href="/admin/suporte?owner={{ ticket.owner }}">{{ tr("support.history") }}</a></p>{% endif %}
+{% for message in messages %}
+<section class="botany-group support-panel">
+<h2>{{ tr("support.kind." ~ message.kind) }}</h2>
+<time>{{ timestamp(message.created) }}</time>
+<p class="support-message" id="support-message-{{ message.id }}">{{ message.body }}</p>
+{% if message.has_photo %}<a href="{{ root }}{{ ticket.id }}/foto/{{ message.id }}">{{ tr("support.attachment") }}</a>{% endif %}
+{% if admin and message.kind == 'customer' and ticket.locale != locale %}
+<button type="button" class="btn btn-outline" data-translate-message="support-message-{{ message.id }}"
+data-source="{{ ticket.locale }}" data-target="{{ locale }}" data-unavailable="{{ tr('support.translate_unavailable') }}">{{ tr("support.translate") }}</button>
+<p class="support-message" role="status"></p>
+{% endif %}
+</section>
+{% endfor %}
+<nav class="pagination">
+{% if page > 1 %}<a href="?page={{ page-1 }}">{{ tr("garden.previous") }}</a>{% endif %}
+{% if more %}<a href="?page={{ page+1 }}">{{ tr("garden.next") }}</a>{% endif %}
+</nav>
+{% if not admin %}
+<form class="botany-group support-panel" action="/suporte/{{ ticket.id }}/mensagem" method="post" enctype="multipart/form-data">
+<label>{{ tr("support.message") }}<textarea rows="4" name="message" maxlength="4000" required></textarea></label>
+<label>{{ tr("support.attachment") }}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<button class="btn btn-primary">{{ tr("support.send") }}</button>
+</form>
+{% endif %}
+{% if editable %}
+<form class="botany-group support-panel" action="{{ root }}{{ ticket.id }}/responder" method="post">
+<label>{{ tr("support.status") }}<select name="status">{% for state in states %}
+<option value="{{ state }}"{% if ticket.status == state %} selected{% endif %}>{{ tr("support.status." ~ state) }}</option>
+{% endfor %}</select></label>
+<label>{{ tr("support.reply") }}<textarea rows="5" name="message" maxlength="4000"></textarea></label>
+<button class="btn btn-primary">{{ tr("support.send") }}</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,10 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ tr("privacy.title") }} · PLANET-IA{% endblock %}
+{% block title %}{{ legal[policy].title }} · PLANET-IA{% endblock %}
 {% block content %}
 <section class="account-panel">
-    <h1>{{ tr("privacy.title") }}</h1>
-    <p>{{ tr("privacy.data") }}</p>
-    <p>{{ tr("privacy.processing") }}</p>
+    {% include "partials/legal_document.html" %}
     {% if privacy_contact %}<p><a href="mailto:{{ privacy_contact }}">{{ privacy_contact }}</a></p>{% endif %}
     {% if request.state.account_id %}
     <p>{{ tr("privacy.verified") if email_verified else tr("privacy.unverified") }}</p>
