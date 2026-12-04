@@ -124,12 +124,13 @@ async def assess(request: Request, plant_id: int, photo: UploadFile | None = Fil
         result = health.analyze(image, mime, context)
         return {**result.model_dump(mode="json"), "context": context.model_dump()}
 
-    event = await run_in_threadpool(
+    event, reused = await run_in_threadpool(
         _ai_run, plant_id, owner, "assess", "triage", context.model_dump(), diagnosis, image, mime
     )
     if request.url.path.startswith("/api/"):
-        return event
-    return RedirectResponse(f"/plantas/{plant_id}/saude#event-{event['id']}", 303)
+        return {**event, "reused": reused}
+    status = "?reused=1" if reused else ""
+    return RedirectResponse(f"/plantas/{plant_id}/saude{status}#event-{event['id']}", 303)
 
 
 @router.post("/plantas/{plant_id}/saude/acompanhar")
@@ -161,7 +162,7 @@ def _ai_run(plant_id, owner, operation, kind, context, compute, image=None, mime
     except health_usage.Limit:
         raise HTTPException(429, "Too many requests") from None
     if cached is not None:
-        return cached
+        return cached, True
     if usage is None:
         raise HTTPException(404, "Not found")
     if not accounts.allow_request("ai:global", 120, 3600):
@@ -181,7 +182,7 @@ def _ai_run(plant_id, owner, operation, kind, context, compute, image=None, mime
         health_usage.finish(usage, "failed")
         raise
     health_usage.finish(usage, "success", event["id"])
-    return event
+    return event, False
 
 
 @router.post("/plantas/{plant_id}/saude/assistente")
@@ -201,7 +202,7 @@ def assistant(request: Request, plant_id: int, question: str = Form(..., max_len
         answer = health.assist(question, evidence)
         return {"question": question, **answer.model_dump(mode="json")}
 
-    event = _ai_run(plant_id, owner, "assistant", "assistant", {"question": question, "evidence": evidence}, reply)
+    event, _ = _ai_run(plant_id, owner, "assistant", "assistant", {"question": question, "evidence": evidence}, reply)
     if request.url.path.startswith("/api/"):
         return event
     return RedirectResponse(f"/plantas/{plant_id}/saude#event-{event['id']}", 303)

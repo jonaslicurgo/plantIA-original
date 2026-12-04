@@ -46,6 +46,12 @@ async function run() {
         await submit.click();
         assert(!(await savedRequest).postData().includes('name="photo"'));
         await page.locator(".health-event").first().getByRole("heading", { name: "Possíveis problemas" }).waitFor();
+        const savedHash = new URL(page.url()).hash;
+        await submit.click();
+        await page.waitForURL(url => url.searchParams.get("reused") === "1" && url.hash === savedHash);
+        const notice = page.getByRole("status").filter({ hasText: "Mostramos o diagnóstico anterior" });
+        await notice.waitFor();
+        assert.match(await notice.textContent(), /não consumiu uma nova consulta/);
         const missingPath = process.env.PLANET_TEST_MISSING_PATH;
         assert.equal((await page.goto(missingPath)).status(), 200);
         assert.equal(await stored.count(), 0);

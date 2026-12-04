@@ -791,5 +791,6 @@
   "health.registered_photo_selected": "Foto tersimpan dipilih untuk diagnosis.",
   "health.diagnosis_title": "Diagnosis penyakit dan hama",
   "health.diagnose_with_ai": "Diagnosis dengan AI",
-  "health.diagnosis_description": "Analisis foto tanaman Anda untuk menemukan tanda kemungkinan penyakit atau hama dan mendapatkan panduan perawatan."
+  "health.diagnosis_description": "Analisis foto tanaman Anda untuk menemukan tanda kemungkinan penyakit atau hama dan mendapatkan panduan perawatan.",
+  "health.diagnosis_reused": "Diagnosis sebelumnya digunakan kembali karena foto dan informasinya sama. Hasil tetap memakai tanggal asli dan tidak mengurangi kuota lagi."
 }

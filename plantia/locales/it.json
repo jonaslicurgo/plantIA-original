@@ -791,5 +791,6 @@
   "health.registered_photo_selected": "Foto salvata selezionata per la diagnosi.",
   "health.diagnosis_title": "Diagnosi di malattie e parassiti",
   "health.diagnose_with_ai": "Diagnostica con l’IA",
-  "health.diagnosis_description": "Analizza una foto della tua pianta per individuare segni di possibili malattie o parassiti e ricevere indicazioni per la cura."
+  "health.diagnosis_description": "Analizza una foto della tua pianta per individuare segni di possibili malattie o parassiti e ricevere indicazioni per la cura.",
+  "health.diagnosis_reused": "Abbiamo riutilizzato la diagnosi precedente perché foto e informazioni sono identiche. Il risultato conserva la data originale e non è stata utilizzata una nuova richiesta."
 }

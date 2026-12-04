@@ -7,6 +7,9 @@
     <p>{{ tr("health.diagnosis_description") }}</p>
     <p>{{ tr("health.notice") }}</p>
 </header>
+{% if request.query_params.get("reused") == "1" %}
+<p class="alert alert-success" id="health-reused-notice" role="status" tabindex="-1">{{ tr("health.diagnosis_reused") }}</p>
+{% endif %}
 <div class="plant-health">
     {% if benefits.diagnosis %}
     <details class="botany-group health-diagnosis-card" open>

@@ -105,7 +105,8 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
             }
             if (!Number.isSafeInteger(result.id) || result.id < 1) throw new Error();
             const historyPath = diagnosisForm.action.replace(/\/avaliar$/, "");
-            window.history.replaceState(null, "", historyPath + "#event-" + result.id);
+            const reuseQuery = result.reused === true ? "?reused=1" : "";
+            window.history.replaceState(null, "", historyPath + reuseQuery + "#event-" + result.id);
             window.location.reload();
         } catch {
             error.textContent = messages.failed;
@@ -117,5 +118,5 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
 }
 
 if (/^#event-\d+$/.test(window.location.hash)) {
-    document.getElementById(window.location.hash.slice(1))?.focus();
+    (document.getElementById("health-reused-notice") || document.getElementById(window.location.hash.slice(1)))?.focus();
 }

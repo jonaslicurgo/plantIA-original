@@ -353,8 +353,29 @@ class Regression(unittest.TestCase):
             analyze.assert_not_called()
             result = self.a.post(path, data={"symptoms": "spots"}, headers=owner)
             self.assertEqual(result.status_code, 201, result.text)
+            first = result.json()
+            self.assertFalse(first["reused"])
             analyze.assert_called_once()
             used = self.a.get(usage_path, headers=owner).json()["usage"]["used"]
+            repeat = self.a.post(path, data={"symptoms": "spots"}, headers=owner)
+            self.assertEqual(repeat.status_code, 201, repeat.text)
+            self.assertEqual(repeat.json(), {**first, "reused": True})
+            self.assertEqual(self.a.get(usage_path, headers=owner).json()["usage"]["used"], used)
+            analyze.assert_called_once()
+            web_path = path.removeprefix("/api")
+            redirect = self.a.post(web_path, data={"symptoms": "spots"}, headers=owner, follow_redirects=False)
+            self.assertEqual(redirect.status_code, 303)
+            self.assertIn("?reused=1#event-", redirect.headers["location"])
+            for locale in LANGUAGES:
+                page = self.a.get(redirect.headers["location"], headers={**owner, "Accept-Language": locale})
+                self.assertIn(catalog(locale)["health.diagnosis_reused"], page.text)
+            changed = self.a.post(path, data={"symptoms": "spots and webbing"}, headers=owner)
+            self.assertEqual(changed.status_code, 201, changed.text)
+            self.assertFalse(changed.json()["reused"])
+            self.assertNotEqual(changed.json()["id"], first["id"])
+            self.assertEqual(analyze.call_args.args[2].symptoms, "spots and webbing")
+            used += 1
+            self.assertEqual(self.a.get(usage_path, headers=owner).json()["usage"]["used"], used)
             original = UPLOADS_DIR / Path(plant["image_path"]).name
             original.unlink()
             response = self.a.post(path, data={"symptoms": "new symptoms"}, headers=owner)
@@ -362,7 +383,7 @@ class Regression(unittest.TestCase):
             self.assertNotIn('id="health-registered-photo"',
                              self.a.get(path.removeprefix("/api").removesuffix("/avaliar"), headers=owner).text)
             self.assertEqual(self.a.get(usage_path, headers=owner).json()["usage"]["used"], used)
-            analyze.assert_called_once()
+            self.assertEqual(analyze.call_count, 2)
 
     def test_health_rejects_invalid_input_and_unsafe_provider_output(self):
         a = self.account(self.a, "health-validation@example.com")
