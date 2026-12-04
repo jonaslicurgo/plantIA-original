@@ -40,32 +40,32 @@ const diagnosisForm = document.querySelector("#health-diagnosis");
 if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElement.prototype.toBlob) {
     const gallery = diagnosisForm.elements.photo;
     const cameraLabel = document.querySelector("#health-camera");
-    const camera = cameraLabel.querySelector("input");
+    const camera = cameraLabel?.querySelector("input");
     const fileName = document.querySelector("#health-photo-name");
-    const registered = document.querySelector("#health-registered-photo");
     const error = document.querySelector("#health-diagnosis-error");
     const progress = document.querySelector("#health-diagnosis-progress");
     const submit = diagnosisForm.querySelector('button[type="submit"]');
     const messages = diagnosisForm.dataset;
 
-    gallery.required = false;
-    cameraLabel.hidden = false;
-    for (const [input, other] of [[gallery, camera], [camera, gallery]]) {
-        input.addEventListener("change", () => {
-            if (input.files.length) other.value = "";
-            const replacement = gallery.files[0] || camera.files[0];
-            fileName.textContent = replacement?.name || "";
-            if (registered) registered.hidden = Boolean(replacement);
-            error.textContent = "";
-        });
+    if (gallery && camera) {
+        gallery.required = false;
+        cameraLabel.hidden = false;
+        for (const [input, other] of [[gallery, camera], [camera, gallery]]) {
+            input.addEventListener("change", () => {
+                if (input.files.length) other.value = "";
+                fileName.textContent = (gallery.files[0] || camera.files[0])?.name || "";
+                error.textContent = "";
+            });
+        }
     }
+    const controls = [submit, gallery, camera].filter(Boolean);
 
     diagnosisForm.addEventListener("submit", async event => {
         event.preventDefault();
         if (submit.disabled) return;
         error.textContent = "";
-        const file = gallery.files[0] || camera.files[0];
-        if ((!file && !registered) || (file && file.size === 0)) {
+        const file = gallery?.files[0] || camera?.files[0];
+        if (gallery && !file?.size) {
             error.textContent = messages.missing;
             gallery.focus();
             return;
@@ -73,7 +73,7 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
         const plans = document.getElementById("health-quota-plans");
         plans.hidden = true;
         const body = new FormData(diagnosisForm);
-        submit.disabled = gallery.disabled = camera.disabled = true;
+        controls.forEach(control => { control.disabled = true; });
         progress.textContent = messages.progress;
         try {
             if (file) {
@@ -110,7 +110,7 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
         } catch {
             error.textContent = messages.failed;
         } finally {
-            submit.disabled = gallery.disabled = camera.disabled = false;
+            controls.forEach(control => { control.disabled = false; });
             progress.textContent = "";
         }
     });

@@ -20,14 +20,15 @@
                 <img src="{{ image_url(registered_photo) }}" alt="{{ tr('health.photo') }}">
                 <figcaption>{{ tr("health.registered_photo_selected") }}</figcaption>
             </figure>
-            {% endif %}
+            {% else %}
             <label>{{ tr("health.choose_photo") }}
-                <input{% if not registered_photo %} required{% endif %} name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="health-photo-name health-diagnosis-error">
+                <input required name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="health-photo-name health-diagnosis-error">
             </label>
             <label id="health-camera" hidden>{{ tr("health.take_photo") }}
                 <input type="file" accept="image/*" capture="environment" aria-describedby="health-photo-name health-diagnosis-error">
             </label>
             <p id="health-photo-name" aria-live="polite"></p>
+            {% endif %}
             <details>
                 <summary>{{ tr("health.add_information") }}</summary>
                 <div class="health-diagnosis-fields">

@@ -34,7 +34,8 @@ async function run() {
         const gallery = form.locator('[name="photo"]');
         const camera = form.locator("[capture=environment]");
         const symptoms = form.locator("[name=symptoms]");
-        await camera.waitFor();
+        assert.equal(await camera.count(), 0);
+        assert.equal(await gallery.count(), 0);
         assert.equal(await symptoms.isVisible(), false);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         const stored = form.locator("#health-registered-photo");
@@ -44,8 +45,14 @@ async function run() {
         await submit.click();
         assert(!(await savedRequest).postData().includes('name="photo"'));
         await page.locator(".health-event").first().getByRole("heading", { name: "Possíveis problemas" }).waitFor();
+        const missingPath = process.env.PLANET_TEST_MISSING_PATH;
+        assert.equal((await page.goto(missingPath)).status(), 200);
+        assert.equal(await stored.count(), 0);
+        await camera.waitFor();
+        await gallery.waitFor({ state: "attached" });
+        await submit.click();
+        await alert.getByText("Tire ou escolha uma foto para continuar.").waitFor();
         await gallery.setInputFiles({ name: "invalid.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a JPEG") });
-        assert.equal(await stored.isVisible(), false);
         await submit.click();
         await alert.getByText("Não foi possível abrir a foto.", { exact: false }).waitFor();
 
@@ -71,7 +78,7 @@ async function run() {
         });
         const photo = Buffer.from(largePhoto, "base64");
         assert(photo.length > 2 * 1024 * 1024);
-        const endpoint = "/api" + path + "/avaliar";
+        const endpoint = "/api" + missingPath + "/avaliar";
         const direct = await context.request.post(endpoint, {
             headers: { Origin: origin },
             multipart: { photo: { name: "phone.jpg", mimeType: "image/jpeg", buffer: photo } }
