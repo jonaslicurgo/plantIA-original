@@ -775,5 +775,22 @@
   "support.mail.reply": "Hay una actualización en tu solicitud {protocolo}.",
   "support.mail_failed": "Fallos definitivos de entrega de correo",
   "commercial.event.support.reply": "Respuesta del equipo",
-  "commercial.event.support.template": "Plantillas automáticas"
+  "commercial.event.support.template": "Plantillas automáticas",
+  "quota.used": "Consultas utilizadas",
+  "quota.renews": "La cuota se renueva el",
+  "quota.near": "Has utilizado al menos el 80% de tu cuota mensual.",
+  "quota.high": "Has utilizado al menos el 90% de tu cuota mensual.",
+  "quota.last": "Te queda una consulta este mes.",
+  "quota.exhausted": "Has utilizado todas las consultas disponibles. Tu cuota se renueva en la fecha indicada abajo.",
+  "quota.plans": "Conoce todos nuestros planes",
+  "quota.unlimited": "Consultas ilimitadas, sujetas al uso razonable.",
+  "feature.locked": "Esta función no está incluida en tu plan actual.",
+  "feature.available_plans": "Disponible en estos planes",
+  "commercial.card_choose": "Elegir este plan",
+  "commercial.card_current": "Tu plan actual",
+  "health.registered_photo_selected": "Foto guardada seleccionada para el diagnóstico.",
+  "health.diagnosis_title": "Diagnóstico de enfermedades y plagas",
+  "health.diagnose_with_ai": "Diagnosticar con IA",
+  "health.diagnosis_description": "Analiza una foto de tu planta para detectar indicios de posibles enfermedades o plagas y recibir orientación sobre sus cuidados.",
+  "health.diagnosis_reused": "Reutilizamos el diagnóstico anterior porque la foto y los datos son los mismos. El resultado conserva su fecha original y no se consumió una nueva consulta."
 }

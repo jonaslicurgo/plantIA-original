@@ -775,5 +775,22 @@
   "support.mail.reply": "La richiesta {protocolo} è stata aggiornata.",
   "support.mail_failed": "Email non consegnate",
   "commercial.event.support.reply": "Risposta del team",
-  "commercial.event.support.template": "Modelli automatici"
+  "commercial.event.support.template": "Modelli automatici",
+  "quota.used": "Richieste utilizzate",
+  "quota.renews": "La quota si rinnova il",
+  "quota.near": "Hai utilizzato almeno l’80% della quota mensile.",
+  "quota.high": "Hai utilizzato almeno il 90% della quota mensile.",
+  "quota.last": "Ti resta una richiesta questo mese.",
+  "quota.exhausted": "Hai utilizzato tutte le richieste disponibili. La quota si rinnova alla data indicata sotto.",
+  "quota.plans": "Scopri tutti i nostri piani",
+  "quota.unlimited": "Richieste illimitate secondo la politica di uso corretto.",
+  "feature.locked": "Questa funzionalità non è inclusa nel tuo piano attuale.",
+  "feature.available_plans": "Disponibile nei seguenti piani",
+  "commercial.card_choose": "Scegli questo piano",
+  "commercial.card_current": "Il tuo piano attuale",
+  "health.registered_photo_selected": "Foto salvata selezionata per la diagnosi.",
+  "health.diagnosis_title": "Diagnosi di malattie e parassiti",
+  "health.diagnose_with_ai": "Diagnostica con l’IA",
+  "health.diagnosis_description": "Analizza una foto della tua pianta per individuare segni di possibili malattie o parassiti e ricevere indicazioni per la cura.",
+  "health.diagnosis_reused": "Abbiamo riutilizzato la diagnosi precedente perché foto e informazioni sono identiche. Il risultato conserva la data originale e non è stata utilizzata una nuova richiesta."
 }

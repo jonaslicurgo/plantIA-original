@@ -775,5 +775,22 @@
   "support.mail.reply": "Votre demande {protocolo} a été mise à jour.",
   "support.mail_failed": "Échecs définitifs de livraison",
   "commercial.event.support.reply": "Réponse de l’équipe",
-  "commercial.event.support.template": "Modèles automatiques"
+  "commercial.event.support.template": "Modèles automatiques",
+  "quota.used": "Requêtes utilisées",
+  "quota.renews": "Renouvellement du quota le",
+  "quota.near": "Vous avez utilisé au moins 80 % de votre quota mensuel.",
+  "quota.high": "Vous avez utilisé au moins 90 % de votre quota mensuel.",
+  "quota.last": "Il vous reste une requête ce mois-ci.",
+  "quota.exhausted": "Vous avez utilisé toutes les requêtes disponibles. Votre quota se renouvelle à la date ci-dessous.",
+  "quota.plans": "Découvrez toutes nos offres",
+  "quota.unlimited": "Requêtes illimitées, sous réserve de la politique d’utilisation raisonnable.",
+  "feature.locked": "Cette fonctionnalité n’est pas incluse dans votre offre actuelle.",
+  "feature.available_plans": "Disponible avec les offres suivantes",
+  "commercial.card_choose": "Choisir cette offre",
+  "commercial.card_current": "Votre offre actuelle",
+  "health.registered_photo_selected": "Photo enregistrée sélectionnée pour le diagnostic.",
+  "health.diagnosis_title": "Diagnostic des maladies et des ravageurs",
+  "health.diagnose_with_ai": "Diagnostiquer avec l’IA",
+  "health.diagnosis_description": "Analysez une photo de votre plante pour repérer des signes de maladies ou de ravageurs et obtenir des conseils de soin.",
+  "health.diagnosis_reused": "Le diagnostic précédent a été réutilisé car la photo et les informations sont identiques. Le résultat conserve sa date d’origine et aucune nouvelle requête n’a été décomptée."
 }

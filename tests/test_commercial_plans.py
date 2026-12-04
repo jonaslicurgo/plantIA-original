@@ -46,8 +46,15 @@ class CommercialPlans(unittest.TestCase):
                     response = self.api.get(web_path, headers={**headers, "Accept-Language": locale})
                     self.assertEqual(response.status_code, 200)
                     messages = fixture.catalog(locale)
-                    self.assertEqual(messages["health.diagnosis_unavailable_for_account"] in response.text, not diagnosis)
-                    self.assertEqual(messages["health.assistant_unavailable_for_account"] in response.text, not assistant)
+                    self.assertEqual('data-locked-feature="diagnosis"' in response.text, not diagnosis)
+                    self.assertEqual('data-locked-feature="assistant"' in response.text, not assistant)
+                    if not diagnosis or not assistant:
+                        self.assertIn(messages["feature.locked"], response.text)
+                        self.assertIn(messages["feature.available_plans"], response.text)
+                        self.assertIn(messages["quota.plans"], response.text)
+                        self.assertIn('href="/assinatura#planos"', response.text)
+                        self.assertIn("<li>Premium</li>", response.text)
+                    self.assertEqual("<li>Plus</li>" in response.text, not diagnosis)
                     self.assertEqual(f'action="{web_path}/avaliar"' in response.text, diagnosis)
                     self.assertEqual(f'action="{web_path}/assistente"' in response.text, assistant)
                     self.assertNotIn(messages["commercial.disabled"], response.text)
@@ -94,6 +101,41 @@ class CommercialPlans(unittest.TestCase):
             with ai_meter.measure(owner, "identify"):
                 self.fail("The fourth Free consultation must be rejected")
         self.assertEqual(quota.exception.detail, "commercial.quota")
+
+    def test_quota_warnings_and_technical_credit_refund(self):
+        owner, headers = self.member("quota-warnings")
+        for _ in range(2):
+            with ai_meter.measure(owner, "identify"):
+                pass
+        for locale in fixture.LANGUAGES:
+            response = self.api.get("/assinatura", headers={**headers, "Accept-Language": locale})
+            self.assertIn(fixture.catalog(locale)["quota.last"], response.text)
+            self.assertIn(fixture.catalog(locale)["quota.plans"], response.text)
+            self.assertIn("<progress", response.text)
+        fixture.grant_fixture_subscription(owner, "plus_monthly")
+        used_before = 2
+        for used, warning in ((40, "near"), (45, "high"), (50, "exhausted")):
+            for _ in range(used - used_before):
+                with ai_meter.measure(owner, "identify"):
+                    pass
+            quota = self.api.get("/api/assinatura", headers=headers).json()["usage"]
+            self.assertEqual((quota["used"], quota["warning"]), (used, warning))
+            self.assertTrue(quota["renews_on"].endswith("-01"))
+            used_before = used
+        with commercial.transaction() as db:
+            rules = commercial.rules(db).model_copy(update={"plus_credits_enabled": True})
+            previous = commercial.rules(db)
+            db.execute(text("UPDATE commercial_rules SET payload=:p WHERE id=1"), {"p": rules.model_dump_json()})
+            commercial.add_credits(db, owner, 1)
+        try:
+            with self.assertRaises(RuntimeError):
+                with ai_meter.measure(owner, "identify"):
+                    raise RuntimeError("provider failure")
+            quota = self.api.get("/api/assinatura", headers=headers).json()["usage"]
+            self.assertEqual((quota["used"], quota["credits"], quota["remaining"]), (50, 1, 1))
+        finally:
+            with commercial.transaction() as db:
+                db.execute(text("UPDATE commercial_rules SET payload=:p WHERE id=1"), {"p": previous.model_dump_json()})
 
     def test_monthly_reset_credits_and_premium_without_monthly_cap(self):
         owner, headers = self.member("month")

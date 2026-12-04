@@ -775,5 +775,22 @@
   "support.mail.reply": "Your ticket {protocolo} has an update.",
   "support.mail_failed": "Email delivery failures",
   "commercial.event.support.reply": "Team reply",
-  "commercial.event.support.template": "Automatic templates"
+  "commercial.event.support.template": "Automatic templates",
+  "quota.used": "Queries used",
+  "quota.renews": "Allowance renews on",
+  "quota.near": "You have used at least 80% of your monthly allowance.",
+  "quota.high": "You have used at least 90% of your monthly allowance.",
+  "quota.last": "You have one query left this month.",
+  "quota.exhausted": "You have used all available queries. Your allowance renews on the date below.",
+  "quota.plans": "Explore all our plans",
+  "quota.unlimited": "Unlimited queries, subject to fair use.",
+  "feature.locked": "This feature is not included in your current plan.",
+  "feature.available_plans": "Available with these plans",
+  "commercial.card_choose": "Choose this plan",
+  "commercial.card_current": "Your current plan",
+  "health.registered_photo_selected": "Saved photo selected for diagnosis.",
+  "health.diagnosis_title": "Disease and pest diagnosis",
+  "health.diagnose_with_ai": "Diagnose with AI",
+  "health.diagnosis_description": "Analyze a photo of your plant for signs of possible diseases or pests and get care guidance.",
+  "health.diagnosis_reused": "We reused the previous diagnosis because the photo and details are unchanged. The result keeps its original date, and no new query was used."
 }

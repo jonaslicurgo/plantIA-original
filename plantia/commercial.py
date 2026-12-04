@@ -190,11 +190,27 @@ def allowance(db, owner):
     plan = active_plan(db, owner)
     level = tier(plan)
     limit = None if level == "premium" else getattr(config, level + "_limit")
-    used = db.execute(text("SELECT count(*) FROM ai_meter WHERE account_id=:owner AND created_at>=:start"),
-                      {"owner": owner, "start": month_start()}).scalar_one()
+    start_timestamp = month_start()
+    used = db.execute(text("""SELECT count(*) FROM ai_meter WHERE account_id=:owner AND created_at>=:start
+                      AND state <> 'technical_failure'"""),
+                      {"owner": owner, "start": start_timestamp}).scalar_one()
     credits = credit_balance(db, owner) if level == "plus" and config.plus_credits_enabled else 0
+    start = datetime.fromtimestamp(start_timestamp, timezone.utc)
+    renewal = start.replace(year=start.year + (start.month == 12), month=start.month % 12 + 1)
+    remaining = None if limit is None else max(0, limit - used) + credits
+    percent = min(100, used * 100 // limit) if limit else 0
+    warning = None
+    if remaining == 0:
+        warning = "exhausted"
+    elif level == "free" and remaining == 1:
+        warning = "last"
+    elif percent >= 90:
+        warning = "high"
+    elif percent >= 80:
+        warning = "near"
     return {"plan": plan, "tier": level, "limit": limit, "used": used, "credits": credits,
-            "remaining": None if limit is None else max(0, limit - used) + credits,
+            "renews_on": renewal.date().isoformat(), "percent": percent, "warning": warning,
+            "remaining": remaining,
             "benefits": benefits(config, level)}
 
 

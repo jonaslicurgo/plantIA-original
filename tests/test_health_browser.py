@@ -35,13 +35,29 @@ class HealthBrowser(unittest.TestCase):
             plant = api.post("/api/plantas/identificar", files=fixture.photo(), headers=headers)
         self.assertEqual(plant.status_code, 200, plant.text)
         path = f"/plantas/{plant.json()['id']}/saude"
+        # A second record keeps the upload checks independent of the saved photo.
+        with patch.object(fixture.GeminiService, "identificar", return_value=fixture.IdentificacionGemini(
+            nombre_comun="Fern", nombre_cientifico="Dryopteris filix-mas",
+        )):
+            missing = api.post("/api/plantas/identificar", files=fixture.photo(),
+                               headers={**headers, "Accept-Language": "en"})
+        self.assertEqual(missing.status_code, 200, missing.text)
+        self.assertNotEqual(missing.json()["id"], plant.json()["id"])
+        missing_path = f"/plantas/{missing.json()['id']}/saude"
+        (fixture.UPLOADS_DIR / Path(missing.json()["image_path"]).name).unlink()
 
         for locale in fixture.LANGUAGES:
             page = api.get(path, headers={**headers, "Accept-Language": locale})
             self.assertEqual(page.status_code, 200)
-            for key in ("choose_photo", "take_photo", "add_information", "diagnose_plant", "photo_invalid",
-                        "photo_missing", "photo_large", "submit_failed", "diagnosing"):
+            for key in ("add_information", "diagnosis_title", "diagnose_with_ai", "diagnosis_description", "photo_invalid",
+                        "photo_missing", "photo_large", "submit_failed", "diagnosing", "registered_photo_selected"):
                 self.assertIn(fixture.catalog(locale)[f"health.{key}"], page.text)
+            self.assertNotIn('id="health-camera"', page.text)
+            no_photo = api.get(missing_path, headers={**headers, "Accept-Language": locale})
+            self.assertEqual(no_photo.status_code, 200)
+            for key in ("choose_photo", "take_photo"):
+                self.assertIn(fixture.catalog(locale)[f"health.{key}"], no_photo.text)
+            self.assertNotIn('id="health-registered-photo"', no_photo.text)
 
         with socket.socket() as listener, patch.object(fixture.GeminiService, "_get_client") as client:
             generate = client.return_value.models.generate_content
@@ -61,11 +77,12 @@ class HealthBrowser(unittest.TestCase):
                     self.assertTrue(server.started)
                     subprocess.run(["node", str(Path(__file__).with_name("health_browser.cjs"))], check=True,
                                    timeout=60, env={**os.environ, "PLANET_TEST_ORIGIN": origin,
-                                                    "PLANET_TEST_PATH": path, "PLANET_TEST_TOKEN": token})
+                                                    "PLANET_TEST_PATH": path, "PLANET_TEST_MISSING_PATH": missing_path,
+                                                    "PLANET_TEST_TOKEN": token})
                 finally:
                     server.should_exit = True
                     thread.join(5)
-            generate.assert_called_once()
+            self.assertEqual(generate.call_count, 2)
             payload = generate.call_args.kwargs["contents"]
             self.assertIn("Manchas nas folhas", payload[1])
             image = payload[2].inline_data

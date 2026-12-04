@@ -775,5 +775,22 @@
   "support.mail.reply": "Ada pembaruan untuk tiket {protocolo}.",
   "support.mail_failed": "Kegagalan pengiriman email",
   "commercial.event.support.reply": "Balasan tim",
-  "commercial.event.support.template": "Templat otomatis"
+  "commercial.event.support.template": "Templat otomatis",
+  "quota.used": "Kueri terpakai",
+  "quota.renews": "Kuota diperbarui pada",
+  "quota.near": "Anda telah memakai setidaknya 80% kuota bulanan.",
+  "quota.high": "Anda telah memakai setidaknya 90% kuota bulanan.",
+  "quota.last": "Anda memiliki satu kueri tersisa bulan ini.",
+  "quota.exhausted": "Semua kueri yang tersedia telah digunakan. Kuota Anda diperbarui pada tanggal di bawah ini.",
+  "quota.plans": "Lihat semua paket kami",
+  "quota.unlimited": "Kueri tanpa batas sesuai kebijakan penggunaan wajar.",
+  "feature.locked": "Fitur ini tidak termasuk dalam paket Anda saat ini.",
+  "feature.available_plans": "Tersedia dalam paket berikut",
+  "commercial.card_choose": "Pilih paket ini",
+  "commercial.card_current": "Paket Anda saat ini",
+  "health.registered_photo_selected": "Foto tersimpan dipilih untuk diagnosis.",
+  "health.diagnosis_title": "Diagnosis penyakit dan hama",
+  "health.diagnose_with_ai": "Diagnosis dengan AI",
+  "health.diagnosis_description": "Analisis foto tanaman Anda untuk menemukan tanda kemungkinan penyakit atau hama dan mendapatkan panduan perawatan.",
+  "health.diagnosis_reused": "Diagnosis sebelumnya digunakan kembali karena foto dan informasinya sama. Hasil tetap memakai tanggal asli dan tidak mengurangi kuota lagi."
 }

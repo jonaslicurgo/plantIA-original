@@ -96,6 +96,10 @@
     </header>
 
     <main class="container main">
+        {% if ai_quota and ai_quota.warning and request.url.path != '/assinatura' %}
+        {% set quota = ai_quota %}
+        {% include 'partials/ai_quota_notice.html' %}
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 

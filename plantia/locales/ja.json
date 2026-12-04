@@ -775,5 +775,22 @@
   "support.mail.reply": "お問い合わせ {protocolo} に更新があります。",
   "support.mail_failed": "メール配信の確定失敗",
   "commercial.event.support.reply": "チームの返信",
-  "commercial.event.support.template": "自動返信テンプレート"
+  "commercial.event.support.template": "自動返信テンプレート",
+  "quota.used": "利用済みの照会数",
+  "quota.renews": "利用枠の更新日",
+  "quota.near": "月間利用枠の80%以上を利用しました。",
+  "quota.high": "月間利用枠の90%以上を利用しました。",
+  "quota.last": "今月の残りは1回です。",
+  "quota.exhausted": "利用可能な照会をすべて使い切りました。下記の日付に利用枠が更新されます。",
+  "quota.plans": "すべてのプランを見る",
+  "quota.unlimited": "公正利用ポリシーに従い、照会回数は無制限です。",
+  "feature.locked": "この機能は現在のプランに含まれていません。",
+  "feature.available_plans": "利用できるプラン",
+  "commercial.card_choose": "このプランを選ぶ",
+  "commercial.card_current": "現在のプラン",
+  "health.registered_photo_selected": "保存済みの写真が診断用に選択されています。",
+  "health.diagnosis_title": "病害虫の診断",
+  "health.diagnose_with_ai": "AIで診断する",
+  "health.diagnosis_description": "植物の写真を分析して、病害虫の可能性を示す兆候とお手入れのアドバイスを確認できます。",
+  "health.diagnosis_reused": "写真と情報が同じため、前回の診断結果を表示しています。診断日は元のままで、新たな照会回数は消費されませんでした。"
 }

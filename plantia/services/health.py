@@ -195,7 +195,9 @@ def plan(data):
 
 def owner_record(plant_id, owner_id):
     with session_scope() as db:
-        return db.scalar(select(Planta.nombre_comun).where(Planta.id == plant_id, Planta.owner_id == owner_id))
+        return db.execute(select(Planta.nombre_comun, Planta.image_path).where(
+            Planta.id == plant_id, Planta.owner_id == owner_id
+        )).first()
 
 
 def _owned_events(plant_id, owner_id):

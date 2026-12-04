@@ -27,6 +27,11 @@ async function run() {
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         }
         assert.equal((await page.goto("/assinatura")).status(), 200);
+        await page.locator(".subscription-current progress").waitFor();
+        for (const width of [320, 390, 768, 1280]) {
+            await page.setViewportSize({ width, height: 900 });
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        }
         const keys = await page.evaluate(async () =>
             (await (await caches.open("planet-public-offline-v1")).keys()).map(r => new URL(r.url).pathname));
         assert.deepEqual(keys, ["/static/pwa/offline.html"]);

@@ -116,7 +116,15 @@ class PlanChanges(unittest.TestCase):
 
         with patch.dict(os.environ, config), patch.object(stripe, "send", side_effect=send):
             self.assertTrue(stripe.ready())
-            self.assertIn('href="/assinatura/trocar"', client.get("/assinatura", headers=headers).text)
+            cards = client.get("/assinatura", headers=headers).text
+            self.assertIn('href="/assinatura/trocar"', cards)
+            self.assertIn(fixture.catalog("pt-BR")["commercial.card_current"], cards)
+            targets = re.findall(
+                r'action="/assinatura/trocar/previsualizar">\s*<input type="hidden" name="price" value="(\d+)"',
+                cards,
+            )
+            self.assertEqual({int(target) for target in targets}, {rows[plan][0] for plan in plans if plan != "plus_monthly"})
+            self.assertNotIn('action="/assinatura/checkout"', cards)
             self.assertEqual(client.get(route, headers=headers).status_code, 200)
             quote = preview("monthly")
             confirm = {"quote": quote, "confirm": True}

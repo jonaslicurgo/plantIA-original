@@ -1,12 +1,18 @@
 {% extends "base.html" %}
-{% block title %}{{ tr("health.title") }} · PLANET-IA{% endblock %}
+{% block title %}{{ tr("health.diagnosis_title") }} · PLANET-IA{% endblock %}
 {% block content %}
 <a href="/plantas/{{ plant_id }}">{{ name }}</a>
-<h1>{{ tr("health.title") }}</h1>
-<p>{{ tr("health.notice") }}</p>
+<header class="health-diagnosis-header">
+    <h1>{{ tr("health.diagnosis_title") }}</h1>
+    <p>{{ tr("health.diagnosis_description") }}</p>
+    <p>{{ tr("health.notice") }}</p>
+</header>
+{% if request.query_params.get("reused") == "1" %}
+<p class="alert alert-success" id="health-reused-notice" role="status" tabindex="-1">{{ tr("health.diagnosis_reused") }}</p>
+{% endif %}
 <div class="plant-health">
     {% if benefits.diagnosis %}
-    <details class="botany-group" open>
+    <details class="botany-group health-diagnosis-card" open>
         <summary>{{ tr("health.assess") }}</summary>
         <form id="health-diagnosis" method="post" enctype="multipart/form-data" action="/plantas/{{ plant_id }}/saude/avaliar"
               data-endpoint="/api/plantas/{{ plant_id }}/saude/avaliar"
@@ -15,6 +21,12 @@
               data-large="{{ tr('health.photo_large') }}"
               data-failed="{{ tr('health.submit_failed') }}"
               data-progress="{{ tr('health.diagnosing') }}">
+            {% if registered_photo %}
+            <figure id="health-registered-photo" class="health-registered-photo">
+                <img src="{{ image_url(registered_photo) }}" alt="{{ tr('health.photo') }}">
+                <figcaption>{{ tr("health.registered_photo_selected") }}</figcaption>
+            </figure>
+            {% else %}
             <label>{{ tr("health.choose_photo") }}
                 <input required name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="health-photo-name health-diagnosis-error">
             </label>
@@ -22,6 +34,7 @@
                 <input type="file" accept="image/*" capture="environment" aria-describedby="health-photo-name health-diagnosis-error">
             </label>
             <p id="health-photo-name" aria-live="polite"></p>
+            {% endif %}
             <details>
                 <summary>{{ tr("health.add_information") }}</summary>
                 <div class="health-diagnosis-fields">
@@ -52,16 +65,18 @@
                     <label>{{ tr("health.environment") }} <textarea name="environment" maxlength="300" rows="2"></textarea></label>
                 </div>
             </details>
-            <button class="btn btn-primary" type="submit">{{ tr("health.diagnose_plant") }}</button>
+            <button class="btn btn-primary" type="submit">
+                <span aria-hidden="true">✦</span> {{ tr("health.diagnose_with_ai") }}
+            </button>
             <p id="health-diagnosis-progress" role="status"></p>
             <p id="health-diagnosis-error" role="alert"></p>
+            <a id="health-quota-plans" class="btn btn-outline" href="/assinatura#planos" hidden>{{ tr("quota.plans") }}</a>
         </form>
     </details>
     {% else %}
-    <section class="botany-group">
-        <h2>{{ tr("health.assess") }}</h2>
-        <p>{{ tr("health.diagnosis_unavailable_for_account") }} <a href="/assinatura">{{ tr("commercial.title") }}</a></p>
-    </section>
+    {% set feature = "diagnosis" %}
+    {% set feature_label = "health.diagnosis_title" %}
+    {% include "partials/locked_feature.html" %}
     {% endif %}
     <details class="botany-group">
         <summary>{{ tr("health.follow") }}</summary>
@@ -95,10 +110,9 @@
         </form>
     </details>
     {% else %}
-    <section class="botany-group">
-        <h2>{{ tr("health.assistant") }}</h2>
-        <p>{{ tr("health.assistant_unavailable_for_account") }} <a href="/assinatura">{{ tr("commercial.title") }}</a></p>
-    </section>
+    {% set feature = "assistant" %}
+    {% set feature_label = "health.assistant" %}
+    {% include "partials/locked_feature.html" %}
     {% endif %}
 </div>
 <p>{{ tr("health.usage") }} {{ usage.attempts }} / {{ usage.hourly_limit }}</p>

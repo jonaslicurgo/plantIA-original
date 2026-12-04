@@ -775,5 +775,22 @@
   "support.mail.reply": "आपके अनुरोध {protocolo} में अपडेट है।",
   "support.mail_failed": "स्थायी ईमेल वितरण विफलताएँ",
   "commercial.event.support.reply": "टीम का जवाब",
-  "commercial.event.support.template": "स्वचालित टेम्पलेट"
+  "commercial.event.support.template": "स्वचालित टेम्पलेट",
+  "quota.used": "उपयोग किए गए अनुरोध",
+  "quota.renews": "कोटा नवीनीकरण की तारीख",
+  "quota.near": "आपने मासिक कोटे का कम से कम 80% उपयोग कर लिया है।",
+  "quota.high": "आपने मासिक कोटे का कम से कम 90% उपयोग कर लिया है।",
+  "quota.last": "इस महीने आपका एक अनुरोध बाकी है।",
+  "quota.exhausted": "आपने सभी उपलब्ध अनुरोध उपयोग कर लिए हैं। आपका कोटा नीचे दी गई तारीख को नवीनीकृत होगा।",
+  "quota.plans": "हमारी सभी योजनाएँ देखें",
+  "quota.unlimited": "उचित उपयोग नीति के तहत असीमित अनुरोध।",
+  "feature.locked": "यह सुविधा आपकी वर्तमान योजना में शामिल नहीं है।",
+  "feature.available_plans": "इन योजनाओं में उपलब्ध",
+  "commercial.card_choose": "यह योजना चुनें",
+  "commercial.card_current": "आपकी वर्तमान योजना",
+  "health.registered_photo_selected": "निदान के लिए सहेजी गई फ़ोटो चुनी गई है।",
+  "health.diagnosis_title": "रोगों और कीटों का निदान",
+  "health.diagnose_with_ai": "एआई से निदान करें",
+  "health.diagnosis_description": "संभावित रोगों या कीटों के संकेत पहचानने और देखभाल के सुझाव पाने के लिए अपने पौधे की फ़ोटो का विश्लेषण करें।",
+  "health.diagnosis_reused": "फ़ोटो और जानकारी समान होने के कारण पिछला निदान फिर से दिखाया गया है। परिणाम की मूल तारीख बनी रहती है और कोई नया अनुरोध नहीं गिना गया।"
 }

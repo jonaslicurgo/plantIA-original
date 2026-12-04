@@ -40,46 +40,53 @@ const diagnosisForm = document.querySelector("#health-diagnosis");
 if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElement.prototype.toBlob) {
     const gallery = diagnosisForm.elements.photo;
     const cameraLabel = document.querySelector("#health-camera");
-    const camera = cameraLabel.querySelector("input");
+    const camera = cameraLabel?.querySelector("input");
     const fileName = document.querySelector("#health-photo-name");
     const error = document.querySelector("#health-diagnosis-error");
     const progress = document.querySelector("#health-diagnosis-progress");
     const submit = diagnosisForm.querySelector('button[type="submit"]');
     const messages = diagnosisForm.dataset;
 
-    gallery.required = false;
-    cameraLabel.hidden = false;
-    for (const [input, other] of [[gallery, camera], [camera, gallery]]) {
-        input.addEventListener("change", () => {
-            if (input.files.length) other.value = "";
-            fileName.textContent = (gallery.files[0] || camera.files[0])?.name || "";
-            error.textContent = "";
-        });
+    if (gallery && camera) {
+        gallery.required = false;
+        cameraLabel.hidden = false;
+        for (const [input, other] of [[gallery, camera], [camera, gallery]]) {
+            input.addEventListener("change", () => {
+                if (input.files.length) other.value = "";
+                fileName.textContent = (gallery.files[0] || camera.files[0])?.name || "";
+                error.textContent = "";
+            });
+        }
     }
+    const controls = [submit, gallery, camera].filter(Boolean);
 
     diagnosisForm.addEventListener("submit", async event => {
         event.preventDefault();
         if (submit.disabled) return;
         error.textContent = "";
-        const file = gallery.files[0] || camera.files[0];
-        if (!file || file.size === 0) {
+        const file = gallery?.files[0] || camera?.files[0];
+        if (gallery && !file?.size) {
             error.textContent = messages.missing;
             gallery.focus();
             return;
         }
+        const plans = document.getElementById("health-quota-plans");
+        plans.hidden = true;
         const body = new FormData(diagnosisForm);
-        submit.disabled = gallery.disabled = camera.disabled = true;
+        controls.forEach(control => { control.disabled = true; });
         progress.textContent = messages.progress;
         try {
-            let photo;
-            try {
-                photo = await prepareDiagnosisPhoto(file, messages);
-            } catch (failure) {
-                error.textContent = [messages.large, messages.invalid].includes(failure.message)
-                    ? failure.message : messages.invalid;
-                return;
+            if (file) {
+                try {
+                    body.set("photo", await prepareDiagnosisPhoto(file, messages), "plant.jpg");
+                } catch (failure) {
+                    error.textContent = [messages.large, messages.invalid].includes(failure.message)
+                        ? failure.message : messages.invalid;
+                    return;
+                }
+            } else {
+                body.delete("photo");
             }
-            body.set("photo", photo, "plant.jpg");
             const response = await fetch(messages.endpoint, {
                 method: "POST", body, headers: { Accept: "application/json" }, redirect: "error"
             });
@@ -92,22 +99,24 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
             }
             const result = await response.json();
             if (!response.ok) {
+                plans.hidden = result.plans_url !== "/assinatura#planos";
                 error.textContent = typeof result.detail === "string" ? result.detail : messages.failed;
                 return;
             }
             if (!Number.isSafeInteger(result.id) || result.id < 1) throw new Error();
             const historyPath = diagnosisForm.action.replace(/\/avaliar$/, "");
-            window.history.replaceState(null, "", historyPath + "#event-" + result.id);
+            const reuseQuery = result.reused === true ? "?reused=1" : "";
+            window.history.replaceState(null, "", historyPath + reuseQuery + "#event-" + result.id);
             window.location.reload();
         } catch {
             error.textContent = messages.failed;
         } finally {
-            submit.disabled = gallery.disabled = camera.disabled = false;
+            controls.forEach(control => { control.disabled = false; });
             progress.textContent = "";
         }
     });
 }
 
 if (/^#event-\d+$/.test(window.location.hash)) {
-    document.getElementById(window.location.hash.slice(1))?.focus();
+    (document.getElementById("health-reused-notice") || document.getElementById(window.location.hash.slice(1)))?.focus();
 }

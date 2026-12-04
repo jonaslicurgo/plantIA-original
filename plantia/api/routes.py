@@ -43,7 +43,24 @@ TEMPLATES_DIR = PACKAGE_DIR / "templates"
 STATIC_DIR = PACKAGE_DIR / "static"
 
 router = APIRouter()
-templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations])
+def quota_context(request):
+    owner = request.state.account_id
+    path = request.url.path
+    if not owner or request.state.admin_site:
+        return {}
+    if path not in {"/", "/identificar", "/assinatura"} and not path.startswith(("/plantas/", "/enciclopedia/")):
+        return {}
+    with get_engine().connect() as db:
+        quota = commercial.allowance(db, owner)
+        config = commercial.rules(db)
+        available = {tier: commercial.benefits(config, tier) for tier in ("free", "plus", "premium")}
+        return {"ai_quota": quota, "feature_plans": {
+            feature: [tier for tier, features in available.items() if features[feature]]
+            for feature in commercial.FEATURES
+        }}
+
+
+templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations, quota_context])
 templates.env.globals["image_url"] = lambda path: f"/uploads/{Path(path).name}"
 
 
@@ -101,15 +118,15 @@ def _identify(content, mime_type, owner, locale):
             return cached
         with ai_meter.measure(owner, "identify"):
             result = GeminiService.identificar(prepared, actual_type, LANGUAGES[locale][1], already_prepared=True)
-        if (result.estado_identificacion == "inconclusive" or result.confianza == "bajo"
-                or not result.nombre_comun.strip() or not species_name(result.nombre_cientifico)):
-            raise HTTPException(422, "botany.inconclusive")
-        path = PlantaService.guardar_imagen(prepared, PlantaService.extension_desde_mime(actual_type))
-        try:
-            return PlantaService.crear_desde_identificacion(result, path, owner, cache_key)
-        except Exception:
-            Path(path).unlink(missing_ok=True)
-            raise
+            if (result.estado_identificacion == "inconclusive" or result.confianza == "bajo"
+                    or not result.nombre_comun.strip() or not species_name(result.nombre_cientifico)):
+                raise HTTPException(422, "botany.inconclusive")
+            path = PlantaService.guardar_imagen(prepared, PlantaService.extension_desde_mime(actual_type))
+            try:
+                return PlantaService.crear_desde_identificacion(result, path, owner, cache_key)
+            except Exception:
+                Path(path).unlink(missing_ok=True)
+                raise
 
 
 @router.get("/health")
@@ -418,6 +435,11 @@ def create_app():
         key = exc.detail if isinstance(exc, StarletteHTTPException) and isinstance(exc.detail, str) else "Invalid request"
         if request.url.path.startswith(("/api/", "/uploads/")):
             body = {"detail": catalog(locale_for(request)).get(key, key)}
+            if key == "commercial.quota":
+                with get_engine().connect() as db:
+                    quota = commercial.allowance(db, request.state.account_id)
+                body["detail"] = catalog(locale_for(request))["quota.exhausted"] + " " + quota["renews_on"] + " (UTC)."
+                body["plans_url"] = "/assinatura#planos"
             if key == "botany.inconclusive":
                 body["code"] = "identification_inconclusive"
             return JSONResponse(body, status)

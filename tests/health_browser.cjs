@@ -20,15 +20,43 @@ async function run() {
         const page = await context.newPage();
         page.setDefaultTimeout(10000);
         assert.equal((await page.goto(path)).status(), 200);
+        const locked = page.locator('[data-locked-feature="assistant"]');
+        const lockedMessage = locked.getByText("Essa funcionalidade não está incluída no seu plano atual.");
+        assert.equal(await lockedMessage.isVisible(), false);
+        await locked.locator("summary").click();
+        await lockedMessage.waitFor();
+        assert.equal(await locked.locator("li").allTextContents().then(items => items.join(", ")), "Premium");
+        assert.equal(await locked.getByRole("link", { name: "Conheça todos os nossos planos" })
+            .getAttribute("href"), "/assinatura#planos");
+        await page.getByRole("heading", { name: "Diagnóstico de doenças e pragas" }).waitFor();
         const form = page.locator("#health-diagnosis");
-        const submit = form.getByRole("button", { name: "Diagnosticar minha planta" });
+        const submit = form.getByRole("button", { name: "Diagnosticar com IA" });
         const alert = form.getByRole("alert");
         const gallery = form.locator('[name="photo"]');
         const camera = form.locator("[capture=environment]");
         const symptoms = form.locator("[name=symptoms]");
-        await camera.waitFor();
+        assert.equal(await camera.count(), 0);
+        assert.equal(await gallery.count(), 0);
         assert.equal(await symptoms.isVisible(), false);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const stored = form.locator("#health-registered-photo");
+        await stored.waitFor();
+        await stored.locator("img").evaluate(img => img.decode());
+        const savedRequest = page.waitForRequest(r => r.method() === "POST" && r.url().endsWith("/avaliar"));
+        await submit.click();
+        assert(!(await savedRequest).postData().includes('name="photo"'));
+        await page.locator(".health-event").first().getByRole("heading", { name: "Possíveis problemas" }).waitFor();
+        const savedHash = new URL(page.url()).hash;
+        await submit.click();
+        await page.waitForURL(url => url.searchParams.get("reused") === "1" && url.hash === savedHash);
+        const notice = page.getByRole("status").filter({ hasText: "Mostramos o diagnóstico anterior" });
+        await notice.waitFor();
+        assert.match(await notice.textContent(), /não consumiu uma nova consulta/);
+        const missingPath = process.env.PLANET_TEST_MISSING_PATH;
+        assert.equal((await page.goto(missingPath)).status(), 200);
+        assert.equal(await stored.count(), 0);
+        await camera.waitFor();
+        await gallery.waitFor({ state: "attached" });
         await submit.click();
         await alert.getByText("Tire ou escolha uma foto para continuar.").waitFor();
         await gallery.setInputFiles({ name: "invalid.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a JPEG") });
@@ -57,7 +85,7 @@ async function run() {
         });
         const photo = Buffer.from(largePhoto, "base64");
         assert(photo.length > 2 * 1024 * 1024);
-        const endpoint = "/api" + path + "/avaliar";
+        const endpoint = "/api" + missingPath + "/avaliar";
         const direct = await context.request.post(endpoint, {
             headers: { Origin: origin },
             multipart: { photo: { name: "phone.jpg", mimeType: "image/jpeg", buffer: photo } }
@@ -76,11 +104,12 @@ async function run() {
         await alert.getByText("Não foi possível concluir o diagnóstico.", { exact: false }).waitFor();
         assert.equal(await camera.evaluate(el => el.files[0].name), "phone.jpg");
 
+        const firstEvent = new URL(page.url()).hash;
         const request = page.waitForRequest(url => url.url().endsWith(endpoint));
         await submit.click();
         const body = (await request).postDataBuffer();
         assert(body.length < 2 * 1024 * 1024);
-        await page.waitForURL(/#event-\d+$/);
+        await page.waitForURL(url => /^#event-\d+$/.test(url.hash) && url.hash !== firstEvent);
         const event = page.locator(".health-event").first();
         await event.getByRole("heading", { name: "Possíveis problemas" }).waitFor();
         await event.getByRole("heading", { name: "Como cuidar da planta" }).waitFor();

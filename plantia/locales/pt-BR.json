@@ -775,5 +775,22 @@
   "support.mail.reply": "Há uma atualização no atendimento {protocolo}.",
   "support.mail_failed": "Falhas definitivas de entrega de e-mail",
   "commercial.event.support.reply": "Resposta da equipe",
-  "commercial.event.support.template": "Modelos automáticos"
+  "commercial.event.support.template": "Modelos automáticos",
+  "quota.used": "Consultas utilizadas",
+  "quota.renews": "Renovação da franquia em",
+  "quota.near": "Você usou pelo menos 80% da franquia mensal.",
+  "quota.high": "Você usou pelo menos 90% da franquia mensal.",
+  "quota.last": "Resta apenas uma consulta neste mês.",
+  "quota.exhausted": "Você usou todas as consultas disponíveis. Sua franquia volta na data abaixo.",
+  "quota.plans": "Conheça todos os nossos planos",
+  "quota.unlimited": "Consultas ilimitadas, conforme a política de uso justo.",
+  "feature.locked": "Essa funcionalidade não está incluída no seu plano atual.",
+  "feature.available_plans": "Disponível nos seguintes planos",
+  "commercial.card_choose": "Escolher este plano",
+  "commercial.card_current": "Seu plano atual",
+  "health.registered_photo_selected": "Foto cadastrada selecionada para o diagnóstico.",
+  "health.diagnosis_title": "Diagnóstico de doenças e pragas",
+  "health.diagnose_with_ai": "Diagnosticar com IA",
+  "health.diagnosis_description": "Analise a foto da sua planta para reconhecer sinais de possíveis doenças ou pragas e receber orientações de cuidado.",
+  "health.diagnosis_reused": "Mostramos o diagnóstico anterior porque a foto e as informações são iguais. O resultado mantém a data original e não consumiu uma nova consulta."
 }

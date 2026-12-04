@@ -775,5 +775,22 @@
   "support.mail.reply": "هناك تحديث على طلبك {protocolo}.",
   "support.mail_failed": "حالات فشل نهائي في تسليم البريد",
   "commercial.event.support.reply": "رد الفريق",
-  "commercial.event.support.template": "قوالب تلقائية"
+  "commercial.event.support.template": "قوالب تلقائية",
+  "quota.used": "الاستعلامات المستخدمة",
+  "quota.renews": "تاريخ تجديد الحصة",
+  "quota.near": "لقد استخدمت ما لا يقل عن 80٪ من حصتك الشهرية.",
+  "quota.high": "لقد استخدمت ما لا يقل عن 90٪ من حصتك الشهرية.",
+  "quota.last": "تبقى لك استعلام واحد هذا الشهر.",
+  "quota.exhausted": "لقد استخدمت جميع الاستعلامات المتاحة. تتجدد حصتك في التاريخ أدناه.",
+  "quota.plans": "تعرّف على جميع خططنا",
+  "quota.unlimited": "استعلامات غير محدودة وفق سياسة الاستخدام العادل.",
+  "feature.locked": "هذه الميزة غير مشمولة في خطتك الحالية.",
+  "feature.available_plans": "متاحة في الخطط التالية",
+  "commercial.card_choose": "اختر هذه الخطة",
+  "commercial.card_current": "خطتك الحالية",
+  "health.registered_photo_selected": "تم اختيار الصورة المحفوظة للتشخيص.",
+  "health.diagnosis_title": "تشخيص الأمراض والآفات",
+  "health.diagnose_with_ai": "التشخيص بالذكاء الاصطناعي",
+  "health.diagnosis_description": "حلّل صورة نباتك لرصد مؤشرات الأمراض أو الآفات المحتملة والحصول على إرشادات للعناية به.",
+  "health.diagnosis_reused": "أُعيد استخدام التشخيص السابق لأن الصورة والمعلومات لم تتغير. احتفظت النتيجة بتاريخها الأصلي ولم يُحتسب استعلام جديد."
 }

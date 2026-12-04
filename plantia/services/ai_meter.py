@@ -54,6 +54,7 @@ def capture(response):
 
 @contextmanager
 def measure(owner, feature):
+    charged_credit = False
     with transaction() as db:
         config = rules(db)
         _authorize(db, owner, feature, config)
@@ -67,7 +68,14 @@ def measure(owner, feature):
         elif not usage["remaining"]:
             raise HTTPException(429, "commercial.quota")
         elif usage["used"] >= usage["limit"]:
+            # Let monthly reservations settle before charging the credit ledger.
+            pending = db.execute(text("""SELECT 1 FROM ai_meter WHERE account_id=:owner
+                AND state='running' AND created_at>:since LIMIT 1"""),
+                {"owner": owner, "since": int(time()) - 120}).first()
+            if pending:
+                raise HTTPException(429, "commercial.concurrent")
             add_credits(db, owner, -1)
+            charged_credit = True
         record = db.execute(text("""INSERT INTO ai_meter(account_id,feature,created_at,state)
             VALUES (:owner,:feature,:now,'running')"""),
             {"owner": owner, "feature": feature, "now": int(time())}).lastrowid
@@ -76,15 +84,19 @@ def measure(owner, feature):
     state, error = "success", None
     try:
         yield
-    except Exception:
-        state, error = "failed", "provider_or_processing_failure"
+    except Exception as exc:
+        state, error = "technical_failure", "provider_or_processing_failure"
+        if isinstance(exc, HTTPException) and exc.status_code < 500:
+            state, error = "failed", "request_or_result_rejected"
         raise
     finally:
         _active.reset(token)
         cost = config.request_micro_brl * entry[3] + (
             entry[0] * config.input_per_million_micro_brl + entry[1] * config.output_per_million_micro_brl
         ) // 1_000_000
-        with get_engine().begin() as db:
+        with transaction() as db:
+            if charged_credit and state == "technical_failure":
+                add_credits(db, owner, 1)
             db.execute(text("""UPDATE ai_meter SET state=:state,input_tokens=:inp,
                 output_tokens=:out,token_reported=:reported,estimated_cost=:cost,error_code=:error,provider_calls=:calls,model=:model WHERE id=:record"""),
                        dict(state=state, inp=entry[0], out=entry[1], reported=int(entry[2]), cost=cost,

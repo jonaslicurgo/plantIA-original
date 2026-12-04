@@ -775,5 +775,22 @@
   "support.mail.reply": "您的工单 {protocolo} 有新进展。",
   "support.mail_failed": "邮件发送最终失败",
   "commercial.event.support.reply": "团队回复",
-  "commercial.event.support.template": "自动回复模板"
+  "commercial.event.support.template": "自动回复模板",
+  "quota.used": "已用查询次数",
+  "quota.renews": "额度更新日期",
+  "quota.near": "您已使用至少 80% 的月度额度。",
+  "quota.high": "您已使用至少 90% 的月度额度。",
+  "quota.last": "本月还剩一次查询。",
+  "quota.exhausted": "您已用完所有可用查询。额度将在下方日期更新。",
+  "quota.plans": "查看我们的所有方案",
+  "quota.unlimited": "遵守合理使用政策即可无限查询。",
+  "feature.locked": "当前方案不包含此功能。",
+  "feature.available_plans": "以下方案提供此功能",
+  "commercial.card_choose": "选择此方案",
+  "commercial.card_current": "您的当前方案",
+  "health.registered_photo_selected": "已选择保存的照片用于诊断。",
+  "health.diagnosis_title": "病虫害诊断",
+  "health.diagnose_with_ai": "使用 AI 诊断",
+  "health.diagnosis_description": "分析植物照片，查看可能的病虫害迹象并获取养护建议。",
+  "health.diagnosis_reused": "照片和信息未发生变化，因此显示上一次的诊断。结果保留原诊断日期，未消耗新的查询次数。"
 }

@@ -16,8 +16,10 @@ e créditos concedidos entram na trilha de auditoria.
 
 O mês vira às 00:00 UTC no primeiro dia. A mudança de plano no mesmo mês
 conserva o consumo já registrado. Resultados em cache não debitam nova
-consulta. A tentativa entra na franquia quando reservada e permanece no
-consumo se houver falha posterior. Uma nova consulta pode envolver mais de
+consulta. A tentativa reserva uma consulta enquanto está em processamento.
+Falhas técnicas novas mantêm o registro operacional, mas devolvem a consulta
+e, quando aplicável, o crédito extra. Uma identificação inconclusiva é um
+resultado da análise e continua contando. Uma nova consulta pode envolver mais de
 uma chamada ao Gemini. O painel diferencia operações, tentativas ao
 provedor, modelo, tokens reportados e custo estimado em BRL.
 
