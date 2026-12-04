@@ -59,10 +59,9 @@
         </form>
     </details>
     {% else %}
-    <section class="botany-group">
-        <h2>{{ tr("health.assess") }}</h2>
-        <p>{{ tr("health.diagnosis_unavailable_for_account") }} <a href="/assinatura">{{ tr("commercial.title") }}</a></p>
-    </section>
+    {% set feature = "diagnosis" %}
+    {% set feature_label = "health.diagnose_plant" %}
+    {% include "partials/locked_feature.html" %}
     {% endif %}
     <details class="botany-group">
         <summary>{{ tr("health.follow") }}</summary>
@@ -96,10 +95,9 @@
         </form>
     </details>
     {% else %}
-    <section class="botany-group">
-        <h2>{{ tr("health.assistant") }}</h2>
-        <p>{{ tr("health.assistant_unavailable_for_account") }} <a href="/assinatura">{{ tr("commercial.title") }}</a></p>
-    </section>
+    {% set feature = "assistant" %}
+    {% set feature_label = "health.assistant" %}
+    {% include "partials/locked_feature.html" %}
     {% endif %}
 </div>
 <p>{{ tr("health.usage") }} {{ usage.attempts }} / {{ usage.hourly_limit }}</p>

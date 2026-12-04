@@ -783,5 +783,7 @@
   "quota.last": "Anda memiliki satu kueri tersisa bulan ini.",
   "quota.exhausted": "Semua kueri yang tersedia telah digunakan. Kuota Anda diperbarui pada tanggal di bawah ini.",
   "quota.plans": "Lihat semua paket kami",
-  "quota.unlimited": "Kueri tanpa batas sesuai kebijakan penggunaan wajar."
+  "quota.unlimited": "Kueri tanpa batas sesuai kebijakan penggunaan wajar.",
+  "feature.locked": "Fitur ini tidak termasuk dalam paket Anda saat ini.",
+  "feature.available_plans": "Tersedia dalam paket berikut"
 }

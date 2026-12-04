@@ -49,7 +49,11 @@
 </div>
 
 {% elif request.state.account_id %}
-<p><a href="/assinatura">{{ tr("commercial.title") }}</a> · {{ tr("commercial.disabled") }}</p>
+{% if feature_plans is defined %}
+{% set feature = "identify" %}
+{% set feature_label = "Identificar planta" %}
+{% include "partials/locked_feature.html" %}
+{% endif %}
 {% else %}
 <div class="planet-actions">
     <a class="btn btn-primary" href="/conta/cadastro">{{ tr("Create account") }}</a>

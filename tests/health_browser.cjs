@@ -20,6 +20,14 @@ async function run() {
         const page = await context.newPage();
         page.setDefaultTimeout(10000);
         assert.equal((await page.goto(path)).status(), 200);
+        const locked = page.locator('[data-locked-feature="assistant"]');
+        const lockedMessage = locked.getByText("Essa funcionalidade não está incluída no seu plano atual.");
+        assert.equal(await lockedMessage.isVisible(), false);
+        await locked.locator("summary").click();
+        await lockedMessage.waitFor();
+        assert.equal(await locked.locator("li").allTextContents().then(items => items.join(", ")), "Premium");
+        assert.equal(await locked.getByRole("link", { name: "Conheça todos os nossos planos" })
+            .getAttribute("href"), "/assinatura#planos");
         const form = page.locator("#health-diagnosis");
         const submit = form.getByRole("button", { name: "Diagnosticar minha planta" });
         const alert = form.getByRole("alert");

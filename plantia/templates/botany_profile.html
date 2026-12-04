@@ -70,6 +70,10 @@
 <form class="species-summary" action="/enciclopedia/especies/{{ profile.id }}/resumo" method="post">
     <button class="btn btn-outline">{{ tr("library.ai_summary") }}</button>
 </form>
+{% elif summary_available is defined and feature_plans is defined %}
+{% set feature = "assistant" %}
+{% set feature_label = "library.ai_summary" %}
+{% include "partials/locked_feature.html" %}
 {% endif %}
 {% for group in profile.groups if group.key != "risks" %}
 {% set known = group["items"] | selectattr("value") | list %}

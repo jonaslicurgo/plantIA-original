@@ -783,5 +783,7 @@
   "quota.last": "本月还剩一次查询。",
   "quota.exhausted": "您已用完所有可用查询。额度将在下方日期更新。",
   "quota.plans": "查看我们的所有方案",
-  "quota.unlimited": "遵守合理使用政策即可无限查询。"
+  "quota.unlimited": "遵守合理使用政策即可无限查询。",
+  "feature.locked": "当前方案不包含此功能。",
+  "feature.available_plans": "以下方案提供此功能"
 }

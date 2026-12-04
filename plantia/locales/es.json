@@ -783,5 +783,7 @@
   "quota.last": "Te queda una consulta este mes.",
   "quota.exhausted": "Has utilizado todas las consultas disponibles. Tu cuota se renueva en la fecha indicada abajo.",
   "quota.plans": "Conoce todos nuestros planes",
-  "quota.unlimited": "Consultas ilimitadas, sujetas al uso razonable."
+  "quota.unlimited": "Consultas ilimitadas, sujetas al uso razonable.",
+  "feature.locked": "Esta función no está incluida en tu plan actual.",
+  "feature.available_plans": "Disponible en estos planes"
 }

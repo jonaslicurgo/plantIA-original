@@ -783,5 +783,7 @@
   "quota.last": "Resta apenas uma consulta neste mês.",
   "quota.exhausted": "Você usou todas as consultas disponíveis. Sua franquia volta na data abaixo.",
   "quota.plans": "Conheça todos os nossos planos",
-  "quota.unlimited": "Consultas ilimitadas, conforme a política de uso justo."
+  "quota.unlimited": "Consultas ilimitadas, conforme a política de uso justo.",
+  "feature.locked": "Essa funcionalidade não está incluída no seu plano atual.",
+  "feature.available_plans": "Disponível nos seguintes planos"
 }

@@ -783,5 +783,7 @@
   "quota.last": "Ti resta una richiesta questo mese.",
   "quota.exhausted": "Hai utilizzato tutte le richieste disponibili. La quota si rinnova alla data indicata sotto.",
   "quota.plans": "Scopri tutti i nostri piani",
-  "quota.unlimited": "Richieste illimitate secondo la politica di uso corretto."
+  "quota.unlimited": "Richieste illimitate secondo la politica di uso corretto.",
+  "feature.locked": "Questa funzionalità non è inclusa nel tuo piano attuale.",
+  "feature.available_plans": "Disponibile nei seguenti piani"
 }

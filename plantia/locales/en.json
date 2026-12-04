@@ -783,5 +783,7 @@
   "quota.last": "You have one query left this month.",
   "quota.exhausted": "You have used all available queries. Your allowance renews on the date below.",
   "quota.plans": "Explore all our plans",
-  "quota.unlimited": "Unlimited queries, subject to fair use."
+  "quota.unlimited": "Unlimited queries, subject to fair use.",
+  "feature.locked": "This feature is not included in your current plan.",
+  "feature.available_plans": "Available with these plans"
 }

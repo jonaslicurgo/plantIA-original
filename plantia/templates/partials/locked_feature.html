@@ -1,0 +1,9 @@
+<details class="botany-group" data-locked-feature="{{ feature }}">
+    <summary><span aria-hidden="true">🔒</span> {{ tr(feature_label) }}</summary>
+    <p>{{ tr("feature.locked" if feature_plans[feature] else "commercial.disabled") }}</p>
+    {% if feature_plans[feature] %}
+    <p>{{ tr("feature.available_plans") }}</p>
+    <ul>{% for plan in feature_plans[feature] %}<li>{{ tr("commercial.plan.free") if plan == "free" else ("Plus" if plan == "plus" else "Premium") }}</li>{% endfor %}</ul>
+    {% endif %}
+    <a class="btn btn-outline" href="/assinatura#planos">{{ tr("quota.plans") }}</a>
+</details>

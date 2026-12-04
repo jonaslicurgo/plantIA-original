@@ -783,5 +783,7 @@
   "quota.last": "Diesen Monat bleibt Ihnen noch eine Anfrage.",
   "quota.exhausted": "Sie haben alle verfügbaren Anfragen genutzt. Ihr Kontingent erneuert sich am unten angegebenen Datum.",
   "quota.plans": "Alle unsere Tarife entdecken",
-  "quota.unlimited": "Unbegrenzte Anfragen gemäß den Regeln zur fairen Nutzung."
+  "quota.unlimited": "Unbegrenzte Anfragen gemäß den Regeln zur fairen Nutzung.",
+  "feature.locked": "Diese Funktion ist in Ihrem aktuellen Tarif nicht enthalten.",
+  "feature.available_plans": "Verfügbar in diesen Tarifen"
 }

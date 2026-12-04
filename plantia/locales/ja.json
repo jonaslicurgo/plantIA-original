@@ -783,5 +783,7 @@
   "quota.last": "今月の残りは1回です。",
   "quota.exhausted": "利用可能な照会をすべて使い切りました。下記の日付に利用枠が更新されます。",
   "quota.plans": "すべてのプランを見る",
-  "quota.unlimited": "公正利用ポリシーに従い、照会回数は無制限です。"
+  "quota.unlimited": "公正利用ポリシーに従い、照会回数は無制限です。",
+  "feature.locked": "この機能は現在のプランに含まれていません。",
+  "feature.available_plans": "利用できるプラン"
 }

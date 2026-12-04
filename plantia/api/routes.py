@@ -51,7 +51,13 @@ def quota_context(request):
     if path not in {"/", "/identificar", "/assinatura"} and not path.startswith(("/plantas/", "/enciclopedia/")):
         return {}
     with get_engine().connect() as db:
-        return {"ai_quota": commercial.allowance(db, owner)}
+        quota = commercial.allowance(db, owner)
+        config = commercial.rules(db)
+        available = {tier: commercial.benefits(config, tier) for tier in ("free", "plus", "premium")}
+        return {"ai_quota": quota, "feature_plans": {
+            feature: [tier for tier, features in available.items() if features[feature]]
+            for feature in commercial.FEATURES
+        }}
 
 
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations, quota_context])

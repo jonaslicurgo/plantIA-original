@@ -783,5 +783,7 @@
   "quota.last": "Il vous reste une requête ce mois-ci.",
   "quota.exhausted": "Vous avez utilisé toutes les requêtes disponibles. Votre quota se renouvelle à la date ci-dessous.",
   "quota.plans": "Découvrez toutes nos offres",
-  "quota.unlimited": "Requêtes illimitées, sous réserve de la politique d’utilisation raisonnable."
+  "quota.unlimited": "Requêtes illimitées, sous réserve de la politique d’utilisation raisonnable.",
+  "feature.locked": "Cette fonctionnalité n’est pas incluse dans votre offre actuelle.",
+  "feature.available_plans": "Disponible avec les offres suivantes"
 }
