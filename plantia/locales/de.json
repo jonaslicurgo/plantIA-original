@@ -775,5 +775,13 @@
   "support.mail.reply": "Es gibt ein Update zu deiner Anfrage {protocolo}.",
   "support.mail_failed": "Endgültige E-Mail-Zustellfehler",
   "commercial.event.support.reply": "Antwort des Teams",
-  "commercial.event.support.template": "Automatische Vorlagen"
+  "commercial.event.support.template": "Automatische Vorlagen",
+  "quota.used": "Genutzte Anfragen",
+  "quota.renews": "Kontingent erneuert sich am",
+  "quota.near": "Sie haben mindestens 80 % Ihres Monatskontingents genutzt.",
+  "quota.high": "Sie haben mindestens 90 % Ihres Monatskontingents genutzt.",
+  "quota.last": "Diesen Monat bleibt Ihnen noch eine Anfrage.",
+  "quota.exhausted": "Sie haben alle verfügbaren Anfragen genutzt. Ihr Kontingent erneuert sich am unten angegebenen Datum.",
+  "quota.plans": "Alle unsere Tarife entdecken",
+  "quota.unlimited": "Unbegrenzte Anfragen gemäß den Regeln zur fairen Nutzung."
 }

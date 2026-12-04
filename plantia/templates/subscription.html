@@ -9,12 +9,19 @@
 <section class="commercial-panel subscription-current">
     <p class="subscription-current-label">{{ tr("commercial.current") }}</p>
     <h2>{{ tr("commercial.plan." ~ usage.plan) }}</h2>
+    <p>{{ tr("quota.used") }} <strong>{{ usage.used }}</strong></p>
     {% if usage.limit is none %}
-    <p>{{ tr("commercial.unlimited") }}</p>
+    <p>{{ tr("quota.unlimited") }}</p>
     {% else %}
-    <p>{{ tr("commercial.remaining") }} <strong>{{ [0, usage.limit - usage.used] | max }} / {{ usage.limit }}</strong></p>
+    <p>{{ tr("commercial.remaining") }} <strong>{{ usage.remaining }}</strong></p>
+    <progress style="width:100%" value="{{ usage.percent }}" max="100" aria-label="{{ tr('quota.used') }}">{{ usage.percent }}%</progress>
     {% if usage.credits %}<p>{{ tr("commercial.credits") }} <strong>{{ usage.credits }}</strong></p>{% endif %}
-    <p>{{ tr("commercial.reset") }}</p>
+    {% set quota = usage %}
+    {% if quota.warning %}
+    {% include 'partials/ai_quota_notice.html' %}
+    {% else %}
+    <p>{{ tr("quota.renews") }} <time datetime="{{ quota.renews_on }}">{{ quota.renews_on }}</time> (UTC)</p>
+    {% endif %}
     {% endif %}
     {% if subscription %}
     <p>{{ tr("commercial.status." ~ subscription.status) }}
@@ -71,7 +78,7 @@
 <p role="status">{{ tr("commercial.pending") }}</p>
 {% endif %}
 <p>{% if not purchase_blocked %}{{ tr("commercial.terms_auto_renewal") }} {% endif %}<a href="/termos">{{ tr("commercial.terms") }}</a></p>
-<div class="commercial-plans subscription-plans">
+<div id="planos" class="commercial-plans subscription-plans">
     <section class="commercial-panel"><h2>{{ tr("commercial.plan.free") }}</h2>
         <p>{{ tr("commercial.free") }}</p><p>{{ free_limit }} {{ tr("commercial.requests_month") }}</p>{{ features("free") }}
     </section>

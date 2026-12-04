@@ -775,5 +775,13 @@
   "support.mail.reply": "هناك تحديث على طلبك {protocolo}.",
   "support.mail_failed": "حالات فشل نهائي في تسليم البريد",
   "commercial.event.support.reply": "رد الفريق",
-  "commercial.event.support.template": "قوالب تلقائية"
+  "commercial.event.support.template": "قوالب تلقائية",
+  "quota.used": "الاستعلامات المستخدمة",
+  "quota.renews": "تاريخ تجديد الحصة",
+  "quota.near": "لقد استخدمت ما لا يقل عن 80٪ من حصتك الشهرية.",
+  "quota.high": "لقد استخدمت ما لا يقل عن 90٪ من حصتك الشهرية.",
+  "quota.last": "تبقى لك استعلام واحد هذا الشهر.",
+  "quota.exhausted": "لقد استخدمت جميع الاستعلامات المتاحة. تتجدد حصتك في التاريخ أدناه.",
+  "quota.plans": "تعرّف على جميع خططنا",
+  "quota.unlimited": "استعلامات غير محدودة وفق سياسة الاستخدام العادل."
 }

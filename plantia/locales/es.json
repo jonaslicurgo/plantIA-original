@@ -775,5 +775,13 @@
   "support.mail.reply": "Hay una actualización en tu solicitud {protocolo}.",
   "support.mail_failed": "Fallos definitivos de entrega de correo",
   "commercial.event.support.reply": "Respuesta del equipo",
-  "commercial.event.support.template": "Plantillas automáticas"
+  "commercial.event.support.template": "Plantillas automáticas",
+  "quota.used": "Consultas utilizadas",
+  "quota.renews": "La cuota se renueva el",
+  "quota.near": "Has utilizado al menos el 80% de tu cuota mensual.",
+  "quota.high": "Has utilizado al menos el 90% de tu cuota mensual.",
+  "quota.last": "Te queda una consulta este mes.",
+  "quota.exhausted": "Has utilizado todas las consultas disponibles. Tu cuota se renueva en la fecha indicada abajo.",
+  "quota.plans": "Conoce todos nuestros planes",
+  "quota.unlimited": "Consultas ilimitadas, sujetas al uso razonable."
 }

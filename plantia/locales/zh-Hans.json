@@ -775,5 +775,13 @@
   "support.mail.reply": "您的工单 {protocolo} 有新进展。",
   "support.mail_failed": "邮件发送最终失败",
   "commercial.event.support.reply": "团队回复",
-  "commercial.event.support.template": "自动回复模板"
+  "commercial.event.support.template": "自动回复模板",
+  "quota.used": "已用查询次数",
+  "quota.renews": "额度更新日期",
+  "quota.near": "您已使用至少 80% 的月度额度。",
+  "quota.high": "您已使用至少 90% 的月度额度。",
+  "quota.last": "本月还剩一次查询。",
+  "quota.exhausted": "您已用完所有可用查询。额度将在下方日期更新。",
+  "quota.plans": "查看我们的所有方案",
+  "quota.unlimited": "遵守合理使用政策即可无限查询。"
 }

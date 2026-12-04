@@ -775,5 +775,13 @@
   "support.mail.reply": "Your ticket {protocolo} has an update.",
   "support.mail_failed": "Email delivery failures",
   "commercial.event.support.reply": "Team reply",
-  "commercial.event.support.template": "Automatic templates"
+  "commercial.event.support.template": "Automatic templates",
+  "quota.used": "Queries used",
+  "quota.renews": "Allowance renews on",
+  "quota.near": "You have used at least 80% of your monthly allowance.",
+  "quota.high": "You have used at least 90% of your monthly allowance.",
+  "quota.last": "You have one query left this month.",
+  "quota.exhausted": "You have used all available queries. Your allowance renews on the date below.",
+  "quota.plans": "Explore all our plans",
+  "quota.unlimited": "Unlimited queries, subject to fair use."
 }

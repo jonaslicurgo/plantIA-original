@@ -775,5 +775,13 @@
   "support.mail.reply": "Há uma atualização no atendimento {protocolo}.",
   "support.mail_failed": "Falhas definitivas de entrega de e-mail",
   "commercial.event.support.reply": "Resposta da equipe",
-  "commercial.event.support.template": "Modelos automáticos"
+  "commercial.event.support.template": "Modelos automáticos",
+  "quota.used": "Consultas utilizadas",
+  "quota.renews": "Renovação da franquia em",
+  "quota.near": "Você usou pelo menos 80% da franquia mensal.",
+  "quota.high": "Você usou pelo menos 90% da franquia mensal.",
+  "quota.last": "Resta apenas uma consulta neste mês.",
+  "quota.exhausted": "Você usou todas as consultas disponíveis. Sua franquia volta na data abaixo.",
+  "quota.plans": "Conheça todos os nossos planos",
+  "quota.unlimited": "Consultas ilimitadas, conforme a política de uso justo."
 }

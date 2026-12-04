@@ -775,5 +775,13 @@
   "support.mail.reply": "Ada pembaruan untuk tiket {protocolo}.",
   "support.mail_failed": "Kegagalan pengiriman email",
   "commercial.event.support.reply": "Balasan tim",
-  "commercial.event.support.template": "Templat otomatis"
+  "commercial.event.support.template": "Templat otomatis",
+  "quota.used": "Kueri terpakai",
+  "quota.renews": "Kuota diperbarui pada",
+  "quota.near": "Anda telah memakai setidaknya 80% kuota bulanan.",
+  "quota.high": "Anda telah memakai setidaknya 90% kuota bulanan.",
+  "quota.last": "Anda memiliki satu kueri tersisa bulan ini.",
+  "quota.exhausted": "Semua kueri yang tersedia telah digunakan. Kuota Anda diperbarui pada tanggal di bawah ini.",
+  "quota.plans": "Lihat semua paket kami",
+  "quota.unlimited": "Kueri tanpa batas sesuai kebijakan penggunaan wajar."
 }

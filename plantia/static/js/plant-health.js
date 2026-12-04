@@ -67,6 +67,8 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
             gallery.focus();
             return;
         }
+        const plans = document.getElementById("health-quota-plans");
+        plans.hidden = true;
         const body = new FormData(diagnosisForm);
         submit.disabled = gallery.disabled = camera.disabled = true;
         progress.textContent = messages.progress;
@@ -92,6 +94,7 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
             }
             const result = await response.json();
             if (!response.ok) {
+                plans.hidden = result.plans_url !== "/assinatura#planos";
                 error.textContent = typeof result.detail === "string" ? result.detail : messages.failed;
                 return;
             }

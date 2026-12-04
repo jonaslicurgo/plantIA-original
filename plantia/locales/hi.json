@@ -775,5 +775,13 @@
   "support.mail.reply": "आपके अनुरोध {protocolo} में अपडेट है।",
   "support.mail_failed": "स्थायी ईमेल वितरण विफलताएँ",
   "commercial.event.support.reply": "टीम का जवाब",
-  "commercial.event.support.template": "स्वचालित टेम्पलेट"
+  "commercial.event.support.template": "स्वचालित टेम्पलेट",
+  "quota.used": "उपयोग किए गए अनुरोध",
+  "quota.renews": "कोटा नवीनीकरण की तारीख",
+  "quota.near": "आपने मासिक कोटे का कम से कम 80% उपयोग कर लिया है।",
+  "quota.high": "आपने मासिक कोटे का कम से कम 90% उपयोग कर लिया है।",
+  "quota.last": "इस महीने आपका एक अनुरोध बाकी है।",
+  "quota.exhausted": "आपने सभी उपलब्ध अनुरोध उपयोग कर लिए हैं। आपका कोटा नीचे दी गई तारीख को नवीनीकृत होगा।",
+  "quota.plans": "हमारी सभी योजनाएँ देखें",
+  "quota.unlimited": "उचित उपयोग नीति के तहत असीमित अनुरोध।"
 }

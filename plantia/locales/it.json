@@ -775,5 +775,13 @@
   "support.mail.reply": "La richiesta {protocolo} è stata aggiornata.",
   "support.mail_failed": "Email non consegnate",
   "commercial.event.support.reply": "Risposta del team",
-  "commercial.event.support.template": "Modelli automatici"
+  "commercial.event.support.template": "Modelli automatici",
+  "quota.used": "Richieste utilizzate",
+  "quota.renews": "La quota si rinnova il",
+  "quota.near": "Hai utilizzato almeno l’80% della quota mensile.",
+  "quota.high": "Hai utilizzato almeno il 90% della quota mensile.",
+  "quota.last": "Ti resta una richiesta questo mese.",
+  "quota.exhausted": "Hai utilizzato tutte le richieste disponibili. La quota si rinnova alla data indicata sotto.",
+  "quota.plans": "Scopri tutti i nostri piani",
+  "quota.unlimited": "Richieste illimitate secondo la politica di uso corretto."
 }

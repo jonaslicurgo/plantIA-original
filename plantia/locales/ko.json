@@ -775,5 +775,13 @@
   "support.mail.reply": "문의 {protocolo}에 업데이트가 있습니다.",
   "support.mail_failed": "이메일 최종 전송 실패",
   "commercial.event.support.reply": "팀 답변",
-  "commercial.event.support.template": "자동 응답 양식"
+  "commercial.event.support.template": "자동 응답 양식",
+  "quota.used": "사용한 조회 수",
+  "quota.renews": "이용 한도 갱신일",
+  "quota.near": "월간 이용 한도의 80% 이상을 사용했습니다.",
+  "quota.high": "월간 이용 한도의 90% 이상을 사용했습니다.",
+  "quota.last": "이번 달 조회가 한 번 남았습니다.",
+  "quota.exhausted": "사용 가능한 조회를 모두 사용했습니다. 아래 날짜에 이용 한도가 갱신됩니다.",
+  "quota.plans": "모든 요금제 보기",
+  "quota.unlimited": "공정 이용 정책에 따라 무제한으로 조회할 수 있습니다."
 }
