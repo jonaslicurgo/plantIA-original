@@ -792,5 +792,6 @@
   "health.diagnosis_title": "Diagnóstico de doenças e pragas",
   "health.diagnose_with_ai": "Diagnosticar com IA",
   "health.diagnosis_description": "Analise a foto da sua planta para reconhecer sinais de possíveis doenças ou pragas e receber orientações de cuidado.",
-  "health.diagnosis_reused": "Mostramos o diagnóstico anterior porque a foto e as informações são iguais. O resultado mantém a data original e não consumiu uma nova consulta."
+  "health.diagnosis_reused": "Mostramos o diagnóstico anterior porque a foto e as informações são iguais. O resultado mantém a data original e não consumiu uma nova consulta.",
+  "commercial.card_subscribe": "Assinar agora"
 }

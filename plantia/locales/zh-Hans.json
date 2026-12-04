@@ -792,5 +792,6 @@
   "health.diagnosis_title": "病虫害诊断",
   "health.diagnose_with_ai": "使用 AI 诊断",
   "health.diagnosis_description": "分析植物照片，查看可能的病虫害迹象并获取养护建议。",
-  "health.diagnosis_reused": "照片和信息未发生变化，因此显示上一次的诊断。结果保留原诊断日期，未消耗新的查询次数。"
+  "health.diagnosis_reused": "照片和信息未发生变化，因此显示上一次的诊断。结果保留原诊断日期，未消耗新的查询次数。",
+  "commercial.card_subscribe": "立即订阅"
 }

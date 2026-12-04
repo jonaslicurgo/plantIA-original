@@ -792,5 +792,6 @@
   "health.diagnosis_title": "Diagnose von Krankheiten und Schädlingen",
   "health.diagnose_with_ai": "Mit KI diagnostizieren",
   "health.diagnosis_description": "Analysieren Sie ein Foto Ihrer Pflanze auf Anzeichen möglicher Krankheiten oder Schädlinge und erhalten Sie Pflegetipps.",
-  "health.diagnosis_reused": "Die vorherige Diagnose wurde wiederverwendet, weil Foto und Angaben unverändert sind. Das Ergebnis behält sein ursprüngliches Datum und es wurde keine neue Anfrage angerechnet."
+  "health.diagnosis_reused": "Die vorherige Diagnose wurde wiederverwendet, weil Foto und Angaben unverändert sind. Das Ergebnis behält sein ursprüngliches Datum und es wurde keine neue Anfrage angerechnet.",
+  "commercial.card_subscribe": "Jetzt abonnieren"
 }

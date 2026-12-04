@@ -792,5 +792,6 @@
   "health.diagnosis_title": "病害虫の診断",
   "health.diagnose_with_ai": "AIで診断する",
   "health.diagnosis_description": "植物の写真を分析して、病害虫の可能性を示す兆候とお手入れのアドバイスを確認できます。",
-  "health.diagnosis_reused": "写真と情報が同じため、前回の診断結果を表示しています。診断日は元のままで、新たな照会回数は消費されませんでした。"
+  "health.diagnosis_reused": "写真と情報が同じため、前回の診断結果を表示しています。診断日は元のままで、新たな照会回数は消費されませんでした。",
+  "commercial.card_subscribe": "今すぐ登録"
 }

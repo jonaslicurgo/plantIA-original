@@ -792,5 +792,6 @@
   "health.diagnosis_title": "병해충 진단",
   "health.diagnose_with_ai": "AI로 진단하기",
   "health.diagnosis_description": "식물 사진을 분석해 병해충의 의심 징후를 살펴보고 관리 방법을 안내받으세요.",
-  "health.diagnosis_reused": "사진과 정보가 같아 이전 진단 결과를 다시 표시했습니다. 원래 진단 날짜를 유지하며 새 조회 횟수는 차감되지 않았습니다."
+  "health.diagnosis_reused": "사진과 정보가 같아 이전 진단 결과를 다시 표시했습니다. 원래 진단 날짜를 유지하며 새 조회 횟수는 차감되지 않았습니다.",
+  "commercial.card_subscribe": "지금 구독하기"
 }
