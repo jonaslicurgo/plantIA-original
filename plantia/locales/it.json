@@ -787,5 +787,6 @@
   "feature.locked": "Questa funzionalità non è inclusa nel tuo piano attuale.",
   "feature.available_plans": "Disponibile nei seguenti piani",
   "commercial.card_choose": "Scegli questo piano",
-  "commercial.card_current": "Il tuo piano attuale"
+  "commercial.card_current": "Il tuo piano attuale",
+  "health.registered_photo_selected": "Foto salvata selezionata per la diagnosi."
 }

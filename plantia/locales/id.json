@@ -787,5 +787,6 @@
   "feature.locked": "Fitur ini tidak termasuk dalam paket Anda saat ini.",
   "feature.available_plans": "Tersedia dalam paket berikut",
   "commercial.card_choose": "Pilih paket ini",
-  "commercial.card_current": "Paket Anda saat ini"
+  "commercial.card_current": "Paket Anda saat ini",
+  "health.registered_photo_selected": "Foto tersimpan dipilih untuk diagnosis."
 }

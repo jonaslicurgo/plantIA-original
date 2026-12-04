@@ -787,5 +787,6 @@
   "feature.locked": "Diese Funktion ist in Ihrem aktuellen Tarif nicht enthalten.",
   "feature.available_plans": "Verfügbar in diesen Tarifen",
   "commercial.card_choose": "Diesen Tarif wählen",
-  "commercial.card_current": "Ihr aktueller Tarif"
+  "commercial.card_current": "Ihr aktueller Tarif",
+  "health.registered_photo_selected": "Gespeichertes Foto für die Diagnose ausgewählt."
 }

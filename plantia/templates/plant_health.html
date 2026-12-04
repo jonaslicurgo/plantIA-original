@@ -15,8 +15,14 @@
               data-large="{{ tr('health.photo_large') }}"
               data-failed="{{ tr('health.submit_failed') }}"
               data-progress="{{ tr('health.diagnosing') }}">
+            {% if registered_photo %}
+            <figure id="health-registered-photo" class="health-registered-photo">
+                <img src="{{ image_url(registered_photo) }}" alt="{{ tr('health.photo') }}">
+                <figcaption>{{ tr("health.registered_photo_selected") }}</figcaption>
+            </figure>
+            {% endif %}
             <label>{{ tr("health.choose_photo") }}
-                <input required name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="health-photo-name health-diagnosis-error">
+                <input{% if not registered_photo %} required{% endif %} name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="health-photo-name health-diagnosis-error">
             </label>
             <label id="health-camera" hidden>{{ tr("health.take_photo") }}
                 <input type="file" accept="image/*" capture="environment" aria-describedby="health-photo-name health-diagnosis-error">

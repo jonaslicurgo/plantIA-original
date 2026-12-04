@@ -339,6 +339,31 @@ class Regression(unittest.TestCase):
         with get_engine().connect() as db:
             self.assertEqual(db.execute(text("SELECT count(*) FROM plant_health_events WHERE plant_id=:id"), {"id":plant}).scalar(), 0)
 
+    def test_health_registered_photo_fallback_is_private_and_optional(self):
+        owner = self.account(self.a, "registered-health-owner@example.com")
+        other = self.account(self.b, "registered-health-other@example.com")
+        grant_fixture_subscription(accounts.account_for(owner["Authorization"].split()[1]), "plus_monthly")
+        plant = self.a.post("/api/plantas/identificar", files=photo(), headers=owner).json()
+        path = f"/api/plantas/{plant['id']}/saude/avaliar"
+        usage_path = "/api/assinatura"
+        with patch("plantia.services.health.analyze", return_value=Triage(
+            status="possible", concern="low", signs=["spots"], findings=["fungal"],
+        )) as analyze:
+            self.assertEqual(self.b.post(path, data={"symptoms": "spots"}, headers=other).status_code, 404)
+            analyze.assert_not_called()
+            result = self.a.post(path, data={"symptoms": "spots"}, headers=owner)
+            self.assertEqual(result.status_code, 201, result.text)
+            analyze.assert_called_once()
+            used = self.a.get(usage_path, headers=owner).json()["usage"]["used"]
+            original = UPLOADS_DIR / Path(plant["image_path"]).name
+            original.unlink()
+            response = self.a.post(path, data={"symptoms": "new symptoms"}, headers=owner)
+            self.assertEqual(response.status_code, 422, response.text)
+            self.assertNotIn('id="health-registered-photo"',
+                             self.a.get(path.removeprefix("/api").removesuffix("/avaliar"), headers=owner).text)
+            self.assertEqual(self.a.get(usage_path, headers=owner).json()["usage"]["used"], used)
+            analyze.assert_called_once()
+
     def test_health_rejects_invalid_input_and_unsafe_provider_output(self):
         a = self.account(self.a, "health-validation@example.com")
         grant_fixture_subscription(accounts.account_for(a["Authorization"].split()[1]), "monthly")

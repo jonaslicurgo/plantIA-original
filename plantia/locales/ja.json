@@ -787,5 +787,6 @@
   "feature.locked": "この機能は現在のプランに含まれていません。",
   "feature.available_plans": "利用できるプラン",
   "commercial.card_choose": "このプランを選ぶ",
-  "commercial.card_current": "現在のプラン"
+  "commercial.card_current": "現在のプラン",
+  "health.registered_photo_selected": "保存済みの写真が診断用に選択されています。"
 }

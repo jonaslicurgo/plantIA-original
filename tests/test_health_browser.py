@@ -40,7 +40,7 @@ class HealthBrowser(unittest.TestCase):
             page = api.get(path, headers={**headers, "Accept-Language": locale})
             self.assertEqual(page.status_code, 200)
             for key in ("choose_photo", "take_photo", "add_information", "diagnose_plant", "photo_invalid",
-                        "photo_missing", "photo_large", "submit_failed", "diagnosing"):
+                        "photo_missing", "photo_large", "submit_failed", "diagnosing", "registered_photo_selected"):
                 self.assertIn(fixture.catalog(locale)[f"health.{key}"], page.text)
 
         with socket.socket() as listener, patch.object(fixture.GeminiService, "_get_client") as client:
@@ -65,7 +65,7 @@ class HealthBrowser(unittest.TestCase):
                 finally:
                     server.should_exit = True
                     thread.join(5)
-            generate.assert_called_once()
+            self.assertEqual(generate.call_count, 2)
             payload = generate.call_args.kwargs["contents"]
             self.assertIn("Manchas nas folhas", payload[1])
             image = payload[2].inline_data

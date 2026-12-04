@@ -787,5 +787,6 @@
   "feature.locked": "Esta función no está incluida en tu plan actual.",
   "feature.available_plans": "Disponible en estos planes",
   "commercial.card_choose": "Elegir este plan",
-  "commercial.card_current": "Tu plan actual"
+  "commercial.card_current": "Tu plan actual",
+  "health.registered_photo_selected": "Foto guardada seleccionada para el diagnóstico."
 }

@@ -787,5 +787,6 @@
   "feature.locked": "이 기능은 현재 요금제에 포함되어 있지 않습니다.",
   "feature.available_plans": "이용 가능한 요금제",
   "commercial.card_choose": "이 요금제 선택",
-  "commercial.card_current": "현재 요금제"
+  "commercial.card_current": "현재 요금제",
+  "health.registered_photo_selected": "저장된 사진이 진단용으로 선택되었습니다."
 }

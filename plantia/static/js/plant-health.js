@@ -42,6 +42,7 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
     const cameraLabel = document.querySelector("#health-camera");
     const camera = cameraLabel.querySelector("input");
     const fileName = document.querySelector("#health-photo-name");
+    const registered = document.querySelector("#health-registered-photo");
     const error = document.querySelector("#health-diagnosis-error");
     const progress = document.querySelector("#health-diagnosis-progress");
     const submit = diagnosisForm.querySelector('button[type="submit"]');
@@ -52,7 +53,9 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
     for (const [input, other] of [[gallery, camera], [camera, gallery]]) {
         input.addEventListener("change", () => {
             if (input.files.length) other.value = "";
-            fileName.textContent = (gallery.files[0] || camera.files[0])?.name || "";
+            const replacement = gallery.files[0] || camera.files[0];
+            fileName.textContent = replacement?.name || "";
+            if (registered) registered.hidden = Boolean(replacement);
             error.textContent = "";
         });
     }
@@ -62,7 +65,7 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
         if (submit.disabled) return;
         error.textContent = "";
         const file = gallery.files[0] || camera.files[0];
-        if (!file || file.size === 0) {
+        if ((!file && !registered) || (file && file.size === 0)) {
             error.textContent = messages.missing;
             gallery.focus();
             return;
@@ -73,15 +76,17 @@ if (diagnosisForm && typeof createImageBitmap === "function" && HTMLCanvasElemen
         submit.disabled = gallery.disabled = camera.disabled = true;
         progress.textContent = messages.progress;
         try {
-            let photo;
-            try {
-                photo = await prepareDiagnosisPhoto(file, messages);
-            } catch (failure) {
-                error.textContent = [messages.large, messages.invalid].includes(failure.message)
-                    ? failure.message : messages.invalid;
-                return;
+            if (file) {
+                try {
+                    body.set("photo", await prepareDiagnosisPhoto(file, messages), "plant.jpg");
+                } catch (failure) {
+                    error.textContent = [messages.large, messages.invalid].includes(failure.message)
+                        ? failure.message : messages.invalid;
+                    return;
+                }
+            } else {
+                body.delete("photo");
             }
-            body.set("photo", photo, "plant.jpg");
             const response = await fetch(messages.endpoint, {
                 method: "POST", body, headers: { Accept: "application/json" }, redirect: "error"
             });

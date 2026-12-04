@@ -787,5 +787,6 @@
   "feature.locked": "यह सुविधा आपकी वर्तमान योजना में शामिल नहीं है।",
   "feature.available_plans": "इन योजनाओं में उपलब्ध",
   "commercial.card_choose": "यह योजना चुनें",
-  "commercial.card_current": "आपकी वर्तमान योजना"
+  "commercial.card_current": "आपकी वर्तमान योजना",
+  "health.registered_photo_selected": "निदान के लिए सहेजी गई फ़ोटो चुनी गई है।"
 }

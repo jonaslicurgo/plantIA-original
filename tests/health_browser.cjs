@@ -37,9 +37,15 @@ async function run() {
         await camera.waitFor();
         assert.equal(await symptoms.isVisible(), false);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const stored = form.locator("#health-registered-photo");
+        await stored.waitFor();
+        await stored.locator("img").evaluate(img => img.decode());
+        const savedRequest = page.waitForRequest(r => r.method() === "POST" && r.url().endsWith("/avaliar"));
         await submit.click();
-        await alert.getByText("Tire ou escolha uma foto para continuar.").waitFor();
+        assert(!(await savedRequest).postData().includes('name="photo"'));
+        await page.locator(".health-event").first().getByRole("heading", { name: "Possíveis problemas" }).waitFor();
         await gallery.setInputFiles({ name: "invalid.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a JPEG") });
+        assert.equal(await stored.isVisible(), false);
         await submit.click();
         await alert.getByText("Não foi possível abrir a foto.", { exact: false }).waitFor();
 
@@ -84,11 +90,12 @@ async function run() {
         await alert.getByText("Não foi possível concluir o diagnóstico.", { exact: false }).waitFor();
         assert.equal(await camera.evaluate(el => el.files[0].name), "phone.jpg");
 
+        const firstEvent = new URL(page.url()).hash;
         const request = page.waitForRequest(url => url.url().endsWith(endpoint));
         await submit.click();
         const body = (await request).postDataBuffer();
         assert(body.length < 2 * 1024 * 1024);
-        await page.waitForURL(/#event-\d+$/);
+        await page.waitForURL(url => /^#event-\d+$/.test(url.hash) && url.hash !== firstEvent);
         const event = page.locator(".health-event").first();
         await event.getByRole("heading", { name: "Possíveis problemas" }).waitFor();
         await event.getByRole("heading", { name: "Como cuidar da planta" }).waitFor();
