@@ -785,5 +785,7 @@
   "quota.plans": "تعرّف على جميع خططنا",
   "quota.unlimited": "استعلامات غير محدودة وفق سياسة الاستخدام العادل.",
   "feature.locked": "هذه الميزة غير مشمولة في خطتك الحالية.",
-  "feature.available_plans": "متاحة في الخطط التالية"
+  "feature.available_plans": "متاحة في الخطط التالية",
+  "commercial.card_choose": "اختر هذه الخطة",
+  "commercial.card_current": "خطتك الحالية"
 }

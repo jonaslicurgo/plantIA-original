@@ -785,5 +785,7 @@
   "quota.plans": "모든 요금제 보기",
   "quota.unlimited": "공정 이용 정책에 따라 무제한으로 조회할 수 있습니다.",
   "feature.locked": "이 기능은 현재 요금제에 포함되어 있지 않습니다.",
-  "feature.available_plans": "이용 가능한 요금제"
+  "feature.available_plans": "이용 가능한 요금제",
+  "commercial.card_choose": "이 요금제 선택",
+  "commercial.card_current": "현재 요금제"
 }

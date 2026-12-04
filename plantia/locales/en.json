@@ -785,5 +785,7 @@
   "quota.plans": "Explore all our plans",
   "quota.unlimited": "Unlimited queries, subject to fair use.",
   "feature.locked": "This feature is not included in your current plan.",
-  "feature.available_plans": "Available with these plans"
+  "feature.available_plans": "Available with these plans",
+  "commercial.card_choose": "Choose this plan",
+  "commercial.card_current": "Your current plan"
 }

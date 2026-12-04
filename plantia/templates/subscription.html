@@ -81,6 +81,9 @@
 <div id="planos" class="commercial-plans subscription-plans">
     <section class="commercial-panel"><h2>{{ tr("commercial.plan.free") }}</h2>
         <p>{{ tr("commercial.free") }}</p><p>{{ free_limit }} {{ tr("commercial.requests_month") }}</p>{{ features("free") }}
+        {% if usage.plan == "free" %}
+        <div class="plan-card-action"><strong>{{ tr("commercial.card_current") }}</strong></div>
+        {% endif %}
     </section>
     {% for price in prices %}
     <section class="commercial-panel commercial-paid">
@@ -104,16 +107,23 @@
         {% if price.limit is none %}<p>{{ tr("commercial.unlimited") }}</p>
         {% else %}<p>{{ price.limit }} {{ tr("commercial.requests_month") }}</p>{% endif %}
         {{ features(price.tier) }}
-        {% if price.checkout %}
-        <form method="post" action="/assinatura/checkout">
+        {% if price.plan == usage.plan %}
+        <div class="plan-card-action"><strong>{{ tr("commercial.card_current") }}</strong></div>
+        {% elif price.checkout %}
+        <form class="plan-card-action" method="post" action="/assinatura/checkout">
             <input type="hidden" name="price" value="{{ price.id }}">
             {% if price.premium_intro %}
             <label><input type="checkbox" name="accept_intro" value="true" aria-describedby="premium-offer-{{ price.id }}" required> {{ tr("commercial.intro_accept") }}</label>
             {% endif %}
-            <button class="btn btn-primary">{{ tr("commercial.upgrade") }}</button>
+            <button class="btn btn-primary">{{ tr("commercial.card_choose") }}</button>
+        </form>
+        {% elif price.id in change_price_ids %}
+        <form class="plan-card-action" method="post" action="/assinatura/trocar/previsualizar">
+            <input type="hidden" name="price" value="{{ price.id }}">
+            <button class="btn btn-primary">{{ tr("commercial.card_choose") }}</button>
         </form>
         {% elif not purchase_blocked %}
-        <p>{{ tr("commercial.payment_unavailable") }}</p>
+        <p class="plan-card-action">{{ tr("commercial.payment_unavailable") }}</p>
         {% endif %}
     </section>
     {% endfor %}

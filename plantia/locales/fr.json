@@ -785,5 +785,7 @@
   "quota.plans": "Découvrez toutes nos offres",
   "quota.unlimited": "Requêtes illimitées, sous réserve de la politique d’utilisation raisonnable.",
   "feature.locked": "Cette fonctionnalité n’est pas incluse dans votre offre actuelle.",
-  "feature.available_plans": "Disponible avec les offres suivantes"
+  "feature.available_plans": "Disponible avec les offres suivantes",
+  "commercial.card_choose": "Choisir cette offre",
+  "commercial.card_current": "Votre offre actuelle"
 }

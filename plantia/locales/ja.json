@@ -785,5 +785,7 @@
   "quota.plans": "すべてのプランを見る",
   "quota.unlimited": "公正利用ポリシーに従い、照会回数は無制限です。",
   "feature.locked": "この機能は現在のプランに含まれていません。",
-  "feature.available_plans": "利用できるプラン"
+  "feature.available_plans": "利用できるプラン",
+  "commercial.card_choose": "このプランを選ぶ",
+  "commercial.card_current": "現在のプラン"
 }

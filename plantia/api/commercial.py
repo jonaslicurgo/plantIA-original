@@ -70,6 +70,7 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
             WHERE account_id=:owner ORDER BY received_at DESC LIMIT 20"""), {"owner": owner}).mappings().all()
         ready = stripe.ready()
         purchase_blocked = bool(billing.entitled(sub) or (sub and sub["status"] in stripe.BLOCK_CHECKOUT))
+        self_service = bool(ready and billing.entitled(sub) and sub["provider"] == "stripe")
         offer_ready = bool(stripe.premium_intro_coupon())
         pending = stripe.pending_checkout(db, owner, int(time()))
         data = {"usage": billing.allowance(db, owner), "market": market, "markets": markets,
@@ -83,8 +84,7 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)
                            for issue in (_checkout_issue(p, ready, purchase_blocked, offer_ready),)],
                 "purchase_blocked": purchase_blocked,
-                "self_service_renewal": bool(ready and billing.entitled(sub)
-                                             and sub["provider"] == "stripe"),
+                "self_service_renewal": self_service,
                 "checkout_pending": {"price_id": pending["price_id"], "ready": bool(pending["url"]),
                                      "expires_at": _timestamp(pending["expires"])} if pending else None,
                 "free_limit": config.free_limit, "test_mode": stripe.mode() == "test",
@@ -104,7 +104,12 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                 "commercial.title", "commercial.remaining", "commercial.cancel_pending", "commercial.unlimited", "commercial.credits", "commercial.fair_policy",
                 "commercial.intro_period", "commercial.intro_renewal", "commercial.intro_accept"
             })}
-    return _render(request, "subscription.html", data)
+    if self_service and not sub["cancel_pending"] and market == sub["market"]:
+        change_price_ids = {p["id"] for p in prices if p["stripe_price"] and p["currency"] == sub["currency"]
+                            and p["plan"] != sub["plan"]}
+    else:
+        change_price_ids = set()
+    return _render(request, "subscription.html", {**data, "change_price_ids": change_price_ids})
 
 
 def _payment(function, *args):

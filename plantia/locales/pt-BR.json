@@ -785,5 +785,7 @@
   "quota.plans": "Conheça todos os nossos planos",
   "quota.unlimited": "Consultas ilimitadas, conforme a política de uso justo.",
   "feature.locked": "Essa funcionalidade não está incluída no seu plano atual.",
-  "feature.available_plans": "Disponível nos seguintes planos"
+  "feature.available_plans": "Disponível nos seguintes planos",
+  "commercial.card_choose": "Escolher este plano",
+  "commercial.card_current": "Seu plano atual"
 }

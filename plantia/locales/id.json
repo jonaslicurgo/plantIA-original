@@ -785,5 +785,7 @@
   "quota.plans": "Lihat semua paket kami",
   "quota.unlimited": "Kueri tanpa batas sesuai kebijakan penggunaan wajar.",
   "feature.locked": "Fitur ini tidak termasuk dalam paket Anda saat ini.",
-  "feature.available_plans": "Tersedia dalam paket berikut"
+  "feature.available_plans": "Tersedia dalam paket berikut",
+  "commercial.card_choose": "Pilih paket ini",
+  "commercial.card_current": "Paket Anda saat ini"
 }

@@ -785,5 +785,7 @@
   "quota.plans": "Alle unsere Tarife entdecken",
   "quota.unlimited": "Unbegrenzte Anfragen gemäß den Regeln zur fairen Nutzung.",
   "feature.locked": "Diese Funktion ist in Ihrem aktuellen Tarif nicht enthalten.",
-  "feature.available_plans": "Verfügbar in diesen Tarifen"
+  "feature.available_plans": "Verfügbar in diesen Tarifen",
+  "commercial.card_choose": "Diesen Tarif wählen",
+  "commercial.card_current": "Ihr aktueller Tarif"
 }

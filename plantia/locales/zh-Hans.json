@@ -785,5 +785,7 @@
   "quota.plans": "查看我们的所有方案",
   "quota.unlimited": "遵守合理使用政策即可无限查询。",
   "feature.locked": "当前方案不包含此功能。",
-  "feature.available_plans": "以下方案提供此功能"
+  "feature.available_plans": "以下方案提供此功能",
+  "commercial.card_choose": "选择此方案",
+  "commercial.card_current": "您的当前方案"
 }
