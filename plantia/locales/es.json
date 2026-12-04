@@ -788,5 +788,8 @@
   "feature.available_plans": "Disponible en estos planes",
   "commercial.card_choose": "Elegir este plan",
   "commercial.card_current": "Tu plan actual",
-  "health.registered_photo_selected": "Foto guardada seleccionada para el diagnóstico."
+  "health.registered_photo_selected": "Foto guardada seleccionada para el diagnóstico.",
+  "health.diagnosis_title": "Diagnóstico de enfermedades y plagas",
+  "health.diagnose_with_ai": "Diagnosticar con IA",
+  "health.diagnosis_description": "Analiza una foto de tu planta para detectar indicios de posibles enfermedades o plagas y recibir orientación sobre sus cuidados."
 }

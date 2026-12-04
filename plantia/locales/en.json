@@ -788,5 +788,8 @@
   "feature.available_plans": "Available with these plans",
   "commercial.card_choose": "Choose this plan",
   "commercial.card_current": "Your current plan",
-  "health.registered_photo_selected": "Saved photo selected for diagnosis."
+  "health.registered_photo_selected": "Saved photo selected for diagnosis.",
+  "health.diagnosis_title": "Disease and pest diagnosis",
+  "health.diagnose_with_ai": "Diagnose with AI",
+  "health.diagnosis_description": "Analyze a photo of your plant for signs of possible diseases or pests and get care guidance."
 }

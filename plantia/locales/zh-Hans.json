@@ -788,5 +788,8 @@
   "feature.available_plans": "以下方案提供此功能",
   "commercial.card_choose": "选择此方案",
   "commercial.card_current": "您的当前方案",
-  "health.registered_photo_selected": "已选择保存的照片用于诊断。"
+  "health.registered_photo_selected": "已选择保存的照片用于诊断。",
+  "health.diagnosis_title": "病虫害诊断",
+  "health.diagnose_with_ai": "使用 AI 诊断",
+  "health.diagnosis_description": "分析植物照片，查看可能的病虫害迹象并获取养护建议。"
 }

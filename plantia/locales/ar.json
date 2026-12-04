@@ -788,5 +788,8 @@
   "feature.available_plans": "متاحة في الخطط التالية",
   "commercial.card_choose": "اختر هذه الخطة",
   "commercial.card_current": "خطتك الحالية",
-  "health.registered_photo_selected": "تم اختيار الصورة المحفوظة للتشخيص."
+  "health.registered_photo_selected": "تم اختيار الصورة المحفوظة للتشخيص.",
+  "health.diagnosis_title": "تشخيص الأمراض والآفات",
+  "health.diagnose_with_ai": "التشخيص بالذكاء الاصطناعي",
+  "health.diagnosis_description": "حلّل صورة نباتك لرصد مؤشرات الأمراض أو الآفات المحتملة والحصول على إرشادات للعناية به."
 }

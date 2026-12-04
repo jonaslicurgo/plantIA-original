@@ -788,5 +788,8 @@
   "feature.available_plans": "Disponible avec les offres suivantes",
   "commercial.card_choose": "Choisir cette offre",
   "commercial.card_current": "Votre offre actuelle",
-  "health.registered_photo_selected": "Photo enregistrée sélectionnée pour le diagnostic."
+  "health.registered_photo_selected": "Photo enregistrée sélectionnée pour le diagnostic.",
+  "health.diagnosis_title": "Diagnostic des maladies et des ravageurs",
+  "health.diagnose_with_ai": "Diagnostiquer avec l’IA",
+  "health.diagnosis_description": "Analysez une photo de votre plante pour repérer des signes de maladies ou de ravageurs et obtenir des conseils de soin."
 }

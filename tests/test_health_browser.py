@@ -49,7 +49,7 @@ class HealthBrowser(unittest.TestCase):
         for locale in fixture.LANGUAGES:
             page = api.get(path, headers={**headers, "Accept-Language": locale})
             self.assertEqual(page.status_code, 200)
-            for key in ("add_information", "diagnose_plant", "photo_invalid",
+            for key in ("add_information", "diagnosis_title", "diagnose_with_ai", "diagnosis_description", "photo_invalid",
                         "photo_missing", "photo_large", "submit_failed", "diagnosing", "registered_photo_selected"):
                 self.assertIn(fixture.catalog(locale)[f"health.{key}"], page.text)
             self.assertNotIn('id="health-camera"', page.text)

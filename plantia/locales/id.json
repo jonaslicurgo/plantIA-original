@@ -788,5 +788,8 @@
   "feature.available_plans": "Tersedia dalam paket berikut",
   "commercial.card_choose": "Pilih paket ini",
   "commercial.card_current": "Paket Anda saat ini",
-  "health.registered_photo_selected": "Foto tersimpan dipilih untuk diagnosis."
+  "health.registered_photo_selected": "Foto tersimpan dipilih untuk diagnosis.",
+  "health.diagnosis_title": "Diagnosis penyakit dan hama",
+  "health.diagnose_with_ai": "Diagnosis dengan AI",
+  "health.diagnosis_description": "Analisis foto tanaman Anda untuk menemukan tanda kemungkinan penyakit atau hama dan mendapatkan panduan perawatan."
 }

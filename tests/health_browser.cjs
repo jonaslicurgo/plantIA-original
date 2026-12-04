@@ -28,8 +28,9 @@ async function run() {
         assert.equal(await locked.locator("li").allTextContents().then(items => items.join(", ")), "Premium");
         assert.equal(await locked.getByRole("link", { name: "Conheça todos os nossos planos" })
             .getAttribute("href"), "/assinatura#planos");
+        await page.getByRole("heading", { name: "Diagnóstico de doenças e pragas" }).waitFor();
         const form = page.locator("#health-diagnosis");
-        const submit = form.getByRole("button", { name: "Diagnosticar minha planta" });
+        const submit = form.getByRole("button", { name: "Diagnosticar com IA" });
         const alert = form.getByRole("alert");
         const gallery = form.locator('[name="photo"]');
         const camera = form.locator("[capture=environment]");

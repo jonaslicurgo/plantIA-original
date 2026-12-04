@@ -2342,3 +2342,18 @@ nav {
 
 .health-registered-photo { margin: 0 0 .75rem; }
 .health-registered-photo img { display: block; max-inline-size: 100%; max-block-size: 12rem; object-fit: contain; }
+
+.health-diagnosis-header {
+    margin-block: .75rem 1rem;
+    padding: clamp(.9rem, 3vw, 1.5rem);
+    border-inline-start: .25rem solid var(--accent);
+    border-radius: .75rem;
+    background: var(--accent-soft);
+}
+.health-diagnosis-header h1 {
+    margin-block: 0 .4rem;
+    font-size: clamp(1.35rem, 4vw, 2rem);
+}
+.health-diagnosis-header p { margin-block: .4rem 0; }
+.plant-health .health-diagnosis-card,
+.plant-health [data-locked-feature="diagnosis"] { border-color: var(--accent); }
