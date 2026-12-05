@@ -17,7 +17,7 @@ from plantia import accounts, commercial as billing, refunds
 from plantia.database import get_engine
 from plantia.i18n import catalog, legal_catalog, locale_for
 from plantia.security import admin_origin, secure_cookie
-from plantia.services import plan_changes, stripe_billing as stripe
+from plantia.services import pix, plan_changes, stripe_billing as stripe
 
 router = APIRouter()
 CURRENCIES = ("BRL", "USD", "EUR", "GBP", "JPY", "CAD", "AUD", "MXN", "INR", "SAR", "KRW", "CNY", "CHF")
@@ -87,7 +87,10 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         history = db.execute(text("""SELECT kind,status,received_at FROM billing_events
             WHERE account_id=:owner ORDER BY received_at DESC LIMIT 20"""), {"owner": owner}).mappings().all()
         ready = stripe.ready()
-        purchase_blocked = bool(billing.entitled(sub) or (sub and sub["status"] in stripe.BLOCK_CHECKOUT))
+        pix_pending = pix.pending(db, owner)
+        pix_order = pix.latest(db, owner)
+        pix_ready = pix.enabled() and market == "BR"
+        purchase_blocked = stripe.blocks_checkout(sub) or bool(pix_pending)
         self_service = bool(ready and billing.entitled(sub) and sub["provider"] == "stripe")
         offer_ready = bool(stripe.premium_intro_coupon())
         pending = stripe.pending_checkout(db, owner, int(time()))
@@ -98,10 +101,14 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                             "premium_intro": stripe.premium_intro(p),
                             "intro_amount": p["amount"] - stripe.PREMIUM_INTRO_DISCOUNT if stripe.premium_intro(p) else None,
                             "intro_cycles": stripe.PREMIUM_INTRO_CYCLES if stripe.premium_intro(p) else None,
-                            "checkout": issue is None, "checkout_issue": issue}
+                            "checkout": issue is None, "checkout_issue": issue,
+                            "pix_checkout": bool(pix_ready and pix.offer(p) and not stripe.blocks_checkout(sub)
+                                                 and not pending and (not pix_pending or pix_pending["plan"] == p["plan"]))}
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)
                            for issue in (_checkout_issue(p, ready, purchase_blocked, offer_ready),)],
                 "purchase_blocked": purchase_blocked,
+                "pix_order": {"status": pix_order["state"] if pix_order["state"] != "paid" or
+                              pix_order["paid_until"] > int(time()) else "expired"} if pix_order else None,
                 "self_service_renewal": self_service,
                 "checkout_pending": {"price_id": pending["price_id"], "ready": bool(pending["url"]),
                                      "expires_at": _timestamp(pending["expires"])} if pending else None,
@@ -148,6 +155,11 @@ def _payment(function, *args):
 @router.post("/assinatura/checkout")
 def checkout(request: Request, price: int = Form(...), accept_intro: bool = Form(False)):
     return _payment(stripe.checkout, request.state.account_id, price, accept_intro)
+
+
+@router.post("/assinatura/pix")
+def pix_checkout(request: Request, price: int = Form(...)):
+    return _payment(pix.checkout, request.state.account_id, price, locale_for(request))
 
 
 @router.post("/assinatura/checkout/retomar")
@@ -238,7 +250,12 @@ async def webhook(request: Request):
     try:
         event = stripe.verify(bytes(payload), request.headers.get("stripe-signature", ""))
         kind = event.get("type")
-        handler = refunds.event if isinstance(kind, str) and kind in refunds.EVENTS else stripe.webhook
+        handler = stripe.webhook
+        if isinstance(kind, str):
+            if kind in pix.EVENTS:
+                handler = pix.webhook
+            elif kind in refunds.EVENTS:
+                handler = refunds.event
         await run_in_threadpool(handler, event)
     except stripe.InvalidEvent:
         raise HTTPException(400, "Invalid request") from None

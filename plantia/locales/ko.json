@@ -823,5 +823,15 @@
   "commercial.subscribe.plus_monthly": "Plus 월간 구독",
   "commercial.subscribe.plus_annual": "Plus 연간 구독",
   "commercial.subscribe.monthly": "Premium 월간 구독",
-  "commercial.subscribe.annual": "Premium 연간 구독"
+  "commercial.subscribe.annual": "Premium 연간 구독",
+  "pix.pay": "Pix로 결제",
+  "pix.prepaid.monthly": "30일 이용. 자동 갱신되지 않습니다.",
+  "pix.prepaid.annual": "12개월 이용. 자동 갱신되지 않습니다.",
+  "pix.status.pending": "Pix 결제 확인 대기 중입니다. 같은 상품을 선택해 계속하세요.",
+  "pix.status.paid": "Pix 결제가 확인되었습니다. 위에서 만료일을 확인하세요.",
+  "pix.status.expired": "Pix 결제 기한이 지났습니다. 새로 결제할 수 있습니다.",
+  "pix.status.refunded": "Pix 결제가 환불되었습니다.",
+  "pix.status.conflict": "Pix 결제를 검토 중입니다. 고객 지원에 문의하세요.",
+  "pix.email_paid": "{plan}의 Pix 결제가 확인되었습니다. 이용 기간은 {date}에 종료됩니다.",
+  "pix.email_reminder": "{plan} 이용 기간이 {date}에 종료됩니다. 계속 이용하려면 만료 후 다시 결제하세요."
 }

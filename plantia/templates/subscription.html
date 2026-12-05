@@ -88,10 +88,11 @@
 {% if level == "plus" and plus_credits_enabled %}<li>{{ tr("commercial.credits") }}</li>{% endif %}
 </ul>
 {% endmacro %}
-{% if purchase_blocked and not self_service_renewal and not portal %}
+{% if purchase_blocked and not self_service_renewal and not portal and not pix_order %}
 <p role="status">{{ tr("commercial.pending") }}</p>
 {% endif %}
 <p>{% if not purchase_blocked %}{{ tr("commercial.terms_auto_renewal") }} {% endif %}<a href="/termos">{{ tr("commercial.terms") }}</a></p>
+{% if pix_order %}<p role="status">{{ tr("pix.status." ~ pix_order.status) }}</p>{% endif %}
 <section id="planos" class="subscription-compare">
     {% if not selected_plan and prices %}
     {% set annual_default = usage.plan.endswith("annual") or not (prices | selectattr("term", "equalto", "monthly") | list) %}
@@ -171,6 +172,15 @@
                     <p id="plan-unavailable-{{ price.id }}">{{ tr("commercial.pending" if purchase_blocked else "commercial.payment_unavailable") }}</p>
                     <button class="btn btn-primary" type="button" disabled aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.subscribe." ~ price.plan) }}</button>
                 </div>
+                {% endif %}
+                {% if price.pix_checkout %}
+                <form class="plan-card-pix" method="post" action="/assinatura/pix">
+                    <input type="hidden" name="price" value="{{ price.id }}">
+                    <p>{{ tr("pix.prepaid." ~ price.term) }}</p>
+                    <button class="btn" type="submit">{{ tr("pix.pay") }} ·
+                        <span data-currency="BRL" data-money="{{ price.amount / 100 }}">R$ {{ "%.2f"|format(price.amount / 100)|replace(".", ",") }}</span>
+                    </button>
+                </form>
                 {% endif %}
             </div>
             {% endfor %}

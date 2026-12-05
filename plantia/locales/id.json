@@ -823,5 +823,15 @@
   "commercial.subscribe.plus_monthly": "Berlangganan Plus Bulanan",
   "commercial.subscribe.plus_annual": "Berlangganan Plus Tahunan",
   "commercial.subscribe.monthly": "Berlangganan Premium Bulanan",
-  "commercial.subscribe.annual": "Berlangganan Premium Tahunan"
+  "commercial.subscribe.annual": "Berlangganan Premium Tahunan",
+  "pix.pay": "Bayar dengan Pix",
+  "pix.prepaid.monthly": "Akses 30 hari. Tanpa perpanjangan otomatis.",
+  "pix.prepaid.annual": "Akses 12 bulan. Tanpa perpanjangan otomatis.",
+  "pix.status.pending": "Pembayaran Pix menunggu konfirmasi. Pilih penawaran yang sama untuk melanjutkan.",
+  "pix.status.paid": "Pix dikonfirmasi. Lihat tanggal berakhir di atas.",
+  "pix.status.expired": "Pix kedaluwarsa. Anda dapat memulai pembayaran baru.",
+  "pix.status.refunded": "Dana Pix dikembalikan.",
+  "pix.status.conflict": "Pix sedang ditinjau. Hubungi dukungan.",
+  "pix.email_paid": "Pembayaran Pix untuk {plan} dikonfirmasi. Akses Anda berakhir pada {date}.",
+  "pix.email_reminder": "Akses ke {plan} berakhir pada {date}. Bayar lagi setelah masa akses berakhir untuk melanjutkan."
 }

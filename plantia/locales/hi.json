@@ -823,5 +823,15 @@
   "commercial.subscribe.plus_monthly": "मासिक Plus लें",
   "commercial.subscribe.plus_annual": "वार्षिक Plus लें",
   "commercial.subscribe.monthly": "मासिक Premium लें",
-  "commercial.subscribe.annual": "वार्षिक Premium लें"
+  "commercial.subscribe.annual": "वार्षिक Premium लें",
+  "pix.pay": "Pix से भुगतान करें",
+  "pix.prepaid.monthly": "30 दिनों का एक्सेस। अपने आप नवीनीकरण नहीं होगा।",
+  "pix.prepaid.annual": "12 महीनों का एक्सेस। अपने आप नवीनीकरण नहीं होगा।",
+  "pix.status.pending": "Pix भुगतान की पुष्टि बाकी है। जारी रखने के लिए वही ऑफ़र चुनें।",
+  "pix.status.paid": "Pix की पुष्टि हो गई है। समाप्ति की तारीख ऊपर देखें।",
+  "pix.status.expired": "Pix की समय-सीमा समाप्त हो गई है। आप नया भुगतान शुरू कर सकते हैं।",
+  "pix.status.refunded": "Pix भुगतान वापस कर दिया गया है।",
+  "pix.status.conflict": "Pix की समीक्षा जारी है। सहायता टीम से संपर्क करें।",
+  "pix.email_paid": "{plan} के लिए Pix भुगतान की पुष्टि हो गई है। आपका एक्सेस {date} को समाप्त होगा।",
+  "pix.email_reminder": "{plan} का एक्सेस {date} को समाप्त होगा। जारी रखने के लिए समाप्ति के बाद फिर से भुगतान करें।"
 }

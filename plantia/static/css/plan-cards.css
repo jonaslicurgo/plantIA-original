@@ -58,3 +58,6 @@
 @media (min-width: 760px) {
     .plan-cards:not(.plan-cards-single) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.plan-card-actions .plan-card-pix { margin-block-start: .5rem; }
+.plan-card-pix p { font-size: .87rem; margin-block-end: .25rem; }

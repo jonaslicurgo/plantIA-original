@@ -1,0 +1,13 @@
+# Pix pré-pago no Stripe Sandbox
+
+Use o serviço de staging com `PLANET_DEPLOYMENT=staging`, `PLANET_STRIPE_MODE=test` e a configuração Stripe de teste existente. O Pix precisa estar habilitado no mesmo Sandbox. O código restringe a opção a staging e a ofertas brasileiras em BRL. Os IDs recorrentes e o cupom atual continuam vinculados somente ao Checkout por cartão. O Pix usa preços avulsos da sessão e não precisa de quatro novos Price IDs.
+
+No destino Sandbox existente em `/api/stripe/webhook`, mantenha os eventos atuais e acrescente `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` e `charge.refunded`. Para chave restrita, o fluxo usa Customers (escrita), Subscriptions (leitura) e Checkout Sessions (escrita, que inclui leitura), com consulta ao PaymentIntent e à Charge da sessão. Garanta leitura em Payment Intents e Charges se a chave bloquear a expansão. O recebimento de um webhook não exige permissão Stripe para executar reembolsos.
+
+## Homologação manual
+
+1. Abra Assinatura com conta de staging sem assinatura ativa. Escolha Mensal ou Anual e clique em **Pagar com Pix** no plano desejado. Confira R$ 19,90, R$ 149,90, R$ 39,90 e R$ 199,90 nas quatro ofertas. Confira que o cartão segue no fluxo recorrente e mantém a promoção aplicável.
+2. Na página hospedada pela Stripe, use os dados fictícios do Sandbox e **Simular digitalização**. Primeiro deixe o pagamento pendente e confirme que a franquia continua no plano anterior e que outro checkout não pode ser iniciado. Depois autorize e confira a liberação, a data de vencimento e a confirmação por e-mail. Confira os dados dos webhooks no Dashboard sem copiar os dados do cliente.
+3. Com contas descartáveis, simule a expiração e o reembolso integral no Sandbox. Verifique o bloqueio de Pix para assinantes por cartão. Teste novamente após expirar o acesso Pix para confirmar que é possível renovar. No teste automatizado, simule a passagem do tempo para conferir o lembrete sete dias antes do vencimento.
+
+O acesso mensal dura 30 dias e o anual termina na mesma data do calendário 12 meses depois, ajustada para o último dia do mês quando necessário. A confirmação usa a sessão Stripe atual e a cobrança Pix paga. O reembolso integral encerra o acesso associado. A renovação é uma nova compra após o vencimento, evitando períodos concorrentes. A data do acesso e os pedidos ficam registrados. Se uma cobrança confirmada encontrar outro acesso incompatível, o caso aparece como em análise e não cria outro plano ou reembolso. Os e-mails usam o Resend existente e o idioma selecionado no momento da compra.

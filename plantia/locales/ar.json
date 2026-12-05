@@ -823,5 +823,15 @@
   "commercial.subscribe.plus_monthly": "اشترك في Plus الشهري",
   "commercial.subscribe.plus_annual": "اشترك في Plus السنوي",
   "commercial.subscribe.monthly": "اشترك في Premium الشهري",
-  "commercial.subscribe.annual": "اشترك في Premium السنوي"
+  "commercial.subscribe.annual": "اشترك في Premium السنوي",
+  "pix.pay": "الدفع عبر Pix",
+  "pix.prepaid.monthly": "وصول لمدة 30 يومًا. دون تجديد تلقائي.",
+  "pix.prepaid.annual": "وصول لمدة 12 شهرًا. دون تجديد تلقائي.",
+  "pix.status.pending": "دفعة Pix بانتظار التأكيد. اختر العرض نفسه للمتابعة.",
+  "pix.status.paid": "تم تأكيد Pix. راجع تاريخ الانتهاء أعلاه.",
+  "pix.status.expired": "انتهت صلاحية دفعة Pix. يمكنك بدء دفعة جديدة.",
+  "pix.status.refunded": "تم رد مبلغ دفعة Pix.",
+  "pix.status.conflict": "دفعة Pix قيد المراجعة. تواصل مع الدعم.",
+  "pix.email_paid": "تم تأكيد دفعة Pix لخطة {plan}. ينتهي وصولك في {date}.",
+  "pix.email_reminder": "ينتهي وصولك إلى {plan} في {date}. للاستمرار، ادفع مجددًا بعد انتهاء الصلاحية."
 }

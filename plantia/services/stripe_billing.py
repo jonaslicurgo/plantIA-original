@@ -300,14 +300,25 @@ def _expire_checkout(owner, pending):
         raise BillingConflict("checkout_session_not_expired")
 
 
+def blocks_checkout(subscription):
+    return bool(subscription and (
+        entitled(subscription) or (subscription["provider"] != "stripe_pix"
+                                   and subscription["status"] in BLOCK_CHECKOUT)
+    ))
+
+
 def checkout(owner, price_id, accept_intro=False):
+    from plantia.services import pix
+
     public = origin()
     with LOCKS[owner % len(LOCKS)]:
         now = int(time())
         with transaction() as db:
             sub = current_subscription(db, owner)
-            if entitled(sub) or (sub and sub["status"] in BLOCK_CHECKOUT):
+            if blocks_checkout(sub):
                 raise BillingConflict("subscription_blocked")
+            if pix.pending(db, owner):
+                raise BillingConflict("checkout_conflict")
             price = db.execute(text("SELECT * FROM commercial_prices WHERE id=:id AND enabled=1"),
                                {"id": price_id}).mappings().first()
             if not price or not price["stripe_price"] or not getattr(rules(db), price["plan"] + "_enabled"):
@@ -351,7 +362,7 @@ def checkout(owner, price_id, accept_intro=False):
             with transaction() as db:
                 sub = current_subscription(db, owner)
                 current = pending_checkout(db, owner, now)
-                if entitled(sub) or (sub and sub["status"] in BLOCK_CHECKOUT):
+                if blocks_checkout(sub):
                     raise BillingConflict("subscription_blocked")
                 if not current or current["request_key"] != request_key:
                     raise BillingConflict("checkout_changed")
@@ -371,6 +382,7 @@ def checkout(owner, price_id, accept_intro=False):
             "cancel_url": public + "/assinatura",
         }
         if intro:
+            params["payment_method_types[0]"] = "card"
             params["discounts[0][coupon]"] = coupon_id
             params["subscription_data[metadata][planet_offer]"] = "br-premium-monthly-2990x3-3990-v1"
         try:
@@ -390,7 +402,7 @@ def manage_checkout(owner, *, cancel=False):
     with LOCKS[owner % len(LOCKS)]:
         with get_engine().connect() as db:
             sub = current_subscription(db, owner)
-            if entitled(sub) or (sub and sub["status"] in BLOCK_CHECKOUT):
+            if blocks_checkout(sub):
                 raise BillingConflict("subscription_blocked")
             pending = pending_checkout(db, owner, int(time()))
         if not pending:

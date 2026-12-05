@@ -823,5 +823,15 @@
   "commercial.subscribe.plus_monthly": "Plus 月額に登録",
   "commercial.subscribe.plus_annual": "Plus 年額に登録",
   "commercial.subscribe.monthly": "Premium 月額に登録",
-  "commercial.subscribe.annual": "Premium 年額に登録"
+  "commercial.subscribe.annual": "Premium 年額に登録",
+  "pix.pay": "Pixで支払う",
+  "pix.prepaid.monthly": "30日間利用できます。自動更新はありません。",
+  "pix.prepaid.annual": "12か月間利用できます。自動更新はありません。",
+  "pix.status.pending": "Pixの支払いを確認中です。再開するには同じプランを選択してください。",
+  "pix.status.paid": "Pixの支払いが確認されました。有効期限は上記をご覧ください。",
+  "pix.status.expired": "Pixの支払い期限が切れました。新しい支払いを開始できます。",
+  "pix.status.refunded": "Pixの支払いは返金されました。",
+  "pix.status.conflict": "Pixの支払いを審査中です。サポートにお問い合わせください。",
+  "pix.email_paid": "{plan}のPixの支払いが確認されました。有効期限は{date}です。",
+  "pix.email_reminder": "{plan}の有効期限は{date}です。引き続き利用するには期限後に再度お支払いください。"
 }

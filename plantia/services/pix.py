@@ -1,0 +1,312 @@
+"""One-off Pix access passes. This adapter is restricted to Stripe Sandbox."""
+
+from calendar import monthrange
+from datetime import datetime, timezone
+import logging
+import os
+import re
+from time import time, time_ns
+from urllib.parse import urlencode
+from uuid import uuid4
+
+from sqlalchemy import text
+
+from plantia import accounts, commercial
+from plantia.database import get_engine
+from plantia.i18n import catalog
+from plantia.services import stripe_billing as stripe
+
+PRICES = {"plus_monthly": 1990, "plus_annual": 14990, "monthly": 3990, "annual": 19990}
+SESSION_EVENTS = {"checkout.session.completed", "checkout.session.async_payment_succeeded",
+                  "checkout.session.async_payment_failed", "checkout.session.expired"}
+EVENTS = SESSION_EVENTS | {"charge.refunded"}
+DAY = 86400
+
+
+def enabled():
+    return (
+        stripe.mode() == "test" and stripe.ready()
+        and os.getenv("PLANET_DEPLOYMENT") == "staging"
+        and os.getenv("RAILWAY_ENVIRONMENT_NAME", "").lower() in {"", "staging"}
+    )
+
+
+def init():
+    with commercial.transaction() as db:
+        db.exec_driver_sql("""CREATE TABLE IF NOT EXISTS pix_orders (
+            id TEXT PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+            plan TEXT NOT NULL, amount INTEGER NOT NULL, locale TEXT NOT NULL, created INTEGER NOT NULL,
+            state TEXT NOT NULL DEFAULT 'pending', session_id TEXT UNIQUE, customer TEXT,
+            payment_intent TEXT UNIQUE, paid_until INTEGER, next_check INTEGER NOT NULL)""")
+        db.exec_driver_sql("""CREATE UNIQUE INDEX IF NOT EXISTS pix_pending_account
+            ON pix_orders(account_id) WHERE state='pending'""")
+        db.exec_driver_sql("CREATE INDEX IF NOT EXISTS pix_next_check ON pix_orders(state, next_check)")
+        db.exec_driver_sql("CREATE INDEX IF NOT EXISTS pix_account_history ON pix_orders(account_id, created DESC)")
+        db.exec_driver_sql("""CREATE TABLE IF NOT EXISTS pix_mail (
+            order_id TEXT NOT NULL REFERENCES pix_orders(id) ON DELETE CASCADE, kind TEXT NOT NULL,
+            due INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, sent INTEGER,
+            PRIMARY KEY(order_id, kind))""")
+        db.exec_driver_sql("CREATE INDEX IF NOT EXISTS pix_mail_due ON pix_mail(due) WHERE sent IS NULL")
+
+
+def offer(price):
+    return (price["market"], price["currency"], price["amount"]) == ("BR", "BRL", PRICES.get(price["plan"]))
+
+
+def pending(db, owner):
+    return db.execute(text("SELECT * FROM pix_orders WHERE account_id=:owner AND state='pending'"),
+                      {"owner": owner}).mappings().first()
+
+
+def latest(db, owner):
+    return db.execute(text("""SELECT state, paid_until FROM pix_orders
+        WHERE account_id=:owner ORDER BY created DESC, rowid DESC LIMIT 1"""),
+                      {"owner": owner}).mappings().first()
+
+
+def checkout(owner, price_id, locale):
+    if not enabled():
+        raise stripe.BillingError
+    public = stripe.origin()
+    with stripe.LOCKS[owner % len(stripe.LOCKS)]:
+        now = int(time())
+        with commercial.transaction() as db:
+            sub = commercial.current_subscription(db, owner)
+            if stripe.blocks_checkout(sub):
+                raise stripe.BillingConflict("subscription_blocked")
+            if stripe.pending_checkout(db, owner, now):
+                raise stripe.BillingConflict("checkout_conflict")
+            price = db.execute(text("SELECT * FROM commercial_prices WHERE id=:id AND enabled=1"),
+                               {"id": price_id}).mappings().first()
+            if not price or not offer(price) or not getattr(commercial.rules(db), price["plan"] + "_enabled"):
+                raise stripe.BillingError
+            order = pending(db, owner)
+            if order:
+                locale = order["locale"]
+                if order["plan"] != price["plan"]:
+                    raise stripe.BillingConflict("checkout_conflict")
+                key, created = order["id"], order["created"]
+            else:
+                key, created = uuid4().hex, now
+                db.execute(text("""INSERT INTO pix_orders(id,account_id,plan,amount,locale,created,next_check)
+                    VALUES (:id,:owner,:plan,:amount,:locale,:now,:next)"""),
+                           dict(id=key, owner=owner, plan=price["plan"], amount=price["amount"], locale=locale,
+                                now=now, next=now + 120))
+        if order and order["session_id"]:
+            session = get_session(order["session_id"])
+            reconcile(session)
+            return stripe.redirect_url(session, "checkout.stripe.com") if session["status"] == "open" else "/assinatura"
+        if created + 1800 <= now:
+            raise stripe.BillingConflict("checkout_conflict")
+        identifier = stripe.customer(owner)
+        if not order or not order["customer"]:
+            # The card webhook may still be in flight after its local reservation expired.
+            query = urlencode({"customer": identifier, "status": "all", "limit": 100})
+            subscriptions = stripe.send("/subscriptions?" + query)
+            if subscriptions.get("has_more") or any(
+                sub.get("status") in stripe.BLOCK_CHECKOUT for sub in subscriptions.get("data", [])
+            ):
+                with commercial.transaction() as db:
+                    db.execute(text("DELETE FROM pix_orders WHERE id=:id AND session_id IS NULL"), {"id": key})
+                raise stripe.BillingConflict("subscription_blocked")
+        with commercial.transaction() as db:
+            db.execute(text("UPDATE pix_orders SET customer=:customer WHERE id=:id"),
+                       dict(customer=identifier, id=key))
+        try:
+            session = stripe.send("/checkout/sessions", {
+                "mode": "payment", "customer": identifier, "payment_method_types[0]": "pix",
+                "payment_method_options[pix][expires_after_seconds]": 3600,
+                "expires_at": created + 3600, "billing_address_collection": "required",
+                "line_items[0][price_data][currency]": "brl",
+                "line_items[0][price_data][unit_amount]": price["amount"],
+                "line_items[0][price_data][product_data][name]": "PLANET-IA · " + catalog(locale)["commercial.plan." + price["plan"]],
+                "line_items[0][quantity]": 1, "metadata[planet_pix]": key,
+                "payment_intent_data[metadata][planet_pix]": key,
+                "success_url": public + "/assinatura", "cancel_url": public + "/assinatura",
+            }, "planet-test-pix-" + key)
+        except stripe.StripeAPIError as error:
+            if not order and error.status in {400, 401, 403, 404}:
+                with commercial.transaction() as db:
+                    db.execute(text("DELETE FROM pix_orders WHERE id=:id AND session_id IS NULL AND state='pending'"),
+                               {"id": key})
+            raise
+        session_id = stripe._session_id(session.get("id"))
+        if not session_id:
+            raise stripe.BillingError
+        with commercial.transaction() as db:
+            db.execute(text("UPDATE pix_orders SET session_id=:session WHERE id=:id"),
+                       dict(session=session_id, id=key))
+        return stripe.redirect_url(session, "checkout.stripe.com")
+
+
+def get_session(session_id):
+    if not stripe._session_id(session_id):
+        raise stripe.InvalidEvent
+    query = urlencode({"expand[]": "payment_intent.latest_charge"})
+    session = stripe.send("/checkout/sessions/" + session_id + "?" + query)
+    if session.get("id") != session_id:
+        raise stripe.BillingError
+    return session
+
+
+def access_end(start, plan):
+    if not plan.endswith("annual"):
+        return start + 30 * DAY
+    date = datetime.fromtimestamp(start, timezone.utc)
+    year = date.year + 1
+    return int(date.replace(year=year, day=min(date.day, monthrange(year, date.month)[1])).timestamp())
+
+
+def reconcile(session, kind=None, event_id=None):
+    key = (session.get("metadata") or {}).get("planet_pix")
+    if not key:
+        return
+    now = int(time())
+    with commercial.transaction() as db:
+        order = db.execute(text("SELECT * FROM pix_orders WHERE id=:id"), {"id": key}).mappings().first()
+        if not order:
+            return
+        session_id = stripe._session_id(session.get("id"))
+        if (not session_id or (order["session_id"] and order["session_id"] != session_id)
+                or not order["customer"] or session.get("customer") != order["customer"]
+                or session.get("livemode") is not False or session.get("mode") != "payment"
+                or session.get("currency") != "brl" or session.get("amount_total") != order["amount"]):
+            raise stripe.InvalidEvent
+        if event_id and stripe._seen(db, event_id):
+            return
+        intent = session.get("payment_intent") or {}
+        if not isinstance(intent, dict):
+            raise stripe.BillingError
+        charge = intent.get("latest_charge") or {}
+        if not isinstance(charge, dict):
+            raise stripe.BillingError
+        paid = (
+            session.get("payment_status") == "paid" and intent.get("status") == "succeeded"
+            and intent.get("amount_received") == order["amount"] and intent.get("currency") == "brl"
+            and (intent.get("metadata") or {}).get("planet_pix") == key
+            and charge.get("payment_intent") == intent.get("id") and charge.get("paid") is True
+            and (charge.get("payment_method_details") or {}).get("type") == "pix"
+        )
+        state, end = order["state"], order["paid_until"]
+        if paid and charge.get("amount_refunded", 0) >= order["amount"]:
+            state = "refunded"
+            if end:
+                save_pass(db, order, "canceled", min(now, end))
+        elif paid and state == "pending":
+            sub = commercial.current_subscription(db, order["account_id"])
+            if stripe.blocks_checkout(sub):
+                state = "conflict"
+                logging.getLogger(__name__).warning("PLANET-IA Sandbox Pix access conflict")
+            else:
+                state, end = "paid", access_end(now, order["plan"])
+                save_pass(db, order, "active", end)
+                db.execute(text("""INSERT INTO pix_mail(order_id,kind,due)
+                    VALUES (:id,'paid',:now),(:id,'reminder',:reminder)"""),
+                           dict(id=key, now=now, reminder=end - 7 * DAY))
+        elif state == "pending" and (session.get("status") == "expired" or intent.get("status") == "canceled"
+                                     or (kind == "checkout.session.async_payment_failed"
+                                         and session.get("status") != "open")):
+            state = "expired"
+        db.execute(text("""UPDATE pix_orders SET session_id=:session, state=:state, paid_until=:end,
+            payment_intent=coalesce(:intent,payment_intent), next_check=:next WHERE id=:id"""),
+                   dict(session=session_id, state=state, end=end, intent=intent.get("id"), next=now + 300, id=key))
+        if event_id:
+            db.execute(text("""INSERT INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"""),
+                       dict(event=event_id, owner=order["account_id"], kind=kind,
+                            status={"paid": "active", "refunded": "canceled", "conflict": "pending"}.get(state, state),
+                            now=now))
+
+
+def save_pass(db, order, status, end):
+    commercial.apply_subscription(db, commercial.SubscriptionSnapshot(
+        provider="stripe_pix", external_id=order["id"], account_id=order["account_id"], plan=order["plan"],
+        status=status, period_end=end, cancel_pending=False, currency="BRL", amount=order["amount"], market="BR",
+        checked_at=time_ns(),
+    ))
+
+
+def webhook(event):
+    if not enabled():
+        return
+    kind = event["type"]
+    obj = (event.get("data") or {}).get("object")
+    if not isinstance(obj, dict):
+        raise stripe.InvalidEvent
+    if kind == "charge.refunded":
+        intent = obj.get("payment_intent")
+        if not isinstance(intent, str) or not re.fullmatch(r"pi_[A-Za-z0-9]+", intent):
+            return
+        with get_engine().connect() as db:
+            session_id = db.execute(text("SELECT session_id FROM pix_orders WHERE payment_intent=:id"),
+                                    {"id": intent}).scalar()
+        if not session_id:
+            return  # The first reconciliation checks the charge for prior refunds.
+    else:
+        if obj.get("mode") != "payment" or not (obj.get("metadata") or {}).get("planet_pix"):
+            return
+        session_id = obj.get("id")
+    reconcile(get_session(session_id), kind, event["id"])
+
+
+def refresh_pending():
+    now = int(time())
+    with commercial.transaction() as db:
+        order = db.execute(text("""SELECT * FROM pix_orders WHERE state='pending' AND next_check<=:now
+            ORDER BY next_check LIMIT 1"""), {"now": now}).mappings().first()
+        if order:
+            db.execute(text("UPDATE pix_orders SET next_check=:next WHERE id=:id"),
+                       dict(next=now + 300, id=order["id"]))
+    if not order:
+        return
+    if order["session_id"]:
+        reconcile(get_session(order["session_id"]))
+        return
+    if order["created"] + 3600 > now:
+        return
+    if order["customer"]:
+        query = urlencode({"customer": order["customer"], "created[gte]": order["created"] - 10,
+                           "limit": 100})
+        sessions = stripe.send("/checkout/sessions?" + query)
+        for session in sessions.get("data", []):
+            if (session.get("metadata") or {}).get("planet_pix") == order["id"]:
+                reconcile(get_session(session.get("id")))
+                return
+        if sessions.get("has_more"):
+            return
+    with commercial.transaction() as db:
+        db.execute(text("""UPDATE pix_orders SET state='expired'
+            WHERE id=:id AND state='pending' AND session_id IS NULL"""), {"id": order["id"]})
+
+
+def notify_one():
+    if not accounts.email_delivery_configured():
+        return
+    now = int(time())
+    with commercial.transaction() as db:
+        job = db.execute(text("""SELECT m.kind,o.id,o.locale,a.email,o.paid_until,o.plan
+            FROM pix_mail m JOIN pix_orders o ON m.order_id=o.id JOIN accounts a ON a.id=o.account_id
+            WHERE o.state='paid' AND o.paid_until>:now AND m.due<=:now AND m.sent IS NULL AND m.attempts<8
+            ORDER BY m.due LIMIT 1"""), {"now": now}).mappings().first()
+        if not job:
+            return
+        args = dict(id=job["id"], kind=job["kind"], now=now, next=now + 1800)
+        db.execute(text("""UPDATE pix_mail SET attempts=attempts+1,due=:next
+            WHERE order_id=:id AND kind=:kind"""), args)
+    strings = catalog(job["locale"])
+    message = strings["pix.email_" + job["kind"]].format(
+        plan=strings["commercial.plan." + job["plan"]],
+        date=datetime.fromtimestamp(job["paid_until"], timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+    )
+    accounts.send_email(job["email"], "PLANET-IA · Pix", message + "\n\n" + stripe.origin() + "/assinatura",
+                        "planet-pix-" + job["id"] + "-" + job["kind"])
+    with commercial.transaction() as db:
+        db.execute(text("UPDATE pix_mail SET sent=:now WHERE order_id=:id AND kind=:kind"), args)
+
+
+def tick():
+    if enabled():
+        try:
+            refresh_pending()
+        except stripe.BillingError:
+            logging.getLogger(__name__).warning("PLANET-IA Sandbox Pix reconciliation retry")
+        notify_one()

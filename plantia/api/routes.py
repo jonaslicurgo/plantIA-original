@@ -34,7 +34,7 @@ from plantia.security import enforce_security, secure_cookie
 from plantia.database import get_engine, init_database
 from plantia.schemas.planta import PlantaListResponse, PlantaResponse, PlantaUpdate
 from plantia.utils.taxon import species_name
-from plantia.services import ai_meter, stripe_billing
+from plantia.services import ai_meter, pix, stripe_billing
 from plantia.services.gemini_service import GeminiService, GeminiUnavailable, PROMPT
 from plantia.services.planta_service import PlantaService
 from plantia.utils.jinja_filters import detalle_json_fields
@@ -188,7 +188,8 @@ def _public_home(owner=None):
         can_see_intro = (
             owner is not None
             and (not accounts.verification_required() or accounts.verified(owner))
-            and not (paid_subscription or (sub and sub["status"] in stripe_billing.BLOCK_CHECKOUT))
+            and not stripe_billing.blocks_checkout(sub)
+            and not pix.pending(db, owner)
             and stripe_billing.ready()
             and stripe_billing.premium_intro_coupon()
         )
@@ -430,6 +431,7 @@ def create_app():
     with get_engine().begin() as db:
         verification_outbox.initialize(db)
     commercial.init()
+    pix.init()
     support.init()
     refunds.init()
     accounts.clean_deleted_photos()
@@ -440,6 +442,14 @@ def create_app():
                 await run_in_threadpool(support.notify_due)
             except Exception:
                 logging.getLogger(__name__).warning("Support outbox retry unavailable")
+
+    async def retry_pix():
+        while True:
+            await asyncio.sleep(20)
+            try:
+                await run_in_threadpool(pix.tick)
+            except Exception:
+                logging.getLogger(__name__).warning("PLANET-IA Sandbox Pix worker retry")
 
     async def retry_refunds():
         while True:
@@ -457,7 +467,7 @@ def create_app():
 
     @asynccontextmanager
     async def admin_lifespan(_app):
-        workers = [asyncio.create_task(job()) for job in (retry_support_mail, retry_refunds)]
+        workers = [asyncio.create_task(job()) for job in (retry_support_mail, retry_refunds, retry_pix)]
         try:
             yield
         finally:

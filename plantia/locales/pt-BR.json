@@ -823,5 +823,15 @@
   "commercial.subscribe.plus_monthly": "Assinar Plus Mensal",
   "commercial.subscribe.plus_annual": "Assinar Plus Anual",
   "commercial.subscribe.monthly": "Assinar Premium Mensal",
-  "commercial.subscribe.annual": "Assinar Premium Anual"
+  "commercial.subscribe.annual": "Assinar Premium Anual",
+  "pix.pay": "Pagar com Pix",
+  "pix.prepaid.monthly": "30 dias de acesso. Sem renovação automática.",
+  "pix.prepaid.annual": "12 meses de acesso. Sem renovação automática.",
+  "pix.status.pending": "Pix aguardando confirmação. Para retomar, selecione a mesma oferta.",
+  "pix.status.paid": "Pix confirmado. Confira a data de vencimento acima.",
+  "pix.status.expired": "Pix expirado. Você pode iniciar um novo pagamento.",
+  "pix.status.refunded": "Pix reembolsado.",
+  "pix.status.conflict": "Pix em análise. Entre em contato com o suporte.",
+  "pix.email_paid": "O Pix para {plan} foi confirmado. Seu acesso vence em {date}.",
+  "pix.email_reminder": "Seu acesso a {plan} vence em {date}. Para continuar, faça um novo pagamento após o vencimento."
 }

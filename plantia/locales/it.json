@@ -823,5 +823,15 @@
   "commercial.subscribe.plus_monthly": "Abbonati a Plus mensile",
   "commercial.subscribe.plus_annual": "Abbonati a Plus annuale",
   "commercial.subscribe.monthly": "Abbonati a Premium mensile",
-  "commercial.subscribe.annual": "Abbonati a Premium annuale"
+  "commercial.subscribe.annual": "Abbonati a Premium annuale",
+  "pix.pay": "Paga con Pix",
+  "pix.prepaid.monthly": "30 giorni di accesso. Senza rinnovo automatico.",
+  "pix.prepaid.annual": "12 mesi di accesso. Senza rinnovo automatico.",
+  "pix.status.pending": "Pix in attesa di conferma. Seleziona la stessa offerta per riprendere.",
+  "pix.status.paid": "Pix confermato. Vedi la data di scadenza sopra.",
+  "pix.status.expired": "Pix scaduto. Puoi avviare un nuovo pagamento.",
+  "pix.status.refunded": "Pix rimborsato.",
+  "pix.status.conflict": "Pix in verifica. Contatta l’assistenza.",
+  "pix.email_paid": "Il pagamento Pix per {plan} è confermato. L’accesso scade il {date}.",
+  "pix.email_reminder": "L’accesso a {plan} scade il {date}. Per continuare, paga di nuovo dopo la scadenza."
 }

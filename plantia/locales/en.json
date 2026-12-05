@@ -823,5 +823,15 @@
   "commercial.subscribe.plus_monthly": "Subscribe to Plus Monthly",
   "commercial.subscribe.plus_annual": "Subscribe to Plus Annual",
   "commercial.subscribe.monthly": "Subscribe to Premium Monthly",
-  "commercial.subscribe.annual": "Subscribe to Premium Annual"
+  "commercial.subscribe.annual": "Subscribe to Premium Annual",
+  "pix.pay": "Pay with Pix",
+  "pix.prepaid.monthly": "30 days of access. No automatic renewal.",
+  "pix.prepaid.annual": "12 months of access. No automatic renewal.",
+  "pix.status.pending": "Pix payment pending. Select the same offer to resume.",
+  "pix.status.paid": "Pix confirmed. See the expiration date above.",
+  "pix.status.expired": "Pix expired. You can start a new payment.",
+  "pix.status.refunded": "Pix refunded.",
+  "pix.status.conflict": "Pix under review. Contact support.",
+  "pix.email_paid": "Your Pix payment for {plan} was confirmed. Your access expires on {date}.",
+  "pix.email_reminder": "Your access to {plan} expires on {date}. Pay again after expiration to continue."
 }
