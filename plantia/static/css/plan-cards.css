@@ -1,5 +1,6 @@
 .plan-cards {
     display: grid;
+    align-items: start;
     gap: .8rem;
     grid-template-columns: minmax(0, 1fr);
 }
@@ -46,7 +47,6 @@
     border-width: 0 .13em .13em 0;
     transform: rotate(45deg);
 }
-.plan-card-actions { align-self: end; inline-size: 100%; margin-block-start: auto; padding-block-start: .35rem; }
 .plan-card-actions form { margin: 0; }
 .plan-card-actions form label { display: block; margin-block-end: .45rem; }
 .plan-card-actions :is(.btn, .landing-primary) { inline-size: 100%; min-block-size: 44px; white-space: normal; text-align: center; }
@@ -57,11 +57,4 @@
 
 @media (min-width: 760px) {
     .plan-cards:not(.plan-cards-single) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    @supports (grid-template-rows: subgrid) {
-        .plan-cards:not(.plan-cards-single) .plan-card {
-            display: grid;
-            grid-row: span 5;
-            grid-template-rows: subgrid;
-        }
-    }
 }
