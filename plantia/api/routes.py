@@ -18,6 +18,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Upload
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from sqlalchemy import text
 
 from plantia import accounts, commercial, refunds, support
 from plantia.admin_auth import router as admin_router
@@ -33,7 +34,7 @@ from plantia.security import enforce_security, secure_cookie
 from plantia.database import get_engine, init_database
 from plantia.schemas.planta import PlantaListResponse, PlantaResponse, PlantaUpdate
 from plantia.utils.taxon import species_name
-from plantia.services import ai_meter
+from plantia.services import ai_meter, stripe_billing
 from plantia.services.gemini_service import GeminiService, GeminiUnavailable, PROMPT
 from plantia.services.planta_service import PlantaService
 from plantia.utils.jinja_filters import detalle_json_fields
@@ -177,12 +178,37 @@ def _introduction_video():
         return commercial.introduction_video(db)
 
 
+def _public_home():
+    with get_engine().connect() as db:
+        config = commercial.rules(db)
+        prices = db.execute(text("""SELECT * FROM commercial_prices
+            WHERE market='BR' AND currency='BRL' AND enabled=1 ORDER BY amount""")).mappings()
+        offers = {"plus": [], "premium": []}
+        for price in prices:
+            plan = price["plan"]
+            if plan not in commercial.PAID or not getattr(config, plan + "_enabled") or not stripe_billing.new_checkout_price(price):
+                continue
+            intro = stripe_billing.premium_intro(price)
+            offers[commercial.tier(plan)].append({
+                **commercial.public_price(price),
+                "term": "annual" if plan.endswith("annual") else "monthly",
+                "intro_amount": price["amount"] - stripe_billing.PREMIUM_INTRO_DISCOUNT if intro else None,
+            })
+        return {
+            "offers": offers, "free_limit": config.free_limit, "plus_limit": config.plus_limit,
+            "benefits": {tier: commercial.benefits(config, tier) for tier in ("free", "plus", "premium")},
+            "introduction_video": commercial.introduction_video(db),
+        }
+
+
 @router.get("/", response_class=HTMLResponse)
 async def pagina_inicio(request: Request):
     if request.state.admin_site:
         return RedirectResponse("/admin/comercial" if request.state.account_id else "/admin/entrar", 303)
     owner = request.state.account_id
-    identify_available = owner is not None and (await run_in_threadpool(ai_meter.available_features, owner))["identify"]
+    if owner is None:
+        return templates.TemplateResponse(request, "public_home.html", await run_in_threadpool(_public_home))
+    identify_available = (await run_in_threadpool(ai_meter.available_features, owner))["identify"]
     return templates.TemplateResponse(
         request,
         "index.html",

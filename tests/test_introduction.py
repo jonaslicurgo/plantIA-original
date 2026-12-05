@@ -39,7 +39,7 @@ class IntroductionVideo(unittest.TestCase):
         self.assertEqual(client.post(path, headers=admin, data={"url": original}, follow_redirects=False).status_code, 303)
         for locale in fixture.LANGUAGES:
             body = client.get("/", headers={"Accept-Language": locale}).text
-            self.assertIn("<h1>PLANET-IA</h1>", body)
+            self.assertIn(fixture.catalog(locale)["landing.title"], body)
             self.assertIn(fixture.catalog(locale)["intro.watch"], body)
             video = re.search(r"<video\b[^>]*>", body)[0]
             self.assertIn('preload="none"', video)
@@ -49,7 +49,7 @@ class IntroductionVideo(unittest.TestCase):
                     if brand in key:
                         self.assertIn(brand, value)
         home = client.get("/", headers={"Accept-Language": "pt-BR"}).text
-        self.assertIn("Tudo o que você gostaria de saber sobre as plantas, na palma da sua mão.", home)
+        self.assertIn("3 consultas gratuitas, sem cartão de crédito.", home)
         self.assertNotIn("lhe dirá que planta é", home)
         self.assertIn(original, home)
         self.assertIn(original, client.get("/admin/comercial", headers=admin).text)

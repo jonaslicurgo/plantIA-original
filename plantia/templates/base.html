@@ -26,6 +26,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/style.css">
+    {% block styles %}{% endblock %}
     <script>
         (function () {
             // Tema: aplicar antes de pintar para evitar parpadeo.
@@ -45,6 +46,7 @@
     </script>
 </head>
 <body{% if request.state.account_id %} data-private-page{% endif %}{% if mensaje %} data-flash="{{ tr(mensaje) }}" data-flash-type="success"{% elif error %} data-flash="{{ error }}" data-flash-type="error"{% endif %}>
+    {% block header %}
     <header class="header">
         <div class="container header-inner">
             <a href="/" class="logo">
@@ -82,18 +84,11 @@
                 <a class="nav-link" href="/conta/entrar">{{ tr("Sign in") }}</a>
                 {% endif %}
                 {% endif %}
-                <form class="language-picker" method="post" action="/idioma">
-                    <input type="hidden" name="page" value="{{ request.url.path }}">
-                    <select name="language" aria-label="{{ tr('Language') }}">
-                    {% for code, names in languages.items() %}
-                        <option value="{{ code }}" lang="{{ code }}"{% if code == locale %} selected{% endif %}>{{ names[0] }}</option>
-                    {% endfor %}
-                    </select>
-                    <button class="btn btn-outline">{{ tr("Apply") }}</button>
-                </form>
+                {% include "partials/language_picker.html" %}
             </nav>
         </div>
     </header>
+    {% endblock %}
 
     <main class="container main">
         {% if ai_quota and ai_quota.warning and request.url.path != '/assinatura' %}
@@ -103,12 +98,14 @@
         {% block content %}{% endblock %}
     </main>
 
+    {% block footer %}
     <footer class="footer">
         <div class="container">
             <p>{{ tr("AI results are for guidance") }} · <a href="https://github.com/entreunosyceros/plantIA">{{ tr("Original project") }}</a> · GPL v3</p>
             {% if not request.state.admin_site %}<p><a href="/privacidade">{{ tr("privacy.title") }}</a></p>{% endif %}
         </div>
     </footer>
+    {% endblock %}
 
     <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
 

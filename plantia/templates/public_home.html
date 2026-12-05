@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}PLANET-IA · {{ tr("landing.title") }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/public-home.css">{% endblock %}
+{% block header %}
+<a class="landing-skip" href="#conteudo">{{ tr("landing.skip") }}</a>
+<header class="landing-header">
+    <div class="container landing-nav">
+        <a href="/" class="landing-brand"><img src="/static/img/landing-logo.webp" alt="" width="36" height="36"> <span>PLANET-IA</span></a>
+        <div class="landing-nav-actions">
+            {% include "partials/language_picker.html" %}
+            <a class="landing-link" href="/conta/entrar">{{ tr("landing.login") }}</a>
+        </div>
+    </div>
+</header>
+{% endblock %}
+{% block content %}
+<div class="landing" id="conteudo">
+    <section class="landing-hero" aria-labelledby="landing-title">
+        <div class="landing-hero-copy">
+            <h1 id="landing-title">{{ tr("landing.title") }}</h1>
+            <p>{{ tr("landing.subtitle") }}</p>
+            <a class="landing-primary" href="/conta/cadastro">{{ tr("landing.start") }} <span class="landing-arrow" aria-hidden="true"></span></a>
+            <p class="landing-free">{{ tr("landing.free").replace("{count}", free_limit|string) }}</p>
+        </div>
+        <picture class="landing-canopy">
+            <source media="(max-width: 640px)" srcset="/static/img/landing-canopy-small.webp">
+            <img src="/static/img/landing-canopy.webp" alt="" width="940" height="820" fetchpriority="high">
+        </picture>
+    </section>
+    <div class="landing-facts">
+        <p><strong dir="ltr">444.000+</strong> {{ tr("landing.catalog") }}</p>
+        <p><strong>12</strong> {{ tr("landing.languages") }}</p>
+    </div>
+
+    <section class="landing-section" aria-labelledby="landing-features">
+        <h2 id="landing-features">{{ tr("landing.features") }}</h2>
+        <div class="landing-grid landing-feature-grid">
+            {% for image, title, description in [
+                ("identify", "commercial.feature.identify", "landing.identify"),
+                ("diagnosis", "health.diagnosis_title", "landing.diagnosis"),
+                ("garden", "garden.title", "landing.garden"),
+                ("library", "botany.title", "landing.library")
+            ] %}
+            <article class="landing-feature">
+                <img src="/static/img/landing-{{ image }}.webp" alt="" width="600" height="370" loading="lazy" decoding="async">
+                <div><h3>{{ tr(title) }}</h3><p>{{ tr(description) }}</p></div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="landing-section landing-how" aria-labelledby="landing-how">
+        <h2 id="landing-how">{{ tr("landing.how") }}</h2>
+        <ol class="landing-grid">
+            {% for icon, key in [("◎", "photo"), ("✦", "analysis"), ("✓", "result")] %}
+            <li><span aria-hidden="true">{{ icon }}</span><h3>{{ tr("landing.step_" ~ key) }}</h3></li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    <section class="landing-section landing-video" aria-labelledby="landing-video">
+        <div>
+            <h2 id="landing-video">{{ tr("intro.watch") }}</h2>
+            {% if not introduction_video %}<p>{{ tr("landing.video_pending") }}</p>{% endif %}
+        </div>
+        {% if introduction_video %}
+        <video class="planet-intro-player" controls playsinline preload="none" poster="/static/img/landing-canopy-small.webp" aria-label="{{ tr('intro.watch') }}">
+            <source src="{{ introduction_video }}">
+            <a href="{{ introduction_video }}">{{ tr("intro.watch") }}</a>
+        </video>
+        {% else %}
+        <img src="/static/img/landing-canopy-small.webp" alt="" width="560" height="465" loading="lazy" decoding="async">
+        {% endif %}
+    </section>
+
+    <section class="landing-section" id="planos" aria-labelledby="landing-plans">
+        <h2 id="landing-plans">{{ tr("quota.plans") }}</h2>
+        <p class="landing-plan-terms">{{ tr("commercial.terms_auto_renewal") }} <a href="/termos">{{ tr("commercial.terms") }}</a></p>
+        {% macro money(amount) -%}
+            <span data-money="{{ amount / 100 }}" data-currency="BRL">R$ {{ "%.2f"|format(amount / 100)|replace(".", ",") }}</span>
+        {%- endmacro %}
+        <div class="landing-grid">
+            {% for tier in ["free", "plus", "premium"] if tier == "free" or offers[tier] %}
+            <article class="landing-plan{% if tier == 'premium' %} landing-plan-premium{% endif %}">
+                <h3>{{ tr("commercial.plan.free") if tier == "free" else ("Plus" if tier == "plus" else "Premium") }}</h3>
+                {% if tier == "free" %}
+                <p class="landing-plan-price">{{ money(0) }}</p>
+                <p>{{ free_limit }} {{ tr("commercial.requests_month") }}</p>
+                {% else %}
+                {% for offer in offers[tier] %}
+                <div class="landing-offer">
+                    {% if offer.intro_amount is not none %}
+                    <p class="landing-plan-price">{{ money(offer.intro_amount) }}</p>
+                    <p>{{ tr("commercial.intro_period") }}</p>
+                    <p>{{ money(offer.amount) }} {{ tr("commercial.intro_renewal") }}</p>
+                    {% else %}
+                    <p class="landing-plan-price">{{ money(offer.amount) }}</p>
+                    <p>{{ tr("commercial.term." ~ offer.term) }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <p>{{ (plus_limit|string ~ " " ~ tr("commercial.requests_month")) if tier == "plus" else tr("quota.unlimited") }}</p>
+                {% endif %}
+                <ul>{% for feature, allowed in benefits[tier].items() if allowed %}<li>{{ tr("commercial.feature." ~ feature) }}</li>{% endfor %}</ul>
+                <a class="landing-primary" href="{{ '/conta/cadastro' if tier == 'free' else '/conta/entrar' }}">{{ tr("landing.start") if tier == "free" else tr("landing.login") }}</a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+{% block footer %}
+<footer class="landing-footer">
+    <div class="container">
+        <a class="landing-brand" href="/">PLANET-IA</a>
+        <nav aria-label="{{ tr('landing.footer') }}">
+            <a href="/suporte">{{ tr("support.title") }}</a>
+            <a href="/termos">{{ tr("commercial.terms") }}</a>
+            <a href="/privacidade">{{ tr("privacy.title") }}</a>
+            <a href="/cancelamento-e-reembolso">{{ tr("landing.refunds") }}</a>
+        </nav>
+        <p>{{ tr("AI results are for guidance") }} · <a href="https://github.com/entreunosyceros/plantIA">{{ tr("Original project") }}</a> · GPL v3</p>
+    </div>
+</footer>
+{% endblock %}
+{% block scripts %}<script src="/static/js/commercial.js" defer></script>{% endblock %}

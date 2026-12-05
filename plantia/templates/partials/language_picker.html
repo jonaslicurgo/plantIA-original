@@ -1,0 +1,9 @@
+<form class="language-picker" method="post" action="/idioma">
+    <input type="hidden" name="page" value="{{ request.url.path }}">
+    <select name="language" aria-label="{{ tr('Language') }}">
+    {% for code, names in languages.items() %}
+        <option value="{{ code }}" lang="{{ code }}"{% if code == locale %} selected{% endif %}>{{ names[0] }}</option>
+    {% endfor %}
+    </select>
+    <button class="btn btn-outline">{{ tr("Apply") }}</button>
+</form>
