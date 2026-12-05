@@ -370,7 +370,7 @@
   "commercial.cancel_access_until": "アクセスの有効期限",
   "commercial.cancel_no_future_charges": "この契約に対する今後の請求はありません。",
   "commercial.terms": "利用規約",
-  "commercial.terms_auto_renewal": "有料プランは解約するまで自動更新されます。",
+  "commercial.terms_auto_renewal": "カード払いのサブスクリプションは解約するまで自動更新されます。",
   "commercial.terms_billing": "料金、請求周期、自動更新およびキャンペーン条件は契約前に表示されます。",
   "commercial.terms_cancellation": "更新を停止しても、支払い済み期間の終了までは利用できます。残り期間の日割り返金は自動では行われません。返金、契約の撤回その他の法定の権利は引き続き適用されます。",
   "commercial.checkout_resume": "決済を再開",

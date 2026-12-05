@@ -370,7 +370,7 @@
   "commercial.cancel_access_until": "Votre accès reste actif jusqu’au",
   "commercial.cancel_no_future_charges": "Cet abonnement ne fera l’objet d’aucun nouveau prélèvement.",
   "commercial.terms": "Conditions d’utilisation",
-  "commercial.terms_auto_renewal": "Les forfaits payants se renouvellent automatiquement jusqu’à leur résiliation.",
+  "commercial.terms_auto_renewal": "Les abonnements réglés par carte se renouvellent automatiquement jusqu’à leur résiliation.",
   "commercial.terms_billing": "Le prix, la période, le renouvellement automatique et les conditions promotionnelles sont présentés avant la souscription.",
   "commercial.terms_cancellation": "Vous pouvez annuler le renouvellement et utiliser le forfait jusqu’à la fin de la période payée. Aucun remboursement au prorata n’est automatique. Vos droits légaux, notamment de remboursement et de rétractation, sont maintenus.",
   "commercial.checkout_resume": "Reprendre le paiement",

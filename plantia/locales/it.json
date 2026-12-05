@@ -370,7 +370,7 @@
   "commercial.cancel_access_until": "Il tuo accesso rimane attivo fino al",
   "commercial.cancel_no_future_charges": "Non ci saranno altri addebiti per questo abbonamento.",
   "commercial.terms": "Termini di utilizzo",
-  "commercial.terms_auto_renewal": "I piani a pagamento si rinnovano automaticamente fino all’annullamento.",
+  "commercial.terms_auto_renewal": "Gli abbonamenti pagati con carta si rinnovano automaticamente fino alla disdetta.",
   "commercial.terms_billing": "Prezzo, periodo di fatturazione, rinnovo automatico e condizioni promozionali sono indicati prima dell’acquisto.",
   "commercial.terms_cancellation": "Puoi annullare il rinnovo e usare il piano fino al termine del periodo pagato. Il rimborso proporzionale non è automatico. Restano applicabili i diritti di rimborso, recesso e le altre garanzie previste dalla legge.",
   "commercial.checkout_resume": "Riprendi il pagamento",

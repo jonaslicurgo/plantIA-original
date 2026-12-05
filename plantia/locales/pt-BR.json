@@ -370,7 +370,7 @@
   "commercial.cancel_access_until": "Seu acesso permanece ativo até",
   "commercial.cancel_no_future_charges": "Não haverá novas cobranças desta assinatura.",
   "commercial.terms": "Termos de Uso",
-  "commercial.terms_auto_renewal": "Os planos pagos são renovados automaticamente até o cancelamento.",
+  "commercial.terms_auto_renewal": "Assinaturas pagas por cartão são renovadas automaticamente até o cancelamento.",
   "commercial.terms_billing": "O preço, o ciclo, a renovação automática e as condições de eventuais promoções são informados antes da contratação.",
   "commercial.terms_cancellation": "Você pode cancelar a renovação e usar o plano até o fim do período contratado. Não há reembolso proporcional automático pelo período restante. Seus direitos de reembolso, arrependimento e demais garantias previstos na legislação aplicável continuam válidos.",
   "commercial.checkout_resume": "Retomar checkout",

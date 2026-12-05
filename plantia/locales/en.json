@@ -370,7 +370,7 @@
   "commercial.cancel_access_until": "Your access stays active until",
   "commercial.cancel_no_future_charges": "There will be no further charges for this subscription.",
   "commercial.terms": "Terms of Use",
-  "commercial.terms_auto_renewal": "Paid plans renew automatically until canceled.",
+  "commercial.terms_auto_renewal": "Card subscriptions renew automatically until canceled.",
   "commercial.terms_billing": "The price, billing cycle, automatic renewal and any promotional terms are shown before purchase.",
   "commercial.terms_cancellation": "You can cancel renewal and use the plan until the end of the paid period. No automatic prorated refund is issued for the remaining time. Your statutory rights to refunds, withdrawal and other remedies continue to apply.",
   "commercial.checkout_resume": "Resume checkout",

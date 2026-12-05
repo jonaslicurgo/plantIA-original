@@ -370,7 +370,7 @@
   "commercial.cancel_access_until": "您的使用权限有效至",
   "commercial.cancel_no_future_charges": "此订阅不会再产生扣款。",
   "commercial.terms": "使用条款",
-  "commercial.terms_auto_renewal": "付费套餐将在取消前自动续订。",
+  "commercial.terms_auto_renewal": "银行卡订阅会自动续订，直至取消。",
   "commercial.terms_billing": "购买前会显示价格、计费周期、自动续订及促销条款。",
   "commercial.terms_cancellation": "您可取消续订并使用至已付费周期结束。剩余时间不会自动按比例退款。依法享有的退款、撤销及其他权利仍然适用。",
   "commercial.checkout_resume": "继续结账",

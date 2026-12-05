@@ -370,7 +370,7 @@
   "commercial.cancel_access_until": "Tu acceso permanece activo hasta",
   "commercial.cancel_no_future_charges": "No habrá más cargos por esta suscripción.",
   "commercial.terms": "Términos de uso",
-  "commercial.terms_auto_renewal": "Los planes de pago se renuevan automáticamente hasta su cancelación.",
+  "commercial.terms_auto_renewal": "Las suscripciones con tarjeta se renuevan automáticamente hasta su cancelación.",
   "commercial.terms_billing": "Antes de contratar se muestran el precio, el ciclo, la renovación automática y las condiciones de las promociones.",
   "commercial.terms_cancellation": "Puedes cancelar la renovación y usar el plan hasta el fin del período contratado. No hay reembolso proporcional automático. Se mantienen tus derechos legales de reembolso, desistimiento y demás garantías.",
   "commercial.checkout_resume": "Reanudar el pago",
