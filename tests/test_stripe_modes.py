@@ -101,7 +101,7 @@ class StripeModes(unittest.TestCase):
         snapshot = {"id": "sub_modesPlus", "customer": "cus_modesPlus", "livemode": False,
                     "items": {"data": [{"price": offer, "quantity": 1}]}}
 
-        def provider(path, data=None, idempotency=None):
+        def provider(path, data=None, idempotency=None, *, api_version=None):
             if path == "/prices/" + offer["id"]:
                 return offer
             if path == "/customers":

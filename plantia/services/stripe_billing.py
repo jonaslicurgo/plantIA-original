@@ -108,11 +108,11 @@ def bind_database(db):
         db.execute(text("INSERT INTO stripe_database_mode VALUES (1,:mode)"), {"mode": selected})
 
 
-def send(path, data=None, idempotency=None, *, method=None):
+def send(path, data=None, idempotency=None, *, method=None, api_version="2025-03-31.basil"):
     if not ready():
         raise BillingError
     headers = {"Authorization": "Bearer " + _setting("KEY"),
-               "Stripe-Version": "2025-03-31.basil"}
+               "Stripe-Version": api_version}
     payload = None
     if data is not None:
         payload = urlencode(data).encode()
@@ -307,6 +307,17 @@ def blocks_checkout(subscription):
     ))
 
 
+def staging_card_only():
+    return mode() == "test" and os.getenv("PLANET_DEPLOYMENT") == "staging"
+
+
+def reusable_card_session(session):
+    return not staging_card_only() or (
+        session.get("payment_method_types") == ["card"]
+        and (session.get("metadata") or {}).get("planet_link_display") == "never"
+    )
+
+
 def checkout(owner, price_id, accept_intro=False):
     from plantia.services import pix
 
@@ -339,9 +350,10 @@ def checkout(owner, price_id, accept_intro=False):
                 request_key, expires = _reserve_checkout(db, owner, price_id, now)
         if pending and not replace_pending and pending["url"]:
             _, session = _pending_session(owner, pending)
-            if session.get("status") == "open":
+            status = session.get("status")
+            if status == "open" and reusable_card_session(session):
                 return redirect_url(pending, "checkout.stripe.com")
-            if session.get("status") != "expired":
+            if status not in {"open", "expired"}:
                 raise BillingConflict("checkout_session_not_expired")
             replace_pending = True
         try:
@@ -381,13 +393,19 @@ def checkout(owner, price_id, accept_intro=False):
             "line_items[0][quantity]": 1, "success_url": public + "/assinatura",
             "cancel_url": public + "/assinatura",
         }
-        if intro or pix.enabled():
+        if intro or staging_card_only():
             params["payment_method_types[0]"] = "card"
         if intro:
             params["discounts[0][coupon]"] = coupon_id
             params["subscription_data[metadata][planet_offer]"] = "br-premium-monthly-2990x3-3990-v1"
+        checkout_options = {}
+        if staging_card_only():
+            params["wallet_options[link][display]"] = "never"
+            params["metadata[planet_link_display]"] = "never"
+            # The first Basil version does not expose the Checkout wallet option.
+            checkout_options["api_version"] = "2025-04-30.basil"
         try:
-            result = send("/checkout/sessions", params, request_key)
+            result = send("/checkout/sessions", params, request_key, **checkout_options)
         except StripeAPIError as error:
             if fresh and error.status in {400, 401, 403, 404}:
                 _release_unused(owner, request_key)
@@ -413,8 +431,10 @@ def manage_checkout(owner, *, cancel=False):
         else:
             _, session = _pending_session(owner, pending)
             if session.get("status") == "open":
-                return redirect_url(pending, "checkout.stripe.com")
-            if session.get("status") != "expired":
+                if reusable_card_session(session):
+                    return redirect_url(pending, "checkout.stripe.com")
+                _expire_checkout(owner, pending)
+            elif session.get("status") != "expired":
                 raise BillingConflict("checkout_session_not_expired")
         with transaction() as db:
             db.execute(text("DELETE FROM checkout_pending WHERE account_id=:owner AND request_key=:key"),

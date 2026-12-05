@@ -41,7 +41,7 @@ class CheckoutAvailability(unittest.TestCase):
 
         self.addCleanup(self.restore, second_owner, [], [])
 
-        def send(path, data=None, idempotency=None):
+        def send(path, data=None, idempotency=None, *, api_version=None):
             if path.startswith("/prices/"):
                 return objects[path.split("/")[-1]]
             if path.startswith("/coupons/"):
@@ -60,16 +60,22 @@ class CheckoutAvailability(unittest.TestCase):
                     session["status"] = "expired"
                 return session.copy()
             self.assertEqual(path, "/checkout/sessions")
+            self.assertEqual(data.get("payment_method_types[0]"), "card")
+            self.assertNotIn("payment_method_types[1]", data)
+            self.assertEqual(data["wallet_options[link][display]"], "never")
+            self.assertEqual(api_version, "2025-04-30.basil")
             price = objects[data["line_items[0][price]"]]
             self.assertEqual(data.get("discounts[0][coupon]"), "fixtureCoupon" if price["unit_amount"] == 3990 else None)
             if price["unit_amount"] in failed:
                 raise stripe_billing.StripeAPIError(400)
             identifier = f"cs_test_fixture{len(sessions)}"
-            sessions[identifier] = {"id": identifier, "customer": data["customer"], "status": "open"}
+            sessions[identifier] = {"id": identifier, "customer": data["customer"], "status": "open", "payment_method_types": ["card"],
+                                    "metadata": {"planet_link_display": data["metadata[planet_link_display]"]}}
             return {"id": identifier, "url": f"https://checkout.stripe.com/custom/hosted-{identifier}#fragment"}
 
         config = {
             "PLANET_STRIPE_MODE": "test",
+            "PLANET_DEPLOYMENT": "staging",
             "PLANET_STRIPE_KEY": "sk_test_fixture",
             "PLANET_STRIPE_WEBHOOK_SECRET": "whsec_fixture",
             "PLANET_STRIPE_PREMIUM_INTRO_COUPON": "fixtureCoupon",
@@ -189,6 +195,21 @@ class CheckoutAvailability(unittest.TestCase):
                                 data={"price": alternative["id"]})
             self.assertEqual(response.status_code, 409)
             self.assertEqual(len(sessions), 5)
+            legacy = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,
+                              data={"price": alternative["id"]})
+            self.assertEqual(legacy.status_code, 303)
+            legacy_session = sessions["cs_test_fixture5"]
+            legacy_session["metadata"].clear()
+            renewed = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,
+                               data={"price": alternative["id"]})
+            self.assertEqual(renewed.status_code, 303)
+            self.assertNotEqual(renewed.headers["location"], legacy.headers["location"])
+            self.assertEqual(legacy_session["status"], "expired")
+            self.assertEqual(sessions["cs_test_fixture6"]["payment_method_types"], ["card"])
+            sessions["cs_test_fixture6"]["payment_method_types"].append("link")
+            resume = api.post("/assinatura/checkout/retomar", headers=headers, follow_redirects=False)
+            self.assertEqual(resume.headers["location"], "/assinatura")
+            self.assertEqual(sessions["cs_test_fixture6"]["status"], "expired")
             with patch.dict(os.environ, {"PLANET_STRIPE_TEST_KEY": "sk_live_fixture"}):
                 page = api.get("/assinatura", headers=headers)
                 self.assertNotIn('action="/assinatura/checkout"', page.text)
