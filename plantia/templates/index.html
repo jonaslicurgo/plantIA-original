@@ -2,22 +2,18 @@
 
 {% block title %}{{ tr("Identificar planta") }} · PLANET-IA{% endblock %}
 
+{% block quota_notice %}{% endblock %}
 {% block content %}
-<section class="hero planet-hero">
-    <h1>PLANET-IA</h1>
-    <p class="planet-slogan">{{ tr("Everything you want to know about plants, in the palm of your hand.") }}</p>
-    {% if introduction_video %}
-    <details class="planet-intro">
-        <summary class="btn btn-outline planet-intro-toggle">
-            <span class="planet-intro-icon" aria-hidden="true"></span>{{ tr("intro.watch") }}
-        </summary>
-        <video class="planet-intro-player" controls playsinline preload="none" aria-label="{{ tr('intro.watch') }}">
-            <source src="{{ introduction_video }}">
-            <a href="{{ introduction_video }}">{{ tr("intro.watch") }}</a>
-        </video>
-    </details>
+<header class="identify-heading">
+    <h1>{{ tr("Identificar planta") }}</h1>
+    {% if ai_quota %}
+        {% if ai_quota.remaining is not none %}
+        <p>{{ tr("commercial.remaining") }} <strong>{{ ai_quota.remaining }}</strong></p>
+        {% else %}
+        <p>{{ tr("quota.unlimited") }}</p>
+        {% endif %}
     {% endif %}
-</section>
+</header>
 
 {% if error %}
 <div class="alert alert-error">{{ error }}</div>
@@ -28,13 +24,16 @@
 {% endif %}
 
 {% if identify_available %}
-<div class="upload-card">
+<div class="upload-card identify-quick">
     <form id="upload-form" data-invalid="{{ tr('Choose a JPEG, PNG or WebP image') }}" data-loading="{{ tr('Analyzing photo…') }}" action="/identificar" method="post" enctype="multipart/form-data">
+        <input type="file" id="file-input" name="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden" aria-label="{{ tr('identify.gallery') }}">
+        <input type="file" id="camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" class="visually-hidden" aria-label="{{ tr('identify.camera') }}">
+        <div class="identify-pickers">
+            <button type="button" id="camera-btn" class="btn btn-primary"><span class="camera-icon" aria-hidden="true"></span> {{ tr("identify.camera") }}</button>
+            <button type="button" id="browse-btn" class="btn btn-outline">{{ tr("identify.gallery") }}</button>
+        </div>
         <div id="drop-zone" class="drop-zone">
-            <input type="file" id="file-input" name="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden" aria-label="{{ tr('Choose a photo') }}">
             <div class="drop-zone-content">
-                <span class="drop-icon">📷</span>
-                <p>{{ tr("Arrastra una foto aquí o") }} <button type="button" id="browse-btn" class="link-btn">{{ tr("selecciona un archivo") }}</button></p>
                 <p class="hint">{{ tr("JPEG, PNG o WebP — máximo 10 MB") }}</p>
             </div>
             <img id="preview" class="preview hidden" alt="{{ tr("Vista previa") }}">
@@ -58,6 +57,13 @@
 <div class="planet-actions">
     <a class="btn btn-primary" href="/conta/cadastro">{{ tr("Create account") }}</a>
     <a class="btn btn-outline" href="/conta/entrar">{{ tr("Sign in") }}</a>
+</div>
+{% endif %}
+
+{% if ai_quota and ai_quota.warning %}
+<div class="identify-heading">
+    {% set quota = ai_quota %}
+    {% include "partials/ai_quota_notice.html" %}
 </div>
 {% endif %}
 
@@ -160,4 +166,18 @@
     {% endif %}
 </section>
 {% endif %}
+<section class="identify-about">
+    <p>{{ tr("Everything you want to know about plants, in the palm of your hand.") }}</p>
+    {% if introduction_video %}
+    <details class="planet-intro">
+        <summary class="btn btn-outline planet-intro-toggle">
+            <span class="planet-intro-icon" aria-hidden="true"></span>{{ tr("intro.watch") }}
+        </summary>
+        <video class="planet-intro-player" controls playsinline preload="none" aria-label="{{ tr('intro.watch') }}">
+            <source src="{{ introduction_video }}">
+            <a href="{{ introduction_video }}">{{ tr("intro.watch") }}</a>
+        </video>
+    </details>
+    {% endif %}
+</section>
 {% endblock %}

@@ -798,7 +798,7 @@
   "landing.title": "Jelajahi dunia tanaman dengan satu foto.",
   "landing.subtitle": "Kenali spesies, temukan kemungkinan penyakit, dan pelajari cara merawat tanaman Anda.",
   "landing.start": "Coba gratis",
-  "landing.free": "{count} kueri gratis, tanpa kartu kredit.",
+  "landing.free": "{count} kueri gratis per bulan, tanpa kartu kredit.",
   "landing.catalog": "spesies dalam katalog botani",
   "landing.languages": "bahasa tersedia",
   "landing.features": "Jelajahi fitur",
@@ -813,5 +813,8 @@
   "landing.video_pending": "Video pengenalan segera hadir.",
   "landing.footer": "Tautan footer",
   "landing.refunds": "Pembatalan dan pengembalian dana",
-  "landing.login": "Masuk"
+  "landing.login": "Masuk",
+  "identify.start_free": "Identifikasi tanaman gratis",
+  "identify.camera": "Ambil foto",
+  "identify.gallery": "Pilih dari galeri"
 }

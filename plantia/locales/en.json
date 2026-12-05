@@ -798,7 +798,7 @@
   "landing.title": "Discover the world of plants with a single photo.",
   "landing.subtitle": "Identify species, spot possible diseases, and learn how to care for your plants.",
   "landing.start": "Try for free",
-  "landing.free": "{count} free queries, no credit card required.",
+  "landing.free": "{count} free queries per month, no credit card required.",
   "landing.catalog": "species in the botanical catalog",
   "landing.languages": "languages available",
   "landing.features": "Explore the features",
@@ -813,5 +813,8 @@
   "landing.video_pending": "Introduction video coming soon.",
   "landing.footer": "Footer links",
   "landing.refunds": "Cancellation and refunds",
-  "landing.login": "Sign in"
+  "landing.login": "Sign in",
+  "identify.start_free": "Identify a plant for free",
+  "identify.camera": "Take a photo",
+  "identify.gallery": "Choose from gallery"
 }

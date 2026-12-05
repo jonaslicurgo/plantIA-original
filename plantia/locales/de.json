@@ -798,7 +798,7 @@
   "landing.title": "Entdecken Sie die Pflanzenwelt mit einem einzigen Foto.",
   "landing.subtitle": "Bestimmen Sie Pflanzenarten, erkennen Sie mögliche Krankheiten und erfahren Sie, wie Sie Ihre Pflanzen pflegen.",
   "landing.start": "Kostenlos ausprobieren",
-  "landing.free": "{count} kostenlose Anfragen, ohne Kreditkarte.",
+  "landing.free": "{count} kostenlose Anfragen pro Monat, ohne Kreditkarte.",
   "landing.catalog": "Arten im botanischen Katalog",
   "landing.languages": "verfügbare Sprachen",
   "landing.features": "Funktionen entdecken",
@@ -813,5 +813,8 @@
   "landing.video_pending": "Das Einführungsvideo folgt in Kürze.",
   "landing.footer": "Links in der Fußzeile",
   "landing.refunds": "Kündigung und Erstattung",
-  "landing.login": "Anmelden"
+  "landing.login": "Anmelden",
+  "identify.start_free": "Pflanze kostenlos bestimmen",
+  "identify.camera": "Foto aufnehmen",
+  "identify.gallery": "Aus Galerie auswählen"
 }

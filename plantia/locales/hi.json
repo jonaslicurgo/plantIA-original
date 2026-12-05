@@ -798,7 +798,7 @@
   "landing.title": "एक फ़ोटो से पौधों की दुनिया जानें।",
   "landing.subtitle": "प्रजातियाँ पहचानें, संभावित रोगों के संकेत देखें और अपने पौधों की देखभाल करना सीखें।",
   "landing.start": "मुफ़्त आज़माएँ",
-  "landing.free": "{count} मुफ़्त अनुरोध, क्रेडिट कार्ड की ज़रूरत नहीं।",
+  "landing.free": "हर महीने {count} मुफ़्त अनुरोध, क्रेडिट कार्ड की ज़रूरत नहीं।",
   "landing.catalog": "वनस्पति सूची में प्रजातियाँ",
   "landing.languages": "भाषाएँ उपलब्ध",
   "landing.features": "सुविधाएँ देखें",
@@ -813,5 +813,8 @@
   "landing.video_pending": "परिचय वीडियो जल्द आ रहा है।",
   "landing.footer": "फ़ुटर लिंक",
   "landing.refunds": "रद्दीकरण और धनवापसी",
-  "landing.login": "साइन इन"
+  "landing.login": "साइन इन",
+  "identify.start_free": "मुफ़्त में पौधा पहचानें",
+  "identify.camera": "फ़ोटो लें",
+  "identify.gallery": "गैलरी से चुनें"
 }

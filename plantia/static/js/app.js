@@ -161,6 +161,8 @@ function initUploadForm() {
     const dropZone = document.getElementById("drop-zone");
     const fileInput = document.getElementById("file-input");
     const browseBtn = document.getElementById("browse-btn");
+    const cameraInput = document.getElementById("camera-input");
+    const cameraBtn = document.getElementById("camera-btn");
     const preview = document.getElementById("preview");
     const submitBtn = document.getElementById("submit-btn");
     let previewGeneration = 0;
@@ -200,6 +202,21 @@ function initUploadForm() {
         e.preventDefault();
         e.stopPropagation();
         fileInput.click();
+    });
+
+    cameraBtn?.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        cameraInput.click();
+    });
+    cameraInput?.addEventListener("change", () => {
+        const file = cameraInput.files[0];
+        if (!file) return;
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        fileInput.files = transfer.files;
+        cameraInput.value = "";
+        handleFile(file);
     });
 
     dropZone.addEventListener("click", (event) => {

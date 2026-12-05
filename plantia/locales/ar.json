@@ -798,7 +798,7 @@
   "landing.title": "اكتشف عالم النباتات بصورة واحدة.",
   "landing.subtitle": "تعرّف على الأنواع، وارصد الأمراض المحتملة، وتعلّم كيفية العناية بنباتاتك.",
   "landing.start": "جرّب مجانًا",
-  "landing.free": "{count} استعلامات مجانية، دون بطاقة ائتمان.",
+  "landing.free": "{count} استعلامات مجانية شهريًا، دون بطاقة ائتمان.",
   "landing.catalog": "نوع في الدليل النباتي",
   "landing.languages": "لغة متاحة",
   "landing.features": "استكشف الميزات",
@@ -813,5 +813,8 @@
   "landing.video_pending": "فيديو تعريفي قريبًا.",
   "landing.footer": "روابط التذييل",
   "landing.refunds": "الإلغاء واسترداد الأموال",
-  "landing.login": "تسجيل الدخول"
+  "landing.login": "تسجيل الدخول",
+  "identify.start_free": "تعرّف على نبات مجانًا",
+  "identify.camera": "التقط صورة",
+  "identify.gallery": "اختر من المعرض"
 }

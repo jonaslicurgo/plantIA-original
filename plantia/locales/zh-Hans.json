@@ -798,7 +798,7 @@
   "landing.title": "一张照片，探索植物世界。",
   "landing.subtitle": "识别物种，查看可能的病害，并学习如何养护植物。",
   "landing.start": "免费试用",
-  "landing.free": "免费查询 {count} 次，无需信用卡。",
+  "landing.free": "每月免费查询 {count} 次，无需信用卡。",
   "landing.catalog": "个物种收录于植物图鉴",
   "landing.languages": "种语言可用",
   "landing.features": "探索功能",
@@ -813,5 +813,8 @@
   "landing.video_pending": "介绍视频即将上线。",
   "landing.footer": "页脚链接",
   "landing.refunds": "取消与退款",
-  "landing.login": "登录"
+  "landing.login": "登录",
+  "identify.start_free": "免费识别植物",
+  "identify.camera": "拍照",
+  "identify.gallery": "从相册选择"
 }

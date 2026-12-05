@@ -798,7 +798,7 @@
   "landing.title": "Descubre el mundo de las plantas con una sola foto.",
   "landing.subtitle": "Identifica especies, detecta posibles enfermedades y aprende a cuidar tus plantas.",
   "landing.start": "Probar gratis",
-  "landing.free": "{count} consultas gratis, sin tarjeta de crédito.",
+  "landing.free": "{count} consultas gratis al mes, sin tarjeta de crédito.",
   "landing.catalog": "especies en el catálogo botánico",
   "landing.languages": "idiomas disponibles",
   "landing.features": "Explora las funciones",
@@ -813,5 +813,8 @@
   "landing.video_pending": "Vídeo de presentación próximamente.",
   "landing.footer": "Enlaces del pie de página",
   "landing.refunds": "Cancelación y reembolsos",
-  "landing.login": "Entrar"
+  "landing.login": "Entrar",
+  "identify.start_free": "Identificar una planta gratis",
+  "identify.camera": "Hacer una foto",
+  "identify.gallery": "Elegir de la galería"
 }

@@ -23,6 +23,14 @@ class IntroductionVideo(unittest.TestCase):
         headers = {"Authorization": f"Bearer {token}"}
         self.assertIn('id="upload-form"', client.get("/", headers=headers).text)
         self.assertIn('id="landing-title"', client.get("/inicio", headers=headers).text)
+        for locale in fixture.LANGUAGES:
+            messages = fixture.catalog(locale)
+            page = client.get("/inicio", headers={"Accept-Language": locale})
+            self.assertIn(messages["identify.start_free"], page.text)
+            authenticated = client.get("/", headers={**headers, "Accept-Language": locale})
+            self.assertIn(messages["identify.camera"], authenticated.text)
+            self.assertIn(messages["identify.gallery"], authenticated.text)
+            self.assertIn('capture="environment"', authenticated.text)
         response = client.post("/idioma", headers=headers, data={"language": "ar", "page": "/inicio"},
                                follow_redirects=False)
         self.assertEqual(response.headers["Location"], "/inicio")
@@ -67,7 +75,7 @@ class IntroductionVideo(unittest.TestCase):
                     if brand in key:
                         self.assertIn(brand, value)
         home = client.get("/", headers={"Accept-Language": "pt-BR"}).text
-        self.assertIn("3 consultas gratuitas, sem cartão de crédito.", home)
+        self.assertIn("3 consultas gratuitas por mês, sem cartão de crédito.", home)
         self.assertNotIn("lhe dirá que planta é", home)
         self.assertIn(original, home)
         self.assertIn(original, client.get("/admin/comercial", headers=admin).text)

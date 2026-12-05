@@ -2357,3 +2357,44 @@ nav {
 .health-diagnosis-header p { margin-block: .4rem 0; }
 .plant-health .health-diagnosis-card,
 .plant-health [data-locked-feature="diagnosis"] { border-color: var(--accent); }
+
+.identify-heading { margin: 0 auto 1rem; max-inline-size: 42rem; }
+.identify-heading h1 { color: var(--text); font-size: clamp(1.75rem, 5vw, 2.45rem); margin-block: 0 .25rem; }
+.identify-heading p { color: var(--text-muted); margin: 0; font-size: .9rem; }
+.identify-quick { max-inline-size: 42rem; margin-inline: auto; }
+.identify-quick .drop-zone { min-height: 0; padding: .9rem; margin-block-end: .8rem; }
+.identify-quick .drop-zone-content { inline-size: 100%; }
+.identify-pickers { display: grid; margin-block-end: .7rem; gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.identify-pickers .btn { min-height: 48px; white-space: normal; overflow-wrap: anywhere; }
+.identify-quick .preview { max-block-size: 15rem; object-fit: contain; }
+.identify-about { max-inline-size: 42rem; margin: 1.25rem auto; color: var(--text-muted); }
+.camera-icon {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    inline-size: 1rem;
+    block-size: .75rem;
+    border: 1.5px solid currentColor;
+    border-radius: .2rem;
+}
+.identify-pickers .camera-icon { margin-inline-end: .3rem; }
+.camera-icon::before {
+    content: "";
+    inline-size: .38rem;
+    block-size: .38rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+}
+.camera-icon::after {
+    content: "";
+    position: absolute;
+    inset-block-start: -.27rem;
+    inline-size: .45rem;
+    block-size: .19rem;
+    background: currentColor;
+    border-radius: .1rem;
+}
+@media (max-width: 380px) {
+    .identify-quick { padding: .9rem; }
+}

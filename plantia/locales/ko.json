@@ -798,7 +798,7 @@
   "landing.title": "사진 한 장으로 식물의 세계를 발견하세요.",
   "landing.subtitle": "종을 식별하고 의심되는 질병을 살펴보고 식물을 돌보는 방법을 알아보세요.",
   "landing.start": "무료로 시작하기",
-  "landing.free": "무료 조회 {count}회, 신용카드 필요 없음.",
+  "landing.free": "매월 무료 조회 {count}회, 신용카드 필요 없음.",
   "landing.catalog": "식물 도감 수록 종",
   "landing.languages": "개 언어 지원",
   "landing.features": "기능 살펴보기",
@@ -813,5 +813,8 @@
   "landing.video_pending": "소개 영상 공개 예정.",
   "landing.footer": "하단 링크",
   "landing.refunds": "해지 및 환불",
-  "landing.login": "로그인"
+  "landing.login": "로그인",
+  "identify.start_free": "무료로 식물 식별",
+  "identify.camera": "사진 찍기",
+  "identify.gallery": "갤러리에서 선택"
 }

@@ -798,7 +798,7 @@
   "landing.title": "写真1枚で、植物の世界を発見。",
   "landing.subtitle": "植物の種類や病気の可能性を調べ、お手入れの方法を学べます。",
   "landing.start": "無料で試す",
-  "landing.free": "無料で{count}回照会できます。クレジットカードは不要です。",
+  "landing.free": "毎月{count}回まで無料。クレジットカードは不要です。",
   "landing.catalog": "種以上の植物を収録",
   "landing.languages": "言語に対応",
   "landing.features": "機能を見る",
@@ -813,5 +813,8 @@
   "landing.video_pending": "紹介動画は近日公開。",
   "landing.footer": "フッターリンク",
   "landing.refunds": "解約と返金",
-  "landing.login": "ログイン"
+  "landing.login": "ログイン",
+  "identify.start_free": "無料で植物を識別",
+  "identify.camera": "写真を撮る",
+  "identify.gallery": "ギャラリーから選ぶ"
 }
