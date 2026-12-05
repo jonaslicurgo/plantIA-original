@@ -104,6 +104,8 @@
   "Empieza tu cuaderno con la primera anotación": "Mulailah buku catatan Anda dengan entri pertama",
   "English lavender": "lavendel bahasa Inggris",
   "Enlarged image": "Gambar diperbesar",
+  "auth.invalid_email": "Masukkan alamat email yang valid.",
+  "auth.password_length": "Kata sandi harus terdiri dari 12 hingga 128 karakter.",
   "Enter a valid email and a password of 12–128 characters": "Masukkan email yang valid dan kata sandi 12–128 karakter",
   "Errores comunes": "Kesalahan umum",
   "Escribe una línea por anotación.": "Tulis satu baris per anotasi.",

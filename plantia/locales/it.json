@@ -104,6 +104,8 @@
   "Empieza tu cuaderno con la primera anotación": "Inizia il tuo taccuino con la prima voce",
   "English lavender": "Lavanda inglese",
   "Enlarged image": "Immagine ingrandita",
+  "auth.invalid_email": "Inserisci un indirizzo email valido.",
+  "auth.password_length": "La password deve contenere da 12 a 128 caratteri.",
   "Enter a valid email and a password of 12–128 characters": "Inserisci un'e-mail valida e una password di 12-128 caratteri",
   "Errores comunes": "Errori comuni",
   "Escribe una línea por anotación.": "Scrivi una riga per annotazione.",

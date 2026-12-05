@@ -104,6 +104,8 @@
   "Empieza tu cuaderno con la primera anotación": "첫 번째 항목으로 노트북을 시작하세요",
   "English lavender": "잉글리시 라벤더",
   "Enlarged image": "확대된 이미지",
+  "auth.invalid_email": "유효한 이메일 주소를 입력하세요.",
+  "auth.password_length": "비밀번호는 12자 이상 128자 이하여야 합니다.",
   "Enter a valid email and a password of 12–128 characters": "유효한 이메일과 12~128자의 비밀번호를 입력하세요.",
   "Errores comunes": "일반적인 실수",
   "Escribe una línea por anotación.": "주석당 한 줄씩 작성합니다.",

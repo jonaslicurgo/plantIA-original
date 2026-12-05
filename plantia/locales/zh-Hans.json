@@ -104,6 +104,8 @@
   "Empieza tu cuaderno con la primera anotación": "从第一个条目开始你的笔记本",
   "English lavender": "英国薰衣草",
   "Enlarged image": "放大图像",
+  "auth.invalid_email": "请输入有效的电子邮件地址。",
+  "auth.password_length": "密码长度必须为 12 至 128 个字符。",
   "Enter a valid email and a password of 12–128 characters": "输入有效的电子邮件地址和 12-128 个字符的密码",
   "Errores comunes": "常见错误",
   "Escribe una línea por anotación.": "每个注释写一行。",

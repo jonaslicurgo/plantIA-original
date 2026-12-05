@@ -38,10 +38,11 @@ def render(request, action, message=None, status=200, *, open_google_link=False,
 
 
 def normalized(email):
+    email = email.strip()
     if len(email) > 254:
         return None
     try:
-        return validate_email(email.strip(), check_deliverability=False).normalized.casefold()
+        return validate_email(email, check_deliverability=False).normalized.casefold()
     except EmailNotValidError:
         return None
 
@@ -57,8 +58,12 @@ def _after_authentication(request):
 @router.post("/api/auth/register")
 def register(request: Request, email: str = Form(...), password: str = Form(...)):
     email = normalized(email)
-    if not email or not 12 <= len(password) <= 128:
-        return render(request, "cadastro", "Enter a valid email and a password of 12–128 characters", 400)
+    if not email:
+        logging.getLogger(__name__).warning("PLANET-IA registration rejected reason=invalid_email")
+        return render(request, "cadastro", "auth.invalid_email", 400)
+    if not 12 <= len(password) <= 128:
+        logging.getLogger(__name__).warning("PLANET-IA registration rejected reason=invalid_password_length")
+        return render(request, "cadastro", "auth.password_length", 400)
     created = accounts.register(email, password)
     if accounts.verification_required():
         if created:
@@ -265,12 +270,12 @@ def _verification_delivery(request, email, *, disclose=False, status=202, messag
     def page(key, code):
         return render(request, "verificar", key, code, verification_email=email)
 
+    if not email:
+        verification_outbox.record("invalid_email")
+        return page("auth.invalid_email", 400)
     if not accounts.email_delivery_configured():
         verification_outbox.record("provider_unconfigured")
         return page("privacy.unavailable", 503)
-    if not email:
-        verification_outbox.record("invalid_email")
-        return page(message, status)
     try:
         bucket = "verify-login" if disclose else "verify"
         if not accounts.allow_request(f"{bucket}:{accounts.digest(email)}", 2, 60):

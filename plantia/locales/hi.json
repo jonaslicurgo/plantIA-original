@@ -104,6 +104,8 @@
   "Empieza tu cuaderno con la primera anotación": "अपनी नोटबुक की शुरुआत पहली प्रविष्टि से करें",
   "English lavender": "अंग्रेजी लैवेंडर",
   "Enlarged image": "बढ़ी हुई छवि",
+  "auth.invalid_email": "मान्य ईमेल पता दर्ज करें।",
+  "auth.password_length": "पासवर्ड में 12 से 128 वर्ण होने चाहिए।",
   "Enter a valid email and a password of 12–128 characters": "एक वैध ईमेल और 12-128 अक्षरों का पासवर्ड दर्ज करें",
   "Errores comunes": "सामान्य गलतियां",
   "Escribe una línea por anotación.": "प्रति एनोटेशन एक पंक्ति लिखें.",

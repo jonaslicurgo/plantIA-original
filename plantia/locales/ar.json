@@ -104,6 +104,8 @@
   "Empieza tu cuaderno con la primera anotación": "ابدأ دفتر ملاحظاتك بالإدخال الأول",
   "English lavender": "الخزامى الانجليزية",
   "Enlarged image": "صورة مكبرة",
+  "auth.invalid_email": "أدخل عنوان بريد إلكتروني صالحًا.",
+  "auth.password_length": "يجب أن تتكون كلمة المرور من 12 إلى 128 حرفًا.",
   "Enter a valid email and a password of 12–128 characters": "أدخل بريدًا إلكترونيًا صالحًا وكلمة مرور مكونة من 12 إلى 128 حرفًا",
   "Errores comunes": "الأخطاء الشائعة",
   "Escribe una línea por anotación.": "اكتب سطرًا واحدًا لكل تعليق توضيحي.",

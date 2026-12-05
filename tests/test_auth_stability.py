@@ -19,6 +19,22 @@ class AuthStability(unittest.TestCase):
         config.start()
         self.addCleanup(config.stop)
 
+    def test_signup_and_resend_report_invalid_fields_without_calling_resend(self):
+        headers = {**self.headers, "Accept-Language": "pt-BR"}
+        messages = fixture.catalog("pt-BR")
+        cases = (
+            ("/api/auth/register", {"email": "invalid", "password": fixture.PASSWORD}, "auth.invalid_email"),
+            ("/api/auth/register", {"email": "signup-validation@example.com", "password": "short"}, "auth.password_length"),
+            ("/api/auth/resend-verification", {"email": "invalid"}, "auth.invalid_email"),
+        )
+        with patch("plantia.accounts.send_verification") as sender:
+            for path, data, key in cases:
+                with self.subTest(path=path, key=key):
+                    response = self.api.post(path, data=data, headers=headers)
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(response.json()["detail"], messages[key])
+            sender.assert_not_called()
+
     def test_failed_resend_preserves_code_verification_sets_secure_session_and_logout_revokes_it(self):
         email = "stability-verification@example.com"
         data = {"email": email, "password": fixture.PASSWORD}

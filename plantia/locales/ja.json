@@ -104,6 +104,8 @@
   "Empieza tu cuaderno con la primera anotación": "最初のエントリからノートブックを開始します",
   "English lavender": "イングリッシュラベンダー",
   "Enlarged image": "拡大画像",
+  "auth.invalid_email": "有効なメールアドレスを入力してください。",
+  "auth.password_length": "パスワードは12文字以上128文字以下で入力してください。",
   "Enter a valid email and a password of 12–128 characters": "有効な電子メールと 12 ～ 128 文字のパスワードを入力してください",
   "Errores comunes": "よくある間違い",
   "Escribe una línea por anotación.": "注釈ごとに 1 行を記述します。",
