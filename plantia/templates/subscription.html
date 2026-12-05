@@ -75,6 +75,12 @@
     </details>
     {% endif %}
 </section>
+{% if scheduled_pix %}
+<p role="status">{{ tr("commercial.change_scheduled") }} {{ tr("commercial.plan." ~ scheduled_pix.plan) }} ·
+    <time datetime="{{ scheduled_pix.effective }}">{{ scheduled_pix.effective[:10] }}</time>
+    {% if scheduled_pix.ready %}<a class="btn btn-primary" href="/assinatura?plano={{ scheduled_pix.plan }}">{{ tr("commercial.change_title") }}</a>{% endif %}
+</p>
+{% endif %}
 {% if selected_plan %}
 <p><a href="/assinatura#planos">{{ tr("quota.plans") }}</a></p>
 {% else %}

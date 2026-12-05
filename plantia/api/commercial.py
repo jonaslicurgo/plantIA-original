@@ -17,7 +17,7 @@ from plantia import accounts, commercial as billing, refunds
 from plantia.database import get_engine
 from plantia.i18n import catalog, legal_catalog, locale_for
 from plantia.security import admin_origin, secure_cookie
-from plantia.services import pix, plan_changes, stripe_billing as stripe
+from plantia.services import pix, pix_changes, plan_changes, stripe_billing as stripe
 
 router = APIRouter()
 CURRENCIES = ("BRL", "USD", "EUR", "GBP", "JPY", "CAD", "AUD", "MXN", "INR", "SAR", "KRW", "CNY", "CHF")
@@ -45,7 +45,8 @@ def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, p
             issue = "price_unmapped"
         elif intro and not coupon:
             issue = "intro_coupon_missing"
-    can_change = bool(manageable and same_market and not is_current and price["stripe_price"])
+    can_change = bool(manageable and same_market and not is_current
+                      and (pix.offer(price) if current["provider"] == "stripe_pix" else price["stripe_price"]))
     return {
         **billing.public_price(price), "tier": level, "term": term,
         "limit": config.plus_limit if level == "plus" else None,
@@ -116,7 +117,9 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                    "card_active" if current and current["provider"] == "stripe" else
                    "subscription_blocked" if stripe.blocks_checkout(sub) else None)
         self_service = bool(ready and current and current["provider"] == "stripe")
-        manageable = bool(self_service and not current["cancel_pending"] and not pix_conflict)
+        manageable = bool((self_service and not current["cancel_pending"] or pix_changes.eligible(current))
+                          and not pix_conflict)
+        scheduled_pix = pix_changes.scheduled(db, owner)
         offer_ready = bool(stripe.premium_intro_coupon())
         pending = stripe.card_attempt(db, owner, int(time()))
         data = {"usage": billing.allowance(db, owner), "market": market, "markets": markets,
@@ -125,6 +128,8 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)],
                 "purchase_blocked": bool(blocked),
                 "manageable": manageable,
+                "scheduled_pix": {"plan": scheduled_pix["target_plan"], "effective": _timestamp(scheduled_pix["effective"]),
+                                  "ready": scheduled_pix["effective"] <= int(time())} if scheduled_pix else None,
                 "pix_pending": bool(pix_pending),
                 "payment_attempt": (
                     {"method": "pix", "status": "conflict" if pix_conflict else pix_order["state"], "plan": pix_order["plan"]}
@@ -208,35 +213,54 @@ def _change_result(request, operation, *args):
         raise HTTPException(503, "commercial.payment_unavailable") from None
 
 
+def _current_pix(owner):
+    with get_engine().connect() as db:
+        return pix_changes.eligible(billing.current_subscription(db, owner))
+
+
 @router.get("/assinatura/trocar")
 def change_options(request: Request):
     owner = request.state.account_id
     with get_engine().connect() as db:
         current = billing.current_subscription(db, owner)
-        if not stripe.ready() or not billing.entitled(current) or current["provider"] != "stripe":
+        prepaid = pix_changes.eligible(current)
+        scheduled_pix = pix_changes.scheduled(db, owner)
+        if not prepaid and not (stripe.ready() and billing.entitled(current) and current["provider"] == "stripe"):
+            if scheduled_pix:
+                return RedirectResponse(billing.offer_destination(scheduled_pix["target_plan"]), 303)
             raise HTTPException(409, "commercial.change_conflict")
         config = billing.rules(db)
         offers = db.execute(text("""SELECT * FROM commercial_prices WHERE market=:market
-            AND currency=:currency AND enabled=1 AND plan<>:plan AND stripe_price IS NOT NULL ORDER BY amount"""),
+            AND currency=:currency AND enabled=1 AND plan<>:plan ORDER BY amount"""),
             {"market": current["market"], "currency": current["currency"], "plan": current["plan"]}).mappings()
-        options = [billing.public_price(row) for row in offers
-                   if getattr(config, row["plan"] + "_enabled") and stripe.new_checkout_price(row)]
-    date = _change_result(request, plan_changes.scheduled)
-    return _render(request, "plan_change.html", {"options": options, "scheduled": _timestamp(date)})
+        options = [billing.public_price(row) for row in offers if getattr(config, row["plan"] + "_enabled")
+                   and (pix.offer(row) if prepaid else row["stripe_price"] and stripe.new_checkout_price(row))]
+    date = scheduled_pix["effective"] if prepaid and scheduled_pix else (
+        _change_result(request, plan_changes.scheduled) if not prepaid else None)
+    return _render(request, "plan_change.html", {"options": options, "scheduled": _timestamp(date),
+                                                 "prepaid": prepaid,
+                                                 "pix_target": scheduled_pix["target_plan"] if scheduled_pix else None})
 
 
 @router.post("/assinatura/trocar/previsualizar")
 def change_preview(request: Request, price: int = Form(...)):
-    quote = _change_result(request, plan_changes.quote, price)
+    prepaid = _current_pix(request.state.account_id)
+    quote = _change_result(request, pix_changes.quote if prepaid else plan_changes.quote, price)
     quote["effective"] = _timestamp(quote["effective"])
-    quote["next_bill"] = _timestamp(quote["next_bill"])
-    return _render(request, "plan_change.html", {"quote": quote})
+    if not prepaid:
+        quote["next_bill"] = _timestamp(quote["next_bill"])
+    return _render(request, "plan_change.html", {"quote": quote, "prepaid": prepaid})
 
 
 @router.post("/assinatura/trocar/confirmar")
 def change_confirm(request: Request, quote: str = Form(..., max_length=2048), confirm: bool = Form(False)):
     if not confirm:
         raise HTTPException(400, "commercial.renewal_confirm")
+    if quote.startswith("pix:"):
+        url = _change_result(request, pix_changes.confirm, quote, locale_for(request))
+        if url:
+            return RedirectResponse(url, 303)
+        return RedirectResponse("/assinatura/trocar", 303)
     result = _change_result(request, plan_changes.confirm, quote)
     return _render(request, "plan_change.html", {"result": result})
 
@@ -245,7 +269,7 @@ def change_confirm(request: Request, quote: str = Form(..., max_length=2048), co
 def change_undo(request: Request, confirm: bool = Form(False)):
     if not confirm:
         raise HTTPException(400, "commercial.renewal_confirm")
-    _change_result(request, plan_changes.undo)
+    _change_result(request, pix_changes.undo if _current_pix(request.state.account_id) else plan_changes.undo)
     return RedirectResponse("/assinatura/trocar", 303)
 
 

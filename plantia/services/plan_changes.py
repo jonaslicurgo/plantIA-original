@@ -100,8 +100,7 @@ def _context(owner, target_id):
     if not provider_price.get("active") or not stripe._same_price(provider_price, target):
         raise stripe.BillingError
     old_annual, new_annual = old["plan"].endswith("annual"), target["plan"].endswith("annual")
-    downgrade = commercial.tier(old["plan"]) == "premium" and commercial.tier(target["plan"]) == "plus"
-    defer = (old_annual and not new_annual) or downgrade
+    defer = commercial.defer_plan_change(old["plan"], target["plan"])
     return resource, current, item, target, defer, old_annual != new_annual, start, end
 
 

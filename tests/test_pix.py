@@ -4,6 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import hmac
+from html import unescape
+import re
 import json
 from time import time
 import unittest
@@ -236,6 +238,112 @@ class PixCheckout(unittest.TestCase):
             ai_meter.recover_reservations(db, self.owner)
             self.assertEqual(commercial.credit_balance(db, self.owner), 1)
             self.assertEqual(commercial.allowance(db, self.owner)["remaining"], 3)
+
+    def test_prepaid_change_rules_and_deferred_never_creates_payment(self):
+        from itertools import permutations
+        from plantia.services import pix_changes
+        now = int(time())
+        prices = {}
+        with commercial.transaction() as db:
+            old_id = db.execute(text("SELECT id FROM commercial_prices WHERE market='BR' AND plan='monthly' AND enabled=1")).scalar_one()
+            commercial.put_price(db, 0, "BR", "monthly", "BRL", 3990, "price_pixMatrix")
+            for row in db.execute(text("SELECT * FROM commercial_prices WHERE market='BR' AND enabled=1")).mappings():
+                prices[row["plan"]] = row["id"]
+        def restore():
+            with commercial.transaction() as db:
+                db.execute(text("DELETE FROM commercial_prices WHERE stripe_price='price_pixMatrix'"))
+                db.execute(text("UPDATE commercial_prices SET enabled=1 WHERE id=:id"), {"id": old_id})
+        self.addCleanup(restore)
+        for source, target in permutations(pix.PRICES, 2):
+            with self.subTest(source=source, target=target), commercial.transaction() as db:
+                end = pix.access_end(now - 86400, source)
+                db.execute(text("DELETE FROM subscriptions WHERE account_id=:owner"), {"owner": self.owner})
+                db.execute(text("DELETE FROM pix_orders WHERE account_id=:owner"), {"owner": self.owner})
+                db.execute(text("""INSERT INTO pix_orders(id,account_id,plan,amount,locale,created,state,session_id,paid_until,next_check)
+                    VALUES ('source_matrix',:owner,:plan,:amount,'pt-BR',:start,'paid','cs_test_matrix',:end,:start)"""),
+                           {"owner": self.owner, "plan": source, "amount": pix.PRICES[source],
+                            "start": now - 86400, "end": end})
+                commercial.apply_subscription(db, commercial.SubscriptionSnapshot(
+                    provider="stripe_pix", external_id="source_matrix", account_id=self.owner, plan=source,
+                    status="active", period_end=end, cancel_pending=False, currency="BRL",
+                    amount=pix.PRICES[source], market="BR", checked_at=(now - 86400) * 1_000_000_000,
+                ))
+                quote = pix_changes.terms(db, self.owner, prices[target], now)
+                defer = (source.endswith("annual") and not target.endswith("annual")
+                         or source in {"monthly", "annual"} and target.startswith("plus"))
+                self.assertEqual(quote["deferred"], defer)
+                if defer:
+                    self.assertEqual((quote["due"], quote["credit"]), (0, 0))
+                else:
+                    self.assertGreater(quote["credit"], 0)
+                    self.assertEqual(quote["due"] + quote["credit"], pix.PRICES[target])
+        # Premium Annual to Plus Monthly: no direct checkout or access mutation.
+        preview = self.api.post("/assinatura/trocar/previsualizar", headers=self.headers,
+                                data={"price": prices["plus_monthly"]})
+        self.assertEqual(preview.status_code, 200)
+        token = unescape(re.search(r'name="quote" value="([^"]+)"', preview.text)[1])
+        response = self.api.post("/assinatura/trocar/confirmar", headers=self.headers,
+                                 data={"quote": token, "confirm": "true"}, follow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(response.headers["location"], "/assinatura/trocar")
+        self.assertIsNone(self.checkout_params)
+        self.assertEqual(self.subscription()["usage"]["plan"], "annual")
+        self.assertEqual(self.subscription()["scheduled_pix"]["plan"], "plus_monthly")
+
+    def test_paid_upgrade_replaces_source_once_and_refund_restores_valid_pass(self):
+        from plantia.services import pix_changes
+        now = int(time())
+        with commercial.transaction() as db:
+            target = db.execute(text("""SELECT id FROM commercial_prices
+                WHERE market='BR' AND enabled=1 AND plan='plus_annual'""")).scalar_one()
+        self.assertEqual(self.start().status_code, 303)
+        source_session = self.session
+        self.mark_paid(source_session, "pi_sourceFixture", 1990)
+        self.assertEqual(self.deliver("checkout.session.async_payment_succeeded", "Access").status_code, 200)
+        self.assertIn("Trocar de plano", self.api.get("/assinatura", headers=self.headers).text)
+        self.session_id += "Upgrade"
+        quote = pix_changes.quote(self.owner, target)
+        self.assertGreater(quote["credit"], 0)
+        provider = stripe.send.side_effect
+
+        def send(path, data=None, idempotency=None):
+            if path.startswith("/checkout/sessions/" + source_session["id"] + "?"):
+                return source_session
+            return provider(path, data, idempotency)
+
+        with patch.object(stripe, "send", side_effect=send):
+            invalid = self.api.post("/assinatura/trocar/confirmar", headers=self.headers,
+                                    data={"quote": quote["token"] + "x", "confirm": "true"}, follow_redirects=False)
+            self.assertEqual(invalid.status_code, 409)
+            result = self.api.post("/assinatura/trocar/confirmar", headers=self.headers,
+                                   data={"quote": quote["token"], "confirm": "true"}, follow_redirects=False)
+            self.assertEqual(result.status_code, 303)
+            self.assertIn("checkout.stripe.com", result.headers["location"])
+            self.assertEqual(self.checkout_params["line_items[0][price_data][unit_amount]"], quote["due"])
+            self.assertEqual(self.subscription()["usage"]["plan"], "plus_monthly")
+            self.mark_paid(self.session, "pi_upgradeFixture", quote["due"])
+            self.assertEqual(self.deliver("checkout.session.async_payment_succeeded", "Upgrade").status_code, 200)
+            self.assertEqual(self.deliver("checkout.session.completed", "Duplicate").status_code, 200)
+            self.assertEqual(self.subscription()["usage"]["plan"], "plus_annual")
+            self.assertEqual(self.subscription()["usage"]["remaining"], 50)
+            with self.assertRaises(stripe.BillingConflict):
+                pix_changes.confirm(self.owner, quote["token"], "pt-BR")
+            charge = self.session["payment_intent"]["latest_charge"]
+            charge["amount_refunded"] = quote["due"]
+            self.assertEqual(self.deliver("charge.refunded", "UpgradeRefund", charge).status_code, 200)
+            self.assertEqual(self.subscription()["usage"]["plan"], "plus_monthly")
+            with self.assertRaises(stripe.BillingConflict):
+                pix_changes.confirm(self.owner, quote["token"], "pt-BR")
+
+    @staticmethod
+    def mark_paid(session, intent, amount):
+        session.update(status="complete", payment_status="paid", payment_intent={
+            "id": intent, "status": "succeeded", "amount_received": amount, "currency": "brl",
+            "metadata": session["metadata"], "latest_charge": {
+                "payment_intent": intent, "paid": True, "amount_refunded": 0,
+                "payment_method_details": {"type": "pix"},
+            },
+        })
 
     def test_plan_amounts_and_annual_calendar(self):
         for plan, amount in (("plus_monthly", 1990), ("plus_annual", 14990), ("monthly", 3990), ("annual", 19990)):

@@ -179,6 +179,11 @@ def tier(plan):
     return "free"
 
 
+def defer_plan_change(source, target):
+    return ((source.endswith("annual") and not target.endswith("annual"))
+            or (tier(source) == "premium" and tier(target) == "plus"))
+
+
 def active_plan(db, owner):
     sub = current_subscription(db, owner)
     return sub["plan"] if entitled(sub) else "free"

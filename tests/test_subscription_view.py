@@ -66,7 +66,7 @@ class SubscriptionView(unittest.TestCase):
                     self.assertEqual(premium["show_intro"], available)
                     self.assertEqual(premium["pix_checkout"], available)
                     self.assertEqual((premium["amount"], premium["intro_amount"]), (3990, 2990))
-                    self.assertEqual(any(p["can_change"] for p in data["prices"]), method == "stripe" and status == "active")
+                    self.assertEqual(any(p["can_change"] for p in data["prices"]), status == "active" and method in {"stripe", "stripe_pix"})
                     self.assertEqual('action="/assinatura/renovacao"' in body, active and method == "stripe")
                     if method == "stripe_pix" and active:
                         term = "annual" if plan.endswith("annual") else "monthly"

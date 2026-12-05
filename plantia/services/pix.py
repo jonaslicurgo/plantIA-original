@@ -2,6 +2,7 @@
 
 from calendar import monthrange
 from datetime import datetime, timezone
+from hashlib import sha256
 import logging
 import os
 import re
@@ -47,6 +48,15 @@ def init():
             due INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, sent INTEGER,
             PRIMARY KEY(order_id, kind))""")
         db.exec_driver_sql("CREATE INDEX IF NOT EXISTS pix_mail_due ON pix_mail(due) WHERE sent IS NULL")
+        columns = {row[1] for row in db.exec_driver_sql("PRAGMA table_info(pix_orders)")}
+        if "source_access" not in columns:
+            db.exec_driver_sql("ALTER TABLE pix_orders ADD COLUMN source_access TEXT")
+        if "face_amount" not in columns:
+            db.exec_driver_sql("ALTER TABLE pix_orders ADD COLUMN face_amount INTEGER")
+        db.exec_driver_sql("""CREATE TABLE IF NOT EXISTS pix_changes (
+            account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+            source_access TEXT NOT NULL, target_plan TEXT NOT NULL, effective INTEGER NOT NULL)""")
+
 
 
 def offer(price):
@@ -98,7 +108,7 @@ def latest(db, owner):
                       {"owner": owner}).mappings().first()
 
 
-def checkout(owner, price_id, locale):
+def checkout(owner, price_id, locale, *, upgrade=None):
     if not enabled():
         raise stripe.BillingError
     public = stripe.origin()
@@ -106,7 +116,7 @@ def checkout(owner, price_id, locale):
         now = int(time())
         with get_engine().connect() as db:
             sub = commercial.current_subscription(db, owner)
-            if stripe.blocks_checkout(sub) or unresolved_conflict(db, owner):
+            if (stripe.blocks_checkout(sub) and not upgrade) or unresolved_conflict(db, owner):
                 raise stripe.BillingConflict("subscription_blocked")
             card = stripe.card_attempt(db, owner, now)
             price = db.execute(text("SELECT * FROM commercial_prices WHERE id=:id AND enabled=1"),
@@ -117,8 +127,16 @@ def checkout(owner, price_id, locale):
             # Stripe must confirm that the existing card session cannot charge.
             stripe.settle_card_attempt(owner, card)
         with commercial.transaction() as db:
-            if stripe.blocks_checkout(commercial.current_subscription(db, owner)) or unresolved_conflict(db, owner):
+            sub = commercial.current_subscription(db, owner)
+            if unresolved_conflict(db, owner) or (not upgrade and stripe.blocks_checkout(sub)):
                 raise stripe.BillingConflict("subscription_blocked")
+            source, amount = None, price["amount"]
+            if upgrade:
+                from plantia.services import pix_changes
+                terms = pix_changes.terms(db, owner, price_id, upgrade["at"])
+                if terms != upgrade or terms["deferred"] or not commercial.entitled(sub):
+                    raise stripe.BillingConflict("plan_quote_changed")
+                source, amount = terms["source"], terms["due"]
             current = stripe.card_attempt(db, owner, int(time()))
             if current:
                 if not card or current["request_key"] != card["request_key"]:
@@ -127,15 +145,19 @@ def checkout(owner, price_id, locale):
             order = pending(db, owner)
             if order:
                 locale = order["locale"]
-                if order["plan"] != price["plan"]:
+                if (order["plan"], order["source_access"]) != (price["plan"], source):
                     raise stripe.BillingConflict("checkout_conflict")
-                key, created = order["id"], order["created"]
+                key, created, amount = order["id"], order["created"], order["amount"]
             else:
                 key, created = uuid4().hex, now
-                db.execute(text("""INSERT INTO pix_orders(id,account_id,plan,amount,locale,created,next_check)
-                    VALUES (:id,:owner,:plan,:amount,:locale,:now,:next)"""),
-                           dict(id=key, owner=owner, plan=price["plan"], amount=price["amount"], locale=locale,
-                                now=now, next=now + 120))
+                if upgrade:
+                    key = sha256(f"pix-upgrade:{source}:{price_id}:{upgrade['at']}".encode()).hexdigest()
+                    if db.execute(text("SELECT 1 FROM pix_orders WHERE id=:id"), {"id": key}).scalar():
+                        raise stripe.BillingConflict("plan_quote_changed")
+                db.execute(text("""INSERT INTO pix_orders(id,account_id,plan,amount,locale,created,next_check,source_access,face_amount)
+                    VALUES (:id,:owner,:plan,:amount,:locale,:now,:next,:source,:face)"""),
+                           dict(id=key, owner=owner, plan=price["plan"], amount=amount, locale=locale,
+                                now=now, next=now + 120, source=source, face=price["amount"]))
         if order and order["session_id"]:
             session = get_session(order["session_id"])
             reconcile(session)
@@ -166,7 +188,7 @@ def checkout(owner, price_id, locale):
                 "payment_method_options[pix][expires_after_seconds]": 3600,
                 "expires_at": created + 3600, "billing_address_collection": "required",
                 "line_items[0][price_data][currency]": "brl",
-                "line_items[0][price_data][unit_amount]": price["amount"],
+                "line_items[0][price_data][unit_amount]": amount,
                 "line_items[0][price_data][product_data][name]": "PLANET-IA · " + catalog(locale)["commercial.plan." + price["plan"]],
                 "line_items[0][quantity]": 1, "metadata[planet_pix]": key,
                 "payment_intent_data[metadata][planet_pix]": key,
@@ -205,10 +227,29 @@ def access_end(start, plan):
     return int(date.replace(year=year, day=min(date.day, monthrange(year, date.month)[1])).timestamp())
 
 
+def unrefunded_source(session):
+    intent = session.get("payment_intent")
+    charge = intent.get("latest_charge") if isinstance(intent, dict) else None
+    return bool(session.get("payment_status") == "paid" and isinstance(charge, dict)
+                and intent.get("status") == "succeeded" and charge.get("paid") is True
+                and charge.get("amount_refunded") == 0)
+
+
 def reconcile(session, kind=None, event_id=None):
     key = (session.get("metadata") or {}).get("planet_pix")
     if not key:
         return
+    # A paid upgrade cannot consume credit from an already refunded source charge.
+    source_has_refund = False
+    if session.get("payment_status") == "paid":
+        with get_engine().connect() as db:
+            source_session = db.execute(text("""SELECT src.session_id FROM pix_orders o
+                JOIN pix_orders src ON src.id=o.source_access
+                WHERE o.id=:id AND o.state='pending' AND src.state='paid'"""), {"id": key}).scalar()
+        if source_session:
+            previous = get_session(source_session)
+            source_has_refund = not unrefunded_source(previous)
+            reconcile(previous)
     now = int(time())
     with commercial.transaction() as db:
         order = db.execute(text("SELECT * FROM pix_orders WHERE id=:id"), {"id": key}).mappings().first()
@@ -240,15 +281,36 @@ def reconcile(session, kind=None, event_id=None):
             state = "refunded"
             if end:
                 save_pass(db, order, "canceled", min(now, end))
+                if order["source_access"] and not stripe.blocks_checkout(commercial.current_subscription(db, order["account_id"])):
+                    db.execute(text("""UPDATE subscriptions SET status='active'
+                        WHERE provider='stripe_pix' AND external_id=:source AND account_id=:owner
+                        AND status='canceled' AND period_end>:now AND EXISTS
+                            (SELECT 1 FROM pix_orders WHERE id=:source AND state='paid')"""),
+                               {"source": order["source_access"], "owner": order["account_id"], "now": now})
+            dependent = db.execute(text("""SELECT id FROM pix_orders WHERE source_access=:id AND state='paid'
+                AND paid_until>:now"""), {"id": key, "now": now}).scalar()
+            if dependent:
+                db.execute(text("UPDATE pix_orders SET state='conflict' WHERE id=:id"), {"id": dependent})
+                commercial.audit(db, 0, "pix.conflict", dependent, {"account_id": order["account_id"]})
         elif paid and state == "expired":
             state = "conflict"
         elif paid and state == "pending":
             sub = commercial.current_subscription(db, order["account_id"])
-            if stripe.blocks_checkout(sub):
+            source = order["source_access"]
+            source_ok = bool(source and not source_has_refund and sub and sub["external_id"] == source and sub["provider"] == "stripe_pix"
+                             and sub["status"] == "active" and db.execute(text("""SELECT 1 FROM pix_orders
+                                 WHERE id=:id AND account_id=:owner AND state='paid'"""),
+                                 {"id": source, "owner": order["account_id"]}).scalar())
+            if (source and not source_ok) or (not source and stripe.blocks_checkout(sub)):
                 state = "conflict"
                 logging.getLogger(__name__).warning("PLANET-IA Sandbox Pix access conflict")
             else:
                 state, end = "paid", access_end(now, order["plan"])
+                if source:
+                    db.execute(text("""UPDATE subscriptions SET status='canceled'
+                        WHERE provider='stripe_pix' AND external_id=:source AND account_id=:owner"""),
+                               {"source": source, "owner": order["account_id"]})
+                db.execute(text("DELETE FROM pix_changes WHERE account_id=:owner"), {"owner": order["account_id"]})
                 save_pass(db, order, "active", end)
                 db.execute(text("""INSERT INTO pix_mail(order_id,kind,due)
                     VALUES (:id,'paid',:now),(:id,'reminder',:reminder)"""),
@@ -278,7 +340,7 @@ def reconcile(session, kind=None, event_id=None):
 def save_pass(db, order, status, end):
     commercial.apply_subscription(db, commercial.SubscriptionSnapshot(
         provider="stripe_pix", external_id=order["id"], account_id=order["account_id"], plan=order["plan"],
-        status=status, period_end=end, cancel_pending=False, currency="BRL", amount=order["amount"], market="BR",
+        status=status, period_end=end, cancel_pending=False, currency="BRL", amount=order["face_amount"] or order["amount"], market="BR",
         checked_at=time_ns(),
     ))
 
@@ -344,8 +406,9 @@ def notify_one():
     with commercial.transaction() as db:
         job = db.execute(text("""SELECT m.kind,o.id,o.locale,a.email,o.paid_until,o.plan
             FROM pix_mail m JOIN pix_orders o ON m.order_id=o.id JOIN accounts a ON a.id=o.account_id
-            WHERE o.state='paid' AND o.paid_until>:now AND m.due<=:now AND m.sent IS NULL AND m.attempts<8
-            ORDER BY m.due LIMIT 1"""), {"now": now}).mappings().first()
+            JOIN subscriptions s ON s.provider='stripe_pix' AND s.external_id=o.id
+            WHERE o.state='paid' AND s.status='active' AND o.paid_until>:now
+            AND m.due<=:now AND m.sent IS NULL AND m.attempts<8 ORDER BY m.due LIMIT 1"""), {"now": now}).mappings().first()
         if not job:
             return
         args = dict(id=job["id"], kind=job["kind"], now=now, next=now + 1800)
