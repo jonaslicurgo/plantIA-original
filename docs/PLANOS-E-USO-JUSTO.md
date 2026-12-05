@@ -14,8 +14,10 @@ e créditos concedidos entram na trilha de auditoria.
 
 ## Contagem, créditos e proteção
 
-O mês vira às 00:00 UTC no primeiro dia. A mudança de plano no mesmo mês
-conserva o consumo já registrado. Resultados em cache não debitam nova
+O mês vira às 00:00 UTC no primeiro dia. Na primeira contratação paga,
+quando o plano contratado é o Plus, as consultas anteriores do Gratuito
+ficam no histórico e não reduzem a franquia Plus. Cancelamento, reativação,
+recontratação e trocas posteriores não reiniciam a franquia do mês. Resultados em cache não debitam nova
 consulta. A tentativa reserva uma consulta enquanto está em processamento.
 Falhas técnicas novas mantêm o registro operacional, mas devolvem a consulta
 e, quando aplicável, o crédito extra. Uma identificação inconclusiva é um
