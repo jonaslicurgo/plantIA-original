@@ -816,5 +816,12 @@
   "landing.login": "登录",
   "identify.start_free": "免费识别植物",
   "identify.camera": "拍照",
-  "identify.gallery": "从相册选择"
+  "identify.gallery": "从相册选择",
+  "commercial.billing_cycle": "计费周期",
+  "commercial.cycle.monthly": "月付",
+  "commercial.cycle.annual": "年付",
+  "commercial.subscribe.plus_monthly": "订阅 Plus 月付方案",
+  "commercial.subscribe.plus_annual": "订阅 Plus 年付方案",
+  "commercial.subscribe.monthly": "订阅 Premium 月付方案",
+  "commercial.subscribe.annual": "订阅 Premium 年付方案"
 }

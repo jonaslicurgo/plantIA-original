@@ -816,5 +816,12 @@
   "landing.login": "Anmelden",
   "identify.start_free": "Pflanze kostenlos bestimmen",
   "identify.camera": "Foto aufnehmen",
-  "identify.gallery": "Aus Galerie auswählen"
+  "identify.gallery": "Aus Galerie auswählen",
+  "commercial.billing_cycle": "Abrechnungszeitraum",
+  "commercial.cycle.monthly": "Monatlich",
+  "commercial.cycle.annual": "Jährlich",
+  "commercial.subscribe.plus_monthly": "Plus monatlich abonnieren",
+  "commercial.subscribe.plus_annual": "Plus jährlich abonnieren",
+  "commercial.subscribe.monthly": "Premium monatlich abonnieren",
+  "commercial.subscribe.annual": "Premium jährlich abonnieren"
 }

@@ -16,7 +16,7 @@ from starlette.responses import RedirectResponse
 from plantia import accounts, commercial as billing, refunds
 from plantia.database import get_engine
 from plantia.i18n import catalog, legal_catalog, locale_for
-from plantia.security import admin_origin
+from plantia.security import admin_origin, secure_cookie
 from plantia.services import plan_changes, stripe_billing as stripe
 
 router = APIRouter()
@@ -56,9 +56,27 @@ def refund_policy(request: Request):
     return _render(request, "subscription_terms.html", {"legal": legal_catalog(locale_for(request)), "policy": "refunds"})
 
 
+@router.get("/assinatura/escolher")
+def choose_offer(request: Request, plano: Literal["free", "plus_monthly", "plus_annual", "monthly", "annual"]):
+    owner = request.state.account_id
+    if plano == "free":
+        response = RedirectResponse("/" if owner else "/conta/cadastro", 303)
+        response.delete_cookie(billing.OFFER_COOKIE, secure=secure_cookie(), httponly=True, samesite="lax")
+        return response
+    if owner and (not accounts.verification_required() or accounts.verified(owner)):
+        response = RedirectResponse(billing.offer_destination(plano), 303)
+        response.delete_cookie(billing.OFFER_COOKIE, secure=secure_cookie(), httponly=True, samesite="lax")
+        return response
+    response = RedirectResponse("/conta/verificar" if owner else "/conta/cadastro", 303)
+    response.set_cookie(billing.OFFER_COOKIE, plano, max_age=86400, httponly=True,
+                        secure=secure_cookie(), samesite="lax")
+    return response
+
+
 @router.get("/assinatura")
 @router.get("/api/assinatura")
-def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}$")):
+def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}$"),
+                 plano: Literal["plus_monthly", "plus_annual", "monthly", "annual"] | None = None):
     owner = request.state.account_id
     with get_engine().connect() as db:
         config = billing.rules(db)
@@ -109,7 +127,10 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                             and p["plan"] != sub["plan"]}
     else:
         change_price_ids = set()
-    return _render(request, "subscription.html", {**data, "change_price_ids": change_price_ids})
+    if plano:
+        data["prices"] = [price for price in data["prices"] if price["plan"] == plano]
+    return _render(request, "subscription.html", {**data, "change_price_ids": change_price_ids,
+                                                   "selected_plan": plano})
 
 
 def _payment(function, *args):

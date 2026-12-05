@@ -107,3 +107,30 @@ body:has(.landing) {
 @media (min-width: 1000px) {
     .landing-feature-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.landing-billing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    border: 0;
+    padding: 0;
+    margin-block: .8rem 1.1rem;
+}
+.landing-billing legend { font-weight: 700; margin-block-end: .45rem; }
+.landing-billing label {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .4rem .75rem;
+    border: 1px solid #bacdbf;
+    border-radius: .65rem;
+    cursor: pointer;
+}
+.landing-billing input { accent-color: #174d35; }
+.landing-billing label:has(:checked) { background: #e7f1e7; border-color: #639b74; }
+#planos:has(input[value="monthly"]:checked) [data-cycle="annual"],
+#planos:has(input[value="annual"]:checked) [data-cycle="monthly"],
+#planos:has(input[value="monthly"]:checked) .landing-plan:not([data-plan-tier="free"]):not(:has([data-cycle="monthly"])),
+#planos:has(input[value="annual"]:checked) .landing-plan:not([data-plan-tier="free"]):not(:has([data-cycle="annual"])) {
+    display: none;
+}

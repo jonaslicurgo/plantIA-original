@@ -816,5 +816,12 @@
   "landing.login": "Sign in",
   "identify.start_free": "Identify a plant for free",
   "identify.camera": "Take a photo",
-  "identify.gallery": "Choose from gallery"
+  "identify.gallery": "Choose from gallery",
+  "commercial.billing_cycle": "Billing cycle",
+  "commercial.cycle.monthly": "Monthly",
+  "commercial.cycle.annual": "Annual",
+  "commercial.subscribe.plus_monthly": "Subscribe to Plus Monthly",
+  "commercial.subscribe.plus_annual": "Subscribe to Plus Annual",
+  "commercial.subscribe.monthly": "Subscribe to Premium Monthly",
+  "commercial.subscribe.annual": "Subscribe to Premium Annual"
 }

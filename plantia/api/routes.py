@@ -154,6 +154,7 @@ def set_language(request: Request, language: str = Form(...), page: str = Form("
     if language not in LANGUAGES:
         raise HTTPException(400, "Invalid language")
     allowed = {"/", "/inicio", "/plantas", "/enciclopedia", "/enciclopedia/pessoal", "/jardim", "/assinatura", "/admin/comercial", "/conta/entrar", "/conta/cadastro", "/conta/recuperar", "/conta/redefinir", "/conta/verificar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/suporte", "/admin/suporte", "/admin/suporte/modelos", "/admin/entrar", "/admin/verificar"}
+    allowed.update(f"/assinatura?plano={plan}" for plan in commercial.PAID)
     response = RedirectResponse(page if page in allowed or re.fullmatch(r"/(?:(?:plantas|enciclopedia|jardim)/[0-9]+|plantas/[0-9]+/saude|enciclopedia/especies/[a-z0-9-]+|(?:admin/suporte/ficha|suporte)/PI-[A-F0-9]{16})", page) else "/", 303)
     response.set_cookie("planet_language", language, max_age=31536000, httponly=True,
                         secure=secure_cookie(), samesite="lax")

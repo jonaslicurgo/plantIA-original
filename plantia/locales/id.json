@@ -816,5 +816,12 @@
   "landing.login": "Masuk",
   "identify.start_free": "Identifikasi tanaman gratis",
   "identify.camera": "Ambil foto",
-  "identify.gallery": "Pilih dari galeri"
+  "identify.gallery": "Pilih dari galeri",
+  "commercial.billing_cycle": "Siklus penagihan",
+  "commercial.cycle.monthly": "Bulanan",
+  "commercial.cycle.annual": "Tahunan",
+  "commercial.subscribe.plus_monthly": "Berlangganan Plus Bulanan",
+  "commercial.subscribe.plus_annual": "Berlangganan Plus Tahunan",
+  "commercial.subscribe.monthly": "Berlangganan Premium Bulanan",
+  "commercial.subscribe.annual": "Berlangganan Premium Tahunan"
 }

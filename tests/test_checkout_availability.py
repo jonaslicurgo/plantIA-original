@@ -88,6 +88,31 @@ class CheckoutAvailability(unittest.TestCase):
             self.assertEqual(page.text.count('action="/assinatura/checkout"'), 4)
             plans = api.get("/api/assinatura", headers=headers).json()["prices"]
             self.assertEqual({entry["plan"] for entry in plans}, set(prices))
+            for plan in ("free", *prices):
+                with self.subTest(public_offer=plan):
+                    browser = TestClient(fixture.app, base_url="https://testserver")
+                    browser.headers["Accept-Language"] = "pt-BR"
+                    link = f"/assinatura/escolher?plano={plan}"
+                    public = browser.get("/")
+                    self.assertIn(f'href="{link}"', public.text)
+                    response = browser.get(link, follow_redirects=False)
+                    self.assertEqual(response.headers["location"], "/conta/cadastro")
+                    self.assertEqual(browser.cookies.get(commercial.OFFER_COOKIE), plan if plan != "free" else None)
+                    sign_in = browser.post("/conta/entrar", data={"email": email, "password": fixture.PASSWORD},
+                                           follow_redirects=False)
+                    self.assertEqual(sign_in.status_code, 303, sign_in.text)
+                    self.assertEqual(sign_in.headers["location"], commercial.offer_destination(plan))
+                    self.assertIsNone(browser.cookies.get(commercial.OFFER_COOKIE))
+                    next_page = browser.get(sign_in.headers["location"])
+                    if plan == "free":
+                        self.assertIn('id="upload-form"', next_page.text)
+                        self.assertIn('id="camera-btn"', next_page.text)
+                    else:
+                        price_id = next(item["id"] for item in plans if item["plan"] == plan)
+                        self.assertEqual(next_page.text.count('action="/assinatura/checkout"'), 1)
+                        self.assertIn(f'name="price" value="{price_id}"', next_page.text)
+                        self.assertEqual('name="accept_intro"' in next_page.text, plan == "monthly")
+                    self.assertFalse(sessions, "Opening the confirmation must never create a Stripe session")
             live_disabled = {
                 "PLANET_STRIPE_MODE": "live",
                 "PLANET_DEPLOYMENT": "production",

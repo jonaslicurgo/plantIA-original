@@ -816,5 +816,12 @@
   "landing.login": "로그인",
   "identify.start_free": "무료로 식물 식별",
   "identify.camera": "사진 찍기",
-  "identify.gallery": "갤러리에서 선택"
+  "identify.gallery": "갤러리에서 선택",
+  "commercial.billing_cycle": "결제 주기",
+  "commercial.cycle.monthly": "월간",
+  "commercial.cycle.annual": "연간",
+  "commercial.subscribe.plus_monthly": "Plus 월간 구독",
+  "commercial.subscribe.plus_annual": "Plus 연간 구독",
+  "commercial.subscribe.monthly": "Premium 월간 구독",
+  "commercial.subscribe.annual": "Premium 연간 구독"
 }

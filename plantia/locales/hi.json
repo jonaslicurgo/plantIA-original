@@ -816,5 +816,12 @@
   "landing.login": "साइन इन",
   "identify.start_free": "मुफ़्त में पौधा पहचानें",
   "identify.camera": "फ़ोटो लें",
-  "identify.gallery": "गैलरी से चुनें"
+  "identify.gallery": "गैलरी से चुनें",
+  "commercial.billing_cycle": "बिलिंग चक्र",
+  "commercial.cycle.monthly": "मासिक",
+  "commercial.cycle.annual": "वार्षिक",
+  "commercial.subscribe.plus_monthly": "मासिक Plus लें",
+  "commercial.subscribe.plus_annual": "वार्षिक Plus लें",
+  "commercial.subscribe.monthly": "मासिक Premium लें",
+  "commercial.subscribe.annual": "वार्षिक Premium लें"
 }

@@ -19,7 +19,7 @@
         <div class="landing-hero-copy">
             <h1 id="landing-title">{{ tr("landing.title") }}</h1>
             <p>{{ tr("landing.subtitle") }}</p>
-            <a class="landing-primary" href="/conta/cadastro"><span class="camera-icon" aria-hidden="true"></span> {{ tr("identify.start_free") }}</a>
+            <a class="landing-primary" href="/assinatura/escolher?plano=free"><span class="camera-icon" aria-hidden="true"></span> {{ tr("identify.start_free") }}</a>
             <p class="landing-free">{{ tr("landing.free").replace("{count}", free_limit|string) }}</p>
         </div>
         <picture class="landing-canopy">
@@ -79,16 +79,21 @@
         {% macro money(amount) -%}
             <span data-money="{{ amount / 100 }}" data-currency="BRL">R$ {{ "%.2f"|format(amount / 100)|replace(".", ",") }}</span>
         {%- endmacro %}
+        <fieldset class="landing-billing">
+            <legend>{{ tr("commercial.billing_cycle") }}</legend>
+            <label><input type="radio" name="landing-cycle" value="monthly" checked> {{ tr("commercial.cycle.monthly") }}</label>
+            <label><input type="radio" name="landing-cycle" value="annual"> {{ tr("commercial.cycle.annual") }}</label>
+        </fieldset>
         <div class="landing-grid">
             {% for tier in ["free", "plus", "premium"] if tier == "free" or offers[tier] %}
-            <article class="landing-plan{% if tier == 'premium' %} landing-plan-premium{% endif %}">
+            <article data-plan-tier="{{ tier }}" class="landing-plan{% if tier == 'premium' %} landing-plan-premium{% endif %}">
                 <h3>{{ tr("commercial.plan.free") if tier == "free" else ("Plus" if tier == "plus" else "Premium") }}</h3>
                 {% if tier == "free" %}
                 <p class="landing-plan-price">{{ money(0) }}</p>
                 <p>{{ free_limit }} {{ tr("commercial.requests_month") }}</p>
                 {% else %}
                 {% for offer in offers[tier] %}
-                <div class="landing-offer">
+                <div class="landing-offer" data-cycle="{{ offer.term }}">
                     {% if offer.intro_amount is not none %}
                     <p class="landing-plan-price">{{ money(offer.intro_amount) }}</p>
                     <p>{{ tr("commercial.intro_period") }}</p>
@@ -102,7 +107,13 @@
                 <p>{{ (plus_limit|string ~ " " ~ tr("commercial.requests_month")) if tier == "plus" else tr("quota.unlimited") }}</p>
                 {% endif %}
                 <ul>{% for feature, allowed in benefits[tier].items() if allowed %}<li>{{ tr("commercial.feature." ~ feature) }}</li>{% endfor %}</ul>
-                <a class="landing-primary" href="{{ '/conta/cadastro' if tier == 'free' else '/conta/entrar' }}">{{ tr("landing.start") if tier == "free" else tr("landing.login") }}</a>
+                {% if tier == "free" %}
+                <a class="landing-primary" href="/assinatura/escolher?plano=free">{{ tr("identify.start_free") }}</a>
+                {% else %}
+                {% for offer in offers[tier] %}
+                <a class="landing-primary" data-cycle="{{ offer.term }}" href="/assinatura/escolher?plano={{ offer.plan }}">{{ tr("commercial.subscribe." ~ offer.plan) }}</a>
+                {% endfor %}
+                {% endif %}
             </article>
             {% endfor %}
         </div>

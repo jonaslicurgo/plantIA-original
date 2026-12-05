@@ -816,5 +816,12 @@
   "landing.login": "ログイン",
   "identify.start_free": "無料で植物を識別",
   "identify.camera": "写真を撮る",
-  "identify.gallery": "ギャラリーから選ぶ"
+  "identify.gallery": "ギャラリーから選ぶ",
+  "commercial.billing_cycle": "請求周期",
+  "commercial.cycle.monthly": "月額",
+  "commercial.cycle.annual": "年額",
+  "commercial.subscribe.plus_monthly": "Plus 月額に登録",
+  "commercial.subscribe.plus_annual": "Plus 年額に登録",
+  "commercial.subscribe.monthly": "Premium 月額に登録",
+  "commercial.subscribe.annual": "Premium 年額に登録"
 }

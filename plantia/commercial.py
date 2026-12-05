@@ -13,6 +13,13 @@ from plantia.database import get_engine
 
 FEATURES = ("identify", "diagnosis", "assistant")
 PAID = ("plus_monthly", "plus_annual", "monthly", "annual")
+OFFER_COOKIE = "planet_checkout_offer"
+
+
+def offer_destination(plan):
+    return f"/assinatura?plano={plan}#planos" if plan in PAID else "/"
+
+
 ROLES = ("member", "auditor", "admin")
 ACTIVE = ("active", "trialing")
 

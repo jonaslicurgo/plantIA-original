@@ -22,6 +22,7 @@ class AuthStability(unittest.TestCase):
     def test_failed_resend_preserves_code_verification_sets_secure_session_and_logout_revokes_it(self):
         email = "stability-verification@example.com"
         data = {"email": email, "password": fixture.PASSWORD}
+        self.assertEqual(self.api.get("/assinatura/escolher?plano=plus_annual", follow_redirects=False).status_code, 303)
         sender_path = "plantia.accounts.send_verification"
         with patch(sender_path) as sender:
             self.assertEqual(self.api.post("/conta/cadastro", data=data, headers=self.headers).status_code, 202)
@@ -42,7 +43,7 @@ class AuthStability(unittest.TestCase):
         verified = self.api.post("/conta/verificar", data={"email": email, "token": code, "password": fixture.PASSWORD},
                                  headers=self.headers, follow_redirects=False)
         self.assertEqual(verified.status_code, 303)
-        self.assertEqual(verified.headers["location"], "/")
+        self.assertEqual(verified.headers["location"], "/assinatura?plano=plus_annual#planos")
         self.assertIn("HttpOnly", verified.headers["set-cookie"])
         self.assertIn("Secure", verified.headers["set-cookie"])
         token = self.api.cookies.get("planet_session")

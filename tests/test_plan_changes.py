@@ -125,6 +125,15 @@ class PlanChanges(unittest.TestCase):
             )
             self.assertEqual({int(target) for target in targets}, {rows[plan][0] for plan in plans if plan != "plus_monthly"})
             self.assertNotIn('action="/assinatura/checkout"', cards)
+            selected = client.get("/assinatura/escolher?plano=annual", headers=headers, follow_redirects=False)
+            self.assertEqual(selected.headers["location"], "/assinatura?plano=annual#planos")
+            target = client.get(selected.headers["location"], headers=headers).text
+            self.assertEqual(target.count('action="/assinatura/trocar/previsualizar"'), 1)
+            self.assertIn(f'name="price" value="{rows["annual"][0]}"', target)
+            self.assertNotIn('action="/assinatura/checkout"', target)
+            same = client.get("/assinatura?plano=plus_monthly", headers=headers).text
+            self.assertNotIn('action="/assinatura/trocar/previsualizar"', same)
+            self.assertNotIn('action="/assinatura/checkout"', same)
             self.assertEqual(client.get(route, headers=headers).status_code, 200)
             quote = preview("monthly")
             confirm = {"quote": quote, "confirm": True}

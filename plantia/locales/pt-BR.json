@@ -816,5 +816,12 @@
   "landing.login": "Entrar",
   "identify.start_free": "Identificar planta grátis",
   "identify.camera": "Tirar foto",
-  "identify.gallery": "Escolher da galeria"
+  "identify.gallery": "Escolher da galeria",
+  "commercial.billing_cycle": "Periodicidade",
+  "commercial.cycle.monthly": "Mensal",
+  "commercial.cycle.annual": "Anual",
+  "commercial.subscribe.plus_monthly": "Assinar Plus Mensal",
+  "commercial.subscribe.plus_annual": "Assinar Plus Anual",
+  "commercial.subscribe.monthly": "Assinar Premium Mensal",
+  "commercial.subscribe.annual": "Assinar Premium Anual"
 }

@@ -816,5 +816,12 @@
   "landing.login": "تسجيل الدخول",
   "identify.start_free": "تعرّف على نبات مجانًا",
   "identify.camera": "التقط صورة",
-  "identify.gallery": "اختر من المعرض"
+  "identify.gallery": "اختر من المعرض",
+  "commercial.billing_cycle": "دورة الفوترة",
+  "commercial.cycle.monthly": "شهري",
+  "commercial.cycle.annual": "سنوي",
+  "commercial.subscribe.plus_monthly": "اشترك في Plus الشهري",
+  "commercial.subscribe.plus_annual": "اشترك في Plus السنوي",
+  "commercial.subscribe.monthly": "اشترك في Premium الشهري",
+  "commercial.subscribe.annual": "اشترك في Premium السنوي"
 }

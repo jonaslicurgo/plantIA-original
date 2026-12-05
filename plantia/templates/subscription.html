@@ -57,12 +57,16 @@
     </details>
     {% endif %}
 </section>
+{% if selected_plan %}
+<p><a href="/assinatura#planos">{{ tr("quota.plans") }}</a></p>
+{% else %}
 <form class="plant-garden-filter" method="get" action="/assinatura">
     <label>{{ tr("commercial.market") }}
         <select name="market">{% for item in markets %}<option value="{{ item }}"{% if item == market %} selected{% endif %}>{{ item }}</option>{% endfor %}</select>
     </label>
     <button class="btn btn-outline">{{ tr("commercial.show_prices") }}</button>
 </form>
+{% endif %}
 <details class="botany-group subscription-policy">
     <summary>{{ tr("commercial.fair_title") }}</summary>
     <p>{{ tr("commercial.fair_policy") }}</p>
@@ -79,12 +83,16 @@
 {% endif %}
 <p>{% if not purchase_blocked %}{{ tr("commercial.terms_auto_renewal") }} {% endif %}<a href="/termos">{{ tr("commercial.terms") }}</a></p>
 <div id="planos" class="commercial-plans subscription-plans">
+    {% if not selected_plan %}
     <section class="commercial-panel"><h2>{{ tr("commercial.plan.free") }}</h2>
         <p>{{ tr("commercial.free") }}</p><p>{{ free_limit }} {{ tr("commercial.requests_month") }}</p>{{ features("free") }}
         {% if usage.plan == "free" %}
         <div class="plan-card-action"><strong>{{ tr("commercial.card_current") }}</strong></div>
         {% endif %}
     </section>
+    {% elif not prices %}
+    <p role="status">{{ tr("commercial.payment_unavailable") }}</p>
+    {% endif %}
     {% for price in prices %}
     <section class="commercial-panel commercial-paid">
         <h2>{{ tr("commercial.plan." ~ price.plan) }}</h2>

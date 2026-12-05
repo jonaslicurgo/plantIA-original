@@ -10,7 +10,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from starlette.background import BackgroundTask
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from plantia import accounts, google_login, verification_outbox
+from plantia import accounts, commercial, google_login, verification_outbox
 from sqlalchemy.exc import SQLAlchemyError
 from plantia.i18n import catalog, legal_catalog, locale_for
 from plantia.security import COOKIE, secure_cookie
@@ -46,6 +46,13 @@ def normalized(email):
         return None
 
 
+def _after_authentication(request):
+    response = RedirectResponse(commercial.offer_destination(request.cookies.get(commercial.OFFER_COOKIE)), 303)
+    if commercial.OFFER_COOKIE in request.cookies:
+        response.delete_cookie(commercial.OFFER_COOKIE, secure=secure_cookie(), httponly=True, samesite="lax")
+    return response
+
+
 @router.post("/conta/cadastro")
 @router.post("/api/auth/register")
 def register(request: Request, email: str = Form(...), password: str = Form(...)):
@@ -79,7 +86,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...)):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"access_token": token, "token_type": "bearer", "account_id": owner})
     accounts.logout(request.state.token)
-    response = RedirectResponse("/", 303)
+    response = _after_authentication(request)
     response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
                         httponly=True, secure=secure_cookie(), samesite="lax")
     return response
@@ -161,7 +168,7 @@ def google_callback(request: Request):
             raise google_login.GoogleLoginError("authorization_denied_or_code_missing")
         token, _ = _google_session(google_login.exchange(code, flow["verifier"]), flow)
         accounts.logout(request.state.token)
-        response = RedirectResponse("/", 303)
+        response = _after_authentication(request)
         response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
                             httponly=True, secure=True, samesite="lax")
     except google_login.GoogleLoginError as error:
@@ -329,7 +336,7 @@ def verify(request: Request, token: str = Form(..., max_length=64), password: st
     if api:
         return render(request, "entrar", "privacy.verified")
     accounts.logout(request.state.token)
-    response = RedirectResponse("/", 303)
+    response = _after_authentication(request)
     response.set_cookie(COOKIE, result, max_age=accounts.SESSION_AGE,
                         httponly=True, secure=secure_cookie(), samesite="lax")
     return response
