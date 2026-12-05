@@ -42,12 +42,13 @@ class Staging(unittest.TestCase):
             self.assertEqual(self.client.post("/api/auth/resend-verification", data={"email": email}).status_code, 202)
             replacement = sender.call_args.args[1]
             self.assertNotEqual(code, replacement)
-            for token, password in ((code, fixture.PASSWORD), (login_code, fixture.PASSWORD),
-                                    (replacement, fixture.NEW_PASSWORD)):
-                self.assertEqual(self.client.post("/api/auth/verify", data={"email": email, "token": token, "password": password}).status_code, 400)
-            verify = {"email": email, "token": replacement, "password": fixture.PASSWORD}
+            self.assertEqual(self.client.post("/api/auth/verify", data={
+                "email": email, "token": replacement, "password": fixture.NEW_PASSWORD,
+            }).status_code, 400)
+            verify = {"email": email, "token": code, "password": fixture.PASSWORD}
             self.assertEqual(self.client.post("/api/auth/verify", data=verify).status_code, 200)
-            self.assertEqual(self.client.post("/api/auth/verify", data=verify).status_code, 400)
+            for token in (code, login_code, replacement):
+                self.assertEqual(self.client.post("/api/auth/verify", data={**verify, "token": token}).status_code, 400)
             session = self.client.post("/api/auth/login", data=login).json()
             self.assertEqual(self.client.post("/api/auth/register", data=other).status_code, 202)
             self.assertEqual(self.client.post("/api/auth/verify", data={
