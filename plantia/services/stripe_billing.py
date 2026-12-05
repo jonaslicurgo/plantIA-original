@@ -245,7 +245,7 @@ def pending_checkout(db, owner, now):
 
 
 def card_attempt(db, owner, now):
-    if not staging_card_only():
+    if not card_reconciliation_enabled():
         return pending_checkout(db, owner, now)
     return db.execute(text("SELECT * FROM checkout_pending WHERE account_id=:owner"),
                       {"owner": owner}).mappings().first()
@@ -314,7 +314,7 @@ def _expire_checkout(owner, pending):
 
 def settle_card_attempt(owner, attempt):
     """Replace only a session Stripe confirms can no longer take payment."""
-    if not attempt["url"] and staging_card_only() and attempt["expires"] <= int(time()):
+    if not attempt["url"] and card_reconciliation_enabled() and attempt["expires"] <= int(time()):
         identifier = account_customer(owner)
         if not identifier:
             return
@@ -331,7 +331,7 @@ def settle_card_attempt(owner, attempt):
             elif status != "expired":
                 raise BillingConflict("checkout_creation_pending")
         return
-    if staging_card_only():
+    if card_reconciliation_enabled():
         _, session = _pending_session(owner, attempt)
         if session.get("status") == "complete":
             return sync_completed_card(session, session["customer"])
@@ -348,7 +348,7 @@ def sync_completed_card(session, customer_id):
 
 
 def refresh_card():
-    if not staging_card_only() or not ready():
+    if not card_reconciliation_enabled() or not ready():
         return
     now = int(time())
     with transaction() as db:
@@ -373,7 +373,7 @@ def refresh_card():
 
 
 def refresh_subscription():
-    if not staging_card_only() or not ready():
+    if not card_reconciliation_enabled() or not ready():
         return
     now = int(time())
     with get_engine().connect() as db:
@@ -394,6 +394,27 @@ def blocks_checkout(subscription):
 
 def staging_card_only():
     return mode() == "test" and os.getenv("PLANET_DEPLOYMENT") == "staging"
+
+
+def card_reconciliation_enabled():
+    # Billing recovery and the Sandbox-only Checkout presentation are separate.
+    return staging_card_only() or (mode() == "live" and ready())
+
+
+def reconcile_existing_live_customer(identifier):
+    """Cover older live purchases whose reservation was already removed."""
+    payload = send("/subscriptions?" + urlencode({"customer": identifier, "status": "all", "limit": 100}))
+    subscriptions = payload.get("data")
+    if not isinstance(subscriptions, list) or payload.get("has_more") is not False:
+        raise BillingError
+    for subscription in subscriptions:
+        if subscription.get("status") in BLOCK_CHECKOUT:
+            sub_id = subscription.get("id", "")
+            if not isinstance(sub_id, str) or not re.fullmatch(r"sub_[A-Za-z0-9]+", sub_id):
+                raise BillingError
+            status = sync_subscription(sub_id, expected_customer=identifier)
+            if status not in {"canceled", "incomplete_expired"}:
+                raise BillingConflict("subscription_blocked")
 
 
 def reusable_card_session(session):
@@ -444,7 +465,7 @@ def checkout(owner, price_id, accept_intro=False):
             status = session.get("status")
             if status == "open" and reusable_card_session(session):
                 return redirect_url(pending, "checkout.stripe.com")
-            if status == "complete" and staging_card_only():
+            if status == "complete" and card_reconciliation_enabled():
                 sync_completed_card(session, session["customer"])
                 replace_pending = True
             elif status not in {"open", "expired"}:
@@ -476,7 +497,10 @@ def checkout(owner, price_id, accept_intro=False):
             logging.getLogger(__name__).info("PLANET-IA Stripe Checkout replaced expired session")
         fresh = not pending or replace_pending
         try:
+            existing_customer = account_customer(owner) if fresh and mode() == "live" else None
             identifier = customer(owner)
+            if existing_customer:
+                reconcile_existing_live_customer(identifier)
         except BillingError:
             if fresh:
                 _release_unused(owner, request_key)
@@ -487,7 +511,7 @@ def checkout(owner, price_id, accept_intro=False):
             "line_items[0][quantity]": 1, "success_url": public + "/assinatura",
             "cancel_url": public + "/assinatura",
         }
-        if staging_card_only():
+        if card_reconciliation_enabled():
             params["metadata[planet_card_attempt]"] = request_key
         if intro or staging_card_only():
             params["payment_method_types[0]"] = "card"
@@ -530,7 +554,7 @@ def manage_checkout(owner, *, cancel=False):
                 if reusable_card_session(session):
                     return redirect_url(pending, "checkout.stripe.com")
                 _expire_checkout(owner, pending)
-            elif session.get("status") == "complete" and staging_card_only():
+            elif session.get("status") == "complete" and card_reconciliation_enabled():
                 sync_completed_card(session, session["customer"])
             elif session.get("status") != "expired":
                 raise BillingConflict("checkout_session_not_expired")
@@ -668,7 +692,7 @@ def sync_subscription(identifier, *, event_id=None, kind=None, expected_customer
         owner = db.execute(text("""SELECT account_id FROM billing_customers
                       WHERE provider='stripe' AND external_id=:id"""), {"id": sub.get("customer")}).scalar()
         if owner is None:
-            if staging_card_only():
+            if card_reconciliation_enabled():
                 logging.getLogger(__name__).warning("PLANET-IA Stripe subscription awaiting customer mapping")
                 raise BillingError
             return
@@ -712,7 +736,7 @@ def sync_subscription(identifier, *, event_id=None, kind=None, expected_customer
                 if moved.rowcount:
                     from plantia.commercial import audit
                     audit(db, 0, "pix.conflict", overlap, {"account_id": owner})
-        if not staging_card_only() and kind not in INVOICE_EVENTS and status in BLOCK_CHECKOUT:
+        if not card_reconciliation_enabled() and kind not in INVOICE_EVENTS and status in BLOCK_CHECKOUT:
             db.execute(text("DELETE FROM checkout_pending WHERE account_id=:owner"), {"owner": owner})
     return status
 

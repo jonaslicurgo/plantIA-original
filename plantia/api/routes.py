@@ -458,7 +458,7 @@ def create_app():
                 try:
                     await run_in_threadpool(operation)
                 except Exception:
-                    logging.getLogger(__name__).warning("Stripe Sandbox reconciliation retry")
+                    logging.getLogger(__name__).warning("Stripe card reconciliation retry")
 
     async def retry_refunds():
         while True:
