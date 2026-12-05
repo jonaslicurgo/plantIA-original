@@ -2,6 +2,7 @@
 {% block title %}{{ tr("commercial.title") }} · PLANET-IA{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="/static/css/public-home.css">
+<link rel="stylesheet" href="/static/css/plan-cards.css">
 <link rel="stylesheet" href="/static/css/subscription.css">
 {% endblock %}
 {% block content %}
@@ -100,14 +101,16 @@
         <label><input type="radio" name="subscription-cycle" value="annual"{% if annual_default %} checked{% endif %}> {{ tr("commercial.cycle.annual") }}</label>
     </fieldset>
     {% endif %}
-    <div class="subscription-cards{% if selected_plan %} subscription-cards-single{% endif %}">
+    <div class="plan-cards{% if selected_plan %} plan-cards-single{% endif %}">
         {% if not selected_plan %}
-        <article class="commercial-panel subscription-tier{% if usage.tier == 'free' %} subscription-tier-active{% endif %}" data-plan-tier="free">
-            <h2>{{ tr("commercial.plan.free") }}</h2>
-            {% if usage.tier == "free" %}<p class="subscription-badge">{{ tr("commercial.card_current") }}</p>{% endif %}
-            <p>{{ tr("commercial.free") }}</p>
+        <article class="plan-card{% if usage.tier == 'free' %} plan-card-active{% endif %}" data-plan-tier="free">
+            <header class="plan-card-heading"><h2>{{ tr("commercial.plan.free") }}</h2>
+            {% if usage.tier == "free" %}<span class="plan-card-badge">{{ tr("commercial.card_current") }}</span>{% endif %}
+            </header>
+            <div class="plan-card-prices"><p class="plan-card-price" data-money="0" data-currency="{{ prices[0].currency if prices else 'BRL' }}">0</p></div>
             <p>{{ free_limit }} {{ tr("commercial.requests_month") }}</p>
             {{ features("free") }}
+            <div class="plan-card-actions"><a class="btn btn-primary" href="/assinatura/escolher?plano=free">{{ tr("identify.start_free") }}</a></div>
         </article>
         {% elif not prices %}
         <p role="status">{{ tr("commercial.payment_unavailable") }}</p>
@@ -115,20 +118,19 @@
         {% for tier in ["plus", "premium"] %}
         {% set offers = prices | selectattr("tier", "equalto", tier) | list %}
         {% if offers %}
-        <article class="commercial-panel subscription-tier{% if tier == 'premium' %} subscription-tier-premium{% endif %}{% if usage.tier == tier %} subscription-tier-active{% endif %}" data-plan-tier="{{ tier }}">
-            <h2>{{ "Plus" if tier == "plus" else "Premium" }}</h2>
+        <article class="plan-card{% if tier == 'premium' %} plan-card-premium{% endif %}{% if usage.tier == tier %} plan-card-active{% endif %}" data-plan-tier="{{ tier }}">
+            <header class="plan-card-heading"><h2>{{ "Plus" if tier == "plus" else "Premium" }}</h2>
             {% if usage.tier == tier %}
-            <p class="subscription-badge">{{ tr("commercial.card_current") }} · {{ tr("commercial.plan." ~ usage.plan) }}</p>
+            <span class="plan-card-badge">{{ tr("commercial.current") }} · {{ tr("commercial.term." ~ ("annual" if usage.plan.endswith("annual") else "monthly")) }}</span>
             {% endif %}
-            <p>{{ tr("commercial.unlimited") if offers[0].limit is none else (offers[0].limit|string ~ " " ~ tr("commercial.requests_month")) }}</p>
-            {{ features(tier) }}
+            </header>
+            <div class="plan-card-prices">
             {% for price in offers %}
-            <div class="subscription-offer" data-cycle="{{ price.term }}">
-                <h3>{{ tr("commercial.plan." ~ price.plan) }}</h3>
+            <div data-cycle="{{ price.term }}">
                 {% set amount = price.amount if price.currency in ('JPY','KRW') else price.amount / 100 %}
-                {% if price.premium_intro %}
-                <div class="commercial-intro" id="premium-offer-{{ price.id }}">
-                    <p class="commercial-price">
+                {% if price.premium_intro and price.checkout %}
+                <div id="premium-offer-{{ price.id }}">
+                    <p class="plan-card-price">
                         <span data-currency="{{ price.currency }}" data-money="{{ price.intro_amount / 100 }}">R$ {{ "%.2f"|format(price.intro_amount / 100)|replace(".", ",") }}</span>
                         <span class="commercial-intro-period">{{ tr("commercial.intro_period") }}</span>
                     </p>
@@ -138,15 +140,23 @@
                     </p>
                 </div>
                 {% else %}
-                <p class="commercial-price"><span data-currency="{{ price.currency }}" data-money="{{ amount }}">{{ price.currency }} {{ amount }}</span></p>
+                <p class="plan-card-price"><span data-currency="{{ price.currency }}" data-money="{{ amount }}">{{ price.currency }} {{ amount }}</span></p>
                 <p>{{ tr("commercial.term." ~ price.term) }}</p>
                 {% endif %}
+            </div>
+            {% endfor %}
+            </div>
+            <p>{{ tr("commercial.unlimited") if offers[0].limit is none else (offers[0].limit|string ~ " " ~ tr("commercial.requests_month")) }}</p>
+            {{ features(tier) }}
+            <div class="plan-card-actions">
+            {% for price in offers %}
+            <div data-cycle="{{ price.term }}">
                 {% if price.plan == usage.plan %}
-                <div class="plan-card-action"><strong>{{ tr("commercial.card_current") }}</strong></div>
+                <button class="btn btn-primary" type="button" disabled>{{ tr("commercial.card_current") }}</button>
                 {% elif price.checkout %}
                 <form class="plan-card-action" method="post" action="/assinatura/checkout">
                     <input type="hidden" name="price" value="{{ price.id }}">
-                    {% if price.premium_intro %}
+                    {% if price.premium_intro and price.checkout %}
                     <label><input type="checkbox" name="accept_intro" value="true" aria-describedby="premium-offer-{{ price.id }}" required> {{ tr("commercial.intro_accept") }}</label>
                     {% endif %}
                     <button class="btn btn-primary">{{ tr("commercial.subscribe." ~ price.plan) }}</button>
@@ -164,6 +174,7 @@
                 {% endif %}
             </div>
             {% endfor %}
+            </div>
         </article>
         {% endif %}
         {% endfor %}

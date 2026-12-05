@@ -179,9 +179,19 @@ def _introduction_video():
         return commercial.introduction_video(db)
 
 
-def _public_home():
+def _public_home(owner=None):
     with get_engine().connect() as db:
         config = commercial.rules(db)
+        sub = commercial.current_subscription(db, owner) if owner else None
+        paid_subscription = commercial.entitled(sub)
+        current_plan = sub["plan"] if paid_subscription else ("free" if owner else None)
+        can_see_intro = (
+            owner is not None
+            and (not accounts.verification_required() or accounts.verified(owner))
+            and not (paid_subscription or (sub and sub["status"] in stripe_billing.BLOCK_CHECKOUT))
+            and stripe_billing.ready()
+            and stripe_billing.premium_intro_coupon()
+        )
         prices = db.execute(text("""SELECT * FROM commercial_prices
             WHERE market='BR' AND currency='BRL' AND enabled=1 ORDER BY amount""")).mappings()
         offers = {"plus": [], "premium": []}
@@ -189,14 +199,15 @@ def _public_home():
             plan = price["plan"]
             if plan not in commercial.PAID or not getattr(config, plan + "_enabled") or not stripe_billing.new_checkout_price(price):
                 continue
-            intro = stripe_billing.premium_intro(price)
+            intro = can_see_intro and price["stripe_price"] and stripe_billing.premium_intro(price)
             offers[commercial.tier(plan)].append({
                 **commercial.public_price(price),
                 "term": "annual" if plan.endswith("annual") else "monthly",
                 "intro_amount": price["amount"] - stripe_billing.PREMIUM_INTRO_DISCOUNT if intro else None,
             })
         return {
-            "offers": offers, "free_limit": config.free_limit, "plus_limit": config.plus_limit,
+            "current_plan": current_plan, "current_tier": commercial.tier(current_plan) if current_plan else None,
+            "paid_subscription": paid_subscription, "offers": offers, "free_limit": config.free_limit, "plus_limit": config.plus_limit,
             "benefits": {tier: commercial.benefits(config, tier) for tier in ("free", "plus", "premium")},
             "introduction_video": commercial.introduction_video(db),
         }
@@ -204,7 +215,10 @@ def _public_home():
 
 @router.get("/inicio", response_class=HTMLResponse)
 async def pagina_publica(request: Request):
-    return templates.TemplateResponse(request, "public_home.html", await run_in_threadpool(_public_home))
+    return templates.TemplateResponse(
+        request, "public_home.html", await run_in_threadpool(_public_home, request.state.account_id),
+        headers={"Cache-Control": "private, no-store"},
+    )
 
 
 @router.get("/", response_class=HTMLResponse)

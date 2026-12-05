@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}PLANET-IA · {{ tr("landing.title") }}{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/public-home.css">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/public-home.css"><link rel="stylesheet" href="/static/css/plan-cards.css">{% endblock %}
 {% block header %}
 <a class="landing-skip" href="#conteudo">{{ tr("landing.skip") }}</a>
 <header class="landing-header">
@@ -79,41 +79,53 @@
         {% macro money(amount) -%}
             <span data-money="{{ amount / 100 }}" data-currency="BRL">R$ {{ "%.2f"|format(amount / 100)|replace(".", ",") }}</span>
         {%- endmacro %}
+        {% set annual_default = current_plan and current_plan.endswith("annual") %}
         <fieldset class="landing-billing">
             <legend>{{ tr("commercial.billing_cycle") }}</legend>
-            <label><input type="radio" name="landing-cycle" value="monthly" checked> {{ tr("commercial.cycle.monthly") }}</label>
-            <label><input type="radio" name="landing-cycle" value="annual"> {{ tr("commercial.cycle.annual") }}</label>
+            <label><input type="radio" name="landing-cycle" value="monthly"{% if not annual_default %} checked{% endif %}> {{ tr("commercial.cycle.monthly") }}</label>
+            <label><input type="radio" name="landing-cycle" value="annual"{% if annual_default %} checked{% endif %}> {{ tr("commercial.cycle.annual") }}</label>
         </fieldset>
-        <div class="landing-grid">
+        <div class="plan-cards">
             {% for tier in ["free", "plus", "premium"] if tier == "free" or offers[tier] %}
-            <article data-plan-tier="{{ tier }}" class="landing-plan{% if tier == 'premium' %} landing-plan-premium{% endif %}">
-                <h3>{{ tr("commercial.plan.free") if tier == "free" else ("Plus" if tier == "plus" else "Premium") }}</h3>
+            <article data-plan-tier="{{ tier }}" class="plan-card{% if tier == 'premium' %} plan-card-premium{% endif %}{% if tier == current_tier %} plan-card-active{% endif %}">
+                <header class="plan-card-heading">
+                    <h3>{{ tr("commercial.plan.free") if tier == "free" else ("Plus" if tier == "plus" else "Premium") }}</h3>
+                    {% if tier == current_tier %}<span class="plan-card-badge">{{ tr("commercial.current") }}{% if tier != "free" %} · {{ tr("commercial.term." ~ ("annual" if current_plan.endswith("annual") else "monthly")) }}{% endif %}</span>{% endif %}
+                </header>
                 {% if tier == "free" %}
-                <p class="landing-plan-price">{{ money(0) }}</p>
+                <div class="plan-card-prices"><p class="plan-card-price">{{ money(0) }}</p></div>
                 <p>{{ free_limit }} {{ tr("commercial.requests_month") }}</p>
                 {% else %}
+                <div class="plan-card-prices">
                 {% for offer in offers[tier] %}
-                <div class="landing-offer" data-cycle="{{ offer.term }}">
+                <div data-cycle="{{ offer.term }}">
                     {% if offer.intro_amount is not none %}
-                    <p class="landing-plan-price">{{ money(offer.intro_amount) }}</p>
-                    <p>{{ tr("commercial.intro_period") }}</p>
+                    <p class="plan-card-price">{{ money(offer.intro_amount) }}</p>
+                    <p class="commercial-intro-period">{{ tr("commercial.intro_period") }}</p>
                     <p>{{ money(offer.amount) }} {{ tr("commercial.intro_renewal") }}</p>
                     {% else %}
-                    <p class="landing-plan-price">{{ money(offer.amount) }}</p>
+                    <p class="plan-card-price">{{ money(offer.amount) }}</p>
                     <p>{{ tr("commercial.term." ~ offer.term) }}</p>
                     {% endif %}
                 </div>
                 {% endfor %}
+                </div>
                 <p>{{ (plus_limit|string ~ " " ~ tr("commercial.requests_month")) if tier == "plus" else tr("quota.unlimited") }}</p>
                 {% endif %}
                 <ul>{% for feature, allowed in benefits[tier].items() if allowed %}<li>{{ tr("commercial.feature." ~ feature) }}</li>{% endfor %}</ul>
+                <div class="plan-card-actions">
                 {% if tier == "free" %}
                 <a class="landing-primary" href="/assinatura/escolher?plano=free">{{ tr("identify.start_free") }}</a>
                 {% else %}
                 {% for offer in offers[tier] %}
-                <a class="landing-primary" data-cycle="{{ offer.term }}" href="/assinatura/escolher?plano={{ offer.plan }}">{{ tr("commercial.subscribe." ~ offer.plan) }}</a>
+                {% if offer.plan == current_plan %}
+                <button class="btn btn-primary" type="button" disabled data-cycle="{{ offer.term }}">{{ tr("commercial.card_current") }}</button>
+                {% else %}
+                <a class="landing-primary" data-cycle="{{ offer.term }}" href="/assinatura/escolher?plano={{ offer.plan }}">{{ tr("commercial.subscribe." ~ offer.plan) if not paid_subscription else tr("commercial.change_title") ~ " · " ~ tr("commercial.plan." ~ offer.plan) }}</a>
+                {% endif %}
                 {% endfor %}
                 {% endif %}
+                </div>
             </article>
             {% endfor %}
         </div>

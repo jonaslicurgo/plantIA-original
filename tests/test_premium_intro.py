@@ -82,6 +82,10 @@ class PremiumIntroduction(unittest.TestCase):
                 self.assertLess(page.text.index("R$ 29,90"), page.text.index("R$ 39,90"))
                 for key in ("intro_period", "intro_renewal", "intro_accept"):
                     self.assertIn(fixture.catalog(locale)["commercial." + key], page.text)
+            public = api.get("/inicio").text
+            self.assertNotIn('data-money="29.9"', public)
+            self.assertIn('data-money="39.9"', public)
+            self.assertIn('data-money="29.9"', api.get("/inicio", headers=headers).text)
             catalog = api.get("/api/assinatura", headers=headers).json()["prices"]
             intro = next(price for price in catalog if price["id"] == mapping)
             self.assertEqual((intro["intro_amount"], intro["intro_cycles"], intro["amount"]), (2990, 3, 3990))
@@ -105,6 +109,8 @@ class PremiumIntroduction(unittest.TestCase):
             for cycle in range(1, 5):
                 # Billing is performed by Stripe. Exercise four successive verified renewal snapshots.
                 event(cycle + 1, "invoice.paid", "active", now + cycle * 30 * 86400)
+                self.assertNotIn('data-money="29.9"', api.get("/inicio", headers=headers).text)
+                self.assertNotIn(f'id="premium-offer-{mapping}"', api.get("/assinatura", headers=headers).text)
                 self.assertEqual(plan(), "monthly")
                 with commercial.transaction() as db:
                     self.assertIsNone(commercial.allowance(db, owner)["limit"])

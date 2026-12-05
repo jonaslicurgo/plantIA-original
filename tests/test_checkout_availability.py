@@ -87,7 +87,7 @@ class CheckoutAvailability(unittest.TestCase):
                     self.assertIn(messages[f"commercial.subscribe.{plan}"], localized)
                 self.assertIn(messages["commercial.cycle.monthly"], localized)
                 self.assertIn(messages["commercial.cycle.annual"], localized)
-                self.assertEqual(localized.count('class="commercial-panel subscription-tier'), 3)
+                self.assertEqual(localized.count('data-plan-tier="'), 3)
                 self.assertIn(messages["commercial.card_current"], localized)
             self.assertEqual(page.text.count('action="/assinatura/checkout"'), 4)
             plans = api.get("/api/assinatura", headers=headers).json()["prices"]
