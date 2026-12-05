@@ -451,6 +451,15 @@ def create_app():
             except Exception:
                 logging.getLogger(__name__).warning("PLANET-IA Sandbox Pix worker retry")
 
+    async def retry_card():
+        while True:
+            await asyncio.sleep(20)
+            for operation in (stripe_billing.refresh_card, stripe_billing.refresh_subscription):
+                try:
+                    await run_in_threadpool(operation)
+                except Exception:
+                    logging.getLogger(__name__).warning("Stripe Sandbox reconciliation retry")
+
     async def retry_refunds():
         while True:
             await asyncio.sleep(5)
@@ -467,7 +476,7 @@ def create_app():
 
     @asynccontextmanager
     async def admin_lifespan(_app):
-        workers = [asyncio.create_task(job()) for job in (retry_support_mail, retry_refunds, retry_pix)]
+        workers = [asyncio.create_task(job()) for job in (retry_support_mail, retry_refunds, retry_pix, retry_card)]
         try:
             yield
         finally:

@@ -90,10 +90,11 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         pix_pending = pix.pending(db, owner)
         pix_order = pix.latest(db, owner)
         pix_ready = pix.enabled() and market == "BR"
-        purchase_blocked = stripe.blocks_checkout(sub) or bool(pix_pending)
+        pix_conflict = pix.unresolved_conflict(db, owner)
+        purchase_blocked = stripe.blocks_checkout(sub) or pix_conflict
         self_service = bool(ready and billing.entitled(sub) and sub["provider"] == "stripe")
         offer_ready = bool(stripe.premium_intro_coupon())
-        pending = stripe.pending_checkout(db, owner, int(time()))
+        pending = stripe.card_attempt(db, owner, int(time()))
         data = {"usage": billing.allowance(db, owner), "market": market, "markets": markets,
                 "prices": [{**billing.public_price(p), "limit": config.plus_limit if billing.tier(p["plan"]) == "plus" else None,
                             "tier": billing.tier(p["plan"]),
@@ -103,10 +104,18 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                             "intro_cycles": stripe.PREMIUM_INTRO_CYCLES if stripe.premium_intro(p) else None,
                             "checkout": issue is None, "checkout_issue": issue,
                             "pix_checkout": bool(pix_ready and pix.offer(p) and not stripe.blocks_checkout(sub)
-                                                 and (not pix_pending or pix_pending["plan"] == p["plan"]))}
+                                                 and not pix_conflict and (not pix_pending or pix_pending["plan"] == p["plan"]))}
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)
                            for issue in (_checkout_issue(p, ready, purchase_blocked, offer_ready),)],
                 "purchase_blocked": purchase_blocked,
+                "pix_pending": bool(pix_pending),
+                "payment_attempt": (
+                    {"method": "pix", "status": "conflict" if pix_conflict else pix_order["state"], "plan": pix_order["plan"]}
+                    if pix_pending or pix_conflict or (pix_order and not pending)
+                    else {"method": "card", "status": "reconciling" if pending["expires"] <= int(time())
+                          else "pending" if pending["url"] else "creating", "price_id": pending["price_id"]}
+                    if pending else None
+                ),
                 "pix_order": {"status": pix_order["state"] if pix_order["state"] != "paid" or
                               pix_order["paid_until"] > int(time()) else "expired"} if pix_order else None,
                 "self_service_renewal": self_service,
@@ -115,7 +124,8 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                 "free_limit": config.free_limit, "test_mode": stripe.mode() == "test",
                 "benefits": {level: billing.benefits(config, level) for level in ("free", "plus", "premium")},
                 "plus_credits_enabled": config.plus_credits_enabled,
-                "portal": ready and bool(stripe.portal_configuration() and stripe.account_customer(owner)),
+                "portal": ready and bool(stripe.portal_configuration() and stripe.account_customer(owner))
+                          and (not stripe.staging_card_only() or self_service),
                 "operator": not admin_origin() and billing.role(db, owner) in {"admin", "auditor"},
                 "subscription": {**{k: sub[k] for k in ("plan", "provider")},
                                  "status": "expired" if sub["status"] in billing.ACTIVE and not billing.entitled(sub) else sub["status"],
@@ -160,6 +170,11 @@ def checkout(request: Request, price: int = Form(...), accept_intro: bool = Form
 @router.post("/assinatura/pix")
 def pix_checkout(request: Request, price: int = Form(...)):
     return _payment(pix.checkout, request.state.account_id, price, locale_for(request))
+
+
+@router.post("/assinatura/pix/cancelar")
+def cancel_pix(request: Request):
+    return _payment(pix.cancel, request.state.account_id)
 
 
 @router.post("/assinatura/checkout/retomar")
@@ -303,7 +318,7 @@ def dashboard(request: Request, page: int = Query(1, ge=1, le=100_000)):
             WHERE (s.status='canceled' OR s.cancel_pending=1) AND NOT EXISTS
             (SELECT 1 FROM subscriptions newer WHERE newer.account_id=s.account_id AND newer.checked_at>s.checked_at)""")).scalar_one()
         revenue = db.execute(text("""SELECT currency,sum(CASE WHEN plan IN ('annual','plus_annual') THEN amount/12.0 ELSE amount END) minor
-            FROM subscriptions WHERE status='active' AND period_end>:now GROUP BY currency"""), params).mappings().all()
+            FROM subscriptions WHERE status='active' AND period_end>:now AND provider='stripe' GROUP BY currency"""), params).mappings().all()
         usage = db.execute(text("""SELECT feature,model,count(*) requests, sum(provider_calls) provider_calls,sum(input_tokens) input_tokens,sum(output_tokens) output_tokens,
             sum(token_reported) reports,sum(estimated_cost) cost,count(*) FILTER(WHERE state IN ('failed','technical_failure')) errors
             FROM ai_meter WHERE created_at>=:start GROUP BY feature,model ORDER BY requests DESC"""), params).mappings().all()
@@ -319,12 +334,14 @@ def dashboard(request: Request, page: int = Query(1, ge=1, le=100_000)):
         prices = db.execute(text("""SELECT market,plan,currency,amount,stripe_price,enabled
             FROM commercial_prices WHERE enabled=1 ORDER BY market,plan""")).mappings().all()
         config = billing.rules(db).model_dump()
+        pix_conflicts = db.execute(text("""SELECT account_id, plan, amount, created, payment_intent
+            FROM pix_orders WHERE state='conflict' ORDER BY created LIMIT 40""")).mappings().all()
         introduction_video = billing.introduction_video(db) if role == "admin" else None
     return _render(request, "commercial_admin.html", {
         "editable": role == "admin", "introduction_video": introduction_video, "stats": stats, "revenue": revenue, "usage": usage, "cost_brl": costs / 1e6,
         "margin_brl": None if buying_other_currency else brl - costs / 1e6,
         "margin_percent": (brl - costs / 1e6) / brl if brl > 0 and not buying_other_currency else None,
-        "users": users[:40], "history": history, "audit": audit, "prices": prices, "config": config,
+        "users": users[:40], "history": history, "pix_conflicts": pix_conflicts, "audit": audit, "prices": prices, "config": config,
         "currencies": CURRENCIES, "page": page, "more": len(users) > 40, "timestamp": _timestamp,
     })
 

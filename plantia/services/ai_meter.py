@@ -7,7 +7,7 @@ from time import time
 from fastapi import HTTPException
 from sqlalchemy import text
 
-from plantia.commercial import active_plan, add_credits, allowance, benefits, rules, tier, transaction
+from plantia.commercial import AI_RESERVATION_AGE, active_plan, add_credits, allowance, benefits, rules, tier, transaction
 from plantia.database import get_engine
 
 _active = ContextVar("planet_ai_usage", default=None)
@@ -52,12 +52,21 @@ def capture(response):
                 entry[min(idx, 1)] += value
 
 
+def recover_reservations(db, owner):
+    credits = db.execute(text("""UPDATE ai_meter SET state='technical_failure', error_code='abandoned_reservation'
+        WHERE account_id=:owner AND state='running' AND created_at<=:cutoff
+        RETURNING credit_reserved"""), {"owner": owner, "cutoff": int(time()) - AI_RESERVATION_AGE}).scalars().all()
+    if any(credits):
+        add_credits(db, owner, sum(credits))
+
+
 @contextmanager
 def measure(owner, feature):
     charged_credit = False
     with transaction() as db:
         config = rules(db)
         _authorize(db, owner, feature, config)
+        recover_reservations(db, owner)
         usage = allowance(db, owner)
         if usage["limit"] is None:
             running = db.execute(text("""SELECT 1 FROM ai_meter WHERE account_id=:owner
@@ -76,9 +85,9 @@ def measure(owner, feature):
                 raise HTTPException(429, "commercial.concurrent")
             add_credits(db, owner, -1)
             charged_credit = True
-        record = db.execute(text("""INSERT INTO ai_meter(account_id,feature,created_at,state)
-            VALUES (:owner,:feature,:now,'running')"""),
-            {"owner": owner, "feature": feature, "now": int(time())}).lastrowid
+        record = db.execute(text("""INSERT INTO ai_meter(account_id,feature,created_at,state,credit_reserved)
+            VALUES (:owner,:feature,:now,'running',:credit)"""),
+            {"owner": owner, "feature": feature, "now": int(time()), "credit": int(charged_credit)}).lastrowid
     entry = [0, 0, False, 0, None, record]
     token = _active.set(entry)
     state, error = "success", None
@@ -95,9 +104,9 @@ def measure(owner, feature):
             entry[0] * config.input_per_million_micro_brl + entry[1] * config.output_per_million_micro_brl
         ) // 1_000_000
         with transaction() as db:
-            if charged_credit and state == "technical_failure":
-                add_credits(db, owner, 1)
-            db.execute(text("""UPDATE ai_meter SET state=:state,input_tokens=:inp,
-                output_tokens=:out,token_reported=:reported,estimated_cost=:cost,error_code=:error,provider_calls=:calls,model=:model WHERE id=:record"""),
+            result = db.execute(text("""UPDATE ai_meter SET state=:state,input_tokens=:inp,
+                output_tokens=:out,token_reported=:reported,estimated_cost=:cost,error_code=:error,provider_calls=:calls,model=:model WHERE id=:record AND state='running'"""),
                        dict(state=state, inp=entry[0], out=entry[1], reported=int(entry[2]), cost=cost,
                             error=error, calls=entry[3], model=entry[4], record=record))
+            if result.rowcount and charged_credit and state == "technical_failure":
+                add_credits(db, owner, 1)

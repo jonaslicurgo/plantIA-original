@@ -34,6 +34,7 @@
     {% endif %}
     {% endif %}
     {% if subscription %}
+    <p>{% if subscription.provider == "stripe_pix" %}Pix · {% elif subscription.provider == "stripe" %}{{ tr("commercial.pay_card") }} · {% endif %}{{ tr("commercial.cycle." ~ ("annual" if subscription.plan.endswith("annual") else "monthly")) }}</p>
     <p>{{ tr("commercial.status." ~ subscription.status) }}
         {% if subscription.cancel_pending %} · {{ tr("commercial.cancel_pending") }}{% endif %}
         {% if subscription.period_end %} · {{ tr("commercial.period_end") }}
@@ -41,11 +42,14 @@
     </p>
     {% endif %}
     <div class="subscription-actions">
-        {% if self_service_renewal %}
+        {% if self_service_renewal and not subscription.cancel_pending %}
         <a class="btn btn-primary" href="/assinatura/trocar">{{ tr("commercial.change_title") }}</a>
         {% endif %}
         {% if portal %}
         <form method="post" action="/assinatura/portal"><button class="btn btn-outline">{{ tr("commercial.manage_payment") }}</button></form>
+        {% endif %}
+        {% if pix_pending %}
+        <form method="post" action="/assinatura/pix/cancelar"><button class="btn btn-outline">{{ tr("commercial.checkout_cancel") }} · Pix</button></form>
         {% endif %}
         {% if checkout_pending and checkout_pending.ready and not purchase_blocked %}
         <form method="post" action="/assinatura/checkout/retomar"><button class="btn btn-outline">{{ tr("commercial.checkout_resume") }}</button></form>
@@ -92,6 +96,9 @@
 <p role="status">{{ tr("commercial.pending") }}</p>
 {% endif %}
 <p>{% if not purchase_blocked %}{{ tr("commercial.terms_auto_renewal") }} {% endif %}<a href="/termos">{{ tr("commercial.terms") }}</a></p>
+{% if payment_attempt and payment_attempt.method == "card" and payment_attempt.status in ("creating", "reconciling") and not purchase_blocked %}
+<p role="status">{{ tr("commercial.status.incomplete") }} · {{ tr("commercial.pay_card") }}</p>
+{% endif %}
 {% if pix_order %}<p role="status">{{ tr("pix.status." ~ pix_order.status) }}</p>{% endif %}
 <section id="planos" class="subscription-compare">
     {% if not selected_plan and prices %}

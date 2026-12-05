@@ -33,6 +33,18 @@
     <time class="billing-date" datetime="{{ timestamp(item.received_at) }}">{{ timestamp(item.received_at)[:10] }}</time>
 </li>{% else %}<li>—</li>{% endfor %}</ul>
 </details>
+{% if pix_conflicts %}
+<details class="botany-group" open>
+    <summary>{{ tr("pix.status.conflict") }}</summary>
+    <ul class="commercial-list">
+    {% for order in pix_conflicts %}
+        <li>#{{ order.account_id }} · {{ tr("commercial.plan." ~ order.plan) }} ·
+            <span data-currency="BRL" data-money="{{ order.amount / 100 }}">R$ {{ "%.2f"|format(order.amount / 100) }}</span>
+            · <code>{{ order.payment_intent or "—" }}</code></li>
+    {% endfor %}
+    </ul>
+</details>
+{% endif %}
 <details class="botany-group"><summary>{{ tr("commercial.audit") }}</summary>
 <ul class="commercial-list">{% for entry in audit %}<li>
     <time class="billing-date" datetime="{{ timestamp(entry.created_at) }}">{{ timestamp(entry.created_at)[:10] }}</time>

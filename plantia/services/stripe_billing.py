@@ -244,12 +244,24 @@ def pending_checkout(db, owner, now):
                       {"owner": owner, "now": now}).mappings().first()
 
 
+def card_attempt(db, owner, now):
+    if not staging_card_only():
+        return pending_checkout(db, owner, now)
+    return db.execute(text("SELECT * FROM checkout_pending WHERE account_id=:owner"),
+                      {"owner": owner}).mappings().first()
+
+
+def clear_attempt(db, owner, key):
+    db.execute(text("DELETE FROM checkout_pending WHERE account_id=:owner AND request_key=:key"),
+               {"owner": owner, "key": key})
+
+
 def _reserve_checkout(db, owner, price_id, now):
     key, expires = f"planet-{mode()}-checkout-{uuid4().hex}", now + 3600
     db.execute(text("""INSERT INTO checkout_pending(account_id,price_id,request_key,expires,url,session_id)
         VALUES (:owner,:price,:key,:expires,NULL,NULL)
         ON CONFLICT(account_id) DO UPDATE SET price_id=excluded.price_id,
-        request_key=excluded.request_key, expires=excluded.expires, url=NULL, session_id=NULL"""),
+        request_key=excluded.request_key, expires=excluded.expires, url=NULL, session_id=NULL, next_check=0"""),
                {"owner": owner, "price": price_id, "key": key, "expires": expires})
     return key, expires
 
@@ -300,6 +312,79 @@ def _expire_checkout(owner, pending):
         raise BillingConflict("checkout_session_not_expired")
 
 
+def settle_card_attempt(owner, attempt):
+    """Replace only a session Stripe confirms can no longer take payment."""
+    if not attempt["url"] and staging_card_only() and attempt["expires"] <= int(time()):
+        identifier = account_customer(owner)
+        if not identifier:
+            return
+        query = urlencode({"customer": identifier, "created[gte]": attempt["expires"] - 3610, "limit": 100})
+        result = send("/checkout/sessions?" + query)
+        if result.get("has_more") or not isinstance(result.get("data"), list):
+            raise BillingConflict("checkout_creation_pending")
+        for session in result["data"]:
+            if session.get("mode") != "subscription":
+                continue
+            status = session.get("status")
+            if status == "complete":
+                sync_completed_card(session, identifier)
+            elif status != "expired":
+                raise BillingConflict("checkout_creation_pending")
+        return
+    if staging_card_only():
+        _, session = _pending_session(owner, attempt)
+        if session.get("status") == "complete":
+            return sync_completed_card(session, session["customer"])
+    _expire_checkout(owner, attempt)
+
+
+def sync_completed_card(session, customer_id):
+    identifier = session.get("subscription")
+    if not isinstance(identifier, str) or not re.fullmatch(r"sub_[A-Za-z0-9]+", identifier):
+        raise BillingConflict("checkout_session_not_expired")
+    status = sync_subscription(identifier, expected_customer=customer_id)
+    if status not in {"canceled", "incomplete_expired"}:
+        raise BillingConflict("subscription_blocked")
+
+
+def refresh_card():
+    if not staging_card_only() or not ready():
+        return
+    now = int(time())
+    with transaction() as db:
+        attempt = db.execute(text("""SELECT * FROM checkout_pending WHERE (expires<=:now OR session_id IS NOT NULL) AND next_check<=:now
+            ORDER BY next_check, expires LIMIT 1"""), {"now": now}).mappings().first()
+        if attempt:
+            db.execute(text("UPDATE checkout_pending SET next_check=:next WHERE request_key=:key"),
+                       {"next": now + 300, "key": attempt["request_key"]})
+    if attempt:
+        owner = attempt["account_id"]
+        with LOCKS[owner % len(LOCKS)]:
+            try:
+                if attempt["expires"] > now:
+                    _, session = _pending_session(owner, attempt)
+                    if session.get("status") == "open":
+                        return
+                settle_card_attempt(owner, attempt)
+            except BillingConflict:
+                return
+            with transaction() as db:
+                clear_attempt(db, owner, attempt["request_key"])
+
+
+def refresh_subscription():
+    if not staging_card_only() or not ready():
+        return
+    now = int(time())
+    with get_engine().connect() as db:
+        row = db.execute(text("""SELECT external_id FROM subscriptions
+            WHERE provider='stripe' AND status IN ('active','trialing','past_due','incomplete','unmapped','unpaid','paused')
+            AND checked_at<:cutoff ORDER BY checked_at LIMIT 1"""),
+            {"cutoff": (now - 900) * 1_000_000_000}).first()
+    if row:
+        sync_subscription(row.external_id)
+
+
 def blocks_checkout(subscription):
     return bool(subscription and (
         entitled(subscription) or (subscription["provider"] != "stripe_pix"
@@ -328,8 +413,6 @@ def checkout(owner, price_id, accept_intro=False):
             sub = current_subscription(db, owner)
             if blocks_checkout(sub):
                 raise BillingConflict("subscription_blocked")
-            if pix.pending(db, owner):
-                raise BillingConflict("checkout_conflict")
             price = db.execute(text("SELECT * FROM commercial_prices WHERE id=:id AND enabled=1"),
                                {"id": price_id}).mappings().first()
             if not price or not price["stripe_price"] or not getattr(rules(db), price["plan"] + "_enabled"):
@@ -342,8 +425,16 @@ def checkout(owner, price_id, accept_intro=False):
                 raise BillingConflict("intro_consent_required")
             if intro and not coupon_id:
                 raise BillingError
-            pending = pending_checkout(db, owner, now)
-            replace_pending = pending and pending["price_id"] != price_id
+            pix_pending = pix.pending(db, owner)
+            if pix.unresolved_conflict(db, owner):
+                raise BillingConflict("checkout_conflict")
+        if pix_pending:
+            pix.expire_attempt(pix_pending)
+        with transaction() as db:
+            if blocks_checkout(current_subscription(db, owner)) or pix.pending(db, owner) or pix.unresolved_conflict(db, owner):
+                raise BillingConflict("subscription_blocked")
+            pending = card_attempt(db, owner, now)
+            replace_pending = pending and (pending["price_id"] != price_id or pending["expires"] <= now)
             if pending:
                 request_key, expires = pending["request_key"], pending["expires"]
             else:
@@ -353,7 +444,10 @@ def checkout(owner, price_id, accept_intro=False):
             status = session.get("status")
             if status == "open" and reusable_card_session(session):
                 return redirect_url(pending, "checkout.stripe.com")
-            if status not in {"open", "expired"}:
+            if status == "complete" and staging_card_only():
+                sync_completed_card(session, session["customer"])
+                replace_pending = True
+            elif status not in {"open", "expired"}:
                 raise BillingConflict("checkout_session_not_expired")
             replace_pending = True
         try:
@@ -369,11 +463,11 @@ def checkout(owner, price_id, accept_intro=False):
                 _release_unused(owner, request_key)
             raise
         if replace_pending:
-            _expire_checkout(owner, pending)
+            settle_card_attempt(owner, pending)
             now = int(time())
             with transaction() as db:
                 sub = current_subscription(db, owner)
-                current = pending_checkout(db, owner, now)
+                current = card_attempt(db, owner, now)
                 if blocks_checkout(sub):
                     raise BillingConflict("subscription_blocked")
                 if not current or current["request_key"] != request_key:
@@ -393,6 +487,8 @@ def checkout(owner, price_id, accept_intro=False):
             "line_items[0][quantity]": 1, "success_url": public + "/assinatura",
             "cancel_url": public + "/assinatura",
         }
+        if staging_card_only():
+            params["metadata[planet_card_attempt]"] = request_key
         if intro or staging_card_only():
             params["payment_method_types[0]"] = "card"
         if intro:
@@ -423,17 +519,19 @@ def manage_checkout(owner, *, cancel=False):
             sub = current_subscription(db, owner)
             if blocks_checkout(sub):
                 raise BillingConflict("subscription_blocked")
-            pending = pending_checkout(db, owner, int(time()))
+            pending = card_attempt(db, owner, int(time()))
         if not pending:
             return "/assinatura"
-        if cancel:
-            _expire_checkout(owner, pending)
+        if cancel or pending["expires"] <= int(time()):
+            settle_card_attempt(owner, pending)
         else:
             _, session = _pending_session(owner, pending)
             if session.get("status") == "open":
                 if reusable_card_session(session):
                     return redirect_url(pending, "checkout.stripe.com")
                 _expire_checkout(owner, pending)
+            elif session.get("status") == "complete" and staging_card_only():
+                sync_completed_card(session, session["customer"])
             elif session.get("status") != "expired":
                 raise BillingConflict("checkout_session_not_expired")
         with transaction() as db:
@@ -485,6 +583,8 @@ def set_renewal(owner, cancel_at_period_end):
                 or changed.get("livemode") is not (mode() == "live")
                 or changed.get("cancel_at_period_end") is not cancel_at_period_end):
             raise BillingError
+    if staging_card_only():
+        sync_subscription(current["id"], expected_customer=current["customer"])
     # The signed webhook reconciles the local period and benefits.
     return "/assinatura"
 
@@ -547,20 +647,30 @@ def webhook(event):
             raise InvalidEvent
     except (AttributeError, KeyError, TypeError) as exc:
         raise InvalidEvent from exc
-    with get_engine().connect() as db:
-        if _seen(db, event["id"]):
-            return
+    sync_subscription(identifier, event_id=event["id"], kind=kind)
+
+
+def sync_subscription(identifier, *, event_id=None, kind=None, expected_customer=None):
+    if event_id:
+        with get_engine().connect() as db:
+            if _seen(db, event_id):
+                return
     checked = time_ns()
     # Fetch the current snapshot rather than trusting the delivery order.
     sub = send("/subscriptions/" + identifier)
     if sub.get("id") != identifier or sub.get("livemode") is not (mode() == "live"):
         raise BillingError
+    if expected_customer and sub.get("customer") != expected_customer:
+        raise InvalidEvent
     with transaction() as db:
-        if _seen(db, event["id"]):
+        if event_id and _seen(db, event_id):
             return
         owner = db.execute(text("""SELECT account_id FROM billing_customers
                       WHERE provider='stripe' AND external_id=:id"""), {"id": sub.get("customer")}).scalar()
         if owner is None:
+            if staging_card_only():
+                logging.getLogger(__name__).warning("PLANET-IA Stripe subscription awaiting customer mapping")
+                raise BillingError
             return
         items = (sub.get("items") or {}).get("data", [])
         price = None
@@ -589,10 +699,22 @@ def webhook(event):
             period_end=period, cancel_pending=bool(sub.get("cancel_at_period_end") or sub.get("cancel_at")),
             currency=price["currency"], amount=price["amount"], market=price["market"], checked_at=checked,
         ))
-        db.execute(text("INSERT INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"),
-                   dict(event=event["id"], owner=owner, kind=kind, status=status, now=int(time())))
-        if kind not in INVOICE_EVENTS and status in BLOCK_CHECKOUT:
+        if event_id:
+            db.execute(text("INSERT INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"),
+                       dict(event=event_id, owner=owner, kind=kind, status=status, now=int(time())))
+        if staging_card_only() and status in {"active", "trialing"}:
+            overlap = db.execute(text("""SELECT external_id FROM subscriptions
+                WHERE account_id=:owner AND provider='stripe_pix' AND status='active' AND period_end>:now"""),
+                                 {"owner": owner, "now": int(time())}).scalar()
+            if overlap:
+                moved = db.execute(text("""UPDATE pix_orders SET state='conflict'
+                    WHERE id=:id AND state='paid'"""), {"id": overlap})
+                if moved.rowcount:
+                    from plantia.commercial import audit
+                    audit(db, 0, "pix.conflict", overlap, {"account_id": owner})
+        if not staging_card_only() and kind not in INVOICE_EVENTS and status in BLOCK_CHECKOUT:
             db.execute(text("DELETE FROM checkout_pending WHERE account_id=:owner"), {"owner": owner})
+    return status
 
 
 def _seen(db, event_id):

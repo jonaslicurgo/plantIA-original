@@ -92,8 +92,9 @@ class PixCheckout(unittest.TestCase):
         self.assertFalse(any("coupon" in key for key in self.checkout_params))
         self.assertEqual(self.deliver("checkout.session.completed", "Unpaid").status_code, 200)
         self.assertEqual(self.subscription()["usage"]["plan"], "free")
+        self.session.update(status="complete", payment_intent={"status": "requires_action"})
         with self.assertRaises(stripe.BillingConflict):
-            stripe.checkout(self.owner, self.price)
+            pix.cancel(self.owner)
         self.session.update(status="complete", payment_status="paid", payment_intent={
             "id": "pi_fixturePix", "status": "succeeded", "amount_received": 1990, "currency": "brl",
             "metadata": self.session["metadata"], "latest_charge": {
@@ -123,8 +124,12 @@ class PixCheckout(unittest.TestCase):
             self.assertEqual(send_email.call_count, 2)
         charge = self.session["payment_intent"]["latest_charge"]
         charge["amount_refunded"] = 1990
-        self.assertEqual(self.deliver("charge.refunded", "Refund", charge).status_code, 200)
+        with commercial.transaction() as db:
+            db.execute(text("UPDATE pix_orders SET next_check=0 WHERE id=:order"),
+                       {"order": self.session["metadata"]["planet_pix"]})
+        pix.refresh_pending()
         self.assertEqual(self.subscription()["usage"]["plan"], "free")
+        self.assertEqual(self.deliver("charge.refunded", "Refund", charge).status_code, 200)
         self.assertEqual(self.deliver("checkout.session.completed", "Late").status_code, 200)
         self.assertEqual(self.subscription()["usage"]["plan"], "free")
 
@@ -172,6 +177,40 @@ class PixCheckout(unittest.TestCase):
         self.assertEqual(card["status"], "expired")
         self.assertEqual(self.checkout_params["mode"], "payment")
 
+    def test_unpaid_pix_can_be_closed_to_switch_method(self):
+        self.assertEqual(self.start().status_code, 303)
+        fallback = stripe.send.side_effect
+
+        def provider(path, data=None, idempotency=None):
+            if path == "/checkout/sessions/" + self.session_id + "/expire":
+                self.session["status"] = "expired"
+                return self.session
+            return fallback(path, data, idempotency)
+
+        with patch.object(stripe, "send", side_effect=provider):
+            response = self.api.post("/assinatura/pix/cancelar", headers=self.headers, follow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(self.subscription()["pix_order"]["status"], "expired")
+        with get_engine().connect() as db:
+            self.assertIsNone(pix.pending(db, self.owner))
+
+    def test_paid_pix_with_other_access_enters_administrative_review(self):
+        self.assertEqual(self.start().status_code, 303)
+        fixture.grant_fixture_subscription(self.owner, "annual")
+        self.session.update(status="complete", payment_status="paid", payment_intent={
+            "id": "pi_overlapPix", "status": "succeeded", "amount_received": 1990, "currency": "brl",
+            "metadata": self.session["metadata"], "latest_charge": {
+                "payment_intent": "pi_overlapPix", "paid": True, "amount_refunded": 0,
+                "payment_method_details": {"type": "pix"},
+            },
+        })
+        self.assertEqual(self.deliver("checkout.session.async_payment_succeeded", "Overlap").status_code, 200)
+        self.assertEqual(self.subscription()["pix_order"]["status"], "conflict")
+        self.assertEqual(self.subscription()["usage"]["plan"], "annual")
+        with get_engine().connect() as db:
+            self.assertTrue(db.execute(text("SELECT 1 FROM commercial_audit WHERE target=:id AND action='pix.conflict'"),
+                                       {"id": self.session["metadata"]["planet_pix"]}).scalar())
+
     def test_already_paid_card_missing_webhook_blocks_pix(self):
         self.remote_subscriptions = [{"status": "active"}]
         self.assertEqual(self.start().status_code, 409)
@@ -185,6 +224,18 @@ class PixCheckout(unittest.TestCase):
             page = self.api.get("/assinatura", headers={**self.headers, "Accept-Language": locale})
             self.assertIn(fixture.catalog(locale)["pix.pay"], page.text)
             self.assertIn('action="/assinatura/pix"', page.text)
+
+    def test_orphaned_extra_credit_is_restored_once(self):
+        from plantia.services import ai_meter
+        now = int(time())
+        with commercial.transaction() as db:
+            db.execute(text("""INSERT INTO ai_meter(account_id,feature,created_at,state,credit_reserved)
+                VALUES (:owner,'identify',:when,'running',1)"""),
+                       {"owner": self.owner, "when": now - commercial.AI_RESERVATION_AGE})
+            ai_meter.recover_reservations(db, self.owner)
+            ai_meter.recover_reservations(db, self.owner)
+            self.assertEqual(commercial.credit_balance(db, self.owner), 1)
+            self.assertEqual(commercial.allowance(db, self.owner)["remaining"], 3)
 
     def test_plan_amounts_and_annual_calendar(self):
         for plan, amount in (("plus_monthly", 1990), ("plus_annual", 14990), ("monthly", 3990), ("annual", 19990)):

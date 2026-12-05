@@ -23,6 +23,8 @@ class CheckoutAvailability(unittest.TestCase):
         prices = {"plus_monthly": 1990, "plus_annual": 14990, "monthly": 3990, "annual": 19990}
         objects, sessions = {}, {}
         failed = set()
+        provider_subscriptions = {}
+        pix_session = {}
         second_email = "checkout-isolated@example.com"
         fixture.accounts.register(second_email, fixture.PASSWORD)
         second_token = fixture.accounts.login(second_email, fixture.PASSWORD)
@@ -42,6 +44,12 @@ class CheckoutAvailability(unittest.TestCase):
         self.addCleanup(self.restore, second_owner, [], [])
 
         def send(path, data=None, idempotency=None, *, api_version=None):
+            if path.startswith("/subscriptions/"):
+                return provider_subscriptions[path.split("/")[-1]]
+            if path.startswith("/checkout/sessions/cs_test_ReversePix"):
+                if path.endswith("/expire"):
+                    pix_session["status"] = "expired"
+                return pix_session.copy()
             if path.startswith("/prices/"):
                 return objects[path.split("/")[-1]]
             if path.startswith("/coupons/"):
@@ -195,6 +203,25 @@ class CheckoutAvailability(unittest.TestCase):
                                 data={"price": alternative["id"]})
             self.assertEqual(response.status_code, 409)
             self.assertEqual(len(sessions), 5)
+            # Successful Stripe payment with a delayed webhook and expired local reservation.
+            from time import time
+            with commercial.transaction() as db:
+                db.execute(text("UPDATE checkout_pending SET expires=:expires WHERE account_id=:owner"),
+                           {"expires": int(time()) - 1, "owner": second_owner})
+            sessions[second_id]["subscription"] = "sub_checkoutDelayed"
+            with commercial.transaction() as db:
+                remote_price_id = db.execute(text("SELECT stripe_price FROM commercial_prices WHERE id=:id"),
+                                             {"id": premium["id"]}).scalar_one()
+            provider_subscriptions["sub_checkoutDelayed"] = {
+                "id": "sub_checkoutDelayed", "livemode": False, "customer": second_customer, "status": "active",
+                "items": {"data": [{"quantity": 1, "current_period_end": int(time()) + 3600,
+                                    "price": {**objects[remote_price_id], "id": remote_price_id}}]},
+            }
+            response = api.post("/assinatura/checkout", headers=second_headers, follow_redirects=False,
+                                data={"price": alternative["id"]})
+            self.assertEqual(response.status_code, 409)
+            self.assertEqual(len(sessions), 5)
+            self.assertEqual(api.get("/api/assinatura", headers=second_headers).json()["usage"]["tier"], "premium")
             legacy = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,
                               data={"price": alternative["id"]})
             self.assertEqual(legacy.status_code, 303)
@@ -210,6 +237,20 @@ class CheckoutAvailability(unittest.TestCase):
             resume = api.post("/assinatura/checkout/retomar", headers=headers, follow_redirects=False)
             self.assertEqual(resume.headers["location"], "/assinatura")
             self.assertEqual(sessions["cs_test_fixture6"]["status"], "expired")
+            pix_session.update(id="cs_test_ReversePix", mode="payment", status="open", customer=first_session["customer"],
+                               metadata={"planet_pix": "reverse-pix-fixture"}, livemode=False, currency="brl",
+                               amount_total=1990, payment_status="unpaid")
+            with commercial.transaction() as db:
+                db.execute(text("""INSERT INTO pix_orders
+                    (id,account_id,plan,amount,locale,created,next_check,session_id,customer)
+                    VALUES ('reverse-pix-fixture',:owner,'plus_monthly',1990,'pt-BR',:now,:now,:session,:customer)"""),
+                           {"owner": owner, "now": int(time()), "session": pix_session["id"], "customer": pix_session["customer"]})
+            response = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,
+                                data={"price": alternative["id"]})
+            self.assertEqual(response.status_code, 303)
+            self.assertEqual(pix_session["status"], "expired")
+            self.assertEqual(sessions["cs_test_fixture7"]["payment_method_types"], ["card"])
+
             with patch.dict(os.environ, {"PLANET_STRIPE_TEST_KEY": "sk_live_fixture"}):
                 page = api.get("/assinatura", headers=headers)
                 self.assertNotIn('action="/assinatura/checkout"', page.text)
@@ -219,6 +260,7 @@ class CheckoutAvailability(unittest.TestCase):
     def restore(owner, previous, stripe_prices):
         with commercial.transaction() as db:
             db.execute(text("DELETE FROM checkout_pending WHERE account_id=:id"), {"id": owner})
+            db.execute(text("DELETE FROM pix_orders WHERE id='reverse-pix-fixture' AND account_id=:id"), {"id": owner})
             for price in stripe_prices:
                 db.execute(text("DELETE FROM commercial_prices WHERE stripe_price=:price"), {"price": price})
             for price in previous:

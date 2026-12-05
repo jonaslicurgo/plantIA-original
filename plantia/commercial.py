@@ -113,6 +113,8 @@ def init():
             amount INTEGER NOT NULL, created_at INTEGER NOT NULL)""")
         db.exec_driver_sql("CREATE INDEX IF NOT EXISTS plus_credit_account ON plus_credit_ledger(account_id)")
         meter_columns = {row[1] for row in db.exec_driver_sql("PRAGMA table_info(ai_meter)")}
+        if "credit_reserved" not in meter_columns:
+            db.exec_driver_sql("ALTER TABLE ai_meter ADD COLUMN credit_reserved INTEGER NOT NULL DEFAULT 0")
         if "provider_calls" not in meter_columns:
             db.exec_driver_sql("ALTER TABLE ai_meter ADD COLUMN provider_calls INTEGER")
             db.exec_driver_sql("ALTER TABLE ai_meter ADD COLUMN model TEXT")
@@ -133,6 +135,8 @@ def init():
                        {"plan": plan, "amount": amount})
         if "session_id" not in {row[1] for row in db.exec_driver_sql("PRAGMA table_info(checkout_pending)")}:
             db.exec_driver_sql("ALTER TABLE checkout_pending ADD COLUMN session_id TEXT")
+        if "next_check" not in {row[1] for row in db.exec_driver_sql("PRAGMA table_info(checkout_pending)")}:
+            db.exec_driver_sql("ALTER TABLE checkout_pending ADD COLUMN next_check INTEGER NOT NULL DEFAULT 0")
         bind_database(db)
 
 
@@ -195,6 +199,9 @@ def add_credits(db, owner, amount):
                {"owner": owner, "amount": amount, "now": int(time())})
 
 
+AI_RESERVATION_AGE = 15 * 60
+
+
 def allowance(db, owner):
     config = rules(db)
     plan = active_plan(db, owner)
@@ -203,9 +210,10 @@ def allowance(db, owner):
     start_timestamp = month_start()
     used = db.execute(text("""SELECT count(*) FROM ai_meter WHERE account_id=:owner AND created_at>=:start
                       AND state <> 'technical_failure'
+                      AND (state <> 'running' OR created_at > :lease)
                       AND (:level <> 'plus' OR id > coalesce((SELECT last_prior_usage_id
                           FROM first_plus_allowances WHERE account_id=:owner), 0))"""),
-                      {"owner": owner, "start": start_timestamp, "level": level}).scalar_one()
+                      {"owner": owner, "start": start_timestamp, "level": level, "lease": int(time()) - AI_RESERVATION_AGE}).scalar_one()
     credits = credit_balance(db, owner) if level == "plus" and config.plus_credits_enabled else 0
     start = datetime.fromtimestamp(start_timestamp, timezone.utc)
     renewal = start.replace(year=start.year + (start.month == 12), month=start.month % 12 + 1)

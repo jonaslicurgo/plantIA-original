@@ -58,8 +58,42 @@ def pending(db, owner):
                       {"owner": owner}).mappings().first()
 
 
+def unresolved_conflict(db, owner):
+    return db.execute(text("SELECT 1 FROM pix_orders WHERE account_id=:owner AND state='conflict' LIMIT 1"),
+                      {"owner": owner}).scalar() is not None
+
+
+def expire_attempt(order):
+    if not enabled() or not order["session_id"]:
+        raise stripe.BillingConflict("checkout_creation_pending")
+    session = get_session(order["session_id"])
+    if session.get("customer") != order["customer"]:
+        raise stripe.InvalidEvent
+    if session.get("status") == "open":
+        # An issued Pix code can outlive the Checkout page.
+        intent = session.get("payment_intent") or {}
+        if intent and (not isinstance(intent, dict) or intent.get("status") != "canceled"):
+            raise stripe.BillingConflict("checkout_conflict")
+        stripe.send("/checkout/sessions/" + order["session_id"] + "/expire", {})
+        session = get_session(order["session_id"])
+    reconcile(session)
+    with get_engine().connect() as db:
+        state = db.execute(text("SELECT state FROM pix_orders WHERE id=:id"), {"id": order["id"]}).scalar()
+    if state != "expired":
+        raise stripe.BillingConflict("checkout_conflict")
+
+
+def cancel(owner):
+    with stripe.LOCKS[owner % len(stripe.LOCKS)]:
+        with get_engine().connect() as db:
+            order = pending(db, owner)
+        if order:
+            expire_attempt(order)
+    return "/assinatura"
+
+
 def latest(db, owner):
-    return db.execute(text("""SELECT state, paid_until FROM pix_orders
+    return db.execute(text("""SELECT state, plan, paid_until FROM pix_orders
         WHERE account_id=:owner ORDER BY created DESC, rowid DESC LIMIT 1"""),
                       {"owner": owner}).mappings().first()
 
@@ -72,25 +106,24 @@ def checkout(owner, price_id, locale):
         now = int(time())
         with get_engine().connect() as db:
             sub = commercial.current_subscription(db, owner)
-            if stripe.blocks_checkout(sub):
+            if stripe.blocks_checkout(sub) or unresolved_conflict(db, owner):
                 raise stripe.BillingConflict("subscription_blocked")
-            card = stripe.pending_checkout(db, owner, now)
+            card = stripe.card_attempt(db, owner, now)
             price = db.execute(text("SELECT * FROM commercial_prices WHERE id=:id AND enabled=1"),
                                {"id": price_id}).mappings().first()
             if not price or not offer(price) or not getattr(commercial.rules(db), price["plan"] + "_enabled"):
                 raise stripe.BillingError
         if card:
             # Stripe must confirm that the existing card session cannot charge.
-            stripe._expire_checkout(owner, card)
+            stripe.settle_card_attempt(owner, card)
         with commercial.transaction() as db:
-            if stripe.blocks_checkout(commercial.current_subscription(db, owner)):
+            if stripe.blocks_checkout(commercial.current_subscription(db, owner)) or unresolved_conflict(db, owner):
                 raise stripe.BillingConflict("subscription_blocked")
-            current = stripe.pending_checkout(db, owner, int(time()))
+            current = stripe.card_attempt(db, owner, int(time()))
             if current:
                 if not card or current["request_key"] != card["request_key"]:
                     raise stripe.BillingConflict("checkout_changed")
-                db.execute(text("DELETE FROM checkout_pending WHERE account_id=:owner AND request_key=:key"),
-                           {"owner": owner, "key": card["request_key"]})
+                stripe.clear_attempt(db, owner, card["request_key"])
             order = pending(db, owner)
             if order:
                 locale = order["locale"]
@@ -109,17 +142,21 @@ def checkout(owner, price_id, locale):
             return stripe.redirect_url(session, "checkout.stripe.com") if session["status"] == "open" else "/assinatura"
         if created + 1800 <= now:
             raise stripe.BillingConflict("checkout_conflict")
-        identifier = stripe.customer(owner)
-        if not order or not order["customer"]:
-            # The card webhook may still be in flight after its local reservation expired.
-            query = urlencode({"customer": identifier, "status": "all", "limit": 100})
-            subscriptions = stripe.send("/subscriptions?" + query)
-            if subscriptions.get("has_more") or any(
-                sub.get("status") in stripe.BLOCK_CHECKOUT for sub in subscriptions.get("data", [])
-            ):
-                with commercial.transaction() as db:
-                    db.execute(text("DELETE FROM pix_orders WHERE id=:id AND session_id IS NULL"), {"id": key})
-                raise stripe.BillingConflict("subscription_blocked")
+        try:
+            identifier = stripe.customer(owner)
+            if not order or not order["customer"]:
+                # A completed card session may be waiting for its webhook.
+                query = urlencode({"customer": identifier, "status": "all", "limit": 100})
+                subscriptions = stripe.send("/subscriptions?" + query)
+                if not isinstance(subscriptions.get("data"), list) or subscriptions.get("has_more"):
+                    raise stripe.BillingConflict("subscription_blocked")
+                if any(sub.get("status") in stripe.BLOCK_CHECKOUT for sub in subscriptions["data"]):
+                    raise stripe.BillingConflict("subscription_blocked")
+        except stripe.BillingError:
+            with commercial.transaction() as db:
+                db.execute(text("""DELETE FROM pix_orders WHERE id=:id AND session_id IS NULL
+                    AND customer IS NULL AND state='pending'"""), {"id": key})
+            raise
         with commercial.transaction() as db:
             db.execute(text("UPDATE pix_orders SET customer=:customer WHERE id=:id"),
                        dict(customer=identifier, id=key))
@@ -203,6 +240,8 @@ def reconcile(session, kind=None, event_id=None):
             state = "refunded"
             if end:
                 save_pass(db, order, "canceled", min(now, end))
+        elif paid and state == "expired":
+            state = "conflict"
         elif paid and state == "pending":
             sub = commercial.current_subscription(db, order["account_id"])
             if stripe.blocks_checkout(sub):
@@ -214,13 +253,21 @@ def reconcile(session, kind=None, event_id=None):
                 db.execute(text("""INSERT INTO pix_mail(order_id,kind,due)
                     VALUES (:id,'paid',:now),(:id,'reminder',:reminder)"""),
                            dict(id=key, now=now, reminder=end - 7 * DAY))
-        elif state == "pending" and (session.get("status") == "expired" or intent.get("status") == "canceled"
-                                     or (kind == "checkout.session.async_payment_failed"
-                                         and session.get("status") != "open")):
+        elif state == "pending" and (
+            (session.get("status") == "expired" and not intent)
+            or (session.get("status") in {"complete", "expired"} and intent.get("status") == "canceled")
+            or (session.get("status") in {"complete", "expired"}
+                and intent.get("status") == "requires_payment_method" and intent.get("last_payment_error"))
+        ):
             state = "expired"
+        if state == "conflict" and order["state"] != state:
+            commercial.audit(db, 0, "pix.conflict", key, {"account_id": order["account_id"], "amount": order["amount"]})
         db.execute(text("""UPDATE pix_orders SET session_id=:session, state=:state, paid_until=:end,
             payment_intent=coalesce(:intent,payment_intent), next_check=:next WHERE id=:id"""),
-                   dict(session=session_id, state=state, end=end, intent=intent.get("id"), next=now + 300, id=key))
+                   dict(session=session_id, state=state, end=end, intent=intent.get("id"),
+                        next=now + (3600 if state == "paid" else 300), id=key))
+        if not event_id and state != order["state"] and state in {"paid", "refunded"}:
+            event_id, kind = f"pix_sync_{key}_{state}", "pix.reconciled"
         if event_id:
             db.execute(text("""INSERT INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"""),
                        dict(event=event_id, owner=order["account_id"], kind=kind,
@@ -262,7 +309,8 @@ def webhook(event):
 def refresh_pending():
     now = int(time())
     with commercial.transaction() as db:
-        order = db.execute(text("""SELECT * FROM pix_orders WHERE state='pending' AND next_check<=:now
+        order = db.execute(text("""SELECT * FROM pix_orders WHERE next_check<=:now
+            AND (state IN ('pending','conflict') OR (state='paid' AND paid_until>:now))
             ORDER BY next_check LIMIT 1"""), {"now": now}).mappings().first()
         if order:
             db.execute(text("UPDATE pix_orders SET next_check=:next WHERE id=:id"),
