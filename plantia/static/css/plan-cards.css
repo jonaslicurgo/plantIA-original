@@ -60,4 +60,5 @@
 }
 
 .plan-card-actions .plan-card-pix { margin-block-start: .5rem; }
-.plan-card-pix p { font-size: .87rem; margin-block-end: .25rem; }
+.plan-card-actions .plan-payment-note { font-size: .87rem; margin-block-start: .25rem; }
+.plan-card-actions button svg { vertical-align: middle; margin-inline-end: .35rem; }

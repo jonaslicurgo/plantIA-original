@@ -160,7 +160,8 @@
                     {% if price.premium_intro and price.checkout %}
                     <label><input type="checkbox" name="accept_intro" value="true" aria-describedby="premium-offer-{{ price.id }}" required> {{ tr("commercial.intro_accept") }}</label>
                     {% endif %}
-                    <button class="btn btn-primary">{{ tr("commercial.subscribe." ~ price.plan) }}</button>
+                    <button class="btn btn-primary"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20m-16 5h4"/></svg>{{ tr("commercial.pay_card") }}</button>
+                    <p class="plan-payment-note">{{ tr("commercial.terms_auto_renewal") }}</p>
                 </form>
                 {% elif price.id in change_price_ids %}
                 <form class="plan-card-action" method="post" action="/assinatura/trocar/previsualizar">
@@ -170,16 +171,16 @@
                 {% else %}
                 <div class="plan-card-action">
                     <p id="plan-unavailable-{{ price.id }}">{{ tr("commercial.pending" if purchase_blocked else "commercial.payment_unavailable") }}</p>
-                    <button class="btn btn-primary" type="button" disabled aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.subscribe." ~ price.plan) }}</button>
+                    <button class="btn btn-primary" type="button" disabled aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.pay_card") }}</button>
                 </div>
                 {% endif %}
                 {% if price.pix_checkout %}
                 <form class="plan-card-pix" method="post" action="/assinatura/pix">
                     <input type="hidden" name="price" value="{{ price.id }}">
-                    <p>{{ tr("pix.prepaid." ~ price.term) }}</p>
-                    <button class="btn" type="submit">{{ tr("pix.pay") }} ·
+                    <button class="btn btn-outline" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="4.5" width="15" height="15" rx="3" transform="rotate(45 12 12)"/><path d="M3 12h3l4.6 4.6a2 2 0 0 0 2.8 0L18 12h3M6 12l4.6-4.6a2 2 0 0 1 2.8 0L18 12"/></svg>{{ tr("pix.pay") }} ·
                         <span data-currency="BRL" data-money="{{ price.amount / 100 }}">R$ {{ "%.2f"|format(price.amount / 100)|replace(".", ",") }}</span>
                     </button>
+                    <p class="plan-payment-note">{{ tr("pix.prepaid." ~ price.term) }}</p>
                 </form>
                 {% endif %}
             </div>

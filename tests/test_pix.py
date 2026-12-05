@@ -136,6 +136,42 @@ class PixCheckout(unittest.TestCase):
         fixture.grant_fixture_subscription(self.owner, "plus_monthly")
         self.assertEqual(self.start().status_code, 409)
 
+    def test_pix_stays_visible_after_card_return_refresh_and_new_login(self):
+        session_id = "cs_test_Card"
+        card = {"id": session_id, "customer": self.customer, "status": "open",
+                "url": "https://checkout.stripe.com/c/pay/" + session_id}
+        with commercial.transaction() as db:
+            stripe._reserve_checkout(db, self.owner, self.price, int(time()))
+            db.execute(text("UPDATE checkout_pending SET url=:url,session_id=:session WHERE account_id=:owner"),
+                       {"url": card["url"], "session": session_id, "owner": self.owner})
+        for _ in range(2):
+            page = self.api.get("/assinatura", headers=self.headers)
+            self.assertIn('action="/assinatura/pix"', page.text)
+        self.api.post("/api/auth/logout", headers=self.headers)
+        mail = f"pix-{self._testMethodName.lower()}@example.com"
+        login = self.api.post("/api/auth/login", data={"email": mail, "password": fixture.PASSWORD})
+        self.assertEqual(login.status_code, 200)
+        self.headers = {"Authorization": "Bearer " + login.json()["access_token"]}
+        self.assertIn('action="/assinatura/pix"', self.api.get("/assinatura", headers=self.headers).text)
+        send = stripe.send.side_effect
+
+        def provider(path, data=None, idempotency=None):
+            if path == "/checkout/sessions/" + session_id:
+                return card
+            if path == "/checkout/sessions/" + session_id + "/expire":
+                card["status"] = "expired"
+                return card
+            return send(path, data, idempotency)
+
+        with patch.object(stripe, "account_customer", return_value=self.customer),              patch.object(stripe, "send", side_effect=provider):
+            card["status"] = "complete"
+            self.assertEqual(self.start().status_code, 409)
+            self.assertIsNone(self.checkout_params)
+            card["status"] = "open"
+            self.assertEqual(self.start().status_code, 303)
+        self.assertEqual(card["status"], "expired")
+        self.assertEqual(self.checkout_params["mode"], "payment")
+
     def test_already_paid_card_missing_webhook_blocks_pix(self):
         self.remote_subscriptions = [{"status": "active"}]
         self.assertEqual(self.start().status_code, 409)

@@ -70,16 +70,27 @@ def checkout(owner, price_id, locale):
     public = stripe.origin()
     with stripe.LOCKS[owner % len(stripe.LOCKS)]:
         now = int(time())
-        with commercial.transaction() as db:
+        with get_engine().connect() as db:
             sub = commercial.current_subscription(db, owner)
             if stripe.blocks_checkout(sub):
                 raise stripe.BillingConflict("subscription_blocked")
-            if stripe.pending_checkout(db, owner, now):
-                raise stripe.BillingConflict("checkout_conflict")
+            card = stripe.pending_checkout(db, owner, now)
             price = db.execute(text("SELECT * FROM commercial_prices WHERE id=:id AND enabled=1"),
                                {"id": price_id}).mappings().first()
             if not price or not offer(price) or not getattr(commercial.rules(db), price["plan"] + "_enabled"):
                 raise stripe.BillingError
+        if card:
+            # Stripe must confirm that the existing card session cannot charge.
+            stripe._expire_checkout(owner, card)
+        with commercial.transaction() as db:
+            if stripe.blocks_checkout(commercial.current_subscription(db, owner)):
+                raise stripe.BillingConflict("subscription_blocked")
+            current = stripe.pending_checkout(db, owner, int(time()))
+            if current:
+                if not card or current["request_key"] != card["request_key"]:
+                    raise stripe.BillingConflict("checkout_changed")
+                db.execute(text("DELETE FROM checkout_pending WHERE account_id=:owner AND request_key=:key"),
+                           {"owner": owner, "key": card["request_key"]})
             order = pending(db, owner)
             if order:
                 locale = order["locale"]

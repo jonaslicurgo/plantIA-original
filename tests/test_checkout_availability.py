@@ -83,8 +83,7 @@ class CheckoutAvailability(unittest.TestCase):
             for locale in fixture.LANGUAGES:
                 localized = api.get("/assinatura", headers={**headers, "Accept-Language": locale}).text
                 messages = fixture.catalog(locale)
-                for plan in prices:
-                    self.assertIn(messages[f"commercial.subscribe.{plan}"], localized)
+                self.assertEqual(localized.count(messages["commercial.pay_card"]), 4)
                 self.assertIn(messages["commercial.cycle.monthly"], localized)
                 self.assertIn(messages["commercial.cycle.annual"], localized)
                 self.assertEqual(localized.count('data-plan-tier="'), 3)
@@ -132,8 +131,7 @@ class CheckoutAvailability(unittest.TestCase):
                 page = api.get("/assinatura", headers=headers)
                 self.assertEqual(page.status_code, 200)
                 self.assertEqual(page.text.count('type="button" disabled aria-describedby="plan-unavailable-'), 4)
-                for plan in prices:
-                    self.assertIn(fixture.catalog("pt-BR")[f"commercial.subscribe.{plan}"], page.text)
+                self.assertEqual(page.text.count(fixture.catalog("pt-BR")["commercial.pay_card"]), 4)
                 self.assertNotIn('action="/assinatura/checkout"', page.text)
                 for offer in plans:
                     response = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,

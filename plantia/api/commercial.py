@@ -103,7 +103,7 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                             "intro_cycles": stripe.PREMIUM_INTRO_CYCLES if stripe.premium_intro(p) else None,
                             "checkout": issue is None, "checkout_issue": issue,
                             "pix_checkout": bool(pix_ready and pix.offer(p) and not stripe.blocks_checkout(sub)
-                                                 and not pending and (not pix_pending or pix_pending["plan"] == p["plan"]))}
+                                                 and (not pix_pending or pix_pending["plan"] == p["plan"]))}
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)
                            for issue in (_checkout_issue(p, ready, purchase_blocked, offer_ready),)],
                 "purchase_blocked": purchase_blocked,

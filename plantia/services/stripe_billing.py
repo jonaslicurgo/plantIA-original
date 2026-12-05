@@ -381,8 +381,9 @@ def checkout(owner, price_id, accept_intro=False):
             "line_items[0][quantity]": 1, "success_url": public + "/assinatura",
             "cancel_url": public + "/assinatura",
         }
-        if intro:
+        if intro or pix.enabled():
             params["payment_method_types[0]"] = "card"
+        if intro:
             params["discounts[0][coupon]"] = coupon_id
             params["subscription_data[metadata][planet_offer]"] = "br-premium-monthly-2990x3-3990-v1"
         try:
