@@ -97,7 +97,7 @@ class CheckoutAvailability(unittest.TestCase):
             for locale in fixture.LANGUAGES:
                 localized = api.get("/assinatura", headers={**headers, "Accept-Language": locale}).text
                 messages = fixture.catalog(locale)
-                self.assertEqual(localized.count(messages["commercial.pay_card"]), 4)
+                self.assertEqual(localized.count(messages["commercial.pay_card"] + "</button>"), 4)
                 self.assertIn(messages["commercial.cycle.monthly"], localized)
                 self.assertIn(messages["commercial.cycle.annual"], localized)
                 self.assertEqual(localized.count('data-plan-tier="'), 3)
@@ -145,7 +145,7 @@ class CheckoutAvailability(unittest.TestCase):
                 page = api.get("/assinatura", headers=headers)
                 self.assertEqual(page.status_code, 200)
                 self.assertEqual(page.text.count('type="button" disabled aria-describedby="plan-unavailable-'), 4)
-                self.assertEqual(page.text.count(fixture.catalog("pt-BR")["commercial.pay_card"]), 4)
+                self.assertEqual(page.text.count(fixture.catalog("pt-BR")["commercial.pay_card"] + "</button>"), 4)
                 self.assertNotIn('action="/assinatura/checkout"', page.text)
                 for offer in plans:
                     response = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,
@@ -254,7 +254,7 @@ class CheckoutAvailability(unittest.TestCase):
             with patch.dict(os.environ, {"PLANET_STRIPE_TEST_KEY": "sk_live_fixture"}):
                 page = api.get("/assinatura", headers=headers)
                 self.assertNotIn('action="/assinatura/checkout"', page.text)
-                self.assertIn(fixture.catalog("pt-BR")["commercial.payment_unavailable"], page.text)
+                self.assertIn(fixture.catalog("pt-BR")["commercial.checkout_reason.stripe_unavailable"], page.text)
 
     @staticmethod
     def restore(owner, previous, stripe_prices):

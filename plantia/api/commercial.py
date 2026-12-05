@@ -30,16 +30,35 @@ def _render(request, template, data):
     return templates.TemplateResponse(request, template, data)
 
 
-def _checkout_issue(price, ready, blocked, offer_ready):
-    if blocked:
-        return "subscription_blocked"
-    if not ready:
-        return "stripe_unavailable"
-    if not price["stripe_price"]:
-        return "price_unmapped"
-    if stripe.premium_intro(price) and not offer_ready:
-        return "intro_coupon_missing"
-    return None
+def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, pix_ready, pix_pending):
+    plan = price["plan"]
+    level = billing.tier(plan)
+    term = "annual" if plan.endswith("annual") else "monthly"
+    intro = stripe.premium_intro(price)
+    same_market = bool(current and price["market"] == current["market"] and price["currency"] == current["currency"])
+    is_current = same_market and current["plan"] == plan
+    issue = blocked
+    if not issue:
+        if not ready:
+            issue = "stripe_unavailable"
+        elif not price["stripe_price"]:
+            issue = "price_unmapped"
+        elif intro and not coupon:
+            issue = "intro_coupon_missing"
+    can_change = bool(manageable and same_market and not is_current and price["stripe_price"])
+    return {
+        **billing.public_price(price), "tier": level, "term": term,
+        "limit": config.plus_limit if level == "plus" else None,
+        "premium_intro": intro,
+        "intro_amount": price["amount"] - stripe.PREMIUM_INTRO_DISCOUNT if intro else None,
+        "intro_cycles": stripe.PREMIUM_INTRO_CYCLES if intro else None,
+        "show_intro": bool(intro and coupon and price["stripe_price"] and not blocked),
+        "display_amount": current["amount"] if is_current else price["amount"],
+        "is_current": is_current, "can_change": can_change,
+        "checkout": issue is None, "checkout_issue": issue,
+        "pix_checkout": bool(pix_ready and pix.offer(price) and not blocked
+                             and (not pix_pending or pix_pending["plan"] == plan)),
+    }
 
 
 def _timestamp(value):
@@ -91,23 +110,21 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         pix_order = pix.latest(db, owner)
         pix_ready = pix.enabled() and market == "BR"
         pix_conflict = pix.unresolved_conflict(db, owner)
-        purchase_blocked = stripe.blocks_checkout(sub) or pix_conflict
-        self_service = bool(ready and billing.entitled(sub) and sub["provider"] == "stripe")
+        current = sub if billing.entitled(sub) else None
+        blocked = ("pix_conflict" if pix_conflict else
+                   "pix_active" if current and current["provider"] == "stripe_pix" else
+                   "card_active" if current and current["provider"] == "stripe" else
+                   "subscription_blocked" if stripe.blocks_checkout(sub) else None)
+        self_service = bool(ready and current and current["provider"] == "stripe")
+        manageable = bool(self_service and not current["cancel_pending"] and not pix_conflict)
         offer_ready = bool(stripe.premium_intro_coupon())
         pending = stripe.card_attempt(db, owner, int(time()))
         data = {"usage": billing.allowance(db, owner), "market": market, "markets": markets,
-                "prices": [{**billing.public_price(p), "limit": config.plus_limit if billing.tier(p["plan"]) == "plus" else None,
-                            "tier": billing.tier(p["plan"]),
-                            "term": "annual" if p["plan"].endswith("annual") else "monthly",
-                            "premium_intro": stripe.premium_intro(p),
-                            "intro_amount": p["amount"] - stripe.PREMIUM_INTRO_DISCOUNT if stripe.premium_intro(p) else None,
-                            "intro_cycles": stripe.PREMIUM_INTRO_CYCLES if stripe.premium_intro(p) else None,
-                            "checkout": issue is None, "checkout_issue": issue,
-                            "pix_checkout": bool(pix_ready and pix.offer(p) and not stripe.blocks_checkout(sub)
-                                                 and not pix_conflict and (not pix_pending or pix_pending["plan"] == p["plan"]))}
-                           for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)
-                           for issue in (_checkout_issue(p, ready, purchase_blocked, offer_ready),)],
-                "purchase_blocked": purchase_blocked,
+                "prices": [_offer_view(p, config, current=current, manageable=manageable, ready=ready,
+                                      blocked=blocked, coupon=offer_ready, pix_ready=pix_ready, pix_pending=pix_pending)
+                           for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)],
+                "purchase_blocked": bool(blocked),
+                "manageable": manageable,
                 "pix_pending": bool(pix_pending),
                 "payment_attempt": (
                     {"method": "pix", "status": "conflict" if pix_conflict else pix_order["state"], "plan": pix_order["plan"]}
@@ -135,19 +152,13 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
     if request.url.path.startswith("/api/"):
         messages = catalog(locale_for(request))
         data["labels"] = {key: value for key, value in messages.items() if key.startswith("commercial.") and (
-            key.startswith(("commercial.plan.", "commercial.status.", "commercial.feature.")) or key in {
+            key.startswith(("commercial.plan.", "commercial.status.", "commercial.feature.", "commercial.checkout_reason.")) or key in {
                 "commercial.title", "commercial.remaining", "commercial.cancel_pending", "commercial.unlimited", "commercial.credits", "commercial.fair_policy",
                 "commercial.intro_period", "commercial.intro_renewal", "commercial.intro_accept"
             })}
-    if self_service and not sub["cancel_pending"] and market == sub["market"]:
-        change_price_ids = {p["id"] for p in prices if p["stripe_price"] and p["currency"] == sub["currency"]
-                            and p["plan"] != sub["plan"]}
-    else:
-        change_price_ids = set()
     if plano:
         data["prices"] = [price for price in data["prices"] if price["plan"] == plano]
-    return _render(request, "subscription.html", {**data, "change_price_ids": change_price_ids,
-                                                   "selected_plan": plano})
+    return _render(request, "subscription.html", {**data, "selected_plan": plano})
 
 
 def _payment(function, *args):
