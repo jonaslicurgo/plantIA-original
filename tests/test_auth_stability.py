@@ -35,6 +35,29 @@ class AuthStability(unittest.TestCase):
                     self.assertEqual(response.json()["detail"], messages[key])
             sender.assert_not_called()
 
+    def test_delayed_first_email_can_verify_after_successful_resends(self):
+        email = "verification-delayed-first@example.com"
+        data = {"email": email, "password": fixture.PASSWORD}
+        with patch("plantia.accounts.send_verification") as sender:
+            result = self.api.post("/conta/cadastro", data=data, headers=self.headers)
+            self.assertEqual(result.status_code, 202)
+            original = sender.call_args.args[1]
+            self.assertEqual(self.api.post("/conta/reenviar", data={"email": email},
+                                           headers=self.headers).status_code, 202)
+            newest = sender.call_args.args[1]
+            self.assertEqual(self.api.post("/conta/entrar", data=data, headers=self.headers).status_code, 403)
+            self.assertEqual(sender.call_count, 3)
+        self.assertNotEqual(original, newest)
+        result = self.api.post("/conta/verificar", data={**data, "email": " " + email.upper() + " ",
+                                                        "token": original},
+                               headers=self.headers, follow_redirects=False)
+        self.assertEqual(result.status_code, 303)
+        self.assertEqual(result.headers["location"], "/")
+        usage = self.api.get("/api/assinatura").json()["usage"]
+        self.assertEqual((usage["tier"], usage["remaining"]), ("free", 3))
+        self.assertEqual(self.api.post("/conta/verificar", data={**data, "token": newest},
+                                       headers=self.headers).status_code, 400)
+
     def test_failed_resend_preserves_code_verification_sets_secure_session_and_logout_revokes_it(self):
         email = "stability-verification@example.com"
         data = {"email": email, "password": fixture.PASSWORD}
@@ -120,10 +143,10 @@ class AuthStability(unittest.TestCase):
         code = sender.call_args.args[1]
         self.assertNotEqual(code, orphan)
         fixture.accounts.initialize_accounts()
-        self.assertFalse(fixture.accounts.verify_email(orphan, password, email=email))
         confirmed = self.api.post("/conta/verificar", data={**data, "token": code},
                                   headers=self.headers, follow_redirects=False)
         self.assertEqual(confirmed.status_code, 303)
+        self.assertFalse(fixture.accounts.verify_email(orphan, password, email=email))
         session = self.api.cookies.get("planet_session")
         fixture.accounts.initialize_accounts()
         self.assertIsNotNone(fixture.accounts.account_for(session))

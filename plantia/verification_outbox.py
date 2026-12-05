@@ -109,7 +109,7 @@ def _claim(job):
         return {**row, "digest": digest, "attempt": row["attempt"] + 1, "code": code}
 
 
-def _complete(job, reason, status=None, *, retry=False, rejected=False, accepted=False):
+def _complete(job, reason, status=None, *, retry=False, rejected=False):
     with get_engine().begin() as db:
         db.exec_driver_sql("BEGIN IMMEDIATE")
         params = {"id": job["id"], "attempt": job["attempt"], "digest": job["digest"],
@@ -122,13 +122,8 @@ def _complete(job, reason, status=None, *, retry=False, rejected=False, accepted
             db.execute(text("UPDATE verification_outbox SET due=:due WHERE id=:id"),
                        {**params, "due": int(time()) + 10 * job["attempt"]})
         else:
-            if accepted:
-                target = db.execute(text("""SELECT rowid,account_id FROM account_tokens
-                    WHERE digest=:digest AND purpose=:purpose"""), params).first()
-                if target:
-                    db.execute(text("""DELETE FROM account_tokens WHERE account_id=:owner
-                        AND purpose=:purpose AND rowid<:row"""),
-                        {**params, "owner": target.account_id, "row": target[0]})
+            # Resend acceptance does not establish mailbox arrival order.
+            # Keep prior codes until expiry or successful verification.
             if rejected:
                 db.execute(text("DELETE FROM account_tokens WHERE digest=:digest AND purpose=:purpose"), params)
             db.execute(text("DELETE FROM verification_outbox WHERE id=:id"), params)
@@ -149,11 +144,11 @@ def process(job_id=None):
             transient = error.status == 429 or (error.status is not None and error.status >= 500)
             transient = transient or error.status is None
             _complete(job, error.reason, error.status, retry=transient,
-                      rejected=error.status in {400, 401, 403, 422, 429})
+                      rejected=job["attempt"] == 1 and error.status in {400, 401, 403, 422})
         except (OSError, ValueError, KeyError):
             _complete(job, "local_delivery_error", retry=True)
         else:
-            _complete(job, "provider_accepted", accepted=True)
+            _complete(job, "provider_accepted")
     except SQLAlchemyError:
         record("database_error", job["id"] if job else job_id or "-")
 

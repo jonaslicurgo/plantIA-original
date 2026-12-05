@@ -226,14 +226,20 @@ def verify_email(token, password, *, email=None, issue_session=False):
     purpose = VERIFICATION_PURPOSE if numeric else "verify"
     with get_engine().connect() as db:
         params = {"digest": _email_code_digest(db, token, purpose, email), "now": int(time.time()), "purpose": purpose}
-        row = db.execute(text("""SELECT a.password FROM account_tokens t JOIN accounts a ON a.id=t.account_id
-            WHERE t.digest=:digest AND t.purpose=:purpose AND t.expires>:now AND a.suspended=0 AND a.email_verified=0"""), params).first()
+        row = db.execute(text("""SELECT a.password,t.expires FROM account_tokens t JOIN accounts a ON a.id=t.account_id
+            WHERE t.digest=:digest AND t.purpose=:purpose AND a.suspended=0 AND a.email_verified=0"""), params).first()
+    logger = logging.getLogger(__name__)
     if not row:
+        logger.info("PLANET-IA verification rejected reason=code_or_account_mismatch")
+        return False
+    if row.expires <= params["now"]:
+        logger.info("PLANET-IA verification rejected reason=expired")
         return False
     try:
         with HASH_SLOTS:
             HASHER.verify(row.password, password)
     except VerifyMismatchError:
+        logger.info("PLANET-IA verification rejected reason=password_mismatch")
         return False
     with get_engine().begin() as db:
         account = db.execute(text("""DELETE FROM account_tokens WHERE digest=:digest AND purpose=:purpose

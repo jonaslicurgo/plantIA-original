@@ -299,7 +299,6 @@ def _verification_delivery(request, email, *, disclose=False, status=202, messag
             return None
         try:
             accounts.send_verification(email, token, locale)
-            accounts.finish_email_code(token, accounts.VERIFICATION_PURPOSE, email=email)
         except (OSError, ValueError, KeyError) as error:
             _log_email_failure("verification", error)
             if isinstance(error, accounts.ResendDeliveryError) and error.status in {400, 401, 403, 422, 429}:
