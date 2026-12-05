@@ -94,6 +94,9 @@ def init():
                 output_tokens INTEGER NOT NULL DEFAULT 0, token_reported INTEGER NOT NULL DEFAULT 0,
                 estimated_cost INTEGER NOT NULL DEFAULT 0, error_code TEXT)""",
             """CREATE INDEX IF NOT EXISTS ai_meter_account_month ON ai_meter(account_id,created_at)""",
+            """CREATE TABLE IF NOT EXISTS first_plus_allowances (
+                account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+                last_prior_usage_id INTEGER NOT NULL)""",
         ):
             db.exec_driver_sql(statement)
         db.execute(text("INSERT OR IGNORE INTO commercial_installation VALUES (1,:ns)"), {"ns": uuid4().hex})
@@ -192,8 +195,10 @@ def allowance(db, owner):
     limit = None if level == "premium" else getattr(config, level + "_limit")
     start_timestamp = month_start()
     used = db.execute(text("""SELECT count(*) FROM ai_meter WHERE account_id=:owner AND created_at>=:start
-                      AND state <> 'technical_failure'"""),
-                      {"owner": owner, "start": start_timestamp}).scalar_one()
+                      AND state <> 'technical_failure'
+                      AND (:level <> 'plus' OR id > coalesce((SELECT last_prior_usage_id
+                          FROM first_plus_allowances WHERE account_id=:owner), 0))"""),
+                      {"owner": owner, "start": start_timestamp, "level": level}).scalar_one()
     credits = credit_balance(db, owner) if level == "plus" and config.plus_credits_enabled else 0
     start = datetime.fromtimestamp(start_timestamp, timezone.utc)
     renewal = start.replace(year=start.year + (start.month == 12), month=start.month % 12 + 1)
@@ -267,11 +272,26 @@ class SubscriptionSnapshot(BaseModel):
 
 
 def apply_subscription(db, subscription: SubscriptionSnapshot):
+    snapshot = subscription.model_dump()
+    first_plus = (
+        tier(subscription.plan) == "plus" and entitled(snapshot)
+        and db.execute(text("""SELECT 1 FROM subscriptions
+            WHERE account_id=:account_id AND (
+                status NOT IN ('incomplete', 'incomplete_expired')
+                OR (provider=:provider AND external_id=:external_id AND plan<>:plan)
+            ) LIMIT 1"""), snapshot).first() is None
+    )
     result = db.execute(text("""INSERT INTO subscriptions VALUES
         (:provider,:external_id,:account_id,:plan,:status,:period_end,:cancel_pending,:currency,:amount,:market,:checked_at)
         ON CONFLICT(provider,external_id) DO UPDATE SET plan=excluded.plan,status=excluded.status,
           period_end=excluded.period_end,cancel_pending=excluded.cancel_pending,currency=excluded.currency,
           amount=excluded.amount,market=excluded.market,checked_at=excluded.checked_at
         WHERE excluded.account_id = subscriptions.account_id AND excluded.checked_at >= subscriptions.checked_at"""),
-        subscription.model_dump())
+        snapshot)
+    if result.rowcount and first_plus:
+        # Keep the original usage for history and reporting. An ID boundary
+        # distinguishes reservations made in the same second as activation.
+        db.execute(text("""INSERT INTO first_plus_allowances(account_id,last_prior_usage_id)
+            SELECT :account_id, coalesce(max(id), 0) FROM ai_meter WHERE account_id=:account_id
+            ON CONFLICT(account_id) DO NOTHING"""), snapshot)
     return bool(result.rowcount)

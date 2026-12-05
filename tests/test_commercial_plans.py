@@ -113,7 +113,7 @@ class CommercialPlans(unittest.TestCase):
             self.assertIn(fixture.catalog(locale)["quota.plans"], response.text)
             self.assertIn("<progress", response.text)
         fixture.grant_fixture_subscription(owner, "plus_monthly")
-        used_before = 2
+        used_before = 0
         for used, warning in ((40, "near"), (45, "high"), (50, "exhausted")):
             for _ in range(used - used_before):
                 with ai_meter.measure(owner, "identify"):
@@ -136,6 +136,50 @@ class CommercialPlans(unittest.TestCase):
         finally:
             with commercial.transaction() as db:
                 db.execute(text("UPDATE commercial_rules SET payload=:p WHERE id=1"), {"p": previous.model_dump_json()})
+
+    def test_first_plus_excludes_free_usage_once(self):
+        owner, headers = self.member("first-plus")
+        def allowance():
+            return self.api.get("/api/assinatura", headers=headers).json()["usage"]
+
+        for _ in range(3):
+            with ai_meter.measure(owner, "identify"):
+                pass
+        self.assertEqual(allowance()["remaining"], 0)
+        fixture.grant_fixture_subscription(owner, "plus_monthly", status="incomplete")
+        self.assertEqual(allowance()["remaining"], 0)
+        fixture.grant_fixture_subscription(owner, "plus_monthly", checked_at=2)
+        first = allowance()
+        self.assertEqual((first["used"], first["remaining"], first["credits"]), (0, 50, 0))
+        with ai_meter.measure(owner, "identify"):
+            pass
+        for checked_at, plan, status, remaining in (
+            (2, "plus_monthly", "active", 49),  # replay
+            (3, "plus_monthly", "canceled", 0),
+            (4, "plus_monthly", "active", 49),
+            (5, "plus_annual", "active", 49),
+            (6, "monthly", "active", None),
+            (7, "plus_annual", "active", 49),
+            (8, "plus_annual", "canceled", 0),
+        ):
+            fixture.grant_fixture_subscription(owner, plan, status=status, checked_at=checked_at)
+            self.assertEqual(allowance()["remaining"], remaining)
+        fixture.grant_fixture_subscription(owner, "plus_monthly", checked_at=9, external_id="new-plus")
+        self.assertEqual(allowance()["remaining"], 49)
+        with commercial.transaction() as db:
+            self.assertEqual(db.execute(text("SELECT count(*) FROM ai_meter WHERE account_id=:owner"),
+                                        {"owner": owner}).scalar_one(), 4)
+        with patch("plantia.commercial.month_start", return_value=4_000_000_000):
+            self.assertEqual(allowance()["remaining"], 50)
+
+    def test_premium_to_plus_keeps_monthly_usage(self):
+        owner, headers = self.member("premium-before-plus")
+        fixture.grant_fixture_subscription(owner, "monthly")
+        with ai_meter.measure(owner, "identify"):
+            pass
+        fixture.grant_fixture_subscription(owner, "plus_monthly", checked_at=2)
+        quota = self.api.get("/api/assinatura", headers=headers).json()["usage"]
+        self.assertEqual((quota["used"], quota["remaining"]), (1, 49))
 
     def test_monthly_reset_credits_and_premium_without_monthly_cap(self):
         owner, headers = self.member("month")
