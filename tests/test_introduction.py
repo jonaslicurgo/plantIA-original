@@ -10,6 +10,24 @@ import test_regression as fixture
 
 
 class IntroductionVideo(unittest.TestCase):
+    def test_public_home_has_an_address_independent_of_login(self):
+        client = TestClient(fixture.app, base_url="https://testserver")
+        for path in ("/", "/inicio"):
+            response = client.get(path)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn('id="landing-title"', response.text)
+            self.assertIn("no-store", response.headers["Cache-Control"])
+        email = "public-home-session@example.com"
+        fixture.accounts.register(email, fixture.PASSWORD)
+        token = fixture.accounts.login(email, fixture.PASSWORD)
+        headers = {"Authorization": f"Bearer {token}"}
+        self.assertIn('id="upload-form"', client.get("/", headers=headers).text)
+        self.assertIn('id="landing-title"', client.get("/inicio", headers=headers).text)
+        response = client.post("/idioma", headers=headers, data={"language": "ar", "page": "/inicio"},
+                               follow_redirects=False)
+        self.assertEqual(response.headers["Location"], "/inicio")
+        self.assertIn('lang="ar" dir="rtl"', client.get("/inicio", headers=headers).text)
+
     def test_admin_can_add_replace_and_clear_public_video(self):
         client = TestClient(fixture.app, base_url="https://testserver")
         path = "/admin/comercial/video"

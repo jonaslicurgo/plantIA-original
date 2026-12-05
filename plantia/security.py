@@ -31,7 +31,7 @@ def admin_origin():
     return ""
 
 
-PUBLIC_PAGES = {"/conta/google", "/conta/google/callback", "/", "/conta/entrar", "/conta/cadastro", "/conta/recuperar",
+PUBLIC_PAGES = {"/conta/google", "/conta/google/callback", "/", "/inicio", "/conta/entrar", "/conta/cadastro", "/conta/recuperar",
                 "/conta/redefinir", "/conta/verificar", "/conta/reenviar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/idioma", "/health"}
 AUTH_API = {"/api/auth/google/start", "/api/auth/google", "/api/auth/login", "/api/auth/register", "/api/auth/recover", "/api/auth/reset",
             "/api/auth/verify", "/api/auth/resend-verification"}

@@ -153,7 +153,7 @@ def service_worker():
 def set_language(request: Request, language: str = Form(...), page: str = Form("/")):
     if language not in LANGUAGES:
         raise HTTPException(400, "Invalid language")
-    allowed = {"/", "/plantas", "/enciclopedia", "/enciclopedia/pessoal", "/jardim", "/assinatura", "/admin/comercial", "/conta/entrar", "/conta/cadastro", "/conta/recuperar", "/conta/redefinir", "/conta/verificar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/suporte", "/admin/suporte", "/admin/suporte/modelos", "/admin/entrar", "/admin/verificar"}
+    allowed = {"/", "/inicio", "/plantas", "/enciclopedia", "/enciclopedia/pessoal", "/jardim", "/assinatura", "/admin/comercial", "/conta/entrar", "/conta/cadastro", "/conta/recuperar", "/conta/redefinir", "/conta/verificar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/suporte", "/admin/suporte", "/admin/suporte/modelos", "/admin/entrar", "/admin/verificar"}
     response = RedirectResponse(page if page in allowed or re.fullmatch(r"/(?:(?:plantas|enciclopedia|jardim)/[0-9]+|plantas/[0-9]+/saude|enciclopedia/especies/[a-z0-9-]+|(?:admin/suporte/ficha|suporte)/PI-[A-F0-9]{16})", page) else "/", 303)
     response.set_cookie("planet_language", language, max_age=31536000, httponly=True,
                         secure=secure_cookie(), samesite="lax")
@@ -201,13 +201,18 @@ def _public_home():
         }
 
 
+@router.get("/inicio", response_class=HTMLResponse)
+async def pagina_publica(request: Request):
+    return templates.TemplateResponse(request, "public_home.html", await run_in_threadpool(_public_home))
+
+
 @router.get("/", response_class=HTMLResponse)
 async def pagina_inicio(request: Request):
     if request.state.admin_site:
         return RedirectResponse("/admin/comercial" if request.state.account_id else "/admin/entrar", 303)
     owner = request.state.account_id
     if owner is None:
-        return templates.TemplateResponse(request, "public_home.html", await run_in_threadpool(_public_home))
+        return await pagina_publica(request)
     identify_available = (await run_in_threadpool(ai_meter.available_features, owner))["identify"]
     return templates.TemplateResponse(
         request,

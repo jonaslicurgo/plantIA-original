@@ -5,7 +5,7 @@
 <a class="landing-skip" href="#conteudo">{{ tr("landing.skip") }}</a>
 <header class="landing-header">
     <div class="container landing-nav">
-        <a href="/" class="landing-brand"><img src="/static/img/landing-logo.webp" alt="" width="36" height="36"> <span>PLANET-IA</span></a>
+        <a href="/inicio" class="landing-brand"><img src="/static/img/landing-logo.webp" alt="" width="36" height="36"> <span>PLANET-IA</span></a>
         <div class="landing-nav-actions">
             {% include "partials/language_picker.html" %}
             <a class="landing-link" href="/conta/entrar">{{ tr("landing.login") }}</a>
@@ -112,7 +112,7 @@
 {% block footer %}
 <footer class="landing-footer">
     <div class="container">
-        <a class="landing-brand" href="/">PLANET-IA</a>
+        <a class="landing-brand" href="/inicio">PLANET-IA</a>
         <nav aria-label="{{ tr('landing.footer') }}">
             <a href="/suporte">{{ tr("support.title") }}</a>
             <a href="/termos">{{ tr("commercial.terms") }}</a>
