@@ -94,6 +94,11 @@ def unresolved_conflict(db, owner):
                       {"owner": owner}).scalar() is not None
 
 
+def has_future_access(db, owner):
+    return db.execute(text("""SELECT 1 FROM pix_orders WHERE account_id=:owner
+        AND state='paid' AND access_start>:now LIMIT 1"""), {"owner": owner, "now": int(time())}).scalar() is not None
+
+
 def expire_attempt(order):
     if not reconciliation_enabled() or not order["session_id"]:
         raise stripe.BillingConflict("checkout_creation_pending")
@@ -158,7 +163,8 @@ def checkout(owner, price_id, locale, *, upgrade=None):
             renews = None if upgrade or not price else (
                 existing["renews"] if existing and existing["renews"] and existing["plan"] == price["plan"]
                 else (renewal_source(db, owner, price["plan"]) or {}).get("external_id"))
-            if (stripe.blocks_checkout(sub) and not upgrade and not renews) or unresolved_conflict(db, owner):
+            if (has_future_access(db, owner) or unresolved_conflict(db, owner)
+                    or (stripe.blocks_checkout(sub) and not upgrade and not renews)):
                 raise stripe.BillingConflict("subscription_blocked")
             card = stripe.card_attempt(db, owner, now)
             if not price or not offer(price) or not getattr(commercial.rules(db), price["plan"] + "_enabled"):
@@ -176,7 +182,8 @@ def checkout(owner, price_id, locale, *, upgrade=None):
             sub = commercial.current_subscription(db, owner)
             if renews and not (sub and sub["external_id"] == renews and commercial.entitled(sub)):
                 raise stripe.BillingConflict("plan_quote_changed")
-            if unresolved_conflict(db, owner) or (not upgrade and not renews and stripe.blocks_checkout(sub)):
+            if (has_future_access(db, owner) or unresolved_conflict(db, owner)
+                    or (not upgrade and not renews and stripe.blocks_checkout(sub))):
                 raise stripe.BillingConflict("subscription_blocked")
             source, amount = None, price["amount"]
             if upgrade:
@@ -358,7 +365,8 @@ def reconcile(session, kind=None, event_id=None):
                              and sub["status"] == "active" and db.execute(text("""SELECT 1 FROM pix_orders
                                  WHERE id=:id AND account_id=:owner AND state='paid'"""),
                                  {"id": source, "owner": order["account_id"]}).scalar())
-            if (source and not source_ok) or (not source and stripe.blocks_checkout(sub)):
+            if (has_future_access(db, order["account_id"]) or (source and not source_ok)
+                    or (not source and stripe.blocks_checkout(sub))):
                 state = "conflict"
                 logging.getLogger(__name__).warning("PLANET-IA Pix access conflict")
             else:

@@ -406,6 +406,16 @@ class PixFlows(unittest.TestCase):
         with get_engine().connect() as db:
             self.assertEqual(db.execute(text("SELECT count(*) FROM pix_orders WHERE account_id=:o AND state='conflict'"),
                                         {"o": self.owner}).scalar_one(), 0)
+        # An early pass still prevents a duplicate purchase if the previous
+        # pass stops granting access before the next period starts.
+        with commercial.transaction() as db:
+            db.execute(text("UPDATE subscriptions SET status='canceled' WHERE external_id=:id"),
+                       {"id": first["metadata"]["planet_pix"]})
+        self.assertEqual(self.usage()["plan"], "free")
+        self.assertEqual(self.start().status_code, 409)
+        with self.assertRaises(stripe.BillingConflict):
+            stripe.checkout(self.owner, self.prices["plus_annual"])
+
 
     def test_admin_refund_requires_confirmation_and_closes_access(self):
         member = fixture.staff_headers(self.headers)

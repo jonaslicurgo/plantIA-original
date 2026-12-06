@@ -121,7 +121,7 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         blocked = ("pix_conflict" if pix_conflict else
                    "pix_active" if current and current["provider"] == "stripe_pix" else
                    "card_active" if current and current["provider"] == "stripe" else
-                   "subscription_blocked" if stripe.blocks_checkout(sub) else None)
+                   "subscription_blocked" if stripe.blocks_checkout(sub) or pix.has_future_access(db, owner) else None)
         self_service = bool(ready and current and current["provider"] == "stripe")
         manageable = bool((self_service and not current["cancel_pending"] or pix_changes.eligible(current))
                           and not pix_conflict)

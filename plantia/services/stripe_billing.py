@@ -456,7 +456,7 @@ def checkout(owner, price_id, accept_intro=False):
         now = int(time())
         with transaction() as db:
             sub = current_subscription(db, owner)
-            if blocks_checkout(sub):
+            if blocks_checkout(sub) or pix.has_future_access(db, owner):
                 raise BillingConflict("subscription_blocked")
             price = db.execute(text("SELECT * FROM commercial_prices WHERE id=:id AND enabled=1"),
                                {"id": price_id}).mappings().first()
@@ -476,7 +476,8 @@ def checkout(owner, price_id, accept_intro=False):
         if pix_pending:
             pix.expire_attempt(pix_pending)
         with transaction() as db:
-            if blocks_checkout(current_subscription(db, owner)) or pix.pending(db, owner) or pix.unresolved_conflict(db, owner):
+            if (blocks_checkout(current_subscription(db, owner)) or pix.has_future_access(db, owner)
+                    or pix.pending(db, owner) or pix.unresolved_conflict(db, owner)):
                 raise BillingConflict("subscription_blocked")
             pending = card_attempt(db, owner, now)
             replace_pending = pending and (pending["price_id"] != price_id or pending["expires"] <= now)
@@ -513,7 +514,7 @@ def checkout(owner, price_id, accept_intro=False):
             with transaction() as db:
                 sub = current_subscription(db, owner)
                 current = card_attempt(db, owner, now)
-                if blocks_checkout(sub):
+                if blocks_checkout(sub) or pix.has_future_access(db, owner):
                     raise BillingConflict("subscription_blocked")
                 if not current or current["request_key"] != request_key:
                     raise BillingConflict("checkout_changed")
