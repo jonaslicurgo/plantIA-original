@@ -107,6 +107,7 @@
 <p role="status">{{ tr("commercial.status.incomplete") }} · {{ tr("commercial.pay_card") }}</p>
 {% endif %}
 {% if pix_order %}<p role="status">{{ tr("pix.status." ~ pix_order.status) }}</p>{% endif %}
+{% if pix_issues %}<p role="status">{{ tr("pix.diagnostics") }} · {{ tr("pix.diagnostics_off") }} · {{ tr("pix.diagnostics_settings") }} {% for item in pix_issues %}<code>{{ item }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 <section id="planos" class="subscription-compare">
     {% if not selected_plan and prices %}
     {% set annual_default = usage.plan.endswith("annual") or not (prices | selectattr("term", "equalto", "monthly") | list) %}

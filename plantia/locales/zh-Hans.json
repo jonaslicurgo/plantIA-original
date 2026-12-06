@@ -874,5 +874,9 @@
   "pix.renewal_open": "提前续订：新周期从当前使用权限到期时开始。",
   "commercial.status.pending": "审核中",
   "commercial.status.disputed": "付款有争议",
-  "commercial.live_mode": "生产模式。收费为真实收费。"
+  "commercial.live_mode": "生产模式。收费为真实收费。",
+  "pix.diagnostics": "Pix 诊断",
+  "pix.diagnostics_ready": "Pix 可用",
+  "pix.diagnostics_off": "Pix 不可用",
+  "pix.diagnostics_settings": "服务中缺少的设置："
 }

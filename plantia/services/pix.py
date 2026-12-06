@@ -48,6 +48,49 @@ def live():
     return stripe.mode() == "live"
 
 
+def diagnostics(db):
+    """Why Pix is or is not offered, naming only settings and never their values.
+
+    Mirrors enabled() and stripe.ready(): `issues` is empty exactly when Pix is
+    enabled. `plans` lists the BR prices Pix can sell (amount must match PRICES)."""
+    selected = stripe.mode()
+    deployment = os.getenv("PLANET_DEPLOYMENT", "")
+    railway = os.getenv("RAILWAY_ENVIRONMENT_NAME", "").lower()
+    issues = []
+    if selected == "live":
+        if deployment != "production":
+            issues.append("PLANET_DEPLOYMENT=production")
+        if railway not in {"", "production"}:
+            issues.append("RAILWAY_ENVIRONMENT_NAME=production")
+        if os.getenv("PLANET_STRIPE_LIVE_ENABLED") != "1":
+            issues.append("PLANET_STRIPE_LIVE_ENABLED=1")
+        if os.getenv("PLANET_PIX_LIVE_ENABLED") != "1":
+            issues.append("PLANET_PIX_LIVE_ENABLED=1")
+        key, secret = "PLANET_STRIPE_LIVE_KEY", "PLANET_STRIPE_LIVE_WEBHOOK_SECRET"
+    elif selected == "test":
+        if deployment != "staging":
+            issues.append("PLANET_DEPLOYMENT=staging")
+        if railway not in {"", "staging"}:
+            issues.append("RAILWAY_ENVIRONMENT_NAME=staging")
+        key, secret = "PLANET_STRIPE_TEST_KEY", "PLANET_STRIPE_TEST_WEBHOOK_SECRET"
+    else:
+        issues.append("PLANET_STRIPE_MODE")
+        key = secret = None
+    if key and not re.fullmatch(fr"(?:sk|rk)_{selected}_[A-Za-z0-9]+", stripe._setting("KEY")):
+        issues.append(key)
+    if secret and not stripe._setting("WEBHOOK_SECRET").startswith("whsec_"):
+        issues.append(secret)
+    rules = commercial.rules(db)
+    plans = {}
+    for plan, expected in PRICES.items():
+        row = db.execute(text("""SELECT * FROM commercial_prices WHERE market='BR' AND plan=:plan AND enabled=1
+            ORDER BY id DESC LIMIT 1"""), {"plan": plan}).mappings().first()
+        plans[plan] = {"enabled": bool(getattr(rules, plan + "_enabled")), "amount": row["amount"] if row else None,
+                       "currency": row["currency"] if row else None, "expected": expected,
+                       "offer": bool(row and offer(row) and getattr(rules, plan + "_enabled"))}
+    return {"mode": selected, "enabled": not issues, "issues": issues, "plans": plans}
+
+
 def init():
     with commercial.transaction() as db:
         db.exec_driver_sql("""CREATE TABLE IF NOT EXISTS pix_orders (

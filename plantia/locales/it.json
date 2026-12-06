@@ -874,5 +874,9 @@
   "pix.renewal_open": "Rinnovo anticipato: il nuovo periodo inizia alla scadenza dell’accesso attuale.",
   "commercial.status.pending": "In verifica",
   "commercial.status.disputed": "Pagamento contestato",
-  "commercial.live_mode": "Modalità produzione. Gli addebiti sono reali."
+  "commercial.live_mode": "Modalità produzione. Gli addebiti sono reali.",
+  "pix.diagnostics": "Diagnostica Pix",
+  "pix.diagnostics_ready": "Pix disponibile",
+  "pix.diagnostics_off": "Pix non disponibile",
+  "pix.diagnostics_settings": "Impostazioni mancanti nel servizio:"
 }

@@ -874,5 +874,9 @@
   "pix.renewal_open": "تجديد مبكر: تبدأ الفترة الجديدة عند انتهاء الوصول الحالي.",
   "commercial.status.pending": "قيد المراجعة",
   "commercial.status.disputed": "دفعة متنازع عليها",
-  "commercial.live_mode": "وضع الإنتاج. الرسوم حقيقية."
+  "commercial.live_mode": "وضع الإنتاج. الرسوم حقيقية.",
+  "pix.diagnostics": "تشخيص Pix",
+  "pix.diagnostics_ready": "Pix متاح",
+  "pix.diagnostics_off": "Pix غير متاح",
+  "pix.diagnostics_settings": "إعدادات ناقصة في الخدمة:"
 }

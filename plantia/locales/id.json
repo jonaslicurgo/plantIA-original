@@ -874,5 +874,9 @@
   "pix.renewal_open": "Perpanjangan lebih awal: periode baru dimulai saat akses saat ini berakhir.",
   "commercial.status.pending": "Sedang ditinjau",
   "commercial.status.disputed": "Pembayaran disengketakan",
-  "commercial.live_mode": "Mode produksi. Tagihan bersifat nyata."
+  "commercial.live_mode": "Mode produksi. Tagihan bersifat nyata.",
+  "pix.diagnostics": "Diagnostik Pix",
+  "pix.diagnostics_ready": "Pix tersedia",
+  "pix.diagnostics_off": "Pix tidak tersedia",
+  "pix.diagnostics_settings": "Pengaturan yang belum ada di layanan:"
 }

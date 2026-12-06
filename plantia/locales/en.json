@@ -874,5 +874,9 @@
   "pix.renewal_open": "Early renewal: the new period starts when your current access ends.",
   "commercial.status.pending": "Under review",
   "commercial.status.disputed": "Payment disputed",
-  "commercial.live_mode": "Production mode. Charges are real."
+  "commercial.live_mode": "Production mode. Charges are real.",
+  "pix.diagnostics": "Pix diagnostics",
+  "pix.diagnostics_ready": "Pix available",
+  "pix.diagnostics_off": "Pix unavailable",
+  "pix.diagnostics_settings": "Settings missing in the service:"
 }

@@ -18,3 +18,26 @@ O acesso mensal dura 30 dias e o anual termina na mesma data do calendário 12 m
 - **Troca de oferta.** Escolher outro plano com um Pix ainda não emitido encerra a sessão anterior na Stripe e cria uma nova. Um código Pix já emitido não é substituído até expirar ou ser cancelado.
 - **Renovação antecipada.** Nos últimos 7 dias do acesso, o cliente pode pagar o mesmo plano. O novo período começa no vencimento do atual e o lembrete por e-mail deixa de ser enviado.
 - **Reembolso.** No painel comercial, o administrador reembolsa integralmente um Pix confirmado ou em análise, com confirmação explícita e chave idempotente. Pagamentos contestados ou já parcialmente reembolsados são recusados e devem ser tratados no Dashboard. O evento `charge.refunded` encerra o acesso.
+
+## Quando o botão Pix não aparece
+
+O botão **Pagar com Pix** só aparece quando todas as condições abaixo são verdadeiras. Nenhuma delas mudou entre `81cacb4` e `e020763`.
+
+| Condição | Onde verificar |
+|---|---|
+| `PLANET_STRIPE_MODE=test` | Variáveis do serviço |
+| `PLANET_DEPLOYMENT=staging` | Variáveis do serviço |
+| `RAILWAY_ENVIRONMENT_NAME` igual a `staging` (definida pela Railway) | Ambiente do serviço |
+| Chave `sk_test_…` ou `rk_test_…` em `PLANET_STRIPE_TEST_KEY` (ou `PLANET_STRIPE_KEY`) | Variáveis do serviço |
+| Segredo `whsec_…` em `PLANET_STRIPE_TEST_WEBHOOK_SECRET` (ou `PLANET_STRIPE_WEBHOOK_SECRET`) | Variáveis do serviço |
+| Mercado `BR` e preço BRL igual a 1990, 14990, 3990 ou 19990 | Painel comercial, preços |
+| Plano habilitado nas regras comerciais | Painel comercial, configuração |
+| Conta sem acesso ativo, sem Pix em análise e sem período Pix futuro já pago. Com Pix ativo, só a renovação do mesmo plano aparece nos últimos 7 dias. | Conta |
+
+Diagnóstico sem expor valores secretos:
+
+- Painel comercial: seção **Diagnóstico do Pix**, com as configurações pendentes e cada preço comparado ao valor do Pix.
+- Página de assinatura: administradores e auditores veem as configurações pendentes quando o Pix está desligado. Clientes não veem.
+- No serviço: `python -m scripts.payment_diagnostics [id_da_conta]`. Só lê o banco e nunca chama a Stripe.
+
+Quando a Stripe não está pronta, o cartão aparece desativado com o motivo, mas o Pix some. Por isso o sintoma visível costuma ser apenas o Pix.

@@ -874,5 +874,9 @@
   "pix.renewal_open": "早期更新：新しい期間は現在の利用期限の終了時に始まります。",
   "commercial.status.pending": "確認中",
   "commercial.status.disputed": "支払いに異議あり",
-  "commercial.live_mode": "本番モード。請求は実際に行われます。"
+  "commercial.live_mode": "本番モード。請求は実際に行われます。",
+  "pix.diagnostics": "Pix の診断",
+  "pix.diagnostics_ready": "Pix は利用可能です",
+  "pix.diagnostics_off": "Pix は利用できません",
+  "pix.diagnostics_settings": "サービスで不足している設定:"
 }

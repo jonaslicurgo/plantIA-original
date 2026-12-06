@@ -676,6 +676,113 @@ class Platform(unittest.TestCase):
                 validate({**env, "PLANET_REFUNDS_SANDBOX_ENABLED": "1"})
 
 
+class PixAvailability(unittest.TestCase):
+    """Pix display conditions on staging and why the button can be absent."""
+
+    SECRET = "sk_test_DoNotPrintThisValue123"
+
+    def setUp(self):
+        self.env = patch.dict(os.environ, {**TEST, "PLANET_STRIPE_TEST_KEY": self.SECRET})
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        self.api = TestClient(fixture.app, base_url="https://testserver")
+
+    def diagnose(self):
+        with get_engine().connect() as db:
+            return pix.diagnostics(db)
+
+    def offered(self, headers, market="BR"):
+        response = self.api.get("/api/assinatura", headers=headers, params={"market": market})
+        self.assertEqual(response.status_code, 200, response.text)
+        return [price["plan"] for price in response.json()["prices"] if price["pix_checkout"]]
+
+    def sellable(self):
+        return sorted(plan for plan, row in self.diagnose()["plans"].items() if row["offer"])
+
+    def test_diagnostics_match_enabled_and_never_reveal_values(self):
+        cases = {
+            "staging": ({}, []),
+            "no deployment": ({"PLANET_DEPLOYMENT": ""}, ["PLANET_DEPLOYMENT=staging"]),
+            "railway production": ({"RAILWAY_ENVIRONMENT_NAME": "production"}, ["RAILWAY_ENVIRONMENT_NAME=staging"]),
+            "live key in test": ({"PLANET_STRIPE_TEST_KEY": "sk_live_fixture", "PLANET_STRIPE_KEY": ""},
+                                 ["PLANET_STRIPE_TEST_KEY"]),
+            "no webhook secret": ({"PLANET_STRIPE_TEST_WEBHOOK_SECRET": "", "PLANET_STRIPE_WEBHOOK_SECRET": ""},
+                                  ["PLANET_STRIPE_TEST_WEBHOOK_SECRET"]),
+            "unknown mode": ({"PLANET_STRIPE_MODE": "sandbox"}, ["PLANET_STRIPE_MODE"]),
+            "live without Pix switch": (LIVE, ["PLANET_PIX_LIVE_ENABLED=1"]),
+            "live with Pix switch": ({**LIVE, "PLANET_PIX_LIVE_ENABLED": "1"}, []),
+        }
+        for name, (env, issues) in cases.items():
+            with self.subTest(name), patch.dict(os.environ, env):
+                report = self.diagnose()
+                self.assertEqual(report["issues"], issues)
+                self.assertEqual(report["enabled"], pix.enabled())
+                self.assertNotIn(self.SECRET, json.dumps(report))
+                self.assertNotIn("whsec_", json.dumps(report))
+
+    def test_every_eligible_account_sees_pix_for_each_official_price(self):
+        sellable = self.sellable()
+        self.assertIn("plus_monthly", sellable)
+        now = int(time())
+        states = {
+            "new": None,
+            "expired pass": ("paid", now - 10, "active", now - 10),
+            "refunded pass": ("refunded", now - 10, "canceled", now - 10),
+            "abandoned Pix": ("expired", None, None, None),
+            "unpaid Pix for another plan": ("pending", None, None, None),
+        }
+        for name, state in states.items():
+            with self.subTest(name):
+                owner, headers = account("pix-visible")
+                if state:
+                    order_state, until, status, end = state
+                    oid = f"{owner:032x}"
+                    with commercial.transaction() as db:
+                        db.execute(text("""INSERT INTO pix_orders (id,account_id,plan,amount,locale,created,state,
+                            session_id,customer,payment_intent,paid_until,next_check,access_start) VALUES
+                            (:id,:owner,'plus_annual',14990,'pt-BR',:old,:state,:session,:customer,:intent,:until,:far,:old)"""),
+                                   dict(id=oid, owner=owner, old=now - 86400 * 40, state=order_state,
+                                        session="cs_test_visible" + str(owner), customer="cus_visible" + str(owner),
+                                        intent="pi_visible" + str(owner), until=until, far=now + 10 ** 6))
+                        if status:
+                            db.execute(text("""INSERT INTO subscriptions VALUES
+                                ('stripe_pix',:id,:owner,'plus_annual',:status,:end,0,'BRL',14990,'BR',:checked)"""),
+                                       dict(id=oid, owner=owner, status=status, end=end, checked=time_ns()))
+                self.assertEqual(sorted(self.offered(headers)), sellable)
+                self.assertEqual(self.offered(headers, "US"), [])
+
+    def test_missing_setting_is_shown_to_operators_only(self):
+        owner, headers = account("pix-customer")
+        admin_owner, admin = account("pix-operator")
+        with commercial.transaction() as db:
+            db.execute(text("UPDATE accounts SET commercial_role='admin' WHERE id=:id"), {"id": admin_owner})
+        self.assertEqual(self.api.get("/assinatura", headers=headers).text.count('action="/assinatura/pix"'),
+                         len(self.sellable()))
+        self.assertNotIn(fixture.catalog("pt-BR")["pix.diagnostics"], self.api.get("/assinatura", headers=admin).text)
+        with patch.dict(os.environ, {"PLANET_DEPLOYMENT": ""}):
+            customer_page = self.api.get("/assinatura", headers=headers).text
+            operator_page = self.api.get("/assinatura", headers=admin).text
+            self.assertNotIn('action="/assinatura/pix"', customer_page)
+            self.assertNotIn("PLANET_DEPLOYMENT", customer_page)
+            self.assertIn("<code>PLANET_DEPLOYMENT=staging</code>", operator_page)
+            panel = self.api.get("/admin/comercial", headers=fixture.staff_headers(admin)).text
+            self.assertIn("<code>PLANET_DEPLOYMENT=staging</code>", panel)
+            self.assertNotIn(self.SECRET, panel + operator_page)
+
+    def test_command_line_report_reads_only(self):
+        from scripts.payment_diagnostics import report
+        owner, _ = account("pix-script")
+        with get_engine().connect() as db:
+            before = db.execute(text("SELECT count(*) FROM pix_orders")).scalar_one()
+        with patch.object(stripe, "send", side_effect=AssertionError("no Stripe call")):
+            data = report(owner)
+        self.assertTrue(data["pix"]["enabled"])
+        self.assertIsNone(data["account"]["purchase_block"])
+        self.assertNotIn(self.SECRET, json.dumps(data, default=str))
+        with get_engine().connect() as db:
+            self.assertEqual(db.execute(text("SELECT count(*) FROM pix_orders")).scalar_one(), before)
+
+
 class Translations(unittest.TestCase):
     def setUp(self):
         self.catalogs = {path.rsplit("/", 1)[-1][:-5]: json.load(open(path, encoding="utf-8"))

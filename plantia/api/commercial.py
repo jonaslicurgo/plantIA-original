@@ -65,6 +65,15 @@ def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, p
     }
 
 
+def purchase_block(db, owner, sub):
+    """Why a new purchase is refused for this account, or None."""
+    current = sub if billing.entitled(sub) else None
+    return ("pix_conflict" if pix.unresolved_conflict(db, owner) else
+            "pix_active" if current and current["provider"] == "stripe_pix" else
+            "card_active" if current and current["provider"] == "stripe" else
+            "subscription_blocked" if stripe.blocks_checkout(sub) or pix.has_future_access(db, owner) else None)
+
+
 def _timestamp(value):
     return datetime.fromtimestamp(value, timezone.utc).isoformat() if value else None
 
@@ -118,16 +127,14 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         if not renewable and pix_ready and pix_pending and pix_pending["renews"]:
             renewable = {"plan": pix_pending["plan"]}
         current = sub if billing.entitled(sub) else None
-        blocked = ("pix_conflict" if pix_conflict else
-                   "pix_active" if current and current["provider"] == "stripe_pix" else
-                   "card_active" if current and current["provider"] == "stripe" else
-                   "subscription_blocked" if stripe.blocks_checkout(sub) or pix.has_future_access(db, owner) else None)
+        blocked = purchase_block(db, owner, sub)
         self_service = bool(ready and current and current["provider"] == "stripe")
         manageable = bool((self_service and not current["cancel_pending"] or pix_changes.eligible(current))
                           and not pix_conflict)
         scheduled_pix = pix_changes.scheduled(db, owner)
         offer_ready = bool(stripe.premium_intro_coupon())
         pending = stripe.card_attempt(db, owner, int(time()))
+        staff = billing.role(db, owner) in {"admin", "auditor"}
         data = {"usage": billing.allowance(db, owner), "market": market, "markets": markets,
                 "prices": [_offer_view(p, config, current=current, manageable=manageable, ready=ready,
                                       blocked=blocked, coupon=offer_ready, pix_ready=pix_ready, pix_pending=pix_pending,
@@ -155,7 +162,9 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                 "plus_credits_enabled": config.plus_credits_enabled,
                 "portal": ready and bool(stripe.portal_configuration() and stripe.account_customer(owner))
                           and (not stripe.staging_card_only() or self_service),
-                "operator": not admin_origin() and billing.role(db, owner) in {"admin", "auditor"},
+                "operator": not admin_origin() and staff,
+                # Staff see why Pix is missing instead of a silently absent button.
+                "pix_issues": pix.diagnostics(db)["issues"] if staff and market == "BR" and not pix_ready else [],
                 "subscription": {**{k: sub[k] for k in ("plan", "provider")},
                                  "status": "expired" if sub["status"] in billing.ACTIVE and not billing.entitled(sub) else sub["status"],
                                  "cancel_pending": bool(sub["cancel_pending"]),
@@ -389,12 +398,13 @@ def dashboard(request: Request, page: int = Query(1, ge=1, le=100_000)):
             AND NOT EXISTS (SELECT 1 FROM commercial_audit r WHERE r.target=a.target AND r.action='stripe.recovered')
             GROUP BY a.target ORDER BY recorded DESC LIMIT 40""")).mappings().all()
         introduction_video = billing.introduction_video(db) if role == "admin" else None
+        pix_diagnostics = pix.diagnostics(db)
     return _render(request, "commercial_admin.html", {
         "editable": role == "admin", "introduction_video": introduction_video, "stats": stats, "revenue": revenue, "usage": usage, "cost_brl": costs / 1e6,
         "margin_brl": None if buying_other_currency else brl - costs / 1e6,
         "margin_percent": (brl - costs / 1e6) / brl if brl > 0 and not buying_other_currency else None,
         "users": users[:40], "history": history, "pix_conflicts": pix_conflicts,
-        "pix_paid": pix_paid, "disputes": disputes, "unmapped": unmapped, "pix_refunds": pix.refunds_enabled(), "test_mode": stripe.mode() == "test", "audit": audit, "prices": prices, "config": config,
+        "pix_paid": pix_paid, "pix_diagnostics": pix_diagnostics, "disputes": disputes, "unmapped": unmapped, "pix_refunds": pix.refunds_enabled(), "test_mode": stripe.mode() == "test", "audit": audit, "prices": prices, "config": config,
         "currencies": CURRENCIES, "page": page, "more": len(users) > 40, "timestamp": _timestamp,
     })
 

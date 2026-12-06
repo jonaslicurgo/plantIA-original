@@ -874,5 +874,9 @@
   "pix.renewal_open": "Renouvellement anticipé : la nouvelle période commence à l’expiration de l’accès actuel.",
   "commercial.status.pending": "En cours d’examen",
   "commercial.status.disputed": "Paiement contesté",
-  "commercial.live_mode": "Mode production. Les paiements sont réels."
+  "commercial.live_mode": "Mode production. Les paiements sont réels.",
+  "pix.diagnostics": "Diagnostic Pix",
+  "pix.diagnostics_ready": "Pix disponible",
+  "pix.diagnostics_off": "Pix indisponible",
+  "pix.diagnostics_settings": "Paramètres manquants dans le service :"
 }

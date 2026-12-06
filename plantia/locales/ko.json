@@ -874,5 +874,9 @@
   "pix.renewal_open": "조기 갱신: 새 기간은 현재 이용 기간이 끝날 때 시작됩니다.",
   "commercial.status.pending": "검토 중",
   "commercial.status.disputed": "결제 이의 제기됨",
-  "commercial.live_mode": "운영 모드. 실제 결제가 이루어집니다."
+  "commercial.live_mode": "운영 모드. 실제 결제가 이루어집니다.",
+  "pix.diagnostics": "Pix 진단",
+  "pix.diagnostics_ready": "Pix 사용 가능",
+  "pix.diagnostics_off": "Pix 사용 불가",
+  "pix.diagnostics_settings": "서비스에 누락된 설정:"
 }

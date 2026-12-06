@@ -33,6 +33,18 @@
     <time class="billing-date" datetime="{{ timestamp(item.received_at) }}">{{ timestamp(item.received_at)[:10] }}</time>
 </li>{% else %}<li>—</li>{% endfor %}</ul>
 </details>
+<details class="botany-group"{% if not pix_diagnostics.enabled %} open{% endif %}>
+    <summary>{{ tr("pix.diagnostics") }} · {{ tr("pix.diagnostics_ready") if pix_diagnostics.enabled else tr("pix.diagnostics_off") }}</summary>
+    {% if pix_diagnostics.issues %}
+    <p>{{ tr("pix.diagnostics_settings") }}</p>
+    <ul class="commercial-list">{% for item in pix_diagnostics.issues %}<li><code>{{ item }}</code></li>{% endfor %}</ul>
+    {% endif %}
+    <ul class="commercial-list">
+    {% for plan, row in pix_diagnostics.plans.items() %}
+        <li>{{ tr("commercial.plan." ~ plan) }} · {{ row.currency or "—" }} {{ row.amount if row.amount is not none else "—" }} / BRL {{ row.expected }} · {{ tr("pix.diagnostics_ready") if row.offer else tr("pix.diagnostics_off") }}</li>
+    {% endfor %}
+    </ul>
+</details>
 {% if pix_conflicts %}
 <details class="botany-group" open>
     <summary>{{ tr("pix.status.conflict") }}</summary>

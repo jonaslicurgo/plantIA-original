@@ -874,5 +874,9 @@
   "pix.renewal_open": "पहले से नवीनीकरण: नई अवधि वर्तमान एक्सेस समाप्त होने पर शुरू होगी।",
   "commercial.status.pending": "समीक्षा में",
   "commercial.status.disputed": "भुगतान पर विवाद",
-  "commercial.live_mode": "प्रोडक्शन मोड। शुल्क वास्तविक हैं।"
+  "commercial.live_mode": "प्रोडक्शन मोड। शुल्क वास्तविक हैं।",
+  "pix.diagnostics": "Pix निदान",
+  "pix.diagnostics_ready": "Pix उपलब्ध है",
+  "pix.diagnostics_off": "Pix उपलब्ध नहीं है",
+  "pix.diagnostics_settings": "सेवा में अधूरी सेटिंग्स:"
 }

@@ -874,5 +874,9 @@
   "pix.renewal_open": "Vorzeitige Verlängerung: Der neue Zeitraum beginnt mit dem Ablauf des aktuellen Zugangs.",
   "commercial.status.pending": "In Prüfung",
   "commercial.status.disputed": "Zahlung angefochten",
-  "commercial.live_mode": "Produktionsmodus. Zahlungen sind echt."
+  "commercial.live_mode": "Produktionsmodus. Zahlungen sind echt.",
+  "pix.diagnostics": "Pix-Diagnose",
+  "pix.diagnostics_ready": "Pix verfügbar",
+  "pix.diagnostics_off": "Pix nicht verfügbar",
+  "pix.diagnostics_settings": "Fehlende Einstellungen im Dienst:"
 }

@@ -874,5 +874,9 @@
   "pix.renewal_open": "Renovação antecipada: o novo período começa no vencimento do acesso atual.",
   "commercial.status.pending": "Em análise",
   "commercial.status.disputed": "Pagamento contestado",
-  "commercial.live_mode": "Modo de produção. As cobranças são reais."
+  "commercial.live_mode": "Modo de produção. As cobranças são reais.",
+  "pix.diagnostics": "Diagnóstico do Pix",
+  "pix.diagnostics_ready": "Pix disponível",
+  "pix.diagnostics_off": "Pix indisponível",
+  "pix.diagnostics_settings": "Configurações pendentes no serviço:"
 }
