@@ -77,6 +77,16 @@ class Refunds(unittest.TestCase):
             refunds.process_one()
             client_send.assert_not_called()
         with patch.dict("os.environ", config), patch.object(stripe, "send", side_effect=send):
+            # Automatic checks pass, but nothing is refunded without an administrator.
+            refunds.process_one()
+            refunds.process_one()
+            self.assertEqual(recorded, [])
+            with commercial.transaction() as db:
+                self.assertEqual(db.execute(text("SELECT status,amount FROM refund_cases WHERE ticket=:t"),
+                                            {"t": ticket}).one(), ("awaiting_approval", 1990))
+            self.assertTrue(refunds.approve(1, ticket))
+            self.assertFalse(refunds.approve(1, ticket))
+            self.assertFalse(refunds.reject(1, ticket))
             refunds.process_one()
             self.assertEqual(len(recorded), 1)
             self.assertEqual(canceled, [])

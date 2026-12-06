@@ -1,4 +1,7 @@
-"""One-off Pix access passes. This adapter is restricted to Stripe Sandbox."""
+"""One-off Pix access passes.
+
+Sandbox on staging; live only on production with its own explicit switch,
+PLANET_PIX_LIVE_ENABLED=1, separate from the card switch."""
 
 from calendar import monthrange
 from datetime import datetime, timezone
@@ -22,14 +25,22 @@ SESSION_EVENTS = {"checkout.session.completed", "checkout.session.async_payment_
                   "checkout.session.async_payment_failed", "checkout.session.expired"}
 EVENTS = SESSION_EVENTS | {"charge.refunded"}
 DAY = 86400
+RENEWAL_WINDOW = 7 * DAY
 
 
 def enabled():
+    if stripe.mode() == "live":
+        # stripe.ready() already requires the production deployment and the card switch.
+        return stripe.ready() and os.getenv("PLANET_PIX_LIVE_ENABLED") == "1"
     return (
         stripe.mode() == "test" and stripe.ready()
         and os.getenv("PLANET_DEPLOYMENT") == "staging"
         and os.getenv("RAILWAY_ENVIRONMENT_NAME", "").lower() in {"", "staging"}
     )
+
+
+def live():
+    return stripe.mode() == "live"
 
 
 def init():
@@ -53,6 +64,11 @@ def init():
             db.exec_driver_sql("ALTER TABLE pix_orders ADD COLUMN source_access TEXT")
         if "face_amount" not in columns:
             db.exec_driver_sql("ALTER TABLE pix_orders ADD COLUMN face_amount INTEGER")
+        if "renews" not in columns:
+            # Early renewal of the same plan; the new period starts when the renewed one ends.
+            db.exec_driver_sql("ALTER TABLE pix_orders ADD COLUMN renews TEXT")
+        if "access_start" not in columns:
+            db.exec_driver_sql("ALTER TABLE pix_orders ADD COLUMN access_start INTEGER")
         db.exec_driver_sql("""CREATE TABLE IF NOT EXISTS pix_changes (
             account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
             source_access TEXT NOT NULL, target_plan TEXT NOT NULL, effective INTEGER NOT NULL)""")
@@ -102,6 +118,19 @@ def cancel(owner):
     return "/assinatura"
 
 
+def renewal_source(db, owner, plan=None):
+    """The active Pix pass that may be renewed now, if any."""
+    sub = commercial.current_subscription(db, owner)
+    now = int(time())
+    if (not commercial.entitled(sub) or sub["provider"] != "stripe_pix" or sub["period_end"] - now > RENEWAL_WINDOW
+            or (plan and sub["plan"] != plan)):
+        return None
+    if db.execute(text("""SELECT 1 FROM pix_orders WHERE account_id=:owner AND renews=:id
+        AND state IN ('pending','paid')"""), {"owner": owner, "id": sub["external_id"]}).scalar():
+        return None
+    return sub
+
+
 def latest(db, owner):
     return db.execute(text("""SELECT state, plan, paid_until FROM pix_orders
         WHERE account_id=:owner ORDER BY created DESC, rowid DESC LIMIT 1"""),
@@ -116,19 +145,31 @@ def checkout(owner, price_id, locale, *, upgrade=None):
         now = int(time())
         with get_engine().connect() as db:
             sub = commercial.current_subscription(db, owner)
-            if (stripe.blocks_checkout(sub) and not upgrade) or unresolved_conflict(db, owner):
-                raise stripe.BillingConflict("subscription_blocked")
-            card = stripe.card_attempt(db, owner, now)
             price = db.execute(text("SELECT * FROM commercial_prices WHERE id=:id AND enabled=1"),
                                {"id": price_id}).mappings().first()
+            existing = pending(db, owner)
+            renews = None if upgrade or not price else (
+                existing["renews"] if existing and existing["renews"] and existing["plan"] == price["plan"]
+                else (renewal_source(db, owner, price["plan"]) or {}).get("external_id"))
+            if (stripe.blocks_checkout(sub) and not upgrade and not renews) or unresolved_conflict(db, owner):
+                raise stripe.BillingConflict("subscription_blocked")
+            card = stripe.card_attempt(db, owner, now)
             if not price or not offer(price) or not getattr(commercial.rules(db), price["plan"] + "_enabled"):
                 raise stripe.BillingError
         if card:
             # Stripe must confirm that the existing card session cannot charge.
             stripe.settle_card_attempt(owner, card)
+        with get_engine().connect() as db:
+            previous = pending(db, owner)
+        if previous and previous["session_id"] and (previous["plan"], previous["source_access"], previous["renews"]) != (
+                price["plan"], (upgrade or {}).get("source"), renews):
+            # Another plan was chosen: Stripe must confirm the old code can no longer be paid.
+            expire_attempt(previous)
         with commercial.transaction() as db:
             sub = commercial.current_subscription(db, owner)
-            if unresolved_conflict(db, owner) or (not upgrade and stripe.blocks_checkout(sub)):
+            if renews and not (sub and sub["external_id"] == renews and commercial.entitled(sub)):
+                raise stripe.BillingConflict("plan_quote_changed")
+            if unresolved_conflict(db, owner) or (not upgrade and not renews and stripe.blocks_checkout(sub)):
                 raise stripe.BillingConflict("subscription_blocked")
             source, amount = None, price["amount"]
             if upgrade:
@@ -145,7 +186,7 @@ def checkout(owner, price_id, locale, *, upgrade=None):
             order = pending(db, owner)
             if order:
                 locale = order["locale"]
-                if (order["plan"], order["source_access"]) != (price["plan"], source):
+                if (order["plan"], order["source_access"], order["renews"]) != (price["plan"], source, renews):
                     raise stripe.BillingConflict("checkout_conflict")
                 key, created, amount = order["id"], order["created"], order["amount"]
             else:
@@ -154,10 +195,10 @@ def checkout(owner, price_id, locale, *, upgrade=None):
                     key = sha256(f"pix-upgrade:{source}:{price_id}:{upgrade['at']}".encode()).hexdigest()
                     if db.execute(text("SELECT 1 FROM pix_orders WHERE id=:id"), {"id": key}).scalar():
                         raise stripe.BillingConflict("plan_quote_changed")
-                db.execute(text("""INSERT INTO pix_orders(id,account_id,plan,amount,locale,created,next_check,source_access,face_amount)
-                    VALUES (:id,:owner,:plan,:amount,:locale,:now,:next,:source,:face)"""),
+                db.execute(text("""INSERT INTO pix_orders(id,account_id,plan,amount,locale,created,next_check,source_access,face_amount,renews)
+                    VALUES (:id,:owner,:plan,:amount,:locale,:now,:next,:source,:face,:renews)"""),
                            dict(id=key, owner=owner, plan=price["plan"], amount=amount, locale=locale,
-                                now=now, next=now + 120, source=source, face=price["amount"]))
+                                now=now, next=now + 120, source=source, face=price["amount"], renews=renews))
         if order and order["session_id"]:
             session = get_session(order["session_id"])
             reconcile(session)
@@ -193,7 +234,7 @@ def checkout(owner, price_id, locale, *, upgrade=None):
                 "line_items[0][quantity]": 1, "metadata[planet_pix]": key,
                 "payment_intent_data[metadata][planet_pix]": key,
                 "success_url": public + "/assinatura", "cancel_url": public + "/assinatura",
-            }, "planet-test-pix-" + key)
+            }, f"planet-{stripe.mode()}-pix-" + key)
         except stripe.StripeAPIError as error:
             if not order and error.status in {400, 401, 403, 404}:
                 with commercial.transaction() as db:
@@ -258,7 +299,7 @@ def reconcile(session, kind=None, event_id=None):
         session_id = stripe._session_id(session.get("id"))
         if (not session_id or (order["session_id"] and order["session_id"] != session_id)
                 or not order["customer"] or session.get("customer") != order["customer"]
-                or session.get("livemode") is not False or session.get("mode") != "payment"
+                or session.get("livemode") is not live() or session.get("mode") != "payment"
                 or session.get("currency") != "brl" or session.get("amount_total") != order["amount"]):
             raise stripe.InvalidEvent
         if event_id and stripe._seen(db, event_id):
@@ -292,26 +333,30 @@ def reconcile(session, kind=None, event_id=None):
             if dependent:
                 db.execute(text("UPDATE pix_orders SET state='conflict' WHERE id=:id"), {"id": dependent})
                 commercial.audit(db, 0, "pix.conflict", dependent, {"account_id": order["account_id"]})
-        elif paid and state == "expired":
-            state = "conflict"
-        elif paid and state == "pending":
+        elif paid and state in {"pending", "expired"}:
+            # A payment confirmed after the local reservation expired is recovered
+            # like an on-time one when no other access overlaps it.
             sub = commercial.current_subscription(db, order["account_id"])
-            source = order["source_access"]
+            source, renews, start = order["source_access"], order["renews"], now
+            if renews and sub and sub["external_id"] == renews and sub["provider"] == "stripe_pix" and commercial.entitled(sub):
+                # Same plan bought early: no overlap, the new period follows the current one.
+                start, sub = max(now, sub["period_end"]), None
             source_ok = bool(source and not source_has_refund and sub and sub["external_id"] == source and sub["provider"] == "stripe_pix"
                              and sub["status"] == "active" and db.execute(text("""SELECT 1 FROM pix_orders
                                  WHERE id=:id AND account_id=:owner AND state='paid'"""),
                                  {"id": source, "owner": order["account_id"]}).scalar())
             if (source and not source_ok) or (not source and stripe.blocks_checkout(sub)):
                 state = "conflict"
-                logging.getLogger(__name__).warning("PLANET-IA Sandbox Pix access conflict")
+                logging.getLogger(__name__).warning("PLANET-IA Pix access conflict")
             else:
-                state, end = "paid", access_end(now, order["plan"])
+                state, end = "paid", access_end(start, order["plan"])
                 if source:
                     db.execute(text("""UPDATE subscriptions SET status='canceled'
                         WHERE provider='stripe_pix' AND external_id=:source AND account_id=:owner"""),
                                {"source": source, "owner": order["account_id"]})
                 db.execute(text("DELETE FROM pix_changes WHERE account_id=:owner"), {"owner": order["account_id"]})
                 save_pass(db, order, "active", end)
+                db.execute(text("UPDATE pix_orders SET access_start=:start WHERE id=:id"), {"start": start, "id": key})
                 db.execute(text("""INSERT INTO pix_mail(order_id,kind,due)
                     VALUES (:id,'paid',:now),(:id,'reminder',:reminder)"""),
                            dict(id=key, now=now, reminder=end - 7 * DAY))
@@ -331,7 +376,7 @@ def reconcile(session, kind=None, event_id=None):
         if not event_id and state != order["state"] and state in {"paid", "refunded"}:
             event_id, kind = f"pix_sync_{key}_{state}", "pix.reconciled"
         if event_id:
-            db.execute(text("""INSERT INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"""),
+            db.execute(text("""INSERT OR IGNORE INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"""),
                        dict(event=event_id, owner=order["account_id"], kind=kind,
                             status={"paid": "active", "refunded": "canceled", "conflict": "pending"}.get(state, state),
                             now=now))
@@ -408,6 +453,7 @@ def notify_one():
             FROM pix_mail m JOIN pix_orders o ON m.order_id=o.id JOIN accounts a ON a.id=o.account_id
             JOIN subscriptions s ON s.provider='stripe_pix' AND s.external_id=o.id
             WHERE o.state='paid' AND s.status='active' AND o.paid_until>:now
+            AND NOT (m.kind='reminder' AND EXISTS (SELECT 1 FROM pix_orders r WHERE r.renews=o.id AND r.state='paid'))
             AND m.due<=:now AND m.sent IS NULL AND m.attempts<8 ORDER BY m.due LIMIT 1"""), {"now": now}).mappings().first()
         if not job:
             return
@@ -430,5 +476,39 @@ def tick():
         try:
             refresh_pending()
         except stripe.BillingError:
-            logging.getLogger(__name__).warning("PLANET-IA Sandbox Pix reconciliation retry")
+            logging.getLogger(__name__).warning("PLANET-IA Pix reconciliation retry")
         notify_one()
+
+
+def admin_refund(actor, order_id):
+    """Full refund of one Pix payment, only after an administrator confirms it.
+
+    Used for conflicts (two overlapping accesses) and approved withdrawals. The
+    access is closed by reconcile() once Stripe reports the refunded charge."""
+    if not enabled():
+        raise stripe.BillingError
+    with get_engine().connect() as db:
+        order = db.execute(text("SELECT * FROM pix_orders WHERE id=:id"), {"id": order_id}).mappings().first()
+    if not order or order["state"] not in {"paid", "conflict"} or not order["session_id"]:
+        raise stripe.BillingConflict("refund_unavailable")
+    with stripe.LOCKS[order["account_id"] % len(stripe.LOCKS)]:
+        session = get_session(order["session_id"])
+        reconcile(session)
+        intent = session.get("payment_intent")
+        charge = intent.get("latest_charge") if isinstance(intent, dict) else None
+        if (not unrefunded_source(session) or not isinstance(charge, dict) or charge.get("disputed") is not False
+                or intent.get("id") != order["payment_intent"] or intent.get("amount_received") != order["amount"]):
+            # Disputed, partially refunded or otherwise unexpected: decide in the Dashboard.
+            raise stripe.BillingConflict("refund_unavailable")
+        with commercial.transaction() as db:
+            commercial.audit(db, actor, "pix.refund", order_id, {"account_id": order["account_id"],
+                                                                 "amount": order["amount"], "state": order["state"]})
+        refund = stripe.send("/refunds", {
+            "payment_intent": order["payment_intent"], "amount": order["amount"],
+            "reason": "requested_by_customer", "metadata[planet_pix]": order_id,
+        }, f"planet-{stripe.mode()}-pix-refund-{order_id}")
+        if (not re.fullmatch(r"re_[A-Za-z0-9]+", refund.get("id", ""))
+                or refund.get("amount") != order["amount"] or refund.get("status") not in {"pending", "succeeded"}):
+            raise stripe.BillingError
+        reconcile(get_session(order["session_id"]))
+    return refund["status"]

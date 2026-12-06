@@ -30,7 +30,7 @@ def _render(request, template, data):
     return templates.TemplateResponse(request, template, data)
 
 
-def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, pix_ready, pix_pending):
+def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, pix_ready, pix_pending, pix_renewal=None):
     plan = price["plan"]
     level = billing.tier(plan)
     term = "annual" if plan.endswith("annual") else "monthly"
@@ -57,8 +57,11 @@ def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, p
         "display_amount": current["amount"] if is_current else price["amount"],
         "is_current": is_current, "can_change": can_change,
         "checkout": issue is None, "checkout_issue": issue,
-        "pix_checkout": bool(pix_ready and pix.offer(price) and not blocked
-                             and (not pix_pending or pix_pending["plan"] == plan)),
+        # Another plan's unpaid Pix is replaced once Stripe confirms it can no longer be paid.
+        "pix_checkout": bool(pix_ready and pix.offer(price) and (not blocked or (
+            blocked == "pix_active" and pix_renewal == plan and is_current))),
+        "pix_renewal": bool(pix_ready and pix.offer(price) and blocked == "pix_active"
+                            and pix_renewal == plan and is_current),
     }
 
 
@@ -111,6 +114,9 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         pix_order = pix.latest(db, owner)
         pix_ready = pix.enabled() and market == "BR"
         pix_conflict = pix.unresolved_conflict(db, owner)
+        renewable = pix.renewal_source(db, owner) if pix_ready else None
+        if not renewable and pix_ready and pix_pending and pix_pending["renews"]:
+            renewable = {"plan": pix_pending["plan"]}
         current = sub if billing.entitled(sub) else None
         blocked = ("pix_conflict" if pix_conflict else
                    "pix_active" if current and current["provider"] == "stripe_pix" else
@@ -124,7 +130,8 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         pending = stripe.card_attempt(db, owner, int(time()))
         data = {"usage": billing.allowance(db, owner), "market": market, "markets": markets,
                 "prices": [_offer_view(p, config, current=current, manageable=manageable, ready=ready,
-                                      blocked=blocked, coupon=offer_ready, pix_ready=pix_ready, pix_pending=pix_pending)
+                                      blocked=blocked, coupon=offer_ready, pix_ready=pix_ready, pix_pending=pix_pending,
+                                      pix_renewal=renewable["plan"] if renewable else None)
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)],
                 "purchase_blocked": bool(blocked),
                 "manageable": manageable,
@@ -306,6 +313,8 @@ async def webhook(request: Request):
                 handler = pix.webhook
             elif kind in refunds.EVENTS:
                 handler = refunds.event
+            elif kind in refunds.DISPUTE_EVENTS:
+                handler = refunds.dispute_event
         await run_in_threadpool(handler, event)
     except stripe.InvalidEvent:
         raise HTTPException(400, "Invalid request") from None
@@ -369,14 +378,19 @@ def dashboard(request: Request, page: int = Query(1, ge=1, le=100_000)):
         prices = db.execute(text("""SELECT market,plan,currency,amount,stripe_price,enabled
             FROM commercial_prices WHERE enabled=1 ORDER BY market,plan""")).mappings().all()
         config = billing.rules(db).model_dump()
-        pix_conflicts = db.execute(text("""SELECT account_id, plan, amount, created, payment_intent
+        pix_conflicts = db.execute(text("""SELECT id, account_id, plan, amount, created, payment_intent
             FROM pix_orders WHERE state='conflict' ORDER BY created LIMIT 40""")).mappings().all()
+        pix_paid = db.execute(text("""SELECT id, account_id, plan, amount, created, paid_until, payment_intent
+            FROM pix_orders WHERE state='paid' ORDER BY created DESC LIMIT 40""")).mappings().all()
+        disputes = db.execute(text("""SELECT id, account_id, amount, currency, reason, status, updated
+            FROM payment_disputes ORDER BY status IN ('won','lost','warning_closed'), updated DESC LIMIT 40""")).mappings().all()
         introduction_video = billing.introduction_video(db) if role == "admin" else None
     return _render(request, "commercial_admin.html", {
         "editable": role == "admin", "introduction_video": introduction_video, "stats": stats, "revenue": revenue, "usage": usage, "cost_brl": costs / 1e6,
         "margin_brl": None if buying_other_currency else brl - costs / 1e6,
         "margin_percent": (brl - costs / 1e6) / brl if brl > 0 and not buying_other_currency else None,
-        "users": users[:40], "history": history, "pix_conflicts": pix_conflicts, "audit": audit, "prices": prices, "config": config,
+        "users": users[:40], "history": history, "pix_conflicts": pix_conflicts,
+        "pix_paid": pix_paid, "disputes": disputes, "pix_refunds": pix.enabled(), "test_mode": stripe.mode() == "test", "audit": audit, "prices": prices, "config": config,
         "currencies": CURRENCIES, "page": page, "more": len(users) > 40, "timestamp": _timestamp,
     })
 
@@ -467,4 +481,22 @@ def edit_video(request: Request, url: str = Form("", max_length=2048)):
             if not valid:
                 raise HTTPException(400, "intro.invalid")
         billing.set_introduction_video(db, actor, url)
+    return RedirectResponse("/admin/comercial", 303)
+
+
+@router.post("/admin/comercial/pix/{order}/reembolso")
+def refund_pix(request: Request, order: str, confirm: bool = Form(False)):
+    if not re.fullmatch(r"[0-9a-f]{32}|[0-9a-f]{64}", order):
+        raise HTTPException(404, "Not found")
+    if not confirm:
+        raise HTTPException(400, "support.refund_confirm")
+    with get_engine().connect() as db:
+        actor, _ = _require(db, request, write=True)
+    try:
+        pix.admin_refund(actor, order)
+    except stripe.BillingConflict:
+        raise HTTPException(409, "commercial.refund_unavailable") from None
+    except stripe.BillingError:
+        _operational("stripe_refund_unavailable")
+        raise HTTPException(503, "commercial.payment_unavailable") from None
     return RedirectResponse("/admin/comercial", 303)

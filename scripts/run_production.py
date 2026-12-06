@@ -66,6 +66,15 @@ def validate(environ):
            for key, value in environ.items()):
         raise ValueError("Remove test and legacy Stripe variables from production")
     enabled = environ["PLANET_STRIPE_LIVE_ENABLED"] == "1"
+    # Pix and refunds have their own live switches, off unless explicitly set.
+    for name in ("PLANET_PIX_LIVE_ENABLED", "PLANET_REFUNDS_LIVE_ENABLED"):
+        value = environ.get(name, "0")
+        if value not in {"0", "1"}:
+            raise ValueError(f"Use {name}=0 or 1")
+        if value == "1" and (not enabled or bootstrap == "1"):
+            raise ValueError(f"{name} requires Stripe live to be enabled")
+    if environ.get("PLANET_REFUNDS_SANDBOX_ENABLED", "").strip():
+        raise ValueError("Remove PLANET_REFUNDS_SANDBOX_ENABLED from production")
     for name, pattern in LIVE_SETTINGS.items():
         value = environ.get(name, "").strip()
         if (enabled or value) and not re.fullmatch(pattern, value):

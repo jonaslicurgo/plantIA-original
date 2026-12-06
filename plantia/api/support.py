@@ -290,3 +290,17 @@ def set_contact(request: Request, whatsapp: str = Form("", max_length=16)):
                    {"number": whatsapp})
         commercial.audit(db, actor, "support.contact", "whatsapp", {"enabled": bool(whatsapp)})
     return RedirectResponse("/admin/suporte", 303)
+
+
+@router.post("/admin/suporte/ficha/{protocol}/reembolso")
+def refund_decision(request: Request, protocol: str, decision: Literal["approve", "reject"] = Form(...),
+                    confirm: bool = Form(False)):
+    if not confirm:
+        raise HTTPException(400, "support.refund_confirm")
+    with get_engine().connect() as db:
+        actor, _ = _require(db, request, write=True)
+        _ticket(db, protocol, staff=True)
+    changed = (refunds.approve if decision == "approve" else refunds.reject)(actor, protocol)
+    if not changed:
+        raise HTTPException(409, "commercial.refund_unavailable")
+    return RedirectResponse(f"/admin/suporte/ficha/{protocol}", 303, background=BackgroundTask(support.notify_due))

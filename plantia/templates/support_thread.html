@@ -9,6 +9,15 @@
     <h2>{{ tr("support.refund_submit") }}</h2>
     <p>{{ tr("support.refund_reason." ~ refund.reason) }} · {{ tr("support.refund_state." ~ refund.status) }}</p>
     {% if refund.amount is not none %}<p data-currency="{{ refund.currency|upper }}" data-money="{{ refund.amount if refund.currency in ('jpy','krw') else refund.amount / 100 }}">{{ refund.currency|upper }} {{ refund.amount if refund.currency in ('jpy','krw') else "%.2f"|format(refund.amount / 100) }}</p>{% endif %}
+    {% if admin and editable and refund.status in ('awaiting_approval', 'queued', 'review') %}
+    <form method="post" action="/admin/suporte/ficha/{{ ticket.id }}/reembolso" class="refund-decision">
+        <label><input type="checkbox" name="confirm" value="true" required> {{ tr("support.refund_confirm") }}</label>
+        {% if refund.status == 'awaiting_approval' %}
+        <button class="btn btn-primary" name="decision" value="approve">{{ tr("support.refund_approve") }}</button>
+        {% endif %}
+        <button class="btn btn-outline" name="decision" value="reject">{{ tr("support.refund_reject") }}</button>
+    </form>
+    {% endif %}
 </section>
 {% endif %}
 

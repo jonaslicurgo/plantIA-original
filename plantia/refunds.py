@@ -1,4 +1,8 @@
-"""Conservative, persistent Stripe Sandbox refund processing."""
+"""Conservative, persistent Stripe refund processing and dispute records.
+
+A refund is sent to Stripe only after the automatic checks pass AND an
+administrator approves the case. Live processing has its own switch,
+PLANET_REFUNDS_LIVE_ENABLED=1; disputes are always recorded, never decided here."""
 
 import json
 import os
@@ -13,6 +17,8 @@ from plantia.database import get_engine
 from plantia.services import stripe_billing as stripe
 
 EVENTS = {"refund.created", "refund.updated", "refund.failed"}
+DISPUTE_EVENTS = {"charge.dispute.created", "charge.dispute.updated", "charge.dispute.closed",
+                  "charge.dispute.funds_withdrawn", "charge.dispute.funds_reinstated"}
 REASONS = {"withdrawal", "duplicate"}
 
 
@@ -30,6 +36,15 @@ def init():
             currency TEXT, subscription TEXT, refund TEXT UNIQUE, policy TEXT,
             UNIQUE(owner,invoice,reason))""")
         db.exec_driver_sql("CREATE INDEX IF NOT EXISTS refund_due ON refund_cases(status,due)")
+        columns = {row[1] for row in db.exec_driver_sql("PRAGMA table_info(refund_cases)")}
+        if "approved_by" not in columns:
+            db.exec_driver_sql("ALTER TABLE refund_cases ADD COLUMN approved_by INTEGER")
+            db.exec_driver_sql("ALTER TABLE refund_cases ADD COLUMN approved_at INTEGER")
+        db.exec_driver_sql("""CREATE TABLE IF NOT EXISTS payment_disputes (
+            id TEXT PRIMARY KEY, charge TEXT NOT NULL, payment_intent TEXT, account_id INTEGER,
+            amount INTEGER NOT NULL, currency TEXT NOT NULL, reason TEXT NOT NULL, status TEXT NOT NULL,
+            created INTEGER NOT NULL, updated INTEGER NOT NULL)""")
+        db.exec_driver_sql("CREATE INDEX IF NOT EXISTS payment_disputes_status ON payment_disputes(status,updated)")
 
 
 def invoice_id(value):
@@ -50,7 +65,11 @@ def register(db, ticket, owner, invoice, reason):
 
 
 def _enabled():
-    return stripe.mode() == "test" and stripe.ready() and os.getenv("PLANET_REFUNDS_SANDBOX_ENABLED") == "1"
+    if not stripe.ready():
+        return False
+    if stripe.mode() == "live":
+        return os.getenv("PLANET_REFUNDS_LIVE_ENABLED") == "1"
+    return os.getenv("PLANET_REFUNDS_SANDBOX_ENABLED") == "1"
 
 
 def _policy(country, currency):
@@ -66,7 +85,8 @@ def _policy(country, currency):
 
 
 def _sandbox(obj):
-    if obj.get("livemode") is not False:
+    """Accept only objects of the configured Stripe mode."""
+    if obj.get("livemode") is not (stripe.mode() == "live"):
         raise Review
     return obj
 
@@ -135,6 +155,31 @@ def _evaluate(job):
     return payment, charge_id, amount, currency, sub_id, approval
 
 
+def approve(actor, ticket):
+    """An administrator authorizes a case that already passed the automatic checks."""
+    with commercial.transaction() as db:
+        result = db.execute(text("""UPDATE refund_cases SET status='approved', approved_by=:actor,
+            approved_at=:now, due=:now, attempts=0
+            WHERE ticket=:ticket AND status='awaiting_approval' AND payment IS NOT NULL AND charge IS NOT NULL"""),
+                            {"actor": actor, "now": int(time()), "ticket": ticket})
+        if result.rowcount:
+            commercial.audit(db, actor, "refund.approve", ticket, {})
+    return bool(result.rowcount)
+
+
+def reject(actor, ticket):
+    with commercial.transaction() as db:
+        result = db.execute(text("""UPDATE refund_cases SET status='rejected', approved_by=:actor, approved_at=:now
+            WHERE ticket=:ticket AND status IN ('queued','awaiting_approval','review') AND refund IS NULL"""),
+                            {"actor": actor, "now": int(time()), "ticket": ticket})
+        if result.rowcount:
+            commercial.audit(db, actor, "refund.reject", ticket, {})
+            db.execute(text("""UPDATE support_tickets SET client_unread=1,updated=:now,status='resolved',
+                resolved=:now WHERE id=:id"""), {"id": ticket, "now": int(time())})
+            support.enqueue(db, ticket, "refund_rejected")
+    return bool(result.rowcount)
+
+
 def _change(job, status, *, notice=True, delay=0, **fields):
     with commercial.transaction() as db:
         args = {"ticket": job["ticket"], "attempts": job["attempts"], "status": status, "due": int(time()) + delay, **fields}
@@ -157,11 +202,11 @@ def _change(job, status, *, notice=True, delay=0, **fields):
 def _claim():
     now = int(time())
     with get_engine().connect() as db:
-        if not db.execute(text("""SELECT 1 FROM refund_cases WHERE status IN ('queued','processing')
+        if not db.execute(text("""SELECT 1 FROM refund_cases WHERE status IN ('queued','approved','processing')
             AND due<=:now LIMIT 1"""), {"now": now}).scalar():
             return None
     with commercial.transaction() as db:
-        row = db.execute(text("""SELECT * FROM refund_cases WHERE status IN ('queued','processing')
+        row = db.execute(text("""SELECT * FROM refund_cases WHERE status IN ('queued','approved','processing')
             AND due<=:now ORDER BY due,ticket LIMIT 1"""), {"now": now}).mappings().first()
         if not row:
             return None
@@ -179,17 +224,27 @@ def process_one():
     if not job:
         return
     try:
-        if job["attempts"] > 12 or int(time()) - job["requested"] >= 20 * 3600:
+        # Stripe keeps idempotency keys for at least 24 hours; the window starts
+        # when the provider may be called, which is after the approval.
+        if job["attempts"] > 12 or int(time()) - (job["approved_at"] or job["requested"]) >= 20 * 3600:
             raise Review
         if not job["payment"]:
             payment, charge, amount, currency, subscription, policy = _evaluate(job)
             fields = dict(payment=payment, charge=charge, amount=amount, currency=currency,
                           subscription=subscription, policy=policy)
-            if not _change(job, "processing", notice=False, delay=180, **fields):
-                return
-            job.update(fields)
+            # Nothing is refunded without an administrator's decision.
+            _change(job, "awaiting_approval", **fields)
+            return
+        if job["status"] in {"queued", "awaiting_approval"} or not job["approved_by"]:
+            return
         if not _enabled():
             return
+        if not job["refund"]:
+            # Re-check right before paying out: a dispute or a manual refund may
+            # have happened while the case waited for approval.
+            charge = _charge(job["payment"], stripe.account_customer(job["owner"]), job["amount"], job["currency"])
+            if charge.get("id") != job["charge"] or charge.get("amount_refunded") != 0:
+                raise Review
         if job["refund"]:
             result = _sandbox(stripe.send("/refunds/" + job["refund"]))
         else:
@@ -197,7 +252,7 @@ def process_one():
                 "charge": job["charge"], "amount": job["amount"],
                 "reason": "duplicate" if job["reason"] == "duplicate" else "requested_by_customer",
                 "metadata[planet_refund_ticket]": job["ticket"],
-            }, "planet-test-refund-" + job["ticket"]))
+            }, f"planet-{stripe.mode()}-refund-" + job["ticket"]))
         refund = result.get("id", "")
         if (not re.fullmatch(r"re_[A-Za-z0-9]+", refund) or result.get("charge") != job["charge"]
                 or result.get("amount") != job["amount"] or result.get("currency") != job["currency"]
@@ -252,3 +307,52 @@ def event(event):
         now = int(time())
         db.execute(text("""UPDATE refund_cases SET due=:now WHERE refund=:id AND status='processing'
             AND due>:later"""), {"id": identifier, "now": now, "later": now + 180})
+
+
+def dispute_event(event):
+    """Record a dispute from Stripe's current state. Access and money decisions stay with an administrator."""
+    if event.get("type") not in DISPUTE_EVENTS:
+        return
+    obj = (event.get("data") or {}).get("object") or {}
+    identifier = obj.get("id", "")
+    if not isinstance(identifier, str) or not re.fullmatch(r"(?:dp|du)_[A-Za-z0-9]+", identifier):
+        raise stripe.InvalidEvent
+    with get_engine().connect() as db:
+        if stripe._seen(db, event["id"]):
+            return
+    # Fetch the current object: deliveries can repeat or arrive out of order.
+    dispute = stripe.send("/disputes/" + identifier)
+    charge_id = dispute.get("charge")
+    if (dispute.get("id") != identifier or dispute.get("livemode") is not (stripe.mode() == "live")
+            or not isinstance(charge_id, str) or not re.fullmatch(r"(?:ch|py)_[A-Za-z0-9]+", charge_id)
+            or type(dispute.get("amount")) is not int or not isinstance(dispute.get("currency"), str)):
+        raise stripe.BillingError
+    charge = stripe.send("/charges/" + charge_id)
+    if charge.get("id") != charge_id or charge.get("livemode") is not (stripe.mode() == "live"):
+        raise stripe.BillingError
+    intent = charge.get("payment_intent") if isinstance(charge.get("payment_intent"), str) else None
+    now = int(time())
+    with commercial.transaction() as db:
+        if stripe._seen(db, event["id"]):
+            return
+        owner = db.execute(text("""SELECT account_id FROM billing_customers WHERE provider='stripe' AND external_id=:id"""),
+                           {"id": charge.get("customer")}).scalar()
+        if owner is None and intent:
+            owner = db.execute(text("SELECT account_id FROM pix_orders WHERE payment_intent=:id"), {"id": intent}).scalar()
+        status = str(dispute.get("status", "unknown"))[:40]
+        previous = db.execute(text("SELECT status FROM payment_disputes WHERE id=:id"), {"id": identifier}).scalar()
+        db.execute(text("""INSERT INTO payment_disputes VALUES
+            (:id,:charge,:intent,:owner,:amount,:currency,:reason,:status,:now,:now)
+            ON CONFLICT(id) DO UPDATE SET status=excluded.status, reason=excluded.reason,
+            account_id=coalesce(payment_disputes.account_id, excluded.account_id), updated=excluded.updated"""),
+                   dict(id=identifier, charge=charge_id, intent=intent, owner=owner, amount=dispute["amount"],
+                        currency=dispute["currency"], reason=str(dispute.get("reason", ""))[:40], status=status, now=now))
+        if previous != status:
+            commercial.audit(db, 0, "dispute", identifier, {"account_id": owner, "status": status,
+                                                            "amount": dispute["amount"], "currency": dispute["currency"]})
+        # Never refund a disputed payment: the chargeback already returns the money.
+        db.execute(text("""UPDATE refund_cases SET status='review', due=:now
+            WHERE charge=:charge AND refund IS NULL AND status IN ('queued','awaiting_approval','approved','processing')"""),
+                   {"charge": charge_id, "now": now})
+        db.execute(text("INSERT OR IGNORE INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"),
+                   dict(event=event["id"], owner=owner, kind=event["type"], status="disputed", now=now))

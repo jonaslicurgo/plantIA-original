@@ -44,11 +44,13 @@ def terms(db, owner, target_id, at):
             or not getattr(commercial.rules(db), target["plan"] + "_enabled")):
         raise stripe.BillingConflict("plan_unavailable")
     end = current["period_end"]
-    checked = current["checked_at"] // 1_000_000_000
-    # Historic Pix snapshots record when access was written, possibly a second
-    # after calculating its expiration. Recover the original start from both.
-    start = next((candidate for candidate in range(max(1, checked - 2), checked + 1)
-                  if pix.access_end(candidate, current["plan"]) == end), None)
+    start = db.execute(text("SELECT access_start FROM pix_orders WHERE id=:id"), {"id": source}).scalar()
+    if start is None:
+        checked = current["checked_at"] // 1_000_000_000
+        # Historic Pix snapshots record when access was written, possibly a second
+        # after calculating its expiration. Recover the original start from both.
+        start = next((candidate for candidate in range(max(1, checked - 2), checked + 1)
+                      if pix.access_end(candidate, current["plan"]) == end), None)
     if start is None or not start <= at < end:
         raise stripe.BillingConflict("plan_quote_changed")
     deferred = commercial.defer_plan_change(current["plan"], target["plan"])

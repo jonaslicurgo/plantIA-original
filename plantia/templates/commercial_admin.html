@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ tr("commercial.dashboard") }} · PLANET-IA{% endblock %}
 {% block content %}
-<header class="page-header"><h1>{{ tr("commercial.dashboard") }}</h1><p>{{ tr("commercial.test_mode") }}</p></header>
+<header class="page-header"><h1>{{ tr("commercial.dashboard") }}</h1><p>{{ tr("commercial.test_mode") if test_mode else tr("commercial.live_mode") }}</p></header>
 <div class="commercial-metrics">
     {% for key,value in stats.items() %}<div class="commercial-panel"><strong>{{ value }}</strong><p>{{ tr("commercial.metric." ~ key) }}</p></div>{% endfor %}
 </div>
@@ -40,7 +40,43 @@
     {% for order in pix_conflicts %}
         <li>#{{ order.account_id }} · {{ tr("commercial.plan." ~ order.plan) }} ·
             <span data-currency="BRL" data-money="{{ order.amount / 100 }}">R$ {{ "%.2f"|format(order.amount / 100) }}</span>
-            · <code>{{ order.payment_intent or "—" }}</code></li>
+            · <code>{{ order.payment_intent or "—" }}</code>
+            {% if editable and pix_refunds and order.payment_intent %}
+            <form method="post" action="/admin/comercial/pix/{{ order.id }}/reembolso">
+                <label><input type="checkbox" name="confirm" value="true" required> {{ tr("support.refund_confirm") }}</label>
+                <button class="btn btn-outline">{{ tr("commercial.pix_refund") }}</button>
+            </form>{% endif %}</li>
+    {% endfor %}
+    </ul>
+</details>
+{% endif %}
+{% if pix_paid %}
+<details class="botany-group">
+    <summary>{{ tr("commercial.pix_recent") }}</summary>
+    <ul class="commercial-list">
+    {% for order in pix_paid %}
+        <li>#{{ order.account_id }} · {{ tr("commercial.plan." ~ order.plan) }} ·
+            <span data-currency="BRL" data-money="{{ order.amount / 100 }}">R$ {{ "%.2f"|format(order.amount / 100) }}</span>
+            · <time class="billing-date" datetime="{{ timestamp(order.created) }}">{{ timestamp(order.created)[:10] }}</time>
+            · <code>{{ order.payment_intent or "—" }}</code>
+            {% if editable and pix_refunds and order.payment_intent %}
+            <form method="post" action="/admin/comercial/pix/{{ order.id }}/reembolso">
+                <label><input type="checkbox" name="confirm" value="true" required> {{ tr("support.refund_confirm") }}</label>
+                <button class="btn btn-outline">{{ tr("commercial.pix_refund") }}</button>
+            </form>{% endif %}</li>
+    {% endfor %}
+    </ul>
+</details>
+{% endif %}
+{% if disputes %}
+<details class="botany-group" open>
+    <summary>{{ tr("commercial.disputes") }}</summary>
+    <p>{{ tr("commercial.disputes_note") }}</p>
+    <ul class="commercial-list">
+    {% for dispute in disputes %}
+        <li>#{{ dispute.account_id or "—" }} · <code>{{ dispute.id }}</code> · {{ dispute.status }} · {{ dispute.reason }} ·
+            {{ dispute.currency|upper }} {{ dispute.amount if dispute.currency in ('jpy','krw') else "%.2f"|format(dispute.amount / 100) }}
+            · <time class="billing-date" datetime="{{ timestamp(dispute.updated) }}">{{ timestamp(dispute.updated)[:10] }}</time></li>
     {% endfor %}
     </ul>
 </details>
