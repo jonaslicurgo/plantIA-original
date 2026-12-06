@@ -40,6 +40,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -105,6 +107,17 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (signedIn) SubscriptionSummaryCard()
+            // Google Play: accounts created in the app must be deletable from the app.
+            val uriHandler = LocalUriHandler.current
+            OutlinedButton(
+                onClick = { uriHandler.openUri(prefs.baseUrl.trimEnd('/') + "/privacidade#excluir") },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.planet_delete_account)) }
+            Text(
+                stringResource(R.string.planet_delete_account_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(stringResource(R.string.ui_conexion_lan), style = MaterialTheme.typography.titleLarge)
             Text(
                 stringResource(R.string.ui_introduce_la_url_de_tu_servidor_plantia_ip_y_puerto),

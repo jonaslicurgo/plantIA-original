@@ -275,7 +275,7 @@ fun CameraScreen(
     }
 }
 
-private suspend fun bindCamera(context: Context, previewView: PreviewView): ImageCapture {
+private suspend fun bindCamera(context: Context, previewView: PreviewView): ImageCapture? {
     val cameraProvider = context.getCameraProvider()
     val preview = Preview.Builder().build().also {
         it.setSurfaceProvider(previewView.surfaceProvider)
@@ -284,14 +284,23 @@ private suspend fun bindCamera(context: Context, previewView: PreviewView): Imag
         .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
         .build()
 
+    // Tablets and Chromebooks may lack a back camera, or any camera: the gallery still works.
+    val selector = listOf(CameraSelector.DEFAULT_BACK_CAMERA, CameraSelector.DEFAULT_FRONT_CAMERA)
+        .firstOrNull { runCatching { cameraProvider.hasCamera(it) }.getOrDefault(false) } ?: return null
     cameraProvider.unbindAll()
-    cameraProvider.bindToLifecycle(
-        context as androidx.lifecycle.LifecycleOwner,
-        CameraSelector.DEFAULT_BACK_CAMERA,
-        preview,
-        imageCapture,
-    )
-    return imageCapture
+    return try {
+        cameraProvider.bindToLifecycle(
+            context as androidx.lifecycle.LifecycleOwner,
+            selector,
+            preview,
+            imageCapture,
+        )
+        imageCapture
+    } catch (_: IllegalArgumentException) {
+        null
+    } catch (_: IllegalStateException) {
+        null
+    }
 }
 
 private suspend fun Context.getCameraProvider(): ProcessCameraProvider =

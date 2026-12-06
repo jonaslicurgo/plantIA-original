@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planet_delete_account">खाता हटाएँ</string>
+    <string name="planet_delete_account_hint">खाता और उसका डेटा हटाने के लिए गोपनीयता पेज खोलता है। अगर आप केवल Google से साइन इन करते हैं, तो पहले \"पासवर्ड पुनर्प्राप्त करें\" से पासवर्ड सेट करें।</string>
+</resources>

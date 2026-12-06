@@ -12,23 +12,50 @@ require(stagingUri.scheme == "https" && stagingUri.host != null && stagingUri.us
     "planetStagingOrigin must be an HTTPS origin"
 }
 
+// Store builds point to production. The origin and the upload key come from
+// Gradle properties or the environment, never from the repository.
+fun setting(name: String, env: String) = providers.gradleProperty(name).orElse(providers.environmentVariable(env))
+val productionOrigin = setting("planetProductionOrigin", "PLANET_PRODUCTION_ORIGIN").orElse("https://production.invalid/").get()
+val productionUri = URI(productionOrigin)
+require(productionUri.scheme == "https" && productionUri.host != null && productionUri.userInfo == null &&
+    productionUri.rawQuery == null && productionUri.rawFragment == null && productionUri.path in listOf("", "/")) {
+    "planetProductionOrigin must be an HTTPS origin"
+}
+val uploadStore = setting("planetUploadStoreFile", "PLANET_UPLOAD_STORE_FILE").orNull
+
 android {
     namespace = "com.plantia"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.plantia"
         minSdk = 29   // Android 10+
-        targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // Google Play requires API 36 for new apps and updates since 2026-08-31.
+        targetSdk = 36
+        versionCode = setting("planetVersionCode", "PLANET_VERSION_CODE").orElse("1").get().toInt()
+        versionName = setting("planetVersionName", "PLANET_VERSION_NAME").orElse("0.1.0").get()
 
         buildConfigField("String", "DEFAULT_BASE_URL", "\"${stagingOrigin.trimEnd('/')}/\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (uploadStore != null) {
+            create("upload") {
+                storeFile = file(uploadStore)
+                storePassword = setting("planetUploadStorePassword", "PLANET_UPLOAD_STORE_PASSWORD").get()
+                keyAlias = setting("planetUploadKeyAlias", "PLANET_UPLOAD_KEY_ALIAS").get()
+                keyPassword = setting("planetUploadKeyPassword", "PLANET_UPLOAD_KEY_PASSWORD").get()
+            }
+        }
+    }
+
     buildTypes {
         debug { applicationIdSuffix = ".staging" }
+        release {
+            buildConfigField("String", "DEFAULT_BASE_URL", "\"${productionOrigin.trimEnd('/')}/\"")
+            if (uploadStore != null) signingConfig = signingConfigs.getByName("upload")
+        }
     }
 
     buildFeatures {
@@ -87,3 +114,12 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
 }
 
+// A store build must never ship with the placeholder origin.
+tasks.matching { it.name.contains("Release") && (it.name.startsWith("assemble") || it.name.startsWith("bundle")) }
+    .configureEach {
+        doFirst {
+            require(productionUri.host != "production.invalid") {
+                "Set -PplanetProductionOrigin=https://YOUR_DOMAIN/ (or PLANET_PRODUCTION_ORIGIN) for release builds"
+            }
+        }
+    }

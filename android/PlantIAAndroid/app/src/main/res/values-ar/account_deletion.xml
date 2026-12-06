@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planet_delete_account">حذف الحساب</string>
+    <string name="planet_delete_account_hint">يفتح صفحة الخصوصية لحذف الحساب وبياناته. إذا كنت تسجّل الدخول عبر Google فقط، فعيّن كلمة مرور أولاً من \"استعادة كلمة المرور\".</string>
+</resources>

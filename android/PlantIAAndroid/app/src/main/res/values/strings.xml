@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">PLANET-IA</string>
+    <string name="app_name" translatable="false">PLANET-IA</string>
 </resources>
 

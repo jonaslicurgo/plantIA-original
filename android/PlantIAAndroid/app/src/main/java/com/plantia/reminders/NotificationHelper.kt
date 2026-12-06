@@ -2,12 +2,15 @@ package com.plantia.reminders
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.plantia.MainActivity
 import com.plantia.data.ServerPreferences
 import com.plantia.R
@@ -53,7 +56,16 @@ object NotificationHelper {
             .setContentIntent(pending)
             .setAutoCancel(true)
             .build()
-        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_BASE + plantId, notification)
+        // Android 13+: the user may deny or revoke notifications at any time.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_BASE + plantId, notification)
+        } catch (_: SecurityException) {
+            // Permission revoked between the check and the call.
+        }
     }
 
     fun dismissWaterReminder(context: Context, plantId: Int) {

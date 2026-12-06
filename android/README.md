@@ -44,7 +44,7 @@ App Android (Kotlin + Jetpack Compose). La rama comercial requiere la URL HTTPS 
 | *Gradle sync failed* | `File → Sync Project with Gradle Files` |
 | *SDK not found* | `File → Project Structure → SDK Location` y apunta a tu Android SDK |
 | *No run configuration* | Asegúrate de abrir `android/PlantIAAndroid/`, no el repo entero |
-| *compileSdk / platform* | Instala **Android 15 (API 35)** en SDK Manager |
+| *compileSdk / platform* | Instala **Android 16 (API 36)** en SDK Manager |
 | *Dispositivo no aparece* | Activa **Opciones de desarrollador** y **Depuración USB** en el móvil |
 
 El proyecto incluye `gradlew` para compilar desde terminal:
@@ -55,6 +55,8 @@ cd android/PlantIAAndroid
 ```
 
 El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
+
+Para la Google Play (AAB firmado con el origen de producción) consulta [docs/PUBLICACAO-LOJAS.md](../docs/PUBLICACAO-LOJAS.md).
 
 ## Configuración de IP/servidor
 
