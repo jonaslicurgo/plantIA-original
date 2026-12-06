@@ -1,5 +1,13 @@
 # Changelog
 
+## Finalização de pagamentos para o lançamento
+
+- Cartão: Checkout somente com cartão e sem Link também em produção. Paginação completa das sessões. Assinaturas de clientes sem vínculo são registradas uma vez e confirmadas, sem reenvios infinitos. Cancelamento, retomada e troca de plano atualizam o estado local na hora.
+- Pix: preparado para produção com a chave própria `PLANET_PIX_LIVE_ENABLED`, desligada. Recupera pagamentos confirmados após o vencimento da reserva. Substitui o Pix não emitido de outro plano e permite renovação antecipada sem sobreposição.
+- Reembolsos com aprovação administrativa obrigatória, com nova conferência antes do pagamento e chave live própria. Reembolso integral de Pix pelo painel. Registro de contestações a partir do estado atual da Stripe.
+- SQLite com WAL, `busy_timeout` e escrita síncrona completa. Eventos repetidos e simultâneos são gravados uma única vez.
+- Traduções revisadas nos 12 idiomas: nomes dos planos, situações de assinatura, marca Stripe e novas mensagens. Novos testes de regressão em `tests/test_launch_payments.py`.
+
 ## Evidências botânicas sob demanda
 
 - Integração WCVP, atributos factuais da NC State Extension e avisos de toxicidade com fontes por espécie. Costela-de-adão é priorizado em português brasileiro.
