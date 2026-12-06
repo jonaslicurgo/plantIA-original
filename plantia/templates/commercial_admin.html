@@ -81,6 +81,21 @@
     </ul>
 </details>
 {% endif %}
+{% if unmapped %}
+<details class="botany-group">
+    <summary>{{ tr("commercial.event.stripe.unmapped") }}</summary>
+    <ul class="commercial-list">
+    {% for entry in unmapped %}
+        <li><code>{{ entry.target }}</code>
+        {% if editable %}
+        <form method="post" action="/admin/comercial/stripe/{{ entry.target }}/reconciliar">
+            <button class="btn btn-outline">{{ tr("commercial.reconcile_subscription") }}</button>
+        </form>
+        {% endif %}</li>
+    {% endfor %}
+    </ul>
+</details>
+{% endif %}
 <details class="botany-group"><summary>{{ tr("commercial.audit") }}</summary>
 <ul class="commercial-list">{% for entry in audit %}<li>
     <time class="billing-date" datetime="{{ timestamp(entry.created_at) }}">{{ timestamp(entry.created_at)[:10] }}</time>

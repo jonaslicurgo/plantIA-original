@@ -145,9 +145,11 @@ def rules(db):
 
 
 def current_subscription(db, owner):
-    return db.execute(text("""SELECT * FROM subscriptions WHERE account_id=:owner
-        ORDER BY (status IN ('active','trialing') AND period_end>:now) DESC,
-                 checked_at DESC, period_end DESC LIMIT 1"""), {"owner": owner, "now": int(time())}).mappings().first()
+    return db.execute(text("""SELECT s.* FROM subscriptions s
+        LEFT JOIN pix_orders p ON s.provider='stripe_pix' AND p.id=s.external_id AND p.account_id=s.account_id
+        WHERE s.account_id=:owner AND (p.access_start IS NULL OR p.access_start<=:now)
+        ORDER BY (s.status IN ('active','trialing') AND s.period_end>:now) DESC,
+                 s.checked_at DESC, s.period_end DESC LIMIT 1"""), {"owner": owner, "now": int(time())}).mappings().first()
 
 
 def entitled(subscription):

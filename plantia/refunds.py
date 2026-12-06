@@ -7,10 +7,11 @@ PLANET_REFUNDS_LIVE_ENABLED=1; disputes are always recorded, never decided here.
 import json
 import os
 import re
-from time import time
+from time import time, time_ns
 from urllib.parse import urlencode
 
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 
 from plantia import accounts, commercial, support
 from plantia.database import get_engine
@@ -44,7 +45,10 @@ def init():
             id TEXT PRIMARY KEY, charge TEXT NOT NULL, payment_intent TEXT, account_id INTEGER,
             amount INTEGER NOT NULL, currency TEXT NOT NULL, reason TEXT NOT NULL, status TEXT NOT NULL,
             created INTEGER NOT NULL, updated INTEGER NOT NULL)""")
+        if "observed_at" not in {row[1] for row in db.exec_driver_sql("PRAGMA table_info(payment_disputes)")}:
+            db.exec_driver_sql("ALTER TABLE payment_disputes ADD COLUMN observed_at INTEGER NOT NULL DEFAULT 0")
         db.exec_driver_sql("CREATE INDEX IF NOT EXISTS payment_disputes_status ON payment_disputes(status,updated)")
+        db.exec_driver_sql("CREATE INDEX IF NOT EXISTS payment_disputes_intent ON payment_disputes(payment_intent)")
 
 
 def invoice_id(value):
@@ -182,11 +186,14 @@ def reject(actor, ticket):
 
 def _change(job, status, *, notice=True, delay=0, **fields):
     with commercial.transaction() as db:
-        args = {"ticket": job["ticket"], "attempts": job["attempts"], "status": status, "due": int(time()) + delay, **fields}
+        args = {"ticket": job["ticket"], "attempts": job["attempts"], "expected": job["status"],
+                "status": status, "due": int(time()) + delay, **fields}
         assignments = ",".join(f"{key}=:{key}" for key in fields)
         result = db.execute(text("UPDATE refund_cases SET status=:status,due=:due" +
                                  ("," + assignments if assignments else "") +
-                                 " WHERE ticket=:ticket AND attempts=:attempts"), args)
+                                 " WHERE ticket=:ticket AND attempts=:attempts AND status=:expected"), args)
+        if result.rowcount:
+            job["status"] = status
         if result.rowcount and notice:
             commercial.audit(db, 0, "refund.status", job["ticket"],
                              {"status": status, "reason": job["reason"], "amount": fields.get("amount", job["amount"]),
@@ -218,11 +225,22 @@ def _claim():
 def process_one():
     if not _enabled():
         return
-    from sqlalchemy.exc import IntegrityError
-
     job = _claim()
     if not job:
         return
+    if job["approved_by"]:
+        from plantia.services.plan_changes import _locked
+        try:
+            with _locked(job["owner"]):
+                _process(job)
+        except stripe.BillingConflict:
+            # The lease expires and the same approved case will be retried.
+            return
+    else:
+        _process(job)
+
+
+def _process(job):
     try:
         # Stripe keeps idempotency keys for at least 24 hours; the window starts
         # when the provider may be called, which is after the approval.
@@ -239,20 +257,26 @@ def process_one():
             return
         if not _enabled():
             return
-        if not job["refund"]:
-            # Re-check right before paying out: a dispute or a manual refund may
-            # have happened while the case waited for approval.
-            charge = _charge(job["payment"], stripe.account_customer(job["owner"]), job["amount"], job["currency"])
-            if charge.get("id") != job["charge"] or charge.get("amount_refunded") != 0:
-                raise Review
         if job["refund"]:
             result = _sandbox(stripe.send("/refunds/" + job["refund"]))
         else:
-            result = _sandbox(stripe.send("/refunds", {
-                "charge": job["charge"], "amount": job["amount"],
-                "reason": "duplicate" if job["reason"] == "duplicate" else "requested_by_customer",
-                "metadata[planet_refund_ticket]": job["ticket"],
-            }, f"planet-{stripe.mode()}-refund-" + job["ticket"]))
+            if job["subscription"]:
+                _cancelable_subscription(job)
+            charge = _charge(job["payment"], stripe.account_customer(job["owner"]), job["amount"], job["currency"])
+            if charge.get("id") != job["charge"]:
+                raise Review
+            if not _change(job, "processing", notice=False, delay=180):
+                return
+            if charge.get("amount_refunded") != 0:
+                result = _recover_provider_refund(job)
+            else:
+                if not _enabled():
+                    return
+                result = _sandbox(stripe.send("/refunds", {
+                    "charge": job["charge"], "amount": job["amount"],
+                    "reason": "duplicate" if job["reason"] == "duplicate" else "requested_by_customer",
+                    "metadata[planet_refund_ticket]": job["ticket"],
+                }, f"planet-{stripe.mode()}-refund-" + job["ticket"]))
         refund = result.get("id", "")
         if (not re.fullmatch(r"re_[A-Za-z0-9]+", refund) or result.get("charge") != job["charge"]
                 or result.get("amount") != job["amount"] or result.get("currency") != job["currency"]
@@ -281,16 +305,33 @@ def process_one():
         _change(job, "processing", notice=False, delay=min(900, 30 * 2 ** min(job["attempts"], 5)))
 
 
-def _cancel(job):
+def _recover_provider_refund(job):
+    query = urlencode({"charge": job["charge"], "limit": 100})
+    payload = stripe.send("/refunds?" + query)
+    if payload.get("has_more") is not False or not isinstance(payload.get("data"), list):
+        raise Review
+    matches = [item for item in payload["data"]
+               if (item.get("metadata") or {}).get("planet_refund_ticket") == job["ticket"]]
+    if len(matches) != 1:
+        raise Review
+    return _sandbox(matches[0])
+
+
+def _cancelable_subscription(job):
     resource = "/subscriptions/" + job["subscription"]
     sub = _sandbox(stripe.send(resource))
     if sub.get("id") != job["subscription"] or sub.get("customer") != stripe.account_customer(job["owner"]):
         raise Review
-    if sub.get("status") == "canceled":
-        return
     if (sub.get("latest_invoice") != job["invoice"] or sub.get("schedule")
             or sub.get("pending_update") or not _enabled()):
         raise Review
+    return resource, sub
+
+
+def _cancel(job):
+    resource, sub = _cancelable_subscription(job)
+    if sub.get("status") == "canceled":
+        return
     result = _sandbox(stripe.send(resource + "?invoice_now=false&prorate=false", method="DELETE"))
     if result.get("id") != job["subscription"] or result.get("status") != "canceled":
         raise Review
@@ -321,6 +362,7 @@ def dispute_event(event):
         if stripe._seen(db, event["id"]):
             return
     # Fetch the current object: deliveries can repeat or arrive out of order.
+    observed = time_ns()
     dispute = stripe.send("/disputes/" + identifier)
     charge_id = dispute.get("charge")
     if (dispute.get("id") != identifier or dispute.get("livemode") is not (stripe.mode() == "live")
@@ -340,14 +382,22 @@ def dispute_event(event):
         if owner is None and intent:
             owner = db.execute(text("SELECT account_id FROM pix_orders WHERE payment_intent=:id"), {"id": intent}).scalar()
         status = str(dispute.get("status", "unknown"))[:40]
-        previous = db.execute(text("SELECT status FROM payment_disputes WHERE id=:id"), {"id": identifier}).scalar()
-        db.execute(text("""INSERT INTO payment_disputes VALUES
-            (:id,:charge,:intent,:owner,:amount,:currency,:reason,:status,:now,:now)
+        previous = db.execute(text("SELECT status,observed_at FROM payment_disputes WHERE id=:id"),
+                              {"id": identifier}).first()
+        if previous and (previous.observed_at > observed
+                         or previous.status in {"won", "lost"} and status not in {"won", "lost"}):
+            db.execute(text("INSERT OR IGNORE INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"),
+                       dict(event=event["id"], owner=owner, kind=event["type"], status="disputed", now=now))
+            return
+        db.execute(text("""INSERT INTO payment_disputes
+            (id,charge,payment_intent,account_id,amount,currency,reason,status,created,updated,observed_at) VALUES
+            (:id,:charge,:intent,:owner,:amount,:currency,:reason,:status,:now,:now,:observed)
             ON CONFLICT(id) DO UPDATE SET status=excluded.status, reason=excluded.reason,
-            account_id=coalesce(payment_disputes.account_id, excluded.account_id), updated=excluded.updated"""),
+            account_id=coalesce(payment_disputes.account_id, excluded.account_id), updated=excluded.updated,
+            observed_at=excluded.observed_at"""),
                    dict(id=identifier, charge=charge_id, intent=intent, owner=owner, amount=dispute["amount"],
-                        currency=dispute["currency"], reason=str(dispute.get("reason", ""))[:40], status=status, now=now))
-        if previous != status:
+                        currency=dispute["currency"], reason=str(dispute.get("reason", ""))[:40], status=status, now=now, observed=observed))
+        if not previous or previous.status != status:
             commercial.audit(db, 0, "dispute", identifier, {"account_id": owner, "status": status,
                                                             "amount": dispute["amount"], "currency": dispute["currency"]})
         # Never refund a disputed payment: the chargeback already returns the money.

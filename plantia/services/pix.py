@@ -26,17 +26,22 @@ SESSION_EVENTS = {"checkout.session.completed", "checkout.session.async_payment_
 EVENTS = SESSION_EVENTS | {"charge.refunded"}
 DAY = 86400
 RENEWAL_WINDOW = 7 * DAY
+LATE_PAYMENT_LOOKBACK = 7 * DAY
+
+
+def reconciliation_enabled():
+    return stripe.ready() and (
+        live() or (stripe.mode() == "test" and os.getenv("PLANET_DEPLOYMENT") == "staging"
+                   and os.getenv("RAILWAY_ENVIRONMENT_NAME", "").lower() in {"", "staging"})
+    )
 
 
 def enabled():
-    if stripe.mode() == "live":
-        # stripe.ready() already requires the production deployment and the card switch.
-        return stripe.ready() and os.getenv("PLANET_PIX_LIVE_ENABLED") == "1"
-    return (
-        stripe.mode() == "test" and stripe.ready()
-        and os.getenv("PLANET_DEPLOYMENT") == "staging"
-        and os.getenv("RAILWAY_ENVIRONMENT_NAME", "").lower() in {"", "staging"}
-    )
+    return reconciliation_enabled() and (not live() or os.getenv("PLANET_PIX_LIVE_ENABLED") == "1")
+
+
+def refunds_enabled():
+    return reconciliation_enabled() and (not live() or os.getenv("PLANET_REFUNDS_LIVE_ENABLED") == "1")
 
 
 def live():
@@ -90,7 +95,7 @@ def unresolved_conflict(db, owner):
 
 
 def expire_attempt(order):
-    if not enabled() or not order["session_id"]:
+    if not reconciliation_enabled() or not order["session_id"]:
         raise stripe.BillingConflict("checkout_creation_pending")
     session = get_session(order["session_id"])
     if session.get("customer") != order["customer"]:
@@ -140,8 +145,10 @@ def latest(db, owner):
 def checkout(owner, price_id, locale, *, upgrade=None):
     if not enabled():
         raise stripe.BillingError
+    from plantia.services.plan_changes import _locked
+
     public = stripe.origin()
-    with stripe.LOCKS[owner % len(stripe.LOCKS)]:
+    with _locked(owner):
         now = int(time())
         with get_engine().connect() as db:
             sub = commercial.current_subscription(db, owner)
@@ -268,12 +275,18 @@ def access_end(start, plan):
     return int(date.replace(year=year, day=min(date.day, monthrange(year, date.month)[1])).timestamp())
 
 
+def disputed_credit(db, order_id):
+    return db.execute(text("""SELECT 1 FROM payment_disputes d JOIN pix_orders o
+        ON o.payment_intent=d.payment_intent WHERE o.id=:id
+        AND d.status NOT IN ('won','warning_closed') LIMIT 1"""), {"id": order_id}).scalar() is not None
+
+
 def unrefunded_source(session):
     intent = session.get("payment_intent")
     charge = intent.get("latest_charge") if isinstance(intent, dict) else None
     return bool(session.get("payment_status") == "paid" and isinstance(charge, dict)
                 and intent.get("status") == "succeeded" and charge.get("paid") is True
-                and charge.get("amount_refunded") == 0)
+                and charge.get("amount_refunded") == 0 and charge.get("disputed") is False)
 
 
 def reconcile(session, kind=None, event_id=None):
@@ -286,7 +299,7 @@ def reconcile(session, kind=None, event_id=None):
         with get_engine().connect() as db:
             source_session = db.execute(text("""SELECT src.session_id FROM pix_orders o
                 JOIN pix_orders src ON src.id=o.source_access
-                WHERE o.id=:id AND o.state='pending' AND src.state='paid'"""), {"id": key}).scalar()
+                WHERE o.id=:id AND o.state IN ('pending','expired') AND src.state='paid'"""), {"id": key}).scalar()
         if source_session:
             previous = get_session(source_session)
             source_has_refund = not unrefunded_source(previous)
@@ -341,7 +354,7 @@ def reconcile(session, kind=None, event_id=None):
             if renews and sub and sub["external_id"] == renews and sub["provider"] == "stripe_pix" and commercial.entitled(sub):
                 # Same plan bought early: no overlap, the new period follows the current one.
                 start, sub = max(now, sub["period_end"]), None
-            source_ok = bool(source and not source_has_refund and sub and sub["external_id"] == source and sub["provider"] == "stripe_pix"
+            source_ok = bool(source and not source_has_refund and not disputed_credit(db, source) and sub and sub["external_id"] == source and sub["provider"] == "stripe_pix"
                              and sub["status"] == "active" and db.execute(text("""SELECT 1 FROM pix_orders
                                  WHERE id=:id AND account_id=:owner AND state='paid'"""),
                                  {"id": source, "owner": order["account_id"]}).scalar())
@@ -372,7 +385,7 @@ def reconcile(session, kind=None, event_id=None):
         db.execute(text("""UPDATE pix_orders SET session_id=:session, state=:state, paid_until=:end,
             payment_intent=coalesce(:intent,payment_intent), next_check=:next WHERE id=:id"""),
                    dict(session=session_id, state=state, end=end, intent=intent.get("id"),
-                        next=now + (3600 if state == "paid" else 300), id=key))
+                        next=now + (3600 if state in {"paid", "expired"} else 300), id=key))
         if not event_id and state != order["state"] and state in {"paid", "refunded"}:
             event_id, kind = f"pix_sync_{key}_{state}", "pix.reconciled"
         if event_id:
@@ -391,7 +404,7 @@ def save_pass(db, order, status, end):
 
 
 def webhook(event):
-    if not enabled():
+    if not reconciliation_enabled():
         return
     kind = event["type"]
     obj = (event.get("data") or {}).get("object")
@@ -417,11 +430,12 @@ def refresh_pending():
     now = int(time())
     with commercial.transaction() as db:
         order = db.execute(text("""SELECT * FROM pix_orders WHERE next_check<=:now
-            AND (state IN ('pending','conflict') OR (state='paid' AND paid_until>:now))
-            ORDER BY next_check LIMIT 1"""), {"now": now}).mappings().first()
+            AND (state IN ('pending','conflict') OR (state='paid' AND paid_until>:now)
+                 OR (state='expired' AND customer IS NOT NULL AND created>=:recent))
+            ORDER BY next_check LIMIT 1"""), {"now": now, "recent": now - LATE_PAYMENT_LOOKBACK}).mappings().first()
         if order:
             db.execute(text("UPDATE pix_orders SET next_check=:next WHERE id=:id"),
-                       dict(next=now + 300, id=order["id"]))
+                       dict(next=now + (3600 if order["state"] == "expired" else 300), id=order["id"]))
     if not order:
         return
     if order["session_id"]:
@@ -430,14 +444,11 @@ def refresh_pending():
     if order["created"] + 3600 > now:
         return
     if order["customer"]:
-        query = urlencode({"customer": order["customer"], "created[gte]": order["created"] - 10,
-                           "limit": 100})
-        sessions = stripe.send("/checkout/sessions?" + query)
-        for session in sessions.get("data", []):
-            if (session.get("metadata") or {}).get("planet_pix") == order["id"]:
-                reconcile(get_session(session.get("id")))
-                return
-        if sessions.get("has_more"):
+        session = stripe._find_session(order["customer"],
+                                       lambda item: (item.get("metadata") or {}).get("planet_pix") == order["id"],
+                                       **{"created[gte]": order["created"] - 10})
+        if session:
+            reconcile(get_session(session))
             return
     with commercial.transaction() as db:
         db.execute(text("""UPDATE pix_orders SET state='expired'
@@ -472,7 +483,7 @@ def notify_one():
 
 
 def tick():
-    if enabled():
+    if reconciliation_enabled():
         try:
             refresh_pending()
         except stripe.BillingError:
@@ -485,13 +496,15 @@ def admin_refund(actor, order_id):
 
     Used for conflicts (two overlapping accesses) and approved withdrawals. The
     access is closed by reconcile() once Stripe reports the refunded charge."""
-    if not enabled():
+    if not refunds_enabled():
         raise stripe.BillingError
     with get_engine().connect() as db:
         order = db.execute(text("SELECT * FROM pix_orders WHERE id=:id"), {"id": order_id}).mappings().first()
     if not order or order["state"] not in {"paid", "conflict"} or not order["session_id"]:
         raise stripe.BillingConflict("refund_unavailable")
-    with stripe.LOCKS[order["account_id"] % len(stripe.LOCKS)]:
+    from plantia.services.plan_changes import _locked
+
+    with _locked(order["account_id"]):
         session = get_session(order["session_id"])
         reconcile(session)
         intent = session.get("payment_intent")
@@ -501,8 +514,12 @@ def admin_refund(actor, order_id):
             # Disputed, partially refunded or otherwise unexpected: decide in the Dashboard.
             raise stripe.BillingConflict("refund_unavailable")
         with commercial.transaction() as db:
+            if disputed_credit(db, order_id):
+                raise stripe.BillingConflict("refund_unavailable")
             commercial.audit(db, actor, "pix.refund", order_id, {"account_id": order["account_id"],
                                                                  "amount": order["amount"], "state": order["state"]})
+        if not refunds_enabled():
+            raise stripe.BillingError
         refund = stripe.send("/refunds", {
             "payment_intent": order["payment_intent"], "amount": order["amount"],
             "reason": "requested_by_customer", "metadata[planet_pix]": order_id,

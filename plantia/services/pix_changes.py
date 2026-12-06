@@ -54,9 +54,14 @@ def terms(db, owner, target_id, at):
     if start is None or not start <= at < end:
         raise stripe.BillingConflict("plan_quote_changed")
     deferred = commercial.defer_plan_change(current["plan"], target["plan"])
+    if db.execute(text("""SELECT 1 FROM pix_orders WHERE account_id=:owner AND renews=:source
+        AND state='paid' AND access_start>:now LIMIT 1"""),
+                  {"owner": owner, "source": source, "now": int(time())}).scalar():
+        # Do not overlap or undo a separately purchased future period.
+        raise stripe.BillingConflict("subscription_has_schedule")
     credit = 0 if deferred else min(target["amount"], current["amount"] * (end - at) // (end - start))
     due = 0 if deferred else target["amount"] - credit
-    if not deferred and due < 50:
+    if not deferred and (due < 50 or pix.disputed_credit(db, source)):
         raise stripe.BillingConflict("plan_unavailable")
     pending = pix.pending(db, owner)
     if pending and (deferred or pending["source_access"] != source or pending["plan"] != target["plan"]):

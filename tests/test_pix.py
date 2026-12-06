@@ -100,7 +100,7 @@ class PixCheckout(unittest.TestCase):
         self.session.update(status="complete", payment_status="paid", payment_intent={
             "id": "pi_fixturePix", "status": "succeeded", "amount_received": 1990, "currency": "brl",
             "metadata": self.session["metadata"], "latest_charge": {
-                "payment_intent": "pi_fixturePix", "paid": True, "amount_refunded": 0,
+                "payment_intent": "pi_fixturePix", "paid": True, "amount_refunded": 0, "disputed": False,
                 "payment_method_details": {"type": "pix"},
             },
         })
@@ -202,7 +202,7 @@ class PixCheckout(unittest.TestCase):
         self.session.update(status="complete", payment_status="paid", payment_intent={
             "id": "pi_overlapPix", "status": "succeeded", "amount_received": 1990, "currency": "brl",
             "metadata": self.session["metadata"], "latest_charge": {
-                "payment_intent": "pi_overlapPix", "paid": True, "amount_refunded": 0,
+                "payment_intent": "pi_overlapPix", "paid": True, "amount_refunded": 0, "disputed": False,
                 "payment_method_details": {"type": "pix"},
             },
         })
@@ -340,7 +340,7 @@ class PixCheckout(unittest.TestCase):
         session.update(status="complete", payment_status="paid", payment_intent={
             "id": intent, "status": "succeeded", "amount_received": amount, "currency": "brl",
             "metadata": session["metadata"], "latest_charge": {
-                "payment_intent": intent, "paid": True, "amount_refunded": 0,
+                "payment_intent": intent, "paid": True, "amount_refunded": 0, "disputed": False,
                 "payment_method_details": {"type": "pix"},
             },
         })

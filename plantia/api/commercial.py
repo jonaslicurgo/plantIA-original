@@ -384,13 +384,17 @@ def dashboard(request: Request, page: int = Query(1, ge=1, le=100_000)):
             FROM pix_orders WHERE state='paid' ORDER BY created DESC LIMIT 40""")).mappings().all()
         disputes = db.execute(text("""SELECT id, account_id, amount, currency, reason, status, updated
             FROM payment_disputes ORDER BY status IN ('won','lost','warning_closed'), updated DESC LIMIT 40""")).mappings().all()
+        unmapped = db.execute(text("""SELECT a.target, max(a.created_at) AS recorded
+            FROM commercial_audit a WHERE a.action='stripe.unmapped'
+            AND NOT EXISTS (SELECT 1 FROM commercial_audit r WHERE r.target=a.target AND r.action='stripe.recovered')
+            GROUP BY a.target ORDER BY recorded DESC LIMIT 40""")).mappings().all()
         introduction_video = billing.introduction_video(db) if role == "admin" else None
     return _render(request, "commercial_admin.html", {
         "editable": role == "admin", "introduction_video": introduction_video, "stats": stats, "revenue": revenue, "usage": usage, "cost_brl": costs / 1e6,
         "margin_brl": None if buying_other_currency else brl - costs / 1e6,
         "margin_percent": (brl - costs / 1e6) / brl if brl > 0 and not buying_other_currency else None,
         "users": users[:40], "history": history, "pix_conflicts": pix_conflicts,
-        "pix_paid": pix_paid, "disputes": disputes, "pix_refunds": pix.enabled(), "test_mode": stripe.mode() == "test", "audit": audit, "prices": prices, "config": config,
+        "pix_paid": pix_paid, "disputes": disputes, "unmapped": unmapped, "pix_refunds": pix.refunds_enabled(), "test_mode": stripe.mode() == "test", "audit": audit, "prices": prices, "config": config,
         "currencies": CURRENCIES, "page": page, "more": len(users) > 40, "timestamp": _timestamp,
     })
 
@@ -498,5 +502,19 @@ def refund_pix(request: Request, order: str, confirm: bool = Form(False)):
         raise HTTPException(409, "commercial.refund_unavailable") from None
     except stripe.BillingError:
         _operational("stripe_refund_unavailable")
+        raise HTTPException(503, "commercial.payment_unavailable") from None
+    return RedirectResponse("/admin/comercial", 303)
+
+
+@router.post("/admin/comercial/stripe/{subscription}/reconciliar")
+def recover_stripe_subscription(request: Request, subscription: str):
+    with get_engine().connect() as db:
+        actor, _ = _require(db, request, write=True)
+    try:
+        stripe.recover_unmapped(actor, subscription)
+    except stripe.BillingConflict:
+        raise HTTPException(409, "commercial.change_conflict") from None
+    except stripe.BillingError:
+        _operational("stripe_webhook_retry")
         raise HTTPException(503, "commercial.payment_unavailable") from None
     return RedirectResponse("/admin/comercial", 303)

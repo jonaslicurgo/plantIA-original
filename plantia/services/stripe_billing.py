@@ -320,8 +320,14 @@ def _list_sessions(identifier, **filters):
     raise BillingConflict("checkout_creation_pending")
 
 
-def _find_session(identifier, predicate):
-    return next((_session_id(item.get("id")) for item in _list_sessions(identifier) if predicate(item)), None)
+def _find_session(identifier, predicate, **filters):
+    for item in _list_sessions(identifier, **filters):
+        if predicate(item):
+            session = _session_id(item.get("id"))
+            if not session:
+                raise BillingError
+            return session
+    return None
 
 
 def _expire_checkout(owner, pending):
@@ -610,7 +616,9 @@ def _active_stripe_subscription(owner):
 def set_renewal(owner, cancel_at_period_end):
     if not ready():
         raise BillingError
-    with LOCKS[owner % len(LOCKS)]:
+    from plantia.services.plan_changes import _locked
+
+    with _locked(owner):
         resource, current = _active_stripe_subscription(owner)
         if current.get("schedule"):
             raise BillingConflict("subscription_has_schedule")
@@ -768,6 +776,27 @@ def sync_subscription(identifier, *, event_id=None, kind=None, expected_customer
                     audit(db, 0, "pix.conflict", overlap, {"account_id": owner})
         if not card_reconciliation_enabled() and kind not in INVOICE_EVENTS and status in BLOCK_CHECKOUT:
             db.execute(text("DELETE FROM checkout_pending WHERE account_id=:owner"), {"owner": owner})
+    return status
+
+
+def recover_unmapped(actor, identifier):
+    if not ready():
+        raise BillingError
+    if not isinstance(identifier, str) or not re.fullmatch(r"sub_[A-Za-z0-9]+", identifier):
+        raise BillingConflict("subscription_not_manageable")
+    with get_engine().connect() as db:
+        recorded = db.execute(text("""SELECT 1 FROM commercial_audit WHERE target=:id
+            AND action='stripe.unmapped' LIMIT 1"""), {"id": identifier}).scalar()
+    if not recorded:
+        raise BillingConflict("subscription_not_manageable")
+    status = sync_subscription(identifier)
+    if status == "unmapped":
+        raise BillingConflict("subscription_not_manageable")
+    with transaction() as db:
+        from plantia.commercial import audit
+        if not db.execute(text("""SELECT 1 FROM commercial_audit WHERE target=:id
+            AND action='stripe.recovered' LIMIT 1"""), {"id": identifier}).scalar():
+            audit(db, actor, "stripe.recovered", identifier, {"status": status})
     return status
 
 

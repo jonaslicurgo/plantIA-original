@@ -9,6 +9,7 @@ import glob
 import json
 import os
 import re
+from threading import Event
 from time import time
 import unittest
 from unittest.mock import patch
@@ -20,7 +21,7 @@ import test_regression as fixture
 from test_stripe_modes import LIVE, TEST, signature
 from plantia import commercial, refunds, support
 from plantia.database import get_engine
-from plantia.services import pix, stripe_billing as stripe
+from plantia.services import pix, pix_changes, stripe_billing as stripe
 from scripts.run_production import validate
 
 LOCALES = os.path.join(os.path.dirname(fixture.__file__), "..", "plantia", "locales")
@@ -142,6 +143,31 @@ class LiveCard(unittest.TestCase):
             self.assertEqual(db.execute(text("""SELECT count(*) FROM commercial_audit
                 WHERE action='stripe.unmapped' AND target=:id"""), {"id": remote["id"]}).scalar_one(), 1)
 
+    def test_unmapped_subscription_can_be_recovered_only_with_trusted_mapping(self):
+        subscription = "sub_recover" + str(self.owner)
+        customer = "cus_recover" + str(self.owner)
+        resource = {"id": subscription, "customer": customer, "livemode": True, "status": "active",
+                    "items": {"data": [{"price": self.price, "quantity": 1, "current_period_end": int(time()) + 3600}]}}
+        admin_owner, admin = account("recovery-admin")
+        admin = fixture.staff_headers(admin)
+        path = f"/admin/comercial/stripe/{subscription}/reconciliar"
+        with commercial.transaction() as db:
+            db.execute(text("UPDATE accounts SET commercial_role='admin' WHERE id=:id"), {"id": admin_owner})
+            commercial.audit(db, 0, "stripe.unmapped", subscription, {})
+        with patch.object(stripe, "send", return_value=resource) as provider:
+            self.assertIn(self.api.post(path, headers=fixture.staff_headers(self.headers)).status_code, {401, 403})
+            provider.assert_not_called()
+            self.assertEqual(self.api.post(path, headers=admin).status_code, 409)
+            with commercial.transaction() as db:
+                db.execute(text("UPDATE billing_customers SET external_id=:customer WHERE account_id=:id"),
+                           {"customer": customer, "id": self.owner})
+            for _ in range(2):
+                self.assertEqual(self.api.post(path, headers=admin, follow_redirects=False).status_code, 303)
+        with get_engine().connect() as db:
+            self.assertEqual(commercial.current_subscription(db, self.owner)["external_id"], subscription)
+            self.assertEqual(db.execute(text("""SELECT count(*) FROM commercial_audit
+                WHERE action='stripe.recovered' AND target=:id"""), {"id": subscription}).scalar_one(), 1)
+
     def test_concurrent_duplicate_webhooks_are_recorded_once(self):
         remote = {"id": "sub_dup" + str(self.owner), "customer": "cus_launch" + str(self.owner),
                   "livemode": True, "status": "active",
@@ -221,6 +247,8 @@ class PixFlows(unittest.TestCase):
             self.expired.append(session_id)
             self.sessions[session_id]["status"] = "expired"
             return self.sessions[session_id]
+        if path.startswith("/checkout/sessions?"):
+            return {"data": list(self.sessions.values()), "has_more": False}
         if path.startswith("/checkout/sessions/"):
             return self.sessions[path.split("/")[3].split("?")[0]]
         if path == "/refunds":
@@ -276,6 +304,30 @@ class PixFlows(unittest.TestCase):
         # A live object is never accepted in the Sandbox, and vice versa.
         with self.assertRaises(stripe.InvalidEvent):
             pix.reconcile(session)
+
+    def test_paused_live_sales_recover_late_payment_without_allowing_refunds(self):
+        env = {**LIVE, "PLANET_PIX_LIVE_ENABLED": "1", "PLANET_REFUNDS_LIVE_ENABLED": "0"}
+        with patch.dict(os.environ, env):
+            self.assertEqual(self.start().status_code, 303)
+            session = self.last()
+            order_id = session["metadata"]["planet_pix"]
+            with commercial.transaction() as db:
+                db.execute(text("UPDATE pix_orders SET state='expired',session_id=NULL,next_check=0,created=:old WHERE id=:id"),
+                           {"id": order_id, "old": int(time()) - 7200})
+            with patch.object(pix, "reconcile"):
+                self.pay(session)
+            admin_owner, admin = account("pix-live-admin")
+            with commercial.transaction() as db:
+                db.execute(text("UPDATE accounts SET commercial_role='admin' WHERE id=:id"), {"id": admin_owner})
+            path = f"/admin/comercial/pix/{order_id}/reembolso"
+            with patch.dict(os.environ, {"PLANET_PIX_LIVE_ENABLED": "0"}), patch.object(pix, "notify_one"):
+                self.assertEqual(self.start().status_code, 503)
+                pix.tick()
+                self.assertEqual(self.order(session)["state"], "paid")
+                self.assertEqual(self.usage()["plan"], "plus_monthly")
+                self.assertEqual(self.api.post(path, headers=fixture.staff_headers(admin),
+                                               data={"confirm": "true"}).status_code, 503)
+                self.assertEqual(self.refunds, [])
 
     def test_all_four_plans_keep_their_prices(self):
         for plan, amount in pix.PRICES.items():
@@ -344,6 +396,11 @@ class PixFlows(unittest.TestCase):
         self.assertEqual(row["renews"], first["metadata"]["planet_pix"])
         self.assertEqual(row["access_start"], end)
         self.assertEqual(row["paid_until"], pix.access_end(end, "plus_monthly"))
+        with get_engine().connect() as db:
+            self.assertEqual(commercial.current_subscription(db, self.owner)["external_id"],
+                             first["metadata"]["planet_pix"])
+            with patch.object(commercial, "time", return_value=end + 1):
+                self.assertEqual(commercial.current_subscription(db, self.owner)["external_id"], row["id"])
         self.assertEqual(self.usage()["plan"], "plus_monthly")
         self.assertEqual(self.start().status_code, 409)
         with get_engine().connect() as db:
@@ -371,6 +428,24 @@ class PixFlows(unittest.TestCase):
         self.assertEqual(self.usage()["plan"], "free")
         self.assertEqual(self.api.post(path, headers=admin, data={"confirm": "true"}).status_code, 409)
         self.assertEqual(len(self.refunds), 1)
+
+    def test_local_dispute_blocks_pix_credit_despite_stale_charge(self):
+        self.assertEqual(self.start().status_code, 303)
+        session = self.last()
+        self.pay(session)
+        order = self.order(session)
+        self.assertGreater(pix_changes.quote(self.owner, self.prices["annual"])["credit"], 0)
+        with commercial.transaction() as db:
+            db.execute(text("""INSERT INTO payment_disputes
+                (id,account_id,charge,payment_intent,amount,currency,status,reason,created,updated)
+                VALUES (:id,:owner,'ch_pixDisputed',:payment,1990,'brl','lost','fraudulent',:now,:now)"""),
+                       {"id": "dp_pix" + str(self.owner), "owner": self.owner, "payment": order["payment_intent"], "now": int(time())})
+            self.assertTrue(pix.disputed_credit(db, order["id"]))
+        with self.assertRaises(stripe.BillingConflict):
+            pix_changes.quote(self.owner, self.prices["annual"])
+        with self.assertRaises(stripe.BillingConflict):
+            pix.admin_refund(1, order["id"])
+        self.assertEqual(self.refunds, [])
 
     def test_disputed_pix_is_never_refunded(self):
         self.assertEqual(self.start().status_code, 303)
@@ -438,6 +513,88 @@ class RefundApprovalAndDisputes(unittest.TestCase):
                 with self.assertRaises(refunds.Review):
                     refunds._sandbox({"livemode": False})
                 self.assertEqual(refunds._sandbox({"livemode": True}), {"livemode": True})
+
+    def test_rejected_case_is_not_restored_by_concurrent_evaluation(self):
+        started, release = Event(), Event()
+        with commercial.transaction() as db:
+            db.execute(text("""UPDATE refund_cases SET status='queued',payment=NULL,charge=NULL,due=0
+                WHERE ticket=:id"""), {"id": self.ticket})
+
+        def evaluate(job):
+            self.assertEqual(job["ticket"], self.ticket)
+            started.set()
+            self.assertTrue(release.wait(5))
+            return "pi_race", "ch_race", 1990, "brl", None, "approved policy"
+
+        with patch.dict(os.environ, {**TEST, "PLANET_REFUNDS_SANDBOX_ENABLED": "1"}), \
+                patch.object(refunds, "_evaluate", side_effect=evaluate), ThreadPoolExecutor(1) as pool:
+            worker = pool.submit(refunds.process_one)
+            try:
+                self.assertTrue(started.wait(5))
+                self.assertTrue(refunds.reject(1, self.ticket))
+            finally:
+                release.set()
+            worker.result(timeout=5)
+        self.assertEqual(self.status(), "rejected")
+
+    def test_refund_waits_for_plan_lock_and_revalidates_new_renewal_invoice(self):
+        self.assertTrue(refunds.approve(1, self.ticket))
+        sub = "sub_refund" + str(self.owner)
+        with commercial.transaction() as db:
+            db.execute(text("UPDATE refund_cases SET subscription=:sub,due=0 WHERE ticket=:id"),
+                       {"sub": sub, "id": self.ticket})
+        with patch.dict(os.environ, {**TEST, "PLANET_REFUNDS_SANDBOX_ENABLED": "1"}), \
+                patch.object(stripe, "send", return_value={
+                    "id": sub, "customer": "cus_approval" + str(self.owner),
+                    "latest_invoice": "in_new_renewal", "livemode": False}) as provider:
+            # Model a lease owned by a separate worker process.
+            with commercial.transaction() as db:
+                db.execute(text("INSERT INTO commercial_change_lock VALUES (:owner,'external-worker',:expires)"),
+                           {"owner": self.owner, "expires": int(time()) + 120})
+            with ThreadPoolExecutor(1) as pool:
+                pool.submit(refunds.process_one).result(timeout=5)
+            provider.assert_not_called()
+            self.assertEqual(self.status(), "approved")
+            with commercial.transaction() as db:
+                db.execute(text("DELETE FROM commercial_change_lock WHERE owner=:owner"), {"owner": self.owner})
+                db.execute(text("UPDATE refund_cases SET due=0 WHERE ticket=:id"), {"id": self.ticket})
+            refunds.process_one()
+            provider.assert_called_once_with("/subscriptions/" + sub)
+        self.assertEqual(self.status(), "review")
+
+    def test_concurrent_older_stripe_snapshot_cannot_reopen_closed_dispute(self):
+        started, release = Event(), Event()
+        dispute = "dp_race" + str(self.owner)
+        charge = "ch_approval" + str(self.owner)
+        remote = {"status": "needs_response"}
+
+        def provider(path):
+            if path == "/disputes/" + dispute:
+                return {"id": dispute, "livemode": False, "charge": charge, "amount": 1990,
+                        "currency": "brl", "status": remote["status"]}
+            self.assertEqual(path, "/charges/" + charge)
+            if not started.is_set():
+                started.set()
+                self.assertTrue(release.wait(5))
+            return {"id": charge, "livemode": False, "customer": "cus_approval" + str(self.owner),
+                    "payment_intent": "pi_approval" + str(self.owner)}
+
+        def event(kind):
+            return {"id": f"evt_{kind}{self.owner}", "type": "charge.dispute." + kind,
+                    "data": {"object": {"id": dispute}}}
+
+        with patch.dict(os.environ, TEST), patch.object(stripe, "send", side_effect=provider), ThreadPoolExecutor(1) as pool:
+            older = pool.submit(refunds.dispute_event, event("created"))
+            try:
+                self.assertTrue(started.wait(5))
+                remote["status"] = "won"
+                refunds.dispute_event(event("closed"))
+            finally:
+                release.set()
+            older.result(timeout=5)
+        with get_engine().connect() as db:
+            self.assertEqual(db.execute(text("SELECT status FROM payment_disputes WHERE id=:id"),
+                                        {"id": dispute}).scalar_one(), "won")
 
     def test_dispute_is_recorded_from_current_state_and_stops_refunds(self):
         dispute_id = "dp_launch" + str(self.owner)
