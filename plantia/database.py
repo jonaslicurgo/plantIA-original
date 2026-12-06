@@ -77,6 +77,12 @@ def get_engine():
         def configure_sqlite(connection, _record):
             connection.create_function("planet_normalize", 1, normalize, deterministic=True)
             connection.execute("PRAGMA foreign_keys=ON")
+            # Writers queue instead of failing fast; webhooks and workers share one file.
+            connection.execute("PRAGMA busy_timeout=30000")
+            # WAL lets readers proceed during BEGIN IMMEDIATE writes. Backups must
+            # use the SQLite backup API or include the -wal file (see docs).
+            connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("PRAGMA synchronous=FULL")
 
         Base.metadata.create_all(_engine)
         _migrate_plantas_columns(_engine)

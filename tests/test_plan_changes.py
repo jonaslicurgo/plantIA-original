@@ -64,7 +64,9 @@ class PlanChanges(unittest.TestCase):
                 for identifier in previous:
                     db.execute(text("UPDATE commercial_prices SET enabled=1 WHERE id=:id"), {"id": identifier})
         self.addCleanup(restore)
-        item = {"id": "si_changeFixture", "quantity": 1, "price": {"id": rows["plus_monthly"][1]},
+        item = {"id": "si_changeFixture", "quantity": 1, "price": {
+                    "id": rows["plus_monthly"][1], "unit_amount": 1990, "currency": "brl", "livemode": live,
+                    "recurring": {"interval": "month", "interval_count": 1}},
                 "current_period_start": now - 600, "current_period_end": first_end}
         state = {"id": sub_id, "customer": customer_id, "livemode": live,
                  "status": "active", "items": {"data": [item]}, "schedule": None}
@@ -150,7 +152,8 @@ class PlanChanges(unittest.TestCase):
             self.assertEqual(client.post(route + "/confirmar", headers=headers,
                                          data={"quote": annual, "confirm": True}).status_code, 200)
             self.assertEqual(mutations[-1][1]["billing_cycle_anchor"], "now")
-            item["price"] = {"id": rows["annual"][1]}
+            item["price"] = {"id": rows["annual"][1], "unit_amount": 19990, "currency": "brl", "livemode": live,
+                             "recurring": {"interval": "year", "interval_count": 1}}
             schedule["phases"][0]["discounts"] = [{"discount": "di_introFixture"}]
             deferred = preview("plus_monthly")
             self.assertEqual(client.post(route + "/confirmar", headers=headers,

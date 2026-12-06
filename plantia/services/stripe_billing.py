@@ -25,6 +25,7 @@ EVENTS = INVOICE_EVENTS | {
 }
 BLOCK_CHECKOUT = ("unmapped", "active", "trialing", "past_due", "unpaid", "incomplete", "paused")
 LOCKS = tuple(Lock() for _ in range(32))
+MAX_PAGES = 20
 PREMIUM_INTRO_BASE_AMOUNT = 3990
 PREMIUM_INTRO_DISCOUNT = 1000
 PREMIUM_INTRO_CYCLES = 3
@@ -290,9 +291,7 @@ def _pending_session(owner, pending):
     if not identifier:
         raise BillingConflict("checkout_session_unrecognized")
     if not session_id:
-        matches = send("/checkout/sessions?" + urlencode({"customer": identifier, "limit": 100}))
-        session_id = next((_session_id(item.get("id")) for item in matches.get("data", [])
-                           if item.get("url") == url), None)
+        session_id = _find_session(identifier, lambda item: item.get("url") == url)
     if not session_id:
         raise BillingConflict("checkout_session_unrecognized")
     resource = "/checkout/sessions/" + session_id
@@ -300,6 +299,29 @@ def _pending_session(owner, pending):
     if session.get("id") != session_id or session.get("customer") != identifier:
         raise BillingConflict("checkout_customer_mismatch")
     return resource, session
+
+
+def _list_sessions(identifier, **filters):
+    """All Checkout Sessions of a customer, following Stripe pagination."""
+    query = {"customer": identifier, "limit": 100, **filters}
+    for _ in range(MAX_PAGES):
+        page = send("/checkout/sessions?" + urlencode(query))
+        data = page.get("data")
+        if not isinstance(data, list):
+            raise BillingError
+        yield from data
+        if not page.get("has_more"):
+            return
+        last = data[-1].get("id") if data else None
+        if not isinstance(last, str):
+            raise BillingError
+        query["starting_after"] = last
+    # Refuse to decide on a partial history.
+    raise BillingConflict("checkout_creation_pending")
+
+
+def _find_session(identifier, predicate):
+    return next((_session_id(item.get("id")) for item in _list_sessions(identifier) if predicate(item)), None)
 
 
 def _expire_checkout(owner, pending):
@@ -318,11 +340,7 @@ def settle_card_attempt(owner, attempt):
         identifier = account_customer(owner)
         if not identifier:
             return
-        query = urlencode({"customer": identifier, "created[gte]": attempt["expires"] - 3610, "limit": 100})
-        result = send("/checkout/sessions?" + query)
-        if result.get("has_more") or not isinstance(result.get("data"), list):
-            raise BillingConflict("checkout_creation_pending")
-        for session in result["data"]:
+        for session in _list_sessions(identifier, **{"created[gte]": attempt["expires"] - 3610}):
             if session.get("mode") != "subscription":
                 continue
             status = session.get("status")
@@ -418,10 +436,10 @@ def reconcile_existing_live_customer(identifier):
 
 
 def reusable_card_session(session):
-    return not staging_card_only() or (
-        session.get("payment_method_types") == ["card"]
-        and (session.get("metadata") or {}).get("planet_link_display") == "never"
-    )
+    # Recurring plans are sold by card only, in every mode. Pix uses its own
+    # one-off Checkout, so a session offering other methods is never reused.
+    return (session.get("payment_method_types") == ["card"]
+            and (session.get("metadata") or {}).get("planet_link_display") == "never")
 
 
 def checkout(owner, price_id, accept_intro=False):
@@ -513,17 +531,16 @@ def checkout(owner, price_id, accept_intro=False):
         }
         if card_reconciliation_enabled():
             params["metadata[planet_card_attempt]"] = request_key
-        if intro or staging_card_only():
-            params["payment_method_types[0]"] = "card"
+        # Card only: wallets, Boleto or Pix in a subscription would leave it
+        # incomplete outside the flows the application reconciles.
+        params["payment_method_types[0]"] = "card"
         if intro:
             params["discounts[0][coupon]"] = coupon_id
             params["subscription_data[metadata][planet_offer]"] = "br-premium-monthly-2990x3-3990-v1"
-        checkout_options = {}
-        if staging_card_only():
-            params["wallet_options[link][display]"] = "never"
-            params["metadata[planet_link_display]"] = "never"
-            # The first Basil version does not expose the Checkout wallet option.
-            checkout_options["api_version"] = "2025-04-30.basil"
+        params["wallet_options[link][display]"] = "never"
+        params["metadata[planet_link_display]"] = "never"
+        # The first Basil version does not expose the Checkout wallet option.
+        checkout_options = {"api_version": "2025-04-30.basil"}
         try:
             result = send("/checkout/sessions", params, request_key, **checkout_options)
         except StripeAPIError as error:
@@ -607,10 +624,16 @@ def set_renewal(owner, cancel_at_period_end):
                 or changed.get("livemode") is not (mode() == "live")
                 or changed.get("cancel_at_period_end") is not cancel_at_period_end):
             raise BillingError
-    if staging_card_only():
-        sync_subscription(current["id"], expected_customer=current["customer"])
-    # The signed webhook reconciles the local period and benefits.
+    # Show the new state at once; the signed webhook converges to the same snapshot.
+    refresh_after_change(current["id"], current["customer"])
     return "/assinatura"
+
+
+def refresh_after_change(identifier, customer_id):
+    try:
+        sync_subscription(identifier, expected_customer=customer_id)
+    except BillingError:
+        logging.getLogger(__name__).warning("PLANET-IA Stripe snapshot deferred to webhook")
 
 
 def portal(owner):
@@ -692,10 +715,17 @@ def sync_subscription(identifier, *, event_id=None, kind=None, expected_customer
         owner = db.execute(text("""SELECT account_id FROM billing_customers
                       WHERE provider='stripe' AND external_id=:id"""), {"id": sub.get("customer")}).scalar()
         if owner is None:
-            if card_reconciliation_enabled():
-                logging.getLogger(__name__).warning("PLANET-IA Stripe subscription awaiting customer mapping")
-                raise BillingError
-            return
+            # A customer created outside this installation (Dashboard, another
+            # app). Never grant access; record it once for review and acknowledge
+            # the delivery so Stripe does not retry and disable the endpoint.
+            logging.getLogger(__name__).warning("PLANET-IA Stripe subscription without customer mapping")
+            if event_id:
+                from plantia.commercial import audit
+                audit(db, 0, "stripe.unmapped", identifier, {"kind": kind})
+                db.execute(text("""INSERT OR IGNORE INTO billing_events
+                    VALUES ('stripe',:event,NULL,:kind,'unmapped',:now)"""),
+                           dict(event=event_id, kind=kind, now=int(time())))
+            return "unmapped"
         items = (sub.get("items") or {}).get("data", [])
         price = None
         if len(items) == 1 and isinstance(items[0], dict):
@@ -724,9 +754,9 @@ def sync_subscription(identifier, *, event_id=None, kind=None, expected_customer
             currency=price["currency"], amount=price["amount"], market=price["market"], checked_at=checked,
         ))
         if event_id:
-            db.execute(text("INSERT INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"),
+            db.execute(text("INSERT OR IGNORE INTO billing_events VALUES ('stripe',:event,:owner,:kind,:status,:now)"),
                        dict(event=event_id, owner=owner, kind=kind, status=status, now=int(time())))
-        if staging_card_only() and status in {"active", "trialing"}:
+        if status in {"active", "trialing"} and price["plan"]:
             overlap = db.execute(text("""SELECT external_id FROM subscriptions
                 WHERE account_id=:owner AND provider='stripe_pix' AND status='active' AND period_end>:now"""),
                                  {"owner": owner, "now": int(time())}).scalar()

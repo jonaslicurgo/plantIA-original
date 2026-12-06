@@ -678,7 +678,7 @@ class Regression(unittest.TestCase):
             digest = hmac.new(fake_secret.encode(), stamp.encode()+b"."+body, hashlib.sha256).hexdigest()
             return {"content":body, "headers":{"Stripe-Signature":f"t={stamp},v1={digest}"}}
 
-        def request(path, data=None, idempotency=None):
+        def request(path, data=None, idempotency=None, **_options):
             if path.startswith("/prices/"):
                 return {"active":True,"currency":"cad","unit_amount":2990,"recurring":{"interval":"month","interval_count":1}}
             if path == "/customers":
@@ -686,9 +686,12 @@ class Regression(unittest.TestCase):
             if path == "/checkout/sessions":
                 self.assertIn("planet-test-checkout-", idempotency)
                 self.assertEqual(data["mode"], "subscription")
+                self.assertEqual(data["payment_method_types[0]"], "card")
+                self.assertEqual(data["wallet_options[link][display]"], "never")
                 return {"id": "cs_test_fixture", "url": "https://checkout.stripe.com/c/pay/cs_test_fixture"}
             if path == "/checkout/sessions/cs_test_fixture":
-                return {"id": "cs_test_fixture", "customer": "cus_fixture", "status": "open"}
+                return {"id": "cs_test_fixture", "customer": "cus_fixture", "status": "open",
+                        "payment_method_types": ["card"], "metadata": {"planet_link_display": "never"}}
             if path == "/billing_portal/configurations/bpc_fixture":
                 return {"id": "bpc_fixture", "active": True, "livemode": False,
                         "features": {"subscription_update": {"enabled": False}}}

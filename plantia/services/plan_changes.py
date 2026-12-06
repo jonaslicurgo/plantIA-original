@@ -233,6 +233,7 @@ def confirm(owner, token):
         key = f"planet-{stripe.mode()}-plan-" + signature
         if deferred:
             _apply_schedule(context, key)
+            stripe.refresh_after_change(current["id"], current["customer"])
             return "scheduled"
         if current.get("schedule"):
             raise stripe.BillingConflict("subscription_has_schedule")
@@ -247,6 +248,7 @@ def confirm(owner, token):
         if (result.get("id") != subscription or result.get("customer") != current["customer"]
                 or result.get("livemode") is not (stripe.mode() == "live")):
             raise stripe.BillingError
+        stripe.refresh_after_change(subscription, current["customer"])
         return "payment_pending" if result.get("pending_update") else "updated"
 
 
@@ -259,3 +261,4 @@ def undo(owner):
             if not _effective_date(schedule):
                 raise stripe.BillingConflict("schedule_unavailable")
             stripe.send(path + "/release", {}, f"planet-{stripe.mode()}-release-" + schedule["id"])
+            stripe.refresh_after_change(current["id"], current["customer"])

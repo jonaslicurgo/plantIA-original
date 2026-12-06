@@ -33,6 +33,16 @@ class SubscriptionRenewal(unittest.TestCase):
                 provider="stripe", external_id=new_id, account_id=owner, plan="plus_monthly",
                 status="active", period_end=end, cancel_pending=False, currency="BRL",
                 amount=1990, market="BR", checked_at=1))
+            previous = db.execute(text("""SELECT id FROM commercial_prices
+                WHERE market='BR' AND plan='plus_monthly' AND enabled=1""")).scalars().all()
+            commercial.put_price(db, owner, "BR", "plus_monthly", "BRL", 1990, "price_renewalFixture")
+
+        def restore():
+            with commercial.transaction() as db:
+                db.execute(text("DELETE FROM commercial_prices WHERE stripe_price='price_renewalFixture'"))
+                for identifier in previous:
+                    db.execute(text("UPDATE commercial_prices SET enabled=1 WHERE id=:id"), {"id": identifier})
+        self.addCleanup(restore)
         other_email = "renewal-isolated@example.com"
         self.assertTrue(fixture.accounts.register(other_email, fixture.PASSWORD))
         other_token = fixture.accounts.login(other_email, fixture.PASSWORD)
@@ -48,7 +58,10 @@ class SubscriptionRenewal(unittest.TestCase):
                 self.assertTrue(idempotency.startswith(f"planet-{stripe_billing.mode()}-renewal-"))
                 self.assertEqual(set(data), {"cancel_at_period_end"})
                 state["cancel_at_period_end"] = data["cancel_at_period_end"] == "true"
-            return state.copy()
+            # Stripe returns the complete item; the local snapshot is refreshed from it.
+            return {**state, "items": {"data": [{"quantity": 1, "current_period_end": end, "price": {
+                "id": "price_renewalFixture", "unit_amount": 1990, "currency": "brl", "livemode": state["livemode"],
+                "recurring": {"interval": "month", "interval_count": 1}}}]}}
 
         with patch.object(stripe_billing, "ready", return_value=True), \
              patch.object(stripe_billing, "send", side_effect=stripe):

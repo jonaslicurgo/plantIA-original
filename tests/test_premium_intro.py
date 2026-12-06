@@ -42,7 +42,7 @@ class PremiumIntroduction(unittest.TestCase):
             self.assertEqual(db.execute(text("SELECT amount FROM commercial_prices WHERE id=:id"), {"id": old}).scalar_one(), 2990)
         self.addCleanup(self.remove_offer, mapping, old)
 
-        def send(path, data=None, idempotency=None):
+        def send(path, data=None, idempotency=None, **_options):
             if path == "/prices/price_introFixture":
                 return provider_price
             if path.startswith("/coupons/introFixture?"):
