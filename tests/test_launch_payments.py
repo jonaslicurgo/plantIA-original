@@ -769,6 +769,22 @@ class PixAvailability(unittest.TestCase):
             self.assertIn("<code>PLANET_DEPLOYMENT=staging</code>", panel)
             self.assertNotIn(self.SECRET, panel + operator_page)
 
+    def test_active_premium_annual_hides_pix_and_the_report_says_why(self):
+        from scripts.payment_diagnostics import report
+        now = int(time())
+        for provider, block in (("stripe", "card_active"), ("stripe_pix", "pix_active")):
+            with self.subTest(provider):
+                owner, headers = account("premium-annual")
+                with commercial.transaction() as db:
+                    commercial.apply_subscription(db, commercial.SubscriptionSnapshot(
+                        provider=provider, external_id=f"premium-{provider}-{owner}", account_id=owner,
+                        plan="annual", status="active", period_end=now + 300 * 86400, cancel_pending=False,
+                        currency="BRL", amount=19990, market="BR", checked_at=time_ns()))
+                # One active plan at a time: a second purchase would overlap the paid year.
+                self.assertTrue(pix.enabled())
+                self.assertEqual(self.offered(headers), [])
+                self.assertEqual(report(owner)["account"]["purchase_block"], block)
+
     def test_command_line_report_reads_only(self):
         from scripts.payment_diagnostics import report
         owner, _ = account("pix-script")

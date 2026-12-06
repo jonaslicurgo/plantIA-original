@@ -64,11 +64,12 @@ def register(request: Request, email: str = Form(...), password: str = Form(...)
     if not 12 <= len(password) <= 128:
         logging.getLogger(__name__).warning("PLANET-IA registration rejected reason=invalid_password_length")
         return render(request, "cadastro", "auth.password_length", 400)
-    created = accounts.register(email, password)
+    accounts.register(email, password)
     if accounts.verification_required():
-        if created:
-            return _verification_delivery(request, email)
-        return render(request, "verificar", "privacy.sent", 202, verification_email=email)
+        # Signing up again with an address that is still unverified sends a new
+        # code, as "resend" does. The reply is the same whether or not the
+        # account exists; the outbox skips verified and suspended accounts.
+        return _verification_delivery(request, email)
     if request.url.path.startswith("/api/"):
         return render(request, "entrar", "You can now try signing in", 202)
     return render(request, "entrar", "You can now try signing in")

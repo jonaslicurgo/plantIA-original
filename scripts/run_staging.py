@@ -69,6 +69,9 @@ if __name__ == "__main__":
         validate(os.environ)
     except ValueError as error:
         raise SystemExit(str(error)) from None
+    from plantia.config import configure_service_logging
+
+    configure_service_logging()
     interval = os.getenv("PLANET_BOTANICAL_REFRESH_HOURS", "").strip()
     if interval:
         if not interval.isdecimal() or int(interval) < 24:

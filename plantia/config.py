@@ -64,3 +64,22 @@ def _normalize_gemini_model(model: str) -> str:
 
 def get_gemini_model() -> str:
     return _normalize_gemini_model(os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL))
+
+
+def configure_service_logging():
+    """Send the application's INFO records (e.g. verification outcomes) to stderr.
+
+    Without a handler Python prints only warnings, so a delivered verification
+    email or a queued job left no trace in the service logs. The records carry
+    reasons and request ids only: never addresses, codes or keys."""
+    import logging
+
+    logger = logging.getLogger("plantia")
+    if not any(getattr(handler, "_planet_service", False) for handler in logger.handlers):
+        handler = logging.StreamHandler()
+        handler._planet_service = True
+        handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
+        logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+    # The handler above already prints these records; avoid a second copy via the root.
+    logger.propagate = False
