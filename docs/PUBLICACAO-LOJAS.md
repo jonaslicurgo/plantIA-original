@@ -1,5 +1,7 @@
 # Publicação na Google Play e na App Store
 
+Veja também: ficha e segurança dos dados em `docs/GOOGLE-PLAY-FICHA.md`, estudo iOS em `docs/IOS-ESTUDO.md` e roteiro de Resend, Stripe e D-U-N-S em `docs/ROTEIRO-SERVICOS.md`.
+
 ## Estado atual
 
 | Item | Situação |
@@ -7,7 +9,7 @@
 | Alvo da API | `targetSdk` e `compileSdk` 36. A Google Play exige API 36 para apps novos e atualizações desde 31/08/2026. |
 | Build de loja | `bundleRelease` gera o AAB apontando para a origem de produção informada no build. Sem origem, o build de loja falha. |
 | Assinatura | Chave de upload fora do repositório, por propriedades Gradle ou variáveis de ambiente. Use a Play App Signing. |
-| Exclusão de conta | Ajustes → **Excluir conta** abre `/privacidade#excluir`. Contas criadas só com Google entram de novo com Google na página e excluem em até 10 minutos, sem senha. Contas com cobrança vinculada são orientadas ao Suporte. |
+| Exclusão de conta | Configurações → **Excluir conta** abre `/privacidade#excluir`. Contas criadas só com Google entram de novo com Google na página e excluem em até 10 minutos, sem senha. Contas com cobrança vinculada são orientadas ao Suporte. |
 | Pagamentos | O app Android não vende planos nem tem links para compra. Ele mostra o plano e a franquia de uma conta. Isso evita exigir o Google Play Billing. Não adicione botões, preços ou links para `/assinatura` no app sem integrar o Play Billing. |
 | Câmera | Opcional (`uses-feature required=false`). Sem câmera traseira, o app usa a frontal; sem câmera, só a galeria. |
 | Notificações | Respeitam a permissão do Android 13+ sem encerrar o app. |
@@ -38,7 +40,7 @@ Senhas: `PLANET_UPLOAD_STORE_PASSWORD` e `PLANET_UPLOAD_KEY_PASSWORD` no ambient
    - **Exclusão:** pode ser solicitada.
 5. **Classificação de conteúdo, público-alvo e anúncios.** Questionários do Play Console. O app não tem anúncios.
 6. **Teste fechado.** Contas pessoais novas precisam de um teste fechado com testadores antes da produção.
-7. **Teste em dispositivo.** Teste em pelo menos um Android 10 e um Android 15 ou 16: login por e-mail e Google, câmera, galeria, identificação, lembretes de rega, Ajustes → Excluir conta.
+7. **Teste em dispositivo.** Teste em pelo menos um Android 10 e um Android 15 ou 16: login por e-mail e Google, câmera, galeria, identificação, lembretes de rega, Configurações → Excluir conta.
 
 ## App Store (iOS)
 
