@@ -1,10 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="account-panel">
+<section class="account-panel error-panel">
     <h1>{{ tr(message_key) }}</h1>
+    <div class="account-existing">
     {% if message_key in ("commercial.verify_to_continue", "privacy.required_purchase") %}
-    <a href="/conta/verificar" class="btn btn-primary">{{ tr("privacy.verify") }}</a>
+    <a href="/conta/verificar?motivo=compra" class="btn btn-primary">{{ tr("privacy.verify") }}</a>
+    {% elif message_key == "commercial.quota" %}
+    <a href="/assinatura#planos" class="btn btn-primary">{{ tr("quota.plans") }}</a>
+    {% endif %}
+    {% if back_url and request.state.account_id %}
+    <a href="{{ back_url }}" class="btn {{ 'btn-outline' if message_key in ('commercial.verify_to_continue', 'privacy.required_purchase', 'commercial.quota') else 'btn-primary' }}">{{ tr(back_label) }}</a>
     {% endif %}
     <a href="/" class="btn btn-outline">{{ tr("Back to home") }}</a>
+    </div>
 </section>
 {% endblock %}

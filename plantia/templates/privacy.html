@@ -6,7 +6,7 @@
     {% if privacy_contact %}<p><a href="mailto:{{ privacy_contact }}">{{ privacy_contact }}</a></p>{% endif %}
     {% if request.state.account_id %}
     <p>{{ tr("privacy.verified") if email_verified else tr("privacy.unverified") }}</p>
-    {% if not email_verified %}<p><a href="/conta/verificar">{{ tr("privacy.verify") }}</a></p>{% endif %}
+    {% if not email_verified %}<p><a class="btn btn-primary" href="/conta/verificar?motivo=compra">{{ tr("privacy.verify") }}</a></p>{% endif %}
     {% if google_enabled %}<p><a href="/conta/entrar">{{ tr("google.link") }}</a></p>{% endif %}
     <h2 id="excluir">{{ tr("privacy.delete") }}</h2>
     <p>{{ tr("privacy.deletion") }} <a href="/suporte">{{ tr("privacy.assisted") }}</a></p>

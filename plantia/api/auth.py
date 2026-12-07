@@ -33,7 +33,7 @@ def _chosen_plan(request):
 
 
 def render(request, action, message=None, status=200, *, open_google_link=False, verification_email=None,
-           existing_account=False, notice_sent=False, purchase=False, code_sent=False):
+           existing_account=False, notice_sent=False, purchase=False, code_sent=False, typed_email=None):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"detail": catalog(locale_for(request)).get(message, message)}, status)
     from plantia.api.routes import templates
@@ -43,7 +43,9 @@ def render(request, action, message=None, status=200, *, open_google_link=False,
          "open_google_link": open_google_link, "verification_email": verification_email,
          "signed_in": bool(request.state.account_id), "existing_account": existing_account,
          "notice_sent": notice_sent, "offer_plan": _chosen_plan(request),
-         "purchase": purchase, "code_sent": code_sent, "google_canonical": _canonical_google_host(request),
+         "purchase": purchase, "code_sent": code_sent,
+         # After an error the address stays typed; the password never comes back.
+         "typed_email": (typed_email or "")[:254], "google_canonical": _canonical_google_host(request),
          "google_start_url": "/conta/google" if _canonical_google_host(request) else google_login.public_origin() + "/conta/google",
          "google_login_url": google_login.public_origin() + "/conta/entrar"}, status_code=status)
 
@@ -72,13 +74,13 @@ def _after_authentication(request, owner=None):
 @router.post("/conta/cadastro")
 @router.post("/api/auth/register")
 def register(request: Request, email: str = Form(...), password: str = Form(...)):
-    email = normalized(email)
+    typed, email = email, normalized(email)
     if not email:
         logging.getLogger(__name__).warning("PLANET-IA registration rejected reason=invalid_email")
-        return render(request, "cadastro", "auth.invalid_email", 400)
+        return render(request, "cadastro", "auth.invalid_email", 400, typed_email=typed)
     if not 12 <= len(password) <= 128:
         logging.getLogger(__name__).warning("PLANET-IA registration rejected reason=invalid_password_length")
-        return render(request, "cadastro", "auth.password_length", 400)
+        return render(request, "cadastro", "auth.password_length", 400, typed_email=typed)
     if not accounts.allow_registration(accounts.CLIENT_IP.get() or "unknown"):
         logging.getLogger(__name__).warning("PLANET-IA registration rejected reason=address_limit")
         return render(request, "cadastro", "auth.registration_limited", 429)
@@ -157,13 +159,13 @@ def _signed_in(request, token):
 @router.post("/conta/entrar")
 @router.post("/api/auth/login")
 def login(request: Request, email: str = Form(...), password: str = Form(...)):
-    email = normalized(email)
+    typed, email = email, normalized(email)
     if email and not accounts.allow_request(f"login:{accounts.digest(email)}", 8, 60):
-        return render(request, "entrar", "Too many requests", 429)
+        return render(request, "entrar", "Too many requests", 429, typed_email=typed)
     token = accounts.login(email, password) if email and len(password) <= 128 else None
     owner = accounts.account_for(token) if token else None
     if not owner:
-        return render(request, "entrar", "Invalid email or password", 401)
+        return render(request, "entrar", "Invalid email or password", 401, typed_email=typed)
     return _signed_in(request, token)
 
 
@@ -339,10 +341,11 @@ def recover(request: Request, email: str = Form(...)):
                     if isinstance(error, accounts.ResendDeliveryError) and error.status in {400, 401, 403, 422, 429}:
                         accounts.discard_rejected_code(token, "reset")
 
-            response = render(request, "recuperar", "If the account exists, a recovery code will be sent")
+            # The next step (code + new password) opens right away; same answer whether or not the account exists.
+            response = render(request, "redefinir", "If the account exists, a recovery code will be sent")
             response.background = BackgroundTask(deliver)
             return response
-    return render(request, "recuperar", "If the account exists, a recovery code will be sent")
+    return render(request, "redefinir", "If the account exists, a recovery code will be sent")
 
 
 @router.post("/conta/redefinir")
@@ -430,6 +433,9 @@ def verify(request: Request, token: str = Form(..., max_length=64), password: st
         return render(request, "entrar", "privacy.verified")
     accounts.logout(request.state.token)
     response = _after_authentication(request)
+    path, _, anchor = response.headers["location"].partition("#")
+    response.headers["location"] = (path + ("&" if "?" in path else "?") + "aviso=email_confirmado"
+                                    + ("#" + anchor if anchor else ""))
     response.set_cookie(COOKIE, result, max_age=accounts.SESSION_AGE,
                         httponly=True, secure=secure_cookie(), samesite="lax")
     return response

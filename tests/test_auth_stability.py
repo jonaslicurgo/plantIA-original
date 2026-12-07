@@ -54,7 +54,7 @@ class AuthStability(unittest.TestCase):
                                                         "token": original},
                                headers=self.headers, follow_redirects=False)
         self.assertEqual(result.status_code, 303)
-        self.assertEqual(result.headers["location"], "/")
+        self.assertEqual(result.headers["location"], "/?aviso=email_confirmado")
         usage = self.api.get("/api/assinatura").json()["usage"]
         self.assertEqual((usage["tier"], usage["remaining"]), ("free", 3))
         self.assertEqual(self.api.post("/conta/verificar", data={**data, "token": newest},
@@ -84,7 +84,7 @@ class AuthStability(unittest.TestCase):
         verified = self.api.post("/conta/verificar", data={"email": email, "token": code, "password": fixture.PASSWORD},
                                  headers=self.headers, follow_redirects=False)
         self.assertEqual(verified.status_code, 303)
-        self.assertEqual(verified.headers["location"], "/assinatura?plano=plus_annual#planos")
+        self.assertEqual(verified.headers["location"], "/assinatura?plano=plus_annual&aviso=email_confirmado#planos")
         self.assertIn("HttpOnly", verified.headers["set-cookie"])
         self.assertIn("Secure", verified.headers["set-cookie"])
         token = self.api.cookies.get("planet_session")

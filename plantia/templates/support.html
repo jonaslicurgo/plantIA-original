@@ -54,7 +54,10 @@
 </section>
 </div>
 {% else %}
-{% if request.state.account_id %}<a class="btn btn-primary" href="/conta/verificar">{{ tr("privacy.verify") }}</a>
-{% else %}<a class="btn btn-primary" href="/conta/entrar">{{ tr("Sign in") }}</a>{% endif %}
+{# Say why the message form is missing, then the one step that unlocks it. #}
+{% if request.state.account_id %}<p role="status">{{ tr("privacy.required_purchase") }}</p>
+<a class="btn btn-primary" href="/conta/verificar?motivo=compra">{{ tr("privacy.verify") }}</a>
+{% else %}<p role="status">{{ tr("Sign in to continue") }}</p>
+<a class="btn btn-primary" href="/conta/entrar">{{ tr("Sign in") }}</a>{% endif %}
 {% endif %}
 {% endblock %}

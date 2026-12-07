@@ -2400,3 +2400,10 @@ nav {
 @media (max-width: 380px) {
     .identify-quick { padding: .9rem; }
 }
+
+/* Launch UX: short confirmations and readable error pages. */
+.flash-notice { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 12px; background: #e8f6ee; color: #14532d; border: 1px solid #b7e2c7; font-weight: 600; }
+[data-theme="dark"] .flash-notice { background: #123222; color: #d6f5e1; border-color: #2a6b45; }
+.error-panel h1 { font-size: clamp(1.25rem, 4vw, 1.6rem); line-height: 1.35; }
+.language-picker button, .language-picker select { min-height: 40px; }
+.journal-chip { min-height: 40px; }

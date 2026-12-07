@@ -270,7 +270,7 @@ class BuyerJourney(Base):
         self.assertNotIn(self.messages["privacy.sent_later"], page.text)
         self.assertEqual(accounts.send_verification.call_count, 1)
         confirmed = self.confirm(api, email)
-        self.assertEqual(confirmed.headers["location"], "/assinatura?plano=monthly#planos")
+        self.assertEqual(confirmed.headers["location"], "/assinatura?plano=monthly&aviso=email_confirmado#planos")
         payment = api.get(confirmed.headers["location"]).text
         self.assertEqual(payment.count('action="/assinatura/checkout"'), 1)
         self.assertIn('name="accept_intro"', payment)
@@ -295,7 +295,7 @@ class BuyerJourney(Base):
         self.assertIn(self.messages["privacy.purchase_sent"], page)
         self.assertNotIn(self.messages["privacy.send_code"], page)
         confirmed = self.confirm(api, email)
-        self.assertEqual(confirmed.headers["location"], "/assinatura?plano=plus_annual#planos")
+        self.assertEqual(confirmed.headers["location"], "/assinatura?plano=plus_annual&aviso=email_confirmado#planos")
         self.assertIn('action="/assinatura/checkout"', api.get("/assinatura?plano=plus_annual").text)
 
     def test_sending_the_code_respects_the_frequency_limit(self):
@@ -341,7 +341,7 @@ class BuyerJourney(Base):
         self.assertIn('href="/assinatura/escolher?plano=free"', page)
         # Choosing the free plan forgets the paid one: confirming later just returns to the app.
         api.get("/assinatura/escolher?plano=free")
-        self.assertEqual(self.confirm(api, email).headers["location"], "/")
+        self.assertEqual(self.confirm(api, email).headers["location"], "/?aviso=email_confirmado")
 
     def test_public_home_shows_the_promotion_and_both_payment_methods(self):
         page = self.client().get("/inicio").text

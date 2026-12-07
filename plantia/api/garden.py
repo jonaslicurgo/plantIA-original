@@ -97,7 +97,7 @@ def specimen(request: Request, plant_id: int, page: int = Query(1, ge=1, le=100_
             .offset((page - 1) * 24).limit(25)))
         data = {"plant": _plant_card(plant, profile), "tasks": [_task_row(task, plant) for task in tasks[:24]],
                 "kinds": CARE_TYPES, "page": page, "more": len(tasks) > 24,
-                "selected_kind": kind, "suggested_date": due_on.isoformat() if due_on else "",
+                "selected_kind": kind, "suggested_date": (due_on or date.today()).isoformat(),
                 "last_watered": _latest_water(db, [plant_id], request.state.account_id).get(plant_id)}
     return _view(request, "garden_plant.html", data)
 
@@ -116,7 +116,7 @@ def edit_profile(request: Request, plant_id: int, nickname: str = Form("", max_l
         profile.nickname = " ".join(nickname.split())
         profile.location = " ".join(location.split())
         data = _plant_card(plant, profile)
-    return data if _is_api(request) else RedirectResponse(f"/jardim/{plant_id}", 303)
+    return data if _is_api(request) else RedirectResponse(f"/jardim/{plant_id}?aviso=perfil_salvo", 303)
 
 
 @router.post("/jardim/{plant_id}/tarefas")
@@ -135,7 +135,7 @@ def add_task(request: Request, plant_id: int, kind: CareType = Form(...), due_on
             db.add(existing)
             db.flush()
         data = _task_row(existing, plant)
-    return data if _is_api(request) else RedirectResponse(f"/jardim/{plant_id}", 303)
+    return data if _is_api(request) else RedirectResponse(f"/jardim/{plant_id}?aviso=cuidado_agendado", 303)
 
 
 @router.post("/jardim/{plant_id}/tarefas/{task_id}/concluir")
@@ -156,7 +156,7 @@ def complete(request: Request, plant_id: int, task_id: int):
         ).values(completed_at=datetime.now(timezone.utc)))
         db.refresh(task)
         receipt = {"completed": True, "kind": task.kind, "completed_at": task.completed_at.replace(tzinfo=timezone.utc).isoformat()}
-    return receipt if _is_api(request) else RedirectResponse(f"/jardim/{plant_id}", 303)
+    return receipt if _is_api(request) else RedirectResponse(f"/jardim/{plant_id}?aviso=cuidado_concluido", 303)
 
 
 @router.post("/jardim/{plant_id}/tarefas/{task_id}/reagendar")
@@ -177,4 +177,4 @@ def reschedule(request: Request, plant_id: int, task_id: int, due_on: date = For
             raise HTTPException(409, "garden.duplicate")
         task.due_on = due_on
         data = _task_row(task, plant)
-    return data if _is_api(request) else RedirectResponse(f"/jardim/{plant_id}", 303)
+    return data if _is_api(request) else RedirectResponse(f"/jardim/{plant_id}?aviso=cuidado_reagendado", 303)

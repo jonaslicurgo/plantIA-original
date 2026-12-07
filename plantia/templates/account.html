@@ -25,7 +25,7 @@
     <form method="post" action="/conta/{{ action }}">
         {% if action not in ("redefinir", "verificar") %}
         <label>{{ tr("Email") }}
-            <input type="email" name="email" autocomplete="email" maxlength="254" required>
+            <input type="email" name="email" autocomplete="email" maxlength="254" value="{{ typed_email }}" required>
         </label>
         {% endif %}
         {% if action == "verificar" %}

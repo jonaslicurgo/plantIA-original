@@ -14,7 +14,7 @@
 
 <div class="plants-toolbar">
     <form class="search-bar" method="get" action="/plantas">
-        <input type="search" name="q" value="{{ q }}" placeholder="{{ tr("Buscar por nombre, familia o tipo…") }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="{{ tr("Buscar por nombre, familia o tipo…") }}" aria-label="{{ tr("Buscar por nombre, familia o tipo…") }}">
         <input type="hidden" name="orden" value="{{ orden }}">
         <button type="submit" class="btn btn-primary">{{ tr("Buscar") }}</button>
         {% if q %}

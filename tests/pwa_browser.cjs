@@ -1,4 +1,7 @@
 // Run locally with Playwright and an isolated test server. No external services are used.
+// The server must run with PLANET_INSECURE_LOCAL_HTTP=1: over plain http the session cookie is
+// otherwise Secure, and Playwright's request API (login/logout below) does not send it (401).
+// Example: PLANET_INSECURE_LOCAL_HTTP=1 PLANET_DATA_DIR=<tmp> uvicorn main:app --port 8893
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 

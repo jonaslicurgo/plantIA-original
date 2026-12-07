@@ -262,6 +262,9 @@ def change_options(request: Request):
         if not prepaid and not (stripe.ready() and billing.entitled(current) and current["provider"] == "stripe"):
             if scheduled_pix:
                 return RedirectResponse(billing.offer_destination(scheduled_pix["target_plan"]), 303)
+            if not request.url.path.startswith("/api/"):
+                # Nothing to change (e.g. free plan): the plans page shows what is possible.
+                return RedirectResponse("/assinatura#planos", 303)
             raise HTTPException(409, "commercial.change_conflict")
         config = billing.rules(db)
         offers = db.execute(text("""SELECT * FROM commercial_prices WHERE market=:market

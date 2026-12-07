@@ -498,6 +498,10 @@ def create_app():
     from fastapi.exceptions import RequestValidationError
     from starlette.exceptions import HTTPException as StarletteHTTPException
 
+    # An error inside a section offers the way back to it, not only to the home page.
+    ERROR_SECTIONS = (("/assinatura", "commercial.title"), ("/suporte", "support.title"), ("/jardim", "garden.title"),
+                      ("/enciclopedia", "botany.title"), ("/plantas", "Mis plantas"))
+
     async def error_handler(request, exc):
         status = exc.status_code if isinstance(exc, StarletteHTTPException) else 422
         key = exc.detail if isinstance(exc, StarletteHTTPException) and isinstance(exc.detail, str) else "Invalid request"
@@ -513,7 +517,10 @@ def create_app():
             if key == "botany.inconclusive":
                 body["code"] = "identification_inconclusive"
             return JSONResponse(body, status)
-        return templates.TemplateResponse(request, "error.html", {"message_key": key}, status_code=status)
+        section = next((item for item in ERROR_SECTIONS if request.url.path.startswith(item[0])), None)
+        return templates.TemplateResponse(request, "error.html", {
+            "message_key": key, "back_url": section[0] if section else None,
+            "back_label": section[1] if section else None}, status_code=status)
 
     app.add_exception_handler(StarletteHTTPException, error_handler)
     app.add_exception_handler(RequestValidationError, error_handler)
