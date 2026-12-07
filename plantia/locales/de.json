@@ -894,5 +894,18 @@
   "auth.login_button": "Anmelden",
   "auth.exists_subject": "Du hast bereits ein Konto",
   "auth.exists_body": "Jemand, vielleicht du, hat versucht, mit dieser E-Mail ein PLANET-IA-Konto zu erstellen, aber sie ist bereits registriert.\n\nZum Anmelden öffne {login} und nutze dein Passwort oder Mit Google fortfahren.\n\nPasswort vergessen? Setze es unter {recover} zurück.\n\nWenn du das nicht warst, ignoriere diese Nachricht. An deinem Konto wurde nichts geändert.",
-  "privacy.wait_resend": "Bitte warte eine Minute, bevor du einen weiteren Code anforderst."
+  "privacy.wait_resend": "Bitte warte eine Minute, bevor du einen weiteren Code anforderst.",
+  "commercial.chosen_plan": "Gewählter Tarif:",
+  "commercial.account_for_plan": "Melde dich an oder erstelle ein Konto, um diesen Tarif abzuschließen. Ist deine E-Mail noch nicht bestätigt, senden wir dir vor der Zahlung einen Code.",
+  "privacy.send_code": "Code senden",
+  "privacy.purchase_send": "Bestätige zum Abschließen deine E-Mail: Tippe auf „Code senden“ und gib den erhaltenen Code ein. Danach geht es direkt zur Zahlung.",
+  "privacy.purchase_sent": "Wir haben einen 6-stelligen Code an deine E-Mail gesendet. Gib ihn unten ein, um zu bestätigen und direkt zur Zahlung zu gelangen.",
+  "commercial.confirm_and_pay": "Bestätigen und zur Zahlung",
+  "commercial.verify_then_pay": "Wähle deinen Tarif: Vor der Zahlung bestätigen wir deine E-Mail mit einem Code und bringen dich zurück, um den Abschluss fertigzustellen.",
+  "commercial.verify_and_subscribe": "E-Mail bestätigen und abschließen",
+  "commercial.verify_then_return": "Wir senden einen Code an deine E-Mail. Nach der Bestätigung kehrst du zum Bezahlen zu diesem Tarif zurück.",
+  "commercial.payment_methods": "Zahlungsarten:",
+  "commercial.method.card": "Kreditkarte",
+  "commercial.use_pix": "Du kannst diesen Tarif mit Pix abschließen.",
+  "commercial.contact_support": "Support kontaktieren"
 }

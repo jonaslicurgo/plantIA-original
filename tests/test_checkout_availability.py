@@ -144,8 +144,10 @@ class CheckoutAvailability(unittest.TestCase):
             ) as upstream:
                 page = api.get("/assinatura", headers=headers)
                 self.assertEqual(page.status_code, 200)
-                self.assertEqual(page.text.count('type="button" disabled aria-describedby="plan-unavailable-'), 4)
-                self.assertEqual(page.text.count(fixture.catalog("pt-BR")["commercial.pay_card"] + "</button>"), 4)
+                # Each unavailable offer explains why and offers a next step, never a dead button.
+                self.assertEqual(page.text.count('id="plan-unavailable-'), 4)
+                self.assertNotIn(" disabled", page.text)
+                self.assertEqual(page.text.count('href="/suporte" aria-describedby="plan-unavailable-'), 4)
                 self.assertNotIn('action="/assinatura/checkout"', page.text)
                 for offer in plans:
                     response = api.post("/assinatura/checkout", headers=headers, follow_redirects=False,

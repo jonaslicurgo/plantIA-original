@@ -27,8 +27,13 @@ PAGES = {
 }
 
 
+def _chosen_plan(request):
+    plan = request.cookies.get(commercial.OFFER_COOKIE)
+    return plan if plan in commercial.PAID else None
+
+
 def render(request, action, message=None, status=200, *, open_google_link=False, verification_email=None,
-           existing_account=False, notice_sent=False):
+           existing_account=False, notice_sent=False, purchase=False, code_sent=False):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"detail": catalog(locale_for(request)).get(message, message)}, status)
     from plantia.api.routes import templates
@@ -37,7 +42,8 @@ def render(request, action, message=None, status=200, *, open_google_link=False,
          "google_enabled": bool(google_login.client_id()), "google_link": bool(request.state.account_id),
          "open_google_link": open_google_link, "verification_email": verification_email,
          "signed_in": bool(request.state.account_id), "existing_account": existing_account,
-         "notice_sent": notice_sent, "google_canonical": _canonical_google_host(request),
+         "notice_sent": notice_sent, "offer_plan": _chosen_plan(request),
+         "purchase": purchase, "code_sent": code_sent, "google_canonical": _canonical_google_host(request),
          "google_start_url": "/conta/google" if _canonical_google_host(request) else google_login.public_origin() + "/conta/google",
          "google_login_url": google_login.public_origin() + "/conta/entrar"}, status_code=status)
 
@@ -52,8 +58,12 @@ def normalized(email):
         return None
 
 
-def _after_authentication(request):
-    response = RedirectResponse(commercial.offer_destination(request.cookies.get(commercial.OFFER_COOKIE)), 303)
+def _after_authentication(request, owner=None):
+    plan = _chosen_plan(request)
+    if plan and owner and not accounts.purchase_allowed(owner):
+        # Signed in to buy, email still unconfirmed: confirm first, the cookie keeps the plan.
+        return RedirectResponse("/conta/verificar?motivo=compra", 303)
+    response = RedirectResponse(commercial.offer_destination(plan), 303)
     if commercial.OFFER_COOKIE in request.cookies:
         response.delete_cookie(commercial.OFFER_COOKIE, secure=secure_cookie(), httponly=True, samesite="lax")
     return response
@@ -138,7 +148,7 @@ def _signed_in(request, token):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"access_token": token, "token_type": "bearer", "account_id": accounts.account_for(token)})
     accounts.logout(request.state.token)
-    response = _after_authentication(request)
+    response = _after_authentication(request, accounts.account_for(token))
     response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
                         httponly=True, secure=secure_cookie(), samesite="lax")
     return response
@@ -273,10 +283,18 @@ def account_page(request: Request, action: str):
             email = db.execute(text("SELECT email FROM accounts WHERE id=:id"),
                                {"id": request.state.account_id}).scalar()
         query = request.query_params
-        reason = ("privacy.required_purchase" if query.get("motivo") == "compra" else
-                  ("privacy.sent_later" if query.get("enviado") == "1" else "privacy.verify_later")
-                  if query.get("conta") == "nova" else None)
-        return render(request, action, reason, verification_email=email)
+        sent = query.get("enviado") == "1"
+        purchase = query.get("motivo") == "compra" or bool(_chosen_plan(request) and query.get("conta") == "nova")
+        if purchase:
+            # Buying: the free plan is not a step; the code leads straight back to the chosen plan.
+            reason = PURCHASE_SEND_STATES.get(query.get("envio"), "privacy.purchase_sent" if sent else (
+                "privacy.purchase_send" if _chosen_plan(request) else "privacy.required_purchase"))
+            sent = sent or query.get("envio") == "enviado"
+        elif query.get("conta") == "nova":
+            reason = "privacy.sent_later" if sent else "privacy.verify_later"
+        else:
+            reason = None
+        return render(request, action, reason, verification_email=email, purchase=purchase, code_sent=sent)
     return render(request, action)
 
 
@@ -335,26 +353,53 @@ def reset(request: Request, token: str = Form(...), password: str = Form(...)):
     return render(request, "entrar", "Password updated. Sign in again")
 
 
-def _verification_delivery(request, email, *, status=202, message="privacy.sent"):
-    def page(key, code):
-        return render(request, "verificar", key, code, verification_email=email)
-
+def _queue_verification(request, email):
+    """Queue a code for ``email``: (message key, HTTP status, job or None)."""
     if not email:
         verification_outbox.record("invalid_email")
-        return page("auth.invalid_email", 400)
+        return "auth.invalid_email", 400, None
     if not accounts.email_delivery_configured():
         verification_outbox.record("provider_unconfigured")
-        return page("privacy.unavailable", 503)
+        return "privacy.unavailable", 503, None
     try:
         if not accounts.allow_request(f"verify:{accounts.digest(email)}", 2, 60):
             verification_outbox.record("frequency_limited")
             # Nothing goes out now: say so instead of "a code will be sent".
-            return page("privacy.wait_resend", status)
-        job = verification_outbox.enqueue(email, locale_for(request))
+            return "privacy.wait_resend", 429, None
+        return None, 202, verification_outbox.enqueue(email, locale_for(request))
     except SQLAlchemyError:
         verification_outbox.record("database_error")
-        return page("privacy.unavailable", 503)
-    response = page(message, status)
+        return "privacy.unavailable", 503, None
+
+
+def _verification_delivery(request, email, *, status=202, message="privacy.sent"):
+    key, code, job = _queue_verification(request, email)
+    response = render(request, "verificar", key or message, status if code in (202, 429) else code,
+                      verification_email=email)
+    if job:
+        response.background = BackgroundTask(verification_outbox.process, job)
+    return response
+
+
+PURCHASE_SEND_STATES = {"enviado": "privacy.purchase_sent", "aguarde": "privacy.wait_resend",
+                        "indisponivel": "privacy.unavailable"}
+
+
+@router.post("/conta/verificar/enviar")
+def send_purchase_code(request: Request, plano: str = Form("", max_length=32)):
+    """Signed-in buyer: send the code to the account's own address, then come back to the plan."""
+    owner = request.state.account_id
+    plan = plano if plano in commercial.PAID else _chosen_plan(request)
+    if accounts.purchase_allowed(owner):
+        return RedirectResponse(commercial.offer_destination(plan) if plan else "/assinatura", 303)
+    with get_engine().connect() as db:
+        email = db.execute(text("SELECT email FROM accounts WHERE id=:id"), {"id": owner}).scalar()
+    key, _, job = _queue_verification(request, email)
+    state = "enviado" if key is None else "aguarde" if key == "privacy.wait_resend" else "indisponivel"
+    response = RedirectResponse("/conta/verificar?motivo=compra&envio=" + state, 303)
+    if plan:
+        response.set_cookie(commercial.OFFER_COOKIE, plan, max_age=86400, httponly=True,
+                            secure=secure_cookie(), samesite="lax")
     if job:
         response.background = BackgroundTask(verification_outbox.process, job)
     return response

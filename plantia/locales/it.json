@@ -894,5 +894,18 @@
   "auth.login_button": "Accedi",
   "auth.exists_subject": "Hai già un account",
   "auth.exists_body": "Qualcuno, forse tu, ha provato a creare un account PLANET-IA con questa email, ma è già registrata.\n\nPer accedere, vai su {login} e usa la password o Continua con Google.\n\nHai dimenticato la password? Recuperala su {recover}\n\nSe non sei stato tu, ignora questo messaggio. Nessuna modifica è stata fatta al tuo account.",
-  "privacy.wait_resend": "Attendi un minuto prima di richiedere un altro codice."
+  "privacy.wait_resend": "Attendi un minuto prima di richiedere un altro codice.",
+  "commercial.chosen_plan": "Piano scelto:",
+  "commercial.account_for_plan": "Accedi o crea un account per abbonarti a questo piano. Se la tua email non è ancora confermata, ti invieremo un codice prima del pagamento.",
+  "privacy.send_code": "Invia codice",
+  "privacy.purchase_send": "Per abbonarti, conferma la tua email: tocca \"Invia codice\" e inserisci il codice ricevuto. Poi andrai direttamente al pagamento.",
+  "privacy.purchase_sent": "Abbiamo inviato un codice di 6 cifre alla tua email. Inseriscilo qui sotto per confermare e andare direttamente al pagamento.",
+  "commercial.confirm_and_pay": "Conferma e vai al pagamento",
+  "commercial.verify_then_pay": "Scegli il tuo piano: prima del pagamento confermeremo la tua email con un codice e ti riporteremo qui per completare l'abbonamento.",
+  "commercial.verify_and_subscribe": "Conferma email e abbonati",
+  "commercial.verify_then_return": "Ti invieremo un codice via email. Dopo la conferma tornerai a questo piano per pagare.",
+  "commercial.payment_methods": "Metodi di pagamento:",
+  "commercial.method.card": "Carta di credito",
+  "commercial.use_pix": "Puoi abbonarti a questo piano con Pix.",
+  "commercial.contact_support": "Contatta l'assistenza"
 }

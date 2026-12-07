@@ -185,14 +185,15 @@ def _public_home(owner=None):
         sub = commercial.current_subscription(db, owner) if owner else None
         paid_subscription = commercial.entitled(sub)
         current_plan = sub["plan"] if paid_subscription else ("free" if owner else None)
-        can_see_intro = (
-            owner is not None
-            and accounts.purchase_allowed(owner)
-            and not stripe_billing.blocks_checkout(sub)
-            and not pix.pending(db, owner)
-            and stripe_billing.ready()
+        # Visitors and unconfirmed accounts see the promotion they would get as new
+        # subscribers; it stays hidden only where a new subscription is not possible.
+        ready = stripe_billing.ready()
+        can_see_intro = bool(
+            (owner is None or not (paid_subscription or stripe_billing.blocks_checkout(sub) or pix.pending(db, owner)))
+            and ready
             and stripe_billing.premium_intro_coupon()
         )
+        pix_ready = pix.enabled()
         prices = db.execute(text("""SELECT * FROM commercial_prices
             WHERE market='BR' AND currency='BRL' AND enabled=1 ORDER BY amount""")).mappings()
         offers = {"plus": [], "premium": []}
@@ -205,6 +206,8 @@ def _public_home(owner=None):
                 **commercial.public_price(price),
                 "term": "annual" if plan.endswith("annual") else "monthly",
                 "intro_amount": price["amount"] - stripe_billing.PREMIUM_INTRO_DISCOUNT if intro else None,
+                "methods": (["card"] if ready and price["stripe_price"] else [])
+                           + (["pix"] if pix_ready and pix.offer(price) else []),
             })
         return {
             "current_plan": current_plan, "current_tier": commercial.tier(current_plan) if current_plan else None,

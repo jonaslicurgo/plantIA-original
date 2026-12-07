@@ -894,5 +894,18 @@
   "auth.login_button": "登录",
   "auth.exists_subject": "你已经有账户了",
   "auth.exists_body": "有人（可能是你）尝试用此邮箱创建 PLANET-IA 账户，但该邮箱已注册。\n\n如需登录，请访问 {login}，使用密码或“通过 Google 继续”。\n\n忘记密码？请在 {recover} 找回。\n\n如果不是你本人操作，请忽略此邮件。你的账户没有任何更改。",
-  "privacy.wait_resend": "请等待一分钟后再请求新的验证码。"
+  "privacy.wait_resend": "请等待一分钟后再请求新的验证码。",
+  "commercial.chosen_plan": "已选套餐：",
+  "commercial.account_for_plan": "登录或创建账户即可订阅此套餐。如果您的邮箱尚未确认，我们会在付款前向您发送验证码。",
+  "privacy.send_code": "发送验证码",
+  "privacy.purchase_send": "订阅前请确认邮箱：点击“发送验证码”并输入收到的验证码，随后将直接进入付款。",
+  "privacy.purchase_sent": "我们已向您的邮箱发送 6 位验证码。在下方输入即可确认并直接进入付款。",
+  "commercial.confirm_and_pay": "确认并前往付款",
+  "commercial.verify_then_pay": "请选择套餐：付款前我们会用验证码确认您的邮箱，然后带您回到这里完成订阅。",
+  "commercial.verify_and_subscribe": "确认邮箱并订阅",
+  "commercial.verify_then_return": "我们会向您的邮箱发送验证码。确认后，您将回到此套餐完成付款。",
+  "commercial.payment_methods": "付款方式：",
+  "commercial.method.card": "信用卡",
+  "commercial.use_pix": "此套餐可使用 Pix 订阅。",
+  "commercial.contact_support": "联系客服"
 }

@@ -894,5 +894,18 @@
   "auth.login_button": "Sign in",
   "auth.exists_subject": "You already have an account",
   "auth.exists_body": "Someone, perhaps you, tried to create a PLANET-IA account with this email, but it is already registered.\n\nTo sign in, go to {login} and use your password or Continue with Google.\n\nForgot your password? Recover it at {recover}\n\nIf this wasn't you, ignore this message. No changes were made to your account.",
-  "privacy.wait_resend": "Please wait a minute before requesting another code."
+  "privacy.wait_resend": "Please wait a minute before requesting another code.",
+  "commercial.chosen_plan": "Selected plan:",
+  "commercial.account_for_plan": "Sign in or create an account to subscribe to this plan. If your email is not confirmed yet, we will send you a code before payment.",
+  "privacy.send_code": "Send code",
+  "privacy.purchase_send": "To subscribe, confirm your email: tap \"Send code\" and enter the code you receive. You will then go straight to payment.",
+  "privacy.purchase_sent": "We sent a 6-digit code to your email. Enter it below to confirm and go straight to payment.",
+  "commercial.confirm_and_pay": "Confirm and continue to payment",
+  "commercial.verify_then_pay": "Choose your plan: before payment, we will confirm your email with a code and bring you back to complete your subscription.",
+  "commercial.verify_and_subscribe": "Confirm email and subscribe",
+  "commercial.verify_then_return": "We will send a code to your email. Once confirmed, you will return to this plan to pay.",
+  "commercial.payment_methods": "Payment methods:",
+  "commercial.method.card": "Credit card",
+  "commercial.use_pix": "You can subscribe to this plan with Pix.",
+  "commercial.contact_support": "Contact support"
 }

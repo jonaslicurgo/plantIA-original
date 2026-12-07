@@ -13,8 +13,7 @@
 </header>
 {% if email_unverified %}
 <section class="commercial-panel" role="status">
-    <p>{{ tr("commercial.checkout_reason.email_unverified") }}</p>
-    <a class="btn btn-primary" href="/conta/verificar?motivo=compra">{{ tr("privacy.verify") }}</a>
+    <p>{{ tr("commercial.verify_then_pay") }}</p>
 </section>
 {% endif %}
 {% if operator %}<p><a href="/admin/comercial">{{ tr("commercial.dashboard") }}</a></p>{% endif %}
@@ -108,6 +107,10 @@
 {% if level == "plus" and plus_credits_enabled %}<li>{{ tr("commercial.credits") }}</li>{% endif %}
 </ul>
 {% endmacro %}
+{% macro methods(price) %}
+<p class="plan-payment-methods">{{ tr("commercial.payment_methods") }}
+{% for method in price.payment_methods %}<strong>{{ tr("commercial.method.card") if method == "card" else "Pix" }}</strong>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% endmacro %}
 <p><a href="/termos">{{ tr("commercial.terms") }}</a></p>
 {% if payment_attempt and payment_attempt.method == "card" and payment_attempt.status in ("creating", "reconciling") and not purchase_blocked %}
 <p role="status">{{ tr("commercial.status.incomplete") }} · {{ tr("commercial.pay_card") }}</p>
@@ -173,7 +176,17 @@
             <div class="plan-card-actions">
             {% for price in offers %}
             <div data-cycle="{{ price.term }}">
-                {% if not price.is_current %}
+                {% if price.verify_first %}
+                <form class="plan-card-action" method="post" action="/conta/verificar/enviar">
+                    <input type="hidden" name="plano" value="{{ price.plan }}">
+                    {% if price.payment_methods %}{{ methods(price) }}{% endif %}
+                    {% if "pix" in price.payment_methods and price.show_intro %}
+                    <p class="plan-payment-note">Pix · <span data-currency="BRL" data-money="{{ price.amount / 100 }}">R$ {{ "%.2f"|format(price.amount / 100)|replace(".", ",") }}</span> · {{ tr("pix.prepaid." ~ price.term) }}</p>
+                    {% endif %}
+                    <button class="btn btn-primary">{{ tr("commercial.verify_and_subscribe") }}</button>
+                    <p class="plan-payment-note">{{ tr("commercial.verify_then_return") }}</p>
+                </form>
+                {% elif not price.is_current %}
                 {% if price.checkout %}
                 <form class="plan-card-action" method="post" action="/assinatura/checkout">
                     <input type="hidden" name="price" value="{{ price.id }}">
@@ -189,9 +202,18 @@
                     <button class="btn btn-primary">{{ tr("commercial.change_title") }} · {{ tr("commercial.plan." ~ price.plan) }}</button>
                 </form>
                 {% else %}
+                {# Never a dead, disabled button: say why and offer the next step. #}
                 <div class="plan-card-action">
-                    <p id="plan-unavailable-{{ price.id }}">{{ tr("commercial.checkout_reason." ~ price.checkout_issue) }}</p>
-                    <button class="btn btn-primary" type="button" disabled aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.pay_card") }}</button>
+                    <p id="plan-unavailable-{{ price.id }}">{{ tr("commercial.checkout_reason." ~ price.unavailable_reason) }}</p>
+                    {% if price.pix_checkout %}
+                    <p class="plan-payment-note">{{ tr("commercial.use_pix") }}</p>
+                    {% elif price.unavailable_reason == "subscription_blocked" and portal %}
+                    <form method="post" action="/assinatura/portal"><button class="btn btn-outline" aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.manage_payment") }}</button></form>
+                    {% elif price.unavailable_reason == "card_active" and manageable %}
+                    <a class="btn btn-outline" href="/assinatura/trocar" aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.change_title") }}</a>
+                    {% else %}
+                    <a class="btn btn-outline" href="/suporte" aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.contact_support") }}</a>
+                    {% endif %}
                 </div>
                 {% endif %}
                 {% endif %}

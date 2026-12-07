@@ -30,7 +30,14 @@ def _render(request, template, data):
     return templates.TemplateResponse(request, template, data)
 
 
-def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, pix_ready, pix_pending, pix_renewal=None):
+def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, pix_ready, pix_pending, pix_renewal=None,
+                needs_email=False):
+    """One offer as shown to this account.
+
+    ``blocked`` is any reason other than an unconfirmed email; ``needs_email``
+    turns every payment action into "confirm the email, then pay" so the plan
+    stays choosable and its payment methods stay visible.
+    """
     plan = price["plan"]
     level = billing.tier(plan)
     term = "annual" if plan.endswith("annual") else "monthly"
@@ -45,8 +52,12 @@ def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, p
             issue = "price_unmapped"
         elif intro and not coupon:
             issue = "intro_coupon_missing"
-    can_change = bool(manageable and same_market and not is_current and blocked != "email_unverified"
+    changeable = bool(manageable and same_market and not is_current
                       and (pix.offer(price) if current["provider"] == "stripe_pix" else price["stripe_price"]))
+    renewal = bool(pix_ready and pix.offer(price) and blocked == "pix_active" and pix_renewal == plan and is_current)
+    # Another plan's unpaid Pix is replaced once Stripe confirms it can no longer be paid.
+    pix_open = bool(pix_ready and pix.offer(price) and (not blocked or renewal))
+    methods = (["card"] if issue is None else []) + (["pix"] if pix_open else [])
     return {
         **billing.public_price(price), "tier": level, "term": term,
         "limit": config.plus_limit if level == "plus" else None,
@@ -55,21 +66,23 @@ def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, p
         "intro_cycles": stripe.PREMIUM_INTRO_CYCLES if intro else None,
         "show_intro": bool(intro and coupon and price["stripe_price"] and not blocked),
         "display_amount": current["amount"] if is_current else price["amount"],
-        "is_current": is_current, "can_change": can_change,
-        "checkout": issue is None, "checkout_issue": issue,
-        # Another plan's unpaid Pix is replaced once Stripe confirms it can no longer be paid.
-        "pix_checkout": bool(pix_ready and pix.offer(price) and (not blocked or (
-            blocked == "pix_active" and pix_renewal == plan and is_current))),
-        "pix_renewal": bool(pix_ready and pix.offer(price) and blocked == "pix_active"
-                            and pix_renewal == plan and is_current),
+        "is_current": is_current, "can_change": changeable and not needs_email,
+        "checkout": issue is None and not needs_email,
+        "checkout_issue": "email_unverified" if needs_email else issue,
+        "unavailable_reason": issue,
+        "payment_methods": methods,
+        "verify_first": bool(needs_email and not is_current and (methods or changeable)),
+        "pix_checkout": pix_open and not needs_email,
+        "pix_renewal": renewal and not needs_email,
     }
 
 
-def purchase_block(db, owner, sub):
+def purchase_block(db, owner, sub, *, email=True):
     """Why a new purchase is refused for this account, or None."""
+    if email and not accounts.purchase_allowed(owner):
+        return "email_unverified"
     current = sub if billing.entitled(sub) else None
-    return ("email_unverified" if not accounts.purchase_allowed(owner) else
-            "pix_conflict" if pix.unresolved_conflict(db, owner) else
+    return ("pix_conflict" if pix.unresolved_conflict(db, owner) else
             "pix_active" if current and current["provider"] == "stripe_pix" else
             "card_active" if current and current["provider"] == "stripe" else
             "subscription_blocked" if stripe.blocks_checkout(sub) or pix.has_future_access(db, owner) else None)
@@ -100,7 +113,8 @@ def choose_offer(request: Request, plano: Literal["free", "plus_monthly", "plus_
         response = RedirectResponse(billing.offer_destination(plano), 303)
         response.delete_cookie(billing.OFFER_COOKIE, secure=secure_cookie(), httponly=True, samesite="lax")
         return response
-    response = RedirectResponse("/conta/verificar" if owner else "/conta/cadastro", 303)
+    # Unconfirmed: confirm first; the cookie brings the buyer back to this plan.
+    response = RedirectResponse("/conta/verificar?motivo=compra" if owner else "/conta/cadastro", 303)
     response.set_cookie(billing.OFFER_COOKIE, plano, max_age=86400, httponly=True,
                         secure=secure_cookie(), samesite="lax")
     return response
@@ -128,7 +142,8 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         if not renewable and pix_ready and pix_pending and pix_pending["renews"]:
             renewable = {"plan": pix_pending["plan"]}
         current = sub if billing.entitled(sub) else None
-        blocked = purchase_block(db, owner, sub)
+        blocked = purchase_block(db, owner, sub, email=False)
+        needs_email = not accounts.purchase_allowed(owner)
         self_service = bool(ready and current and current["provider"] == "stripe")
         manageable = bool((self_service and not current["cancel_pending"] or pix_changes.eligible(current))
                           and not pix_conflict)
@@ -139,10 +154,11 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         data = {"usage": billing.allowance(db, owner), "market": market, "markets": markets,
                 "prices": [_offer_view(p, config, current=current, manageable=manageable, ready=ready,
                                       blocked=blocked, coupon=offer_ready, pix_ready=pix_ready, pix_pending=pix_pending,
-                                      pix_renewal=renewable["plan"] if renewable else None)
+                                      pix_renewal=renewable["plan"] if renewable else None,
+                                      needs_email=needs_email)
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)],
-                "purchase_blocked": bool(blocked),
-                "email_unverified": blocked == "email_unverified",
+                "purchase_blocked": bool(blocked or needs_email),
+                "email_unverified": needs_email,
                 "manageable": manageable,
                 "scheduled_pix": {"plan": scheduled_pix["target_plan"], "effective": _timestamp(scheduled_pix["effective"]),
                                   "ready": scheduled_pix["effective"] <= int(time())} if scheduled_pix else None,

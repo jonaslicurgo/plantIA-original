@@ -107,6 +107,11 @@
                     <p class="plan-card-price">{{ money(offer.amount) }}</p>
                     <p>{{ tr("commercial.term." ~ offer.term) }}</p>
                     {% endif %}
+                    {% if offer.methods %}
+                    <p class="plan-payment-methods">{{ tr("commercial.payment_methods") }}
+                    {% for method in offer.methods %}<strong>{{ tr("commercial.method.card") if method == "card" else "Pix" }}</strong>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+                    {% if offer.intro_amount is not none and "pix" in offer.methods %}<p class="plan-payment-note">Pix · {{ money(offer.amount) }} · {{ tr("pix.prepaid." ~ offer.term) }}</p>{% endif %}
+                    {% endif %}
                 </div>
                 {% endfor %}
                 </div>
@@ -119,7 +124,7 @@
                 {% else %}
                 {% for offer in offers[tier] %}
                 {% if offer.plan == current_plan %}
-                <button class="btn btn-primary" type="button" disabled data-cycle="{{ offer.term }}">{{ tr("commercial.card_current") }}</button>
+                <a class="btn btn-outline" data-cycle="{{ offer.term }}" href="/assinatura">{{ tr("commercial.card_current") }}</a>
                 {% else %}
                 <a class="landing-primary" data-cycle="{{ offer.term }}" href="/assinatura/escolher?plano={{ offer.plan }}">{{ tr("commercial.subscribe." ~ offer.plan) if not paid_subscription else tr("commercial.change_title") ~ " · " ~ tr("commercial.plan." ~ offer.plan) }}</a>
                 {% endif %}

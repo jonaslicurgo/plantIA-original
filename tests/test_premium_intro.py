@@ -82,8 +82,9 @@ class PremiumIntroduction(unittest.TestCase):
                 self.assertLess(page.text.index("R$ 29,90"), page.text.index("R$ 39,90"))
                 for key in ("intro_period", "intro_renewal", "intro_accept"):
                     self.assertIn(fixture.catalog(locale)["commercial." + key], page.text)
+            # Visitors see the promotion a new subscription gets, and the Pix price beside it.
             public = api.get("/inicio").text
-            self.assertNotIn('data-money="29.9"', public)
+            self.assertIn('data-money="29.9"', public)
             self.assertIn('data-money="39.9"', public)
             self.assertIn('data-money="29.9"', api.get("/inicio", headers=headers).text)
             catalog = api.get("/api/assinatura", headers=headers).json()["prices"]

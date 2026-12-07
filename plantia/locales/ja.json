@@ -894,5 +894,18 @@
   "auth.login_button": "ログイン",
   "auth.exists_subject": "既にアカウントをお持ちです",
   "auth.exists_body": "どなたか（あなたかもしれません）がこのメールアドレスで PLANET-IA のアカウントを作成しようとしましたが、既に登録されています。\n\nログインするには {login} を開き、パスワードまたは「Google で続行」を使用してください。\n\nパスワードを忘れた場合は {recover} で再設定できます。\n\n心当たりがない場合は、このメッセージを無視してください。アカウントには何も変更されていません。",
-  "privacy.wait_resend": "別のコードをリクエストする前に 1 分お待ちください。"
+  "privacy.wait_resend": "別のコードをリクエストする前に 1 分お待ちください。",
+  "commercial.chosen_plan": "選択したプラン:",
+  "commercial.account_for_plan": "このプランに申し込むには、ログインするかアカウントを作成してください。メールアドレスが未確認の場合は、お支払いの前に確認コードをお送りします。",
+  "privacy.send_code": "コードを送信",
+  "privacy.purchase_send": "申し込むにはメールアドレスを確認してください。「コードを送信」をタップし、届いたコードを入力すると、そのままお支払いに進みます。",
+  "privacy.purchase_sent": "6桁のコードをメールでお送りしました。下に入力して確認すると、そのままお支払いに進みます。",
+  "commercial.confirm_and_pay": "確認してお支払いへ進む",
+  "commercial.verify_then_pay": "プランを選んでください。お支払いの前にコードでメールアドレスを確認し、申し込みを完了できるようこの画面に戻ります。",
+  "commercial.verify_and_subscribe": "メールを確認して申し込む",
+  "commercial.verify_then_return": "メールにコードをお送りします。確認後、このプランに戻ってお支払いできます。",
+  "commercial.payment_methods": "お支払い方法:",
+  "commercial.method.card": "クレジットカード",
+  "commercial.use_pix": "このプランはPixでお申し込みいただけます。",
+  "commercial.contact_support": "サポートに問い合わせる"
 }

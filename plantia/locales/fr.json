@@ -894,5 +894,18 @@
   "auth.login_button": "Se connecter",
   "auth.exists_subject": "Vous avez déjà un compte",
   "auth.exists_body": "Quelqu'un, peut-être vous, a essayé de créer un compte PLANET-IA avec cette adresse, mais elle est déjà enregistrée.\n\nPour vous connecter, rendez-vous sur {login} et utilisez votre mot de passe ou Continuer avec Google.\n\nMot de passe oublié ? Récupérez-le sur {recover}\n\nSi ce n'était pas vous, ignorez ce message. Aucune modification n'a été apportée à votre compte.",
-  "privacy.wait_resend": "Veuillez patienter une minute avant de demander un autre code."
+  "privacy.wait_resend": "Veuillez patienter une minute avant de demander un autre code.",
+  "commercial.chosen_plan": "Offre choisie :",
+  "commercial.account_for_plan": "Connectez-vous ou créez un compte pour souscrire à cette offre. Si votre e-mail n'est pas encore confirmé, nous vous enverrons un code avant le paiement.",
+  "privacy.send_code": "Envoyer le code",
+  "privacy.purchase_send": "Pour souscrire, confirmez votre e-mail : touchez « Envoyer le code » et saisissez le code reçu. Vous passerez ensuite directement au paiement.",
+  "privacy.purchase_sent": "Nous avons envoyé un code à 6 chiffres à votre e-mail. Saisissez-le ci-dessous pour confirmer et passer directement au paiement.",
+  "commercial.confirm_and_pay": "Confirmer et passer au paiement",
+  "commercial.verify_then_pay": "Choisissez votre offre : avant le paiement, nous confirmerons votre e-mail avec un code et vous ramènerons ici pour finaliser la souscription.",
+  "commercial.verify_and_subscribe": "Confirmer l'e-mail et souscrire",
+  "commercial.verify_then_return": "Nous enverrons un code à votre e-mail. Une fois confirmé, vous reviendrez à cette offre pour payer.",
+  "commercial.payment_methods": "Moyens de paiement :",
+  "commercial.method.card": "Carte bancaire",
+  "commercial.use_pix": "Vous pouvez souscrire à cette offre avec Pix.",
+  "commercial.contact_support": "Contacter le support"
 }

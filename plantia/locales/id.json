@@ -894,5 +894,18 @@
   "auth.login_button": "Masuk",
   "auth.exists_subject": "Anda sudah memiliki akun",
   "auth.exists_body": "Seseorang, mungkin Anda, mencoba membuat akun PLANET-IA dengan email ini, tetapi email ini sudah terdaftar.\n\nUntuk masuk, buka {login} dan gunakan kata sandi atau Lanjutkan dengan Google.\n\nLupa kata sandi? Pulihkan di {recover}\n\nJika ini bukan Anda, abaikan pesan ini. Tidak ada perubahan pada akun Anda.",
-  "privacy.wait_resend": "Tunggu satu menit sebelum meminta kode lain."
+  "privacy.wait_resend": "Tunggu satu menit sebelum meminta kode lain.",
+  "commercial.chosen_plan": "Paket yang dipilih:",
+  "commercial.account_for_plan": "Masuk atau buat akun untuk berlangganan paket ini. Jika email Anda belum dikonfirmasi, kami akan mengirim kode sebelum pembayaran.",
+  "privacy.send_code": "Kirim kode",
+  "privacy.purchase_send": "Untuk berlangganan, konfirmasi email Anda: ketuk \"Kirim kode\" dan masukkan kode yang diterima. Setelah itu Anda langsung menuju pembayaran.",
+  "privacy.purchase_sent": "Kami telah mengirim kode 6 digit ke email Anda. Masukkan di bawah untuk mengonfirmasi dan langsung menuju pembayaran.",
+  "commercial.confirm_and_pay": "Konfirmasi dan lanjut ke pembayaran",
+  "commercial.verify_then_pay": "Pilih paket Anda: sebelum pembayaran, kami akan mengonfirmasi email Anda dengan kode lalu membawa Anda kembali untuk menyelesaikan langganan.",
+  "commercial.verify_and_subscribe": "Konfirmasi email dan berlangganan",
+  "commercial.verify_then_return": "Kami akan mengirim kode ke email Anda. Setelah dikonfirmasi, Anda kembali ke paket ini untuk membayar.",
+  "commercial.payment_methods": "Metode pembayaran:",
+  "commercial.method.card": "Kartu kredit",
+  "commercial.use_pix": "Anda dapat berlangganan paket ini dengan Pix.",
+  "commercial.contact_support": "Hubungi dukungan"
 }

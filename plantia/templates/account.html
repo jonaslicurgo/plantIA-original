@@ -4,6 +4,16 @@
 <section class="account-panel">
     <h1>{{ tr(heading) }}</h1>
     {% if message_key %}<p class="account-message" role="status">{{ tr(message_key) }}</p>{% endif %}
+    {% if offer_plan and action in ("cadastro", "entrar", "verificar") %}
+    <p class="account-offer">{{ tr("commercial.chosen_plan") }} <strong>{{ tr("commercial.plan." ~ offer_plan) }}</strong></p>
+    {% if action != "verificar" and not existing_account %}<p>{{ tr("commercial.account_for_plan") }}</p>{% endif %}
+    {% endif %}
+    {% if action == "verificar" and purchase and signed_in and not code_sent %}
+    <form method="post" action="/conta/verificar/enviar">
+        {% if offer_plan %}<input type="hidden" name="plano" value="{{ offer_plan }}">{% endif %}
+        <button class="btn btn-primary">{{ tr("privacy.send_code") }}</button>
+    </form>
+    {% endif %}
     {% if existing_account %}
     {% if notice_sent %}<p>{{ tr("auth.exists_notice_sent") }}</p>{% endif %}
     <div class="account-existing">
@@ -32,7 +42,7 @@
             <input type="password" data-password-toggle="{{ tr('auth.show_password') }}" data-password-hide="{{ tr('auth.hide_password') }}" name="password" autocomplete="{{ 'current-password' if action in ('entrar', 'verificar') else 'new-password' }}" maxlength="128" {% if action in ("cadastro", "redefinir") %}minlength="12"{% endif %} required>
         </label>
         {% endif %}
-        <button class="btn btn-primary">{{ tr(heading) }}</button>
+        <button class="btn btn-primary">{{ tr("commercial.confirm_and_pay" if action == "verificar" and purchase and offer_plan else heading) }}</button>
     </form>
     {% endif %}
     {% if google_enabled and action in ("entrar", "cadastro") and not existing_account %}
@@ -52,14 +62,22 @@
     </details>
     {% endif %}
     {% endif %}
-    {% if action == "verificar" and signed_in %}
-    <a class="btn btn-outline" href="/">{{ tr("privacy.continue_free") }}</a>
+    {% if action == "verificar" and purchase and signed_in %}
+    {% if code_sent %}
+    <form method="post" action="/conta/verificar/enviar">
+        {% if offer_plan %}<input type="hidden" name="plano" value="{{ offer_plan }}">{% endif %}
+        <button class="btn btn-outline">{{ tr("privacy.resend") }}</button>
+    </form>
     {% endif %}
-    {% if action == "verificar" %}
+    {% elif action == "verificar" %}
     <form method="post" action="/conta/reenviar">
         <label>{{ tr("Email") }}<input type="email" name="email" autocomplete="email" maxlength="254" value="{{ verification_email or '' }}" required></label>
         <button class="btn btn-outline">{{ tr("privacy.resend") }}</button>
     </form>
+    {% endif %}
+    {% if action == "verificar" and signed_in %}
+    {# Optional: clears a chosen plan and goes back to the app. #}
+    <a class="btn btn-outline" href="/assinatura/escolher?plano=free">{{ tr("privacy.continue_free") }}</a>
     {% endif %}
     {% if not existing_account %}
     <div class="account-links">
