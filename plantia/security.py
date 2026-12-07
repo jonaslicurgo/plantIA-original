@@ -1,5 +1,6 @@
 """Request boundary for account isolation, throttling and browser security."""
 
+import ipaddress
 import os
 import re
 from urllib.parse import urlsplit
@@ -36,6 +37,48 @@ PUBLIC_PAGES = {"/conta/google", "/conta/google/callback", "/", "/inicio", "/ass
 AUTH_API = {"/api/auth/google/start", "/api/auth/google", "/api/auth/login", "/api/auth/register", "/api/auth/recover", "/api/auth/reset",
             "/api/auth/verify", "/api/auth/resend-verification"}
 UPLOAD_ROUTES = {"/identificar", "/api/plantas/identificar"}
+# Starting or changing a paid plan needs a confirmed email; cancelling, undoing
+# a scheduled change and the billing portal stay open to protect subscribers.
+PURCHASE_ROUTES = {"/assinatura/checkout", "/assinatura/pix", "/assinatura/checkout/retomar",
+                   "/assinatura/trocar/previsualizar", "/assinatura/trocar/confirmar"}
+SUPPORT_POSTS = re.compile(r"/(?:api/)?suporte(?:/PI-[A-F0-9]{16}/mensagem)?")
+
+
+def _address(value):
+    try:
+        return ipaddress.ip_address(value.strip())
+    except ValueError:
+        return None
+
+
+_REPORTED_SOURCES = set()
+
+
+def _report_source(source):
+    # Once per process and source, without the address: shows on the platform
+    # whether visitors are told apart (public) or all look alike (private).
+    if source not in _REPORTED_SOURCES:
+        _REPORTED_SOURCES.add(source)
+        import logging
+        logging.getLogger("plantia.security").info("PLANET-IA client address source=%s", source)
+
+
+def client_ip(request):
+    """The visitor's address. Behind the platform proxy, which connects from a
+    private address, take the nearest public hop of X-Forwarded-For: entries to
+    its left can be written by the client, entries to its right are the proxy's."""
+    peer = request.client.host if request.client else "unknown"
+    address = _address(peer)
+    if address is None or address.is_global:
+        _report_source("peer_public" if address is not None else "peer_unknown")
+        return peer
+    for hop in reversed(request.headers.get("x-forwarded-for", "").split(",")[-8:]):
+        candidate = _address(hop)
+        if candidate is not None and candidate.is_global:
+            _report_source("forwarded_public")
+            return str(candidate)
+    _report_source("private_without_public_forwarded")
+    return peer
 
 
 def secure_cookie():
@@ -69,7 +112,8 @@ async def enforce_security(request, call_next):
     else:
         token = request.cookies.get(COOKIE)
     request.state.token = token
-    ip = request.client.host if request.client else "unknown"
+    ip = client_ip(request)
+    accounts.CLIENT_IP.set(ip)
     if not await run_in_threadpool(accounts.allow_request, f"ip:{ip}", 300, 60):
         return _reject(request, "Too many requests", 429)
 
@@ -114,12 +158,14 @@ async def enforce_security(request, call_next):
             return RedirectResponse("/conta/entrar", 303)
         return _reject(request, "Sign in to continue", 401)
 
-    if (request.state.account_id and not public_support and accounts.verification_required()
-            and path not in PUBLIC_PAGES | AUTH_API | {"/conta/sair", "/api/auth/logout", "/privacidade/excluir", "/api/auth/delete"}
-            and not await run_in_threadpool(accounts.verified, request.state.account_id)):
-        if web and method == "GET":
-            return RedirectResponse("/conta/verificar", 303)
-        return _reject(request, "privacy.required", 403)
+    # Unconfirmed accounts use the free plan right away; buying a plan and
+    # writing to support (answered by email) wait for the confirmation.
+    if (request.state.account_id and method == "POST"
+            and (path in PURCHASE_ROUTES or SUPPORT_POSTS.fullmatch(path))
+            and not await run_in_threadpool(accounts.purchase_allowed, request.state.account_id)):
+        if web:
+            return RedirectResponse("/conta/verificar?motivo=compra", 303)
+        return _reject(request, "privacy.required_purchase", 403)
 
     if method == "POST" and (path in AUTH_API or path.startswith("/conta/") and path != "/conta/sair"):
         if not await run_in_threadpool(accounts.allow_request, "auth:global", 120, 60):

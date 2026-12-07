@@ -43,6 +43,9 @@
     </details>
     {% endif %}
     {% endif %}
+    {% if action == "verificar" and signed_in %}
+    <a class="btn btn-outline" href="/">{{ tr("privacy.continue_free") }}</a>
+    {% endif %}
     {% if action == "verificar" %}
     <form method="post" action="/conta/reenviar">
         <label>{{ tr("Email") }}<input type="email" name="email" autocomplete="email" maxlength="254" value="{{ verification_email or '' }}" required></label>

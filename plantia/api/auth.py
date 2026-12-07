@@ -34,7 +34,8 @@ def render(request, action, message=None, status=200, *, open_google_link=False,
     return templates.TemplateResponse(request, "account.html",
         {"action": action, "heading": PAGES[action], "message_key": message,
          "google_enabled": bool(google_login.client_id()), "google_link": bool(request.state.account_id),
-         "open_google_link": open_google_link, "verification_email": verification_email, "google_canonical": _canonical_google_host(request),
+         "open_google_link": open_google_link, "verification_email": verification_email,
+         "signed_in": bool(request.state.account_id), "google_canonical": _canonical_google_host(request),
          "google_start_url": "/conta/google" if _canonical_google_host(request) else google_login.public_origin() + "/conta/google",
          "google_login_url": google_login.public_origin() + "/conta/entrar"}, status_code=status)
 
@@ -66,15 +67,49 @@ def register(request: Request, email: str = Form(...), password: str = Form(...)
     if not 12 <= len(password) <= 128:
         logging.getLogger(__name__).warning("PLANET-IA registration rejected reason=invalid_password_length")
         return render(request, "cadastro", "auth.password_length", 400)
-    accounts.register(email, password)
-    if accounts.verification_required():
-        # Signing up again with an address that is still unverified sends a new
-        # code, as "resend" does. The reply is the same whether or not the
-        # account exists; the outbox skips verified and suspended accounts.
-        return _verification_delivery(request, email)
+    if not accounts.allow_registration(accounts.CLIENT_IP.get() or "unknown"):
+        logging.getLogger(__name__).warning("PLANET-IA registration rejected reason=address_limit")
+        return render(request, "cadastro", "auth.registration_limited", 429)
+    if not accounts.register(email, password):
+        # The address already has an account: the right password simply signs in.
+        if not accounts.allow_request(f"login:{accounts.digest(email)}", 8, 60):
+            return render(request, "cadastro", "Too many requests", 429)
+        token = accounts.login(email, password) if len(password) <= 128 else None
+        if not token:
+            return render(request, "entrar", "auth.email_registered", 409)
+        return _signed_in(request, token)
+    token = accounts.login(email, password)
+    owner = accounts.account_for(token)
+    job = None
+    if accounts.verification_required() and accounts.email_delivery_configured():
+        # The code goes out in the background; the free plan is usable at once,
+        # and "resend" covers a code that could not be queued.
+        try:
+            job = verification_outbox.enqueue(email, locale_for(request))
+        except SQLAlchemyError:
+            verification_outbox.record("database_error")
     if request.url.path.startswith("/api/"):
-        return render(request, "entrar", "You can now try signing in", 202)
-    return render(request, "entrar", "You can now try signing in")
+        response = JSONResponse({"access_token": token, "token_type": "bearer", "account_id": owner,
+                                 "email_verified": False}, 201)
+    else:
+        accounts.logout(request.state.token)
+        # Post/redirect/get: the page offers "continue on the free plan" and can be reloaded.
+        response = RedirectResponse("/conta/verificar?conta=nova" + ("&enviado=1" if job else ""), 303)
+        response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
+                            httponly=True, secure=secure_cookie(), samesite="lax")
+    if job:
+        response.background = BackgroundTask(verification_outbox.process, job)
+    return response
+
+
+def _signed_in(request, token):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"access_token": token, "token_type": "bearer", "account_id": accounts.account_for(token)})
+    accounts.logout(request.state.token)
+    response = _after_authentication(request)
+    response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
+                        httponly=True, secure=secure_cookie(), samesite="lax")
+    return response
 
 
 @router.post("/conta/entrar")
@@ -87,17 +122,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...)):
     owner = accounts.account_for(token) if token else None
     if not owner:
         return render(request, "entrar", "Invalid email or password", 401)
-    if accounts.verification_required() and not accounts.verified(owner):
-        accounts.logout(token)
-        return _verification_delivery(request, email, disclose=True, status=403,
-                                      message="privacy.required")
-    if request.url.path.startswith("/api/"):
-        return JSONResponse({"access_token": token, "token_type": "bearer", "account_id": owner})
-    accounts.logout(request.state.token)
-    response = _after_authentication(request)
-    response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
-                        httponly=True, secure=secure_cookie(), samesite="lax")
-    return response
+    return _signed_in(request, token)
 
 
 GOOGLE_STATE_COOKIE = "planet_google_state"
@@ -211,6 +236,15 @@ def google_android_login(state: str = Form(..., max_length=43), credential: str 
 def account_page(request: Request, action: str):
     if action not in PAGES:
         return RedirectResponse("/conta/entrar", 303)
+    if action == "verificar" and request.state.account_id:
+        with get_engine().connect() as db:
+            email = db.execute(text("SELECT email FROM accounts WHERE id=:id"),
+                               {"id": request.state.account_id}).scalar()
+        query = request.query_params
+        reason = ("privacy.required_purchase" if query.get("motivo") == "compra" else
+                  ("privacy.sent_later" if query.get("enviado") == "1" else "privacy.verify_later")
+                  if query.get("conta") == "nova" else None)
+        return render(request, action, reason, verification_email=email)
     return render(request, action)
 
 
@@ -269,7 +303,7 @@ def reset(request: Request, token: str = Form(...), password: str = Form(...)):
     return render(request, "entrar", "Password updated. Sign in again")
 
 
-def _verification_delivery(request, email, *, disclose=False, status=202, message="privacy.sent"):
+def _verification_delivery(request, email, *, status=202, message="privacy.sent"):
     def page(key, code):
         return render(request, "verificar", key, code, verification_email=email)
 
@@ -280,44 +314,17 @@ def _verification_delivery(request, email, *, disclose=False, status=202, messag
         verification_outbox.record("provider_unconfigured")
         return page("privacy.unavailable", 503)
     try:
-        bucket = "verify-login" if disclose else "verify"
-        if not accounts.allow_request(f"{bucket}:{accounts.digest(email)}", 2, 60):
+        if not accounts.allow_request(f"verify:{accounts.digest(email)}", 2, 60):
             verification_outbox.record("frequency_limited")
             return page(message, status)
-        if not disclose:
-            job = verification_outbox.enqueue(email, locale_for(request))
-            response = page(message, status)
-            if job:
-                response.background = BackgroundTask(verification_outbox.process, job)
-            return response
+        job = verification_outbox.enqueue(email, locale_for(request))
     except SQLAlchemyError:
         verification_outbox.record("database_error")
         return page("privacy.unavailable", 503)
-    locale = locale_for(request)
-
-    def deliver():
-        token = accounts.issue_verification(email)
-        if not token:
-            verification_outbox.record("login_code_not_issued")
-            return None
-        try:
-            accounts.send_verification(email, token, locale)
-        except (OSError, ValueError, KeyError) as error:
-            _log_email_failure("verification", error)
-            if isinstance(error, accounts.ResendDeliveryError) and error.status in {400, 401, 403, 422, 429}:
-                accounts.discard_rejected_code(token, accounts.VERIFICATION_PURPOSE, email=email)
-            return False
-        verification_outbox.record("provider_accepted", "login")
-        return True
-
-    try:
-        delivered = deliver()
-    except SQLAlchemyError:
-        verification_outbox.record("database_error")
-        return page("privacy.unavailable", 503)
-    if delivered is False:
-        return page("privacy.unavailable", 503)
-    return page("privacy.sent" if delivered else message, status)
+    response = page(message, status)
+    if job:
+        response.background = BackgroundTask(verification_outbox.process, job)
+    return response
 
 
 @router.post("/conta/reenviar")

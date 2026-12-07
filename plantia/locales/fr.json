@@ -881,5 +881,13 @@
   "pix.diagnostics_settings": "Paramètres manquants dans le service :",
   "privacy.assisted": "Pour la demander, ouvrez une demande dans Assistance.",
   "privacy.google_reauth": "Vous venez de vous connecter avec Google : confirmez ci-dessous pour supprimer le compte sans mot de passe.",
-  "privacy.google_reauth_needed": "Compte créé avec Google ? Déconnectez-vous, reconnectez-vous avec Google et revenez sur cette page dans les 10 minutes pour le supprimer sans mot de passe."
+  "privacy.google_reauth_needed": "Compte créé avec Google ? Déconnectez-vous, reconnectez-vous avec Google et revenez sur cette page dans les 10 minutes pour le supprimer sans mot de passe.",
+  "auth.registration_limited": "Trop d'inscriptions depuis ce réseau. Réessayez plus tard.",
+  "auth.email_registered": "Cette adresse a déjà un compte. Connectez-vous avec votre mot de passe ou Google, ou récupérez votre mot de passe.",
+  "privacy.sent_later": "Compte créé ! Vous pouvez utiliser l'offre gratuite dès maintenant. Nous avons envoyé un code pour confirmer votre e-mail : confirmez maintenant ou plus tard. La confirmation est nécessaire pour souscrire une offre.",
+  "privacy.verify_later": "Compte créé ! Vous pouvez utiliser l'offre gratuite dès maintenant. Confirmez votre e-mail quand vous voulez : la confirmation est nécessaire pour souscrire une offre.",
+  "privacy.required_purchase": "Confirmez votre e-mail pour souscrire une offre ou contacter le support.",
+  "privacy.continue_free": "Continuer avec l'offre gratuite",
+  "commercial.checkout_reason.email_unverified": "Confirmez votre e-mail pour souscrire une offre.",
+  "commercial.verify_to_continue": "Vous avez atteint la limite d'utilisation gratuite sans e-mail confirmé. Confirmez votre e-mail pour continuer."
 }

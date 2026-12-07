@@ -39,14 +39,16 @@ class AuthStability(unittest.TestCase):
         email = "verification-delayed-first@example.com"
         data = {"email": email, "password": fixture.PASSWORD}
         with patch("plantia.accounts.send_verification") as sender:
-            result = self.api.post("/conta/cadastro", data=data, headers=self.headers)
-            self.assertEqual(result.status_code, 202)
+            result = self.api.post("/conta/cadastro", data=data, headers=self.headers, follow_redirects=False)
+            self.assertEqual((result.status_code, result.headers["location"]), (303, "/conta/verificar?conta=nova&enviado=1"))
             original = sender.call_args.args[1]
             self.assertEqual(self.api.post("/conta/reenviar", data={"email": email},
                                            headers=self.headers).status_code, 202)
             newest = sender.call_args.args[1]
-            self.assertEqual(self.api.post("/conta/entrar", data=data, headers=self.headers).status_code, 403)
-            self.assertEqual(sender.call_count, 3)
+            # Signing in no longer depends on the email: no new code is sent.
+            self.assertEqual(self.api.post("/conta/entrar", data=data, headers=self.headers,
+                                           follow_redirects=False).status_code, 303)
+            self.assertEqual(sender.call_count, 2)
         self.assertNotEqual(original, newest)
         result = self.api.post("/conta/verificar", data={**data, "email": " " + email.upper() + " ",
                                                         "token": original},
@@ -64,7 +66,7 @@ class AuthStability(unittest.TestCase):
         self.assertEqual(self.api.get("/assinatura/escolher?plano=plus_annual", follow_redirects=False).status_code, 303)
         sender_path = "plantia.accounts.send_verification"
         with patch(sender_path) as sender:
-            self.assertEqual(self.api.post("/conta/cadastro", data=data, headers=self.headers).status_code, 202)
+            self.assertEqual(self.api.post("/conta/cadastro", data=data, headers=self.headers).status_code, 200)
             code = sender.call_args.args[1]
         self.assertRegex(code, r"^[0-9]{6}$")
         with fixture.get_engine().connect() as db:
@@ -109,48 +111,39 @@ class AuthStability(unittest.TestCase):
         self.assertEqual(self.api.get("/api/assinatura").status_code, 200)
         sender.assert_not_called()
 
-    def test_pending_login_retries_delivery_and_reports_provider_failure_without_a_session(self):
+    def test_unconfirmed_login_gets_a_free_session_without_sending_email(self):
         email = "stability-pending-login@example.com"
         password = "legacy-pass"
         self.assertTrue(fixture.accounts.register(email, password))
         data = {"email": email, "password": password}
-        error = fixture.accounts.ResendDeliveryError("sender_domain_unverified", 403)
-        with patch.object(fixture.accounts, "send_verification", side_effect=error):
-            failed = self.api.post("/conta/entrar", data=data, headers=self.headers)
-        self.assertEqual(failed.status_code, 503)
-        self.assertEqual(self.api.get("/api/assinatura").status_code, 401)
         with patch.object(fixture.accounts, "send_verification") as sender:
-            retry = self.api.post("/conta/entrar", data=data, headers=self.headers)
-        self.assertEqual(retry.status_code, 403)
-        self.assertIn(f'value="{email}"', retry.text)
-        self.assertNotIn('minlength="12"', retry.text)
-        code = sender.call_args.args[1]
-        confirmed = self.api.post("/conta/verificar", data={**data, "token": code},
-                                  headers=self.headers, follow_redirects=False)
-        self.assertEqual(confirmed.status_code, 303)
+            signed = self.api.post("/conta/entrar", data=data, headers=self.headers, follow_redirects=False)
+            api = TestClient(fixture.app, base_url="https://testserver").post("/api/auth/login", data=data)
+        sender.assert_not_called()
+        self.assertEqual((signed.status_code, signed.headers["location"]), (303, "/"))
+        self.assertEqual(api.status_code, 200)
+        usage = self.api.get("/api/assinatura").json()["usage"]
+        self.assertEqual((usage["tier"], usage["remaining"]), ("free", 3))
+        page = self.api.get("/conta/verificar")
+        self.assertIn(f'value="{email}"', page.text)
+        self.assertIn('href="/"', page.text)
 
-    def test_pending_code_after_interrupted_delivery_does_not_block_login_retry(self):
+    def test_code_from_an_interrupted_delivery_still_confirms_later(self):
         email = "stability-interrupted-delivery@example.com"
         password = fixture.PASSWORD
         self.assertTrue(fixture.accounts.register(email, password))
         orphan = fixture.accounts.issue_verification(email)
         data = {"email": email, "password": password}
-        error = fixture.accounts.ResendDeliveryError("connection_timeout")
-        with patch.object(fixture.accounts, "send_verification", side_effect=error):
-            self.assertEqual(self.api.post("/conta/entrar", data=data, headers=self.headers).status_code, 503)
-        with patch.object(fixture.accounts, "send_verification") as sender:
-            self.assertEqual(self.api.post("/conta/entrar", data=data, headers=self.headers).status_code, 403)
-        code = sender.call_args.args[1]
-        self.assertNotEqual(code, orphan)
+        self.assertEqual(self.api.post("/conta/entrar", data=data, headers=self.headers,
+                                       follow_redirects=False).status_code, 303)
         fixture.accounts.initialize_accounts()
-        confirmed = self.api.post("/conta/verificar", data={**data, "token": code},
+        confirmed = self.api.post("/conta/verificar", data={**data, "token": orphan},
                                   headers=self.headers, follow_redirects=False)
         self.assertEqual(confirmed.status_code, 303)
-        self.assertFalse(fixture.accounts.verify_email(orphan, password, email=email))
         session = self.api.cookies.get("planet_session")
         fixture.accounts.initialize_accounts()
         self.assertIsNotNone(fixture.accounts.account_for(session))
-        self.assertEqual(self.api.get("/api/assinatura").status_code, 200)
+        self.assertTrue(fixture.accounts.verified(fixture.accounts.account_for(session)))
 
     def test_resend_transport_retry_reuses_key_and_message(self):
         error = fixture.accounts.ResendDeliveryError("connection_timeout")

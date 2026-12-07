@@ -45,7 +45,7 @@ def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, p
             issue = "price_unmapped"
         elif intro and not coupon:
             issue = "intro_coupon_missing"
-    can_change = bool(manageable and same_market and not is_current
+    can_change = bool(manageable and same_market and not is_current and blocked != "email_unverified"
                       and (pix.offer(price) if current["provider"] == "stripe_pix" else price["stripe_price"]))
     return {
         **billing.public_price(price), "tier": level, "term": term,
@@ -68,7 +68,8 @@ def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, p
 def purchase_block(db, owner, sub):
     """Why a new purchase is refused for this account, or None."""
     current = sub if billing.entitled(sub) else None
-    return ("pix_conflict" if pix.unresolved_conflict(db, owner) else
+    return ("email_unverified" if not accounts.purchase_allowed(owner) else
+            "pix_conflict" if pix.unresolved_conflict(db, owner) else
             "pix_active" if current and current["provider"] == "stripe_pix" else
             "card_active" if current and current["provider"] == "stripe" else
             "subscription_blocked" if stripe.blocks_checkout(sub) or pix.has_future_access(db, owner) else None)
@@ -95,7 +96,7 @@ def choose_offer(request: Request, plano: Literal["free", "plus_monthly", "plus_
         response = RedirectResponse("/" if owner else "/conta/cadastro", 303)
         response.delete_cookie(billing.OFFER_COOKIE, secure=secure_cookie(), httponly=True, samesite="lax")
         return response
-    if owner and (not accounts.verification_required() or accounts.verified(owner)):
+    if owner and accounts.purchase_allowed(owner):
         response = RedirectResponse(billing.offer_destination(plano), 303)
         response.delete_cookie(billing.OFFER_COOKIE, secure=secure_cookie(), httponly=True, samesite="lax")
         return response
@@ -141,6 +142,7 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                                       pix_renewal=renewable["plan"] if renewable else None)
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)],
                 "purchase_blocked": bool(blocked),
+                "email_unverified": blocked == "email_unverified",
                 "manageable": manageable,
                 "scheduled_pix": {"plan": scheduled_pix["target_plan"], "effective": _timestamp(scheduled_pix["effective"]),
                                   "ready": scheduled_pix["effective"] <= int(time())} if scheduled_pix else None,

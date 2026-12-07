@@ -187,7 +187,7 @@ def _public_home(owner=None):
         current_plan = sub["plan"] if paid_subscription else ("free" if owner else None)
         can_see_intro = (
             owner is not None
-            and (not accounts.verification_required() or accounts.verified(owner))
+            and accounts.purchase_allowed(owner)
             and not stripe_billing.blocks_checkout(sub)
             and not pix.pending(db, owner)
             and stripe_billing.ready()
@@ -505,6 +505,8 @@ def create_app():
                     quota = commercial.allowance(db, request.state.account_id)
                 body["detail"] = catalog(locale_for(request))["quota.exhausted"] + " " + quota["renews_on"] + " (UTC)."
                 body["plans_url"] = "/assinatura#planos"
+            if key == "commercial.verify_to_continue":
+                body["verify_url"] = "/conta/verificar"
             if key == "botany.inconclusive":
                 body["code"] = "identification_inconclusive"
             return JSONResponse(body, status)

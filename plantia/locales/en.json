@@ -881,5 +881,13 @@
   "pix.diagnostics_settings": "Settings missing in the service:",
   "privacy.assisted": "To request it, open a ticket in Support.",
   "privacy.google_reauth": "You just signed in with Google: confirm below to delete the account without a password.",
-  "privacy.google_reauth_needed": "Account created with Google? Sign out, sign in again with Google and return to this page within 10 minutes to delete it without a password."
+  "privacy.google_reauth_needed": "Account created with Google? Sign out, sign in again with Google and return to this page within 10 minutes to delete it without a password.",
+  "auth.registration_limited": "Too many sign-ups from this network. Please try again later.",
+  "auth.email_registered": "This email already has an account. Sign in with your password or Google, or recover your password.",
+  "privacy.sent_later": "Account created! You can use the free plan right away. We sent a code to confirm your email: confirm now or later. Confirmation is required to subscribe to a plan.",
+  "privacy.verify_later": "Account created! You can use the free plan right away. Confirm your email whenever you like: confirmation is required to subscribe to a plan.",
+  "privacy.required_purchase": "Confirm your email to subscribe to a plan or contact support.",
+  "privacy.continue_free": "Continue on the free plan",
+  "commercial.checkout_reason.email_unverified": "Confirm your email to subscribe to a plan.",
+  "commercial.verify_to_continue": "You have reached the free usage limit for unconfirmed emails. Confirm your email to continue."
 }

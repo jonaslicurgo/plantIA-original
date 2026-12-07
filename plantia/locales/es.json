@@ -881,5 +881,13 @@
   "pix.diagnostics_settings": "Configuraciones pendientes en el servicio:",
   "privacy.assisted": "Para solicitarla, abre una consulta en Soporte.",
   "privacy.google_reauth": "Acabas de entrar con Google: confirma abajo para eliminar la cuenta sin contraseña.",
-  "privacy.google_reauth_needed": "¿Cuenta creada con Google? Cierra sesión, vuelve a entrar con Google y regresa a esta página en menos de 10 minutos para eliminarla sin contraseña."
+  "privacy.google_reauth_needed": "¿Cuenta creada con Google? Cierra sesión, vuelve a entrar con Google y regresa a esta página en menos de 10 minutos para eliminarla sin contraseña.",
+  "auth.registration_limited": "Demasiados registros desde esta red. Inténtalo de nuevo más tarde.",
+  "auth.email_registered": "Este correo ya tiene una cuenta. Inicia sesión con tu contraseña o con Google, o recupera la contraseña.",
+  "privacy.sent_later": "¡Cuenta creada! Ya puedes usar el plan gratuito. Enviamos un código para confirmar tu correo: confírmalo ahora o después. La confirmación es necesaria para contratar un plan.",
+  "privacy.verify_later": "¡Cuenta creada! Ya puedes usar el plan gratuito. Confirma tu correo cuando quieras: la confirmación es necesaria para contratar un plan.",
+  "privacy.required_purchase": "Confirma tu correo para contratar un plan o hablar con soporte.",
+  "privacy.continue_free": "Continuar en el plan gratuito",
+  "commercial.checkout_reason.email_unverified": "Confirma tu correo para contratar un plan.",
+  "commercial.verify_to_continue": "Alcanzaste el límite de uso gratuito sin correo confirmado. Confirma tu correo para continuar."
 }

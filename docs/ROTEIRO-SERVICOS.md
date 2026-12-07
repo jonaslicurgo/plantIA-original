@@ -33,7 +33,7 @@ Procure nos logs do Railway por `outcome=` e siga a linha correspondente:
 | `rate_or_quota_limit` | Limite diário/mensal do plano Resend | Aguarde ou mude de plano |
 | `frequency_limited` | Mais de 2 pedidos por minuto para o mesmo e-mail | Normal; espere 1 minuto |
 | `already_queued` | Envio anterior ainda na fila | Normal; o envio sai em segundos |
-| `account_ineligible` | E-mail já verificado ou conta suspensa | Normal; use "Entrar" |
+| `account_ineligible` | E-mail já confirmado (inclusive por login com Google) ou conta suspensa | Normal; use "Entrar". Para testar o envio, use um e-mail novo, ex.: `voce+teste1@gmail.com` |
 | `provider_accepted`, mas nada chega | Filtro do provedor de e-mail | Veja o spam; confira DKIM/SPF/DMARC "Verified" na Resend; em **Resend → Emails** veja se ficou "Delivered" ou "Bounced" |
 | Nenhuma linha `outcome=` | Logs INFO ocultos (código anterior ao `565b3d0`) ou cadastro não exige verificação | Implante o candidato; confira `PLANET_REQUIRE_VERIFIED_EMAIL=1` |
 

@@ -11,6 +11,12 @@
     <h1>{{ tr("commercial.title") }}</h1>
     {% if test_mode %}<p>{{ tr("commercial.test_mode") }}</p>{% endif %}
 </header>
+{% if email_unverified %}
+<section class="commercial-panel" role="status">
+    <p>{{ tr("commercial.checkout_reason.email_unverified") }}</p>
+    <a class="btn btn-primary" href="/conta/verificar?motivo=compra">{{ tr("privacy.verify") }}</a>
+</section>
+{% endif %}
 {% if operator %}<p><a href="/admin/comercial">{{ tr("commercial.dashboard") }}</a></p>{% endif %}
 <section class="commercial-panel subscription-current">
     <p class="subscription-current-label">{{ tr("commercial.current") }}</p>

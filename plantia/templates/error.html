@@ -2,6 +2,9 @@
 {% block content %}
 <section class="account-panel">
     <h1>{{ tr(message_key) }}</h1>
+    {% if message_key in ("commercial.verify_to_continue", "privacy.required_purchase") %}
+    <a href="/conta/verificar" class="btn btn-primary">{{ tr("privacy.verify") }}</a>
+    {% endif %}
     <a href="/" class="btn btn-outline">{{ tr("Back to home") }}</a>
 </section>
 {% endblock %}

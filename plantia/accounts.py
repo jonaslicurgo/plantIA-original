@@ -3,6 +3,7 @@
 from contextlib import closing
 import hashlib
 import hmac
+import ipaddress
 from html import escape
 from http.client import HTTPException, HTTPSConnection
 import json
@@ -13,6 +14,7 @@ import secrets
 import socket
 import ssl
 import time
+from contextvars import ContextVar
 from threading import BoundedSemaphore
 
 from argon2 import PasswordHasher
@@ -438,14 +440,57 @@ def send_email(email, subject, body, idempotency_key=None, *, html=None):
         raise ResendDeliveryError("connection_failure") from None
 
 
-def allow_request(bucket, limit, seconds):
+def hit_window(db, bucket, limit, seconds):
+    """Count one hit in the current fixed window, inside the caller's transaction."""
     now = int(time.time())
     window = now // seconds
-    with get_engine().begin() as db:
-        count = db.execute(text("""INSERT INTO rate_windows(bucket,window,hits,expires_at) VALUES (:bucket,:window,1,:expiry)
-            ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN window=:window THEN hits+1 ELSE 1 END,
-            window=:window, expires_at=:expiry RETURNING hits"""),
-            {"bucket": bucket, "window": window, "expiry": (window + 1) * seconds}).scalar_one()
-        if secrets.randbelow(128) == 0:
-            db.execute(text("DELETE FROM rate_windows WHERE expires_at<=:now"), {"now": now})
+    count = db.execute(text("""INSERT INTO rate_windows(bucket,window,hits,expires_at) VALUES (:bucket,:window,1,:expiry)
+        ON CONFLICT(bucket) DO UPDATE SET hits=CASE WHEN window=:window THEN hits+1 ELSE 1 END,
+        window=:window, expires_at=:expiry RETURNING hits"""),
+        {"bucket": bucket, "window": window, "expiry": (window + 1) * seconds}).scalar_one()
+    if secrets.randbelow(128) == 0:
+        db.execute(text("DELETE FROM rate_windows WHERE expires_at<=:now"), {"now": now})
     return count <= limit
+
+
+def allow_request(bucket, limit, seconds):
+    with get_engine().begin() as db:
+        return hit_window(db, bucket, limit, seconds)
+
+
+# Client address of the current request, set by the security middleware.
+CLIENT_IP = ContextVar("planet_client_ip", default=None)
+
+# Free use before the email is confirmed. Confirming the email lifts these
+# limits; paid plans always require a confirmed email.
+REGISTRATIONS_PER_IP_HOUR = 5
+REGISTRATIONS_PER_IP_DAY = 20
+UNVERIFIED_AI_PER_IP_DAY = 6
+UNVERIFIED_AI_SERVICE_HOUR = 60
+
+
+REGISTRATIONS_SERVICE_HOUR = 300
+
+
+def public_address(ip):
+    """Per-address limits only apply to a real public address. If the platform
+    proxy hid the visitor, one shared address would throttle everyone."""
+    try:
+        return ipaddress.ip_address(ip or "").is_global
+    except ValueError:
+        return False
+
+
+def allow_registration(ip):
+    with get_engine().begin() as db:
+        if not hit_window(db, "register-service", REGISTRATIONS_SERVICE_HOUR, 3600):
+            return False
+        if not public_address(ip):
+            return True
+        return (hit_window(db, f"register-hour:{ip}", REGISTRATIONS_PER_IP_HOUR, 3600)
+                and hit_window(db, f"register-day:{ip}", REGISTRATIONS_PER_IP_DAY, 86400))
+
+
+def purchase_allowed(account_id):
+    """Paid plans need a confirmed email when verification is enabled."""
+    return not verification_required() or verified(account_id)

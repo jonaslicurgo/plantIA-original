@@ -46,7 +46,7 @@ def _timestamp(value):
 @router.get("/api/suporte")
 def list_tickets(request: Request, page: int = Query(1, ge=1, le=200)):
     owner = request.state.account_id
-    can_submit = bool(owner and (not accounts.verification_required() or accounts.verified(owner)))
+    can_submit = bool(owner and accounts.purchase_allowed(owner))
     with get_engine().connect() as db:
         whatsapp = db.exec_driver_sql("SELECT whatsapp FROM support_contacts WHERE id=1").scalar()
         contact = normalized(os.getenv("PLANET_SUPPORT_EMAIL", ""))

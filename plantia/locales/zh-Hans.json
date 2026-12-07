@@ -881,5 +881,13 @@
   "pix.diagnostics_settings": "服务中缺少的设置：",
   "privacy.assisted": "如需申请，请在“支持”中提交工单。",
   "privacy.google_reauth": "你刚刚通过 Google 登录：在下方确认即可无需密码删除账户。",
-  "privacy.google_reauth_needed": "账户是通过 Google 创建的？请退出，再次通过 Google 登录，并在 10 分钟内返回此页面，即可无需密码删除。"
+  "privacy.google_reauth_needed": "账户是通过 Google 创建的？请退出，再次通过 Google 登录，并在 10 分钟内返回此页面，即可无需密码删除。",
+  "auth.registration_limited": "来自此网络的注册过多，请稍后再试。",
+  "auth.email_registered": "该邮箱已有账户。请使用密码或 Google 登录，或找回密码。",
+  "privacy.sent_later": "账户已创建！你现在就可以使用免费方案。我们已发送验证码以确认你的邮箱：现在或稍后确认均可。订阅方案前需要完成确认。",
+  "privacy.verify_later": "账户已创建！你现在就可以使用免费方案。随时可以确认邮箱：订阅方案前需要完成确认。",
+  "privacy.required_purchase": "请确认邮箱后再订阅方案或联系支持。",
+  "privacy.continue_free": "继续使用免费方案",
+  "commercial.checkout_reason.email_unverified": "请确认邮箱后再订阅方案。",
+  "commercial.verify_to_continue": "未确认邮箱的免费使用已达上限。请确认邮箱后继续。"
 }

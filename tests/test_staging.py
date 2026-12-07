@@ -34,11 +34,13 @@ class Staging(unittest.TestCase):
         other = {"email": "stage-other@example.com", "password": fixture.PASSWORD}
         with patch.dict(os.environ, {"PLANET_REQUIRE_VERIFIED_EMAIL": "1"}), \
              patch.object(fixture.accounts, "send_verification") as sender:
-            self.assertEqual(self.client.post("/api/auth/register", data=login).status_code, 202)
+            registered = self.client.post("/api/auth/register", data=login)
+            self.assertEqual(registered.status_code, 201)
+            self.assertFalse(registered.json()["email_verified"])
             code = sender.call_args.args[1]
-            self.assertEqual(self.client.post("/api/auth/login", data=login).status_code, 403)
-            login_code = sender.call_args.args[1]
-            self.assertNotEqual(code, login_code)
+            # An unconfirmed account signs in at once; no new code is sent.
+            self.assertEqual(self.client.post("/api/auth/login", data=login).status_code, 200)
+            self.assertEqual(sender.call_count, 1)
             self.assertEqual(self.client.post("/api/auth/resend-verification", data={"email": email}).status_code, 202)
             replacement = sender.call_args.args[1]
             self.assertNotEqual(code, replacement)
@@ -47,10 +49,10 @@ class Staging(unittest.TestCase):
             }).status_code, 400)
             verify = {"email": email, "token": code, "password": fixture.PASSWORD}
             self.assertEqual(self.client.post("/api/auth/verify", data=verify).status_code, 200)
-            for token in (code, login_code, replacement):
+            for token in (code, replacement):
                 self.assertEqual(self.client.post("/api/auth/verify", data={**verify, "token": token}).status_code, 400)
             session = self.client.post("/api/auth/login", data=login).json()
-            self.assertEqual(self.client.post("/api/auth/register", data=other).status_code, 202)
+            self.assertEqual(self.client.post("/api/auth/register", data=other).status_code, 201)
             self.assertEqual(self.client.post("/api/auth/verify", data={
                 "email": other["email"], "password": fixture.PASSWORD, "token": sender.call_args.args[1]
             }).status_code, 200)
@@ -176,7 +178,7 @@ class Staging(unittest.TestCase):
                 registered = self.client.post("/api/auth/register", data={"email": email, "password": fixture.PASSWORD})
                 resent = self.client.post("/api/auth/resend-verification", data={"email": email})
             recovered = self.client.post("/api/auth/recover", data={"email": email})
-        self.assertEqual((registered.status_code, resent.status_code, recovered.status_code), (202, 202, 200))
+        self.assertEqual((registered.status_code, resent.status_code, recovered.status_code), (201, 202, 200))
         rejected = [line for line in logs.output if "test_sender_recipient_restricted" in line]
         self.assertEqual(len(rejected), 3)
         for line in rejected:

@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy import text
 
 from plantia.commercial import AI_RESERVATION_AGE, active_plan, add_credits, allowance, benefits, rules, tier, transaction
+from plantia import accounts
 from plantia.database import get_engine
 
 _active = ContextVar("planet_ai_usage", default=None)
@@ -60,6 +61,21 @@ def recover_reservations(db, owner):
         add_credits(db, owner, sum(credits))
 
 
+def _unverified_free_guard(db, owner):
+    """Many unconfirmed free accounts from one address share a small daily pool,
+    and all of them share an hourly ceiling. A confirmed email lifts both."""
+    if not accounts.verification_required() or active_plan(db, owner) != "free":
+        return
+    if db.execute(text("SELECT email_verified FROM accounts WHERE id=:id"), {"id": owner}).scalar():
+        return
+    ip = accounts.CLIENT_IP.get()
+    per_address = (not accounts.public_address(ip)
+                   or accounts.hit_window(db, f"free-unverified:{ip}", accounts.UNVERIFIED_AI_PER_IP_DAY, 86400))
+    if not (per_address
+            and accounts.hit_window(db, "free-unverified:service", accounts.UNVERIFIED_AI_SERVICE_HOUR, 3600)):
+        raise HTTPException(403, "commercial.verify_to_continue")
+
+
 @contextmanager
 def measure(owner, feature):
     charged_credit = False
@@ -85,6 +101,7 @@ def measure(owner, feature):
                 raise HTTPException(429, "commercial.concurrent")
             add_credits(db, owner, -1)
             charged_credit = True
+        _unverified_free_guard(db, owner)
         record = db.execute(text("""INSERT INTO ai_meter(account_id,feature,created_at,state,credit_reserved)
             VALUES (:owner,:feature,:now,'running',:credit)"""),
             {"owner": owner, "feature": feature, "now": int(time()), "credit": int(charged_credit)}).lastrowid

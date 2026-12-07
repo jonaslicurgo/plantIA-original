@@ -881,5 +881,13 @@
   "pix.diagnostics_settings": "Fehlende Einstellungen im Dienst:",
   "privacy.assisted": "Dazu eröffne eine Anfrage im Support.",
   "privacy.google_reauth": "Du hast dich gerade mit Google angemeldet: Bestätige unten, um das Konto ohne Passwort zu löschen.",
-  "privacy.google_reauth_needed": "Konto mit Google erstellt? Melde dich ab, melde dich erneut mit Google an und kehre innerhalb von 10 Minuten zu dieser Seite zurück, um es ohne Passwort zu löschen."
+  "privacy.google_reauth_needed": "Konto mit Google erstellt? Melde dich ab, melde dich erneut mit Google an und kehre innerhalb von 10 Minuten zu dieser Seite zurück, um es ohne Passwort zu löschen.",
+  "auth.registration_limited": "Zu viele Registrierungen aus diesem Netzwerk. Bitte versuche es später erneut.",
+  "auth.email_registered": "Für diese E-Mail gibt es bereits ein Konto. Melde dich mit Passwort oder Google an oder setze das Passwort zurück.",
+  "privacy.sent_later": "Konto erstellt! Du kannst den kostenlosen Tarif sofort nutzen. Wir haben einen Code zur Bestätigung deiner E-Mail gesendet: bestätige jetzt oder später. Für ein Abo ist die Bestätigung erforderlich.",
+  "privacy.verify_later": "Konto erstellt! Du kannst den kostenlosen Tarif sofort nutzen. Bestätige deine E-Mail, wann du willst: für ein Abo ist die Bestätigung erforderlich.",
+  "privacy.required_purchase": "Bestätige deine E-Mail, um einen Tarif abzuschließen oder den Support zu kontaktieren.",
+  "privacy.continue_free": "Mit dem kostenlosen Tarif fortfahren",
+  "commercial.checkout_reason.email_unverified": "Bestätige deine E-Mail, um einen Tarif abzuschließen.",
+  "commercial.verify_to_continue": "Du hast das kostenlose Nutzungslimit ohne bestätigte E-Mail erreicht. Bestätige deine E-Mail, um fortzufahren."
 }
