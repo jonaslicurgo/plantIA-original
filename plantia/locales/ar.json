@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "تم حفظ ملف النبتة.",
   "notice.cuidado_agendado": "تمت جدولة العناية.",
   "notice.cuidado_concluido": "اكتملت العناية.",
-  "notice.cuidado_reagendado": "تم حفظ التاريخ الجديد."
+  "notice.cuidado_reagendado": "تم حفظ التاريخ الجديد.",
+  "commercial.change_scheduled_title": "تغيير الخطة المجدول:",
+  "commercial.change_starts": "ابتداءً من",
+  "commercial.change_keeps_until": "تبقى خطتك الحالية حتى ذلك التاريخ.",
+  "commercial.change_new_plan": "الخطة الجديدة",
+  "commercial.change_price_label": "سعر الخطة",
+  "commercial.change_when": "موعد التغيير",
+  "commercial.change_now": "الآن، عند التأكيد",
+  "commercial.change_charge_now": "المبلغ المحصّل الآن",
+  "commercial.change_no_charge": "لا يوجد تحصيل الآن",
+  "commercial.change_details": "تفاصيل الحساب",
+  "commercial.change_keep": "الاحتفاظ بخطتي الحالية",
+  "commercial.change_confirm": "تأكيد التغيير",
+  "commercial.checkout_reason.change_scheduled": "لديك تغيير خطة مجدول بالفعل. ألغِه لاختيار خطة أخرى.",
+  "notice.troca_agendada": "تمت جدولة تغيير الخطة. تبقى خطتك الحالية حتى التاريخ المحدد.",
+  "notice.troca_atualizada": "تم طلب تغيير الخطة. ستظهر الخطة الجديدة هنا فور تأكيد الدفع.",
+  "notice.troca_pendente": "الدفع قيد الانتظار. تبدأ الخطة الجديدة فور تأكيد الدفع.",
+  "notice.troca_desfeita": "تم التراجع عن التغيير. ستبقى على خطتك الحالية."
 }

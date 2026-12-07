@@ -31,7 +31,7 @@ def _render(request, template, data):
 
 
 def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, pix_ready, pix_pending, pix_renewal=None,
-                needs_email=False):
+                needs_email=False, change_scheduled=False):
     """One offer as shown to this account.
 
     ``blocked`` is any reason other than an unconfirmed email; ``needs_email``
@@ -54,6 +54,9 @@ def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, p
             issue = "intro_coupon_missing"
     changeable = bool(manageable and same_market and not is_current
                       and (pix.offer(price) if current["provider"] == "stripe_pix" else price["stripe_price"]))
+    if changeable and change_scheduled:
+        # A card change is already waiting: undo it first, from the current plan panel.
+        changeable, issue = False, "change_scheduled"
     renewal = bool(pix_ready and pix.offer(price) and blocked == "pix_active" and pix_renewal == plan and is_current)
     # Another plan's unpaid Pix is replaced once Stripe confirms it can no longer be paid.
     pix_open = bool(pix_ready and pix.offer(price) and (not blocked or renewal))
@@ -148,6 +151,7 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
         manageable = bool((self_service and not current["cancel_pending"] or pix_changes.eligible(current))
                           and not pix_conflict)
         scheduled_pix = pix_changes.scheduled(db, owner)
+        scheduled_card = _scheduled_card(owner) if self_service and not current["cancel_pending"] else None
         offer_ready = bool(stripe.premium_intro_coupon())
         pending = stripe.card_attempt(db, owner, int(time()))
         staff = billing.role(db, owner) in {"admin", "auditor"}
@@ -155,13 +159,17 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                 "prices": [_offer_view(p, config, current=current, manageable=manageable, ready=ready,
                                       blocked=blocked, coupon=offer_ready, pix_ready=pix_ready, pix_pending=pix_pending,
                                       pix_renewal=renewable["plan"] if renewable else None,
-                                      needs_email=needs_email)
+                                      needs_email=needs_email, change_scheduled=bool(scheduled_card))
                            for p in prices if getattr(config, p["plan"] + "_enabled") and stripe.new_checkout_price(p)],
                 "purchase_blocked": bool(blocked or needs_email),
                 "email_unverified": needs_email,
                 "manageable": manageable,
                 "scheduled_pix": {"plan": scheduled_pix["target_plan"], "effective": _timestamp(scheduled_pix["effective"]),
                                   "ready": scheduled_pix["effective"] <= int(time())} if scheduled_pix else None,
+                "scheduled_change": {"plan": scheduled_card["plan"], "effective": _timestamp(scheduled_card["effective"]),
+                                     "method": "card", "ready": False} if scheduled_card else
+                                    {"plan": scheduled_pix["target_plan"], "effective": _timestamp(scheduled_pix["effective"]),
+                                     "method": "pix", "ready": scheduled_pix["effective"] <= int(time())} if scheduled_pix else None,
                 "pix_pending": bool(pix_pending),
                 "payment_attempt": (
                     {"method": "pix", "status": "conflict" if pix_conflict else pix_order["state"], "plan": pix_order["plan"]}
@@ -198,6 +206,15 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
     if plano:
         data["prices"] = [price for price in data["prices"] if price["plan"] == plano]
     return _render(request, "subscription.html", {**data, "selected_plan": plano})
+
+
+def _scheduled_card(owner):
+    """Best effort: the subscription page must open even if Stripe cannot answer."""
+    try:
+        return plan_changes.pending(owner)
+    except (stripe.BillingError, OSError, ValueError, KeyError, TypeError, IndexError):
+        logging.getLogger(__name__).warning("PLANET-IA scheduled plan change unavailable")
+        return None
 
 
 def _payment(function, *args):
@@ -254,29 +271,13 @@ def _current_pix(owner):
 
 @router.get("/assinatura/trocar")
 def change_options(request: Request):
-    owner = request.state.account_id
+    # Plans are chosen on the subscription page itself; keep old links working.
     with get_engine().connect() as db:
-        current = billing.current_subscription(db, owner)
-        prepaid = pix_changes.eligible(current)
-        scheduled_pix = pix_changes.scheduled(db, owner)
-        if not prepaid and not (stripe.ready() and billing.entitled(current) and current["provider"] == "stripe"):
-            if scheduled_pix:
-                return RedirectResponse(billing.offer_destination(scheduled_pix["target_plan"]), 303)
-            if not request.url.path.startswith("/api/"):
-                # Nothing to change (e.g. free plan): the plans page shows what is possible.
-                return RedirectResponse("/assinatura#planos", 303)
-            raise HTTPException(409, "commercial.change_conflict")
-        config = billing.rules(db)
-        offers = db.execute(text("""SELECT * FROM commercial_prices WHERE market=:market
-            AND currency=:currency AND enabled=1 AND plan<>:plan ORDER BY amount"""),
-            {"market": current["market"], "currency": current["currency"], "plan": current["plan"]}).mappings()
-        options = [billing.public_price(row) for row in offers if getattr(config, row["plan"] + "_enabled")
-                   and (pix.offer(row) if prepaid else row["stripe_price"] and stripe.new_checkout_price(row))]
-    date = scheduled_pix["effective"] if prepaid and scheduled_pix else (
-        _change_result(request, plan_changes.scheduled) if not prepaid else None)
-    return _render(request, "plan_change.html", {"options": options, "scheduled": _timestamp(date),
-                                                 "prepaid": prepaid,
-                                                 "pix_target": scheduled_pix["target_plan"] if scheduled_pix else None})
+        current = billing.current_subscription(db, request.state.account_id)
+        scheduled_pix = pix_changes.scheduled(db, request.state.account_id)
+    if scheduled_pix and not pix_changes.eligible(current):
+        return RedirectResponse(billing.offer_destination(scheduled_pix["target_plan"]), 303)
+    return RedirectResponse("/assinatura#planos", 303)
 
 
 @router.post("/assinatura/trocar/previsualizar")
@@ -297,9 +298,10 @@ def change_confirm(request: Request, quote: str = Form(..., max_length=2048), co
         url = _change_result(request, pix_changes.confirm, quote, locale_for(request))
         if url:
             return RedirectResponse(url, 303)
-        return RedirectResponse("/assinatura/trocar", 303)
+        return RedirectResponse("/assinatura?aviso=troca_agendada", 303)
     result = _change_result(request, plan_changes.confirm, quote)
-    return _render(request, "plan_change.html", {"result": result})
+    notice = {"scheduled": "troca_agendada", "payment_pending": "troca_pendente"}.get(result, "troca_atualizada")
+    return RedirectResponse("/assinatura?aviso=" + notice, 303)
 
 
 @router.post("/assinatura/trocar/desfazer")
@@ -307,7 +309,7 @@ def change_undo(request: Request, confirm: bool = Form(False)):
     if not confirm:
         raise HTTPException(400, "commercial.renewal_confirm")
     _change_result(request, pix_changes.undo if _current_pix(request.state.account_id) else plan_changes.undo)
-    return RedirectResponse("/assinatura/trocar", 303)
+    return RedirectResponse("/assinatura?aviso=troca_desfeita", 303)
 
 
 @router.post("/assinatura/renovacao")

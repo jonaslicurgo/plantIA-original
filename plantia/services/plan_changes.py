@@ -73,6 +73,26 @@ def scheduled(owner):
     return _effective_date(schedule)
 
 
+def pending(owner):
+    """The card plan change waiting for the next billing date, if any."""
+    _guard()
+    _, current = stripe._active_stripe_subscription(owner)
+    if not current.get("schedule"):
+        return None
+    _, schedule = _schedule(current["schedule"], current)
+    effective = _effective_date(schedule)
+    if not effective:
+        return None
+    items = schedule["phases"][1].get("items") or []
+    price = items[0].get("price") if items else None
+    if isinstance(price, dict):
+        price = price.get("id")
+    with get_engine().connect() as db:
+        plan = db.execute(text("SELECT plan FROM commercial_prices WHERE stripe_price=:price"),
+                          {"price": price}).scalar() if price else None
+    return {"plan": plan, "effective": effective}
+
+
 def _context(owner, target_id):
     _guard()
     resource, current = stripe._active_stripe_subscription(owner)

@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "植物资料已保存。",
   "notice.cuidado_agendado": "护理已安排。",
   "notice.cuidado_concluido": "护理已完成。",
-  "notice.cuidado_reagendado": "新日期已保存。"
+  "notice.cuidado_reagendado": "新日期已保存。",
+  "commercial.change_scheduled_title": "已安排更换套餐：",
+  "commercial.change_starts": "生效日期",
+  "commercial.change_keeps_until": "当前套餐将保留到该日期。",
+  "commercial.change_new_plan": "新套餐",
+  "commercial.change_price_label": "套餐价格",
+  "commercial.change_when": "何时变更",
+  "commercial.change_now": "确认后立即生效",
+  "commercial.change_charge_now": "本次扣款",
+  "commercial.change_no_charge": "本次不扣款",
+  "commercial.change_details": "计算明细",
+  "commercial.change_keep": "保留当前套餐",
+  "commercial.change_confirm": "确认更换",
+  "commercial.checkout_reason.change_scheduled": "你已安排了一次套餐更换。如需选择其他套餐，请先撤销。",
+  "notice.troca_agendada": "已安排更换套餐。当前套餐将保留到所示日期。",
+  "notice.troca_atualizada": "已提交更换套餐。付款确认后，新套餐会显示在这里。",
+  "notice.troca_pendente": "付款待确认。付款确认后新套餐即开始。",
+  "notice.troca_desfeita": "已撤销更改。你将继续使用当前套餐。"
 }

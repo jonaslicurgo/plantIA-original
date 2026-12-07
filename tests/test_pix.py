@@ -285,10 +285,18 @@ class PixCheckout(unittest.TestCase):
         response = self.api.post("/assinatura/trocar/confirmar", headers=self.headers,
                                  data={"quote": token, "confirm": "true"}, follow_redirects=False)
         self.assertEqual(response.status_code, 303)
-        self.assertEqual(response.headers["location"], "/assinatura/trocar")
+        self.assertEqual(response.headers["location"], "/assinatura?aviso=troca_agendada")
         self.assertIsNone(self.checkout_params)
         self.assertEqual(self.subscription()["usage"]["plan"], "annual")
         self.assertEqual(self.subscription()["scheduled_pix"]["plan"], "plus_monthly")
+        self.assertEqual(self.subscription()["scheduled_change"]["method"], "pix")
+        page = self.api.get(response.headers["location"], headers=self.headers).text
+        self.assertIn('id="troca-agendada"', page)
+        self.assertIn('action="/assinatura/trocar/desfazer"', page)
+        undone = self.api.post("/assinatura/trocar/desfazer", headers=self.headers,
+                               data={"confirm": "true"}, follow_redirects=False)
+        self.assertEqual(undone.headers["location"], "/assinatura?aviso=troca_desfeita")
+        self.assertIsNone(self.subscription()["scheduled_change"])
 
     def test_paid_upgrade_replaces_source_once_and_refund_restores_valid_pass(self):
         from plantia.services import pix_changes

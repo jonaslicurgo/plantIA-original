@@ -16,6 +16,11 @@ from plantia.services import stripe_billing as stripe
 from test_stripe_modes import LIVE, TEST
 
 
+def commercial_timestamp(value):
+    from plantia.api.commercial import _timestamp
+    return _timestamp(value)
+
+
 class PlanChanges(unittest.TestCase):
     def test_immediate_proration_pending_payment_schedule_and_release(self):
         self.exercise_changes("test", TEST)
@@ -105,7 +110,8 @@ class PlanChanges(unittest.TestCase):
                     self.assertEqual(data["phases[0][discounts][0][discount]"], "di_introFixture")
                     self.assertNotIn("phases[1][discounts][0][discount]", data)
                     schedule.update(metadata={"planet_plan_change": "1"},
-                                    phases=[schedule["phases"][0], {"start_date": first_end}])
+                                    phases=[schedule["phases"][0], {"start_date": first_end, "items": [
+                                        {"price": data["phases[1][items][0][price]"], "quantity": 1}]}])
                 return schedule
             self.fail(path)
 
@@ -119,7 +125,8 @@ class PlanChanges(unittest.TestCase):
         with patch.dict(os.environ, config), patch.object(stripe, "send", side_effect=send):
             self.assertTrue(stripe.ready())
             cards = client.get("/assinatura", headers=headers).text
-            self.assertIn('href="/assinatura/trocar"', cards)
+            # One button per plan card; no separate "change plan" page to go through.
+            self.assertNotIn('href="/assinatura/trocar"', cards)
             self.assertIn(fixture.catalog("pt-BR")["commercial.card_current"], cards)
             targets = re.findall(
                 r'action="/assinatura/trocar/previsualizar">\s*<input type="hidden" name="price" value="(\d+)"',
@@ -136,7 +143,8 @@ class PlanChanges(unittest.TestCase):
             same = client.get("/assinatura?plano=plus_monthly", headers=headers).text
             self.assertNotIn('action="/assinatura/trocar/previsualizar"', same)
             self.assertNotIn('action="/assinatura/checkout"', same)
-            self.assertEqual(client.get(route, headers=headers).status_code, 200)
+            old_link = client.get(route, headers=headers, follow_redirects=False)
+            self.assertEqual((old_link.status_code, old_link.headers["location"]), (303, "/assinatura#planos"))
             quote = preview("monthly")
             confirm = {"quote": quote, "confirm": True}
             self.assertEqual(client.post(route + "/confirmar", headers=other, data=confirm).status_code, 409)
@@ -145,21 +153,43 @@ class PlanChanges(unittest.TestCase):
                 with patch.dict(os.environ, {"PLANET_STRIPE_LIVE_ENABLED": "0"}):
                     self.assertEqual(client.post(route + "/confirmar", headers=headers, data=confirm).status_code, 503)
                 self.assertFalse(mutations)
-            response = client.post(route + "/confirmar", headers=headers, data=confirm)
-            self.assertIn(fixture.catalog("pt-BR")["commercial.change_payment_pending"], response.text)
+            response = client.post(route + "/confirmar", headers=headers, data=confirm, follow_redirects=False)
+            self.assertEqual(response.headers["location"], "/assinatura?aviso=troca_pendente")
+            page = client.get(response.headers["location"], headers=headers).text
+            self.assertIn(fixture.catalog("pt-BR")["notice.troca_pendente"], page)
             self.assertEqual(client.get("/api/assinatura", headers=headers).json()["usage"]["tier"], "plus")
             annual = preview("plus_annual")
-            self.assertEqual(client.post(route + "/confirmar", headers=headers,
-                                         data={"quote": annual, "confirm": True}).status_code, 200)
+            upgraded = client.post(route + "/confirmar", headers=headers,
+                                   data={"quote": annual, "confirm": True}, follow_redirects=False)
+            self.assertEqual(upgraded.headers["location"], "/assinatura?aviso=troca_pendente")
             self.assertEqual(mutations[-1][1]["billing_cycle_anchor"], "now")
             item["price"] = {"id": rows["annual"][1], "unit_amount": 19990, "currency": "brl", "livemode": live,
                              "recurring": {"interval": "year", "interval_count": 1}}
             schedule["phases"][0]["discounts"] = [{"discount": "di_introFixture"}]
+            summary = unescape(client.post(route + "/previsualizar", headers=headers,
+                                           data={"price": rows["plus_monthly"][0]}).text)
+            labels = fixture.catalog("pt-BR")
+            for key in ("change_new_plan", "change_price_label", "change_when", "change_charge_now",
+                        "change_no_charge", "change_keep", "change_confirm"):
+                self.assertIn(labels["commercial." + key], summary)
+            self.assertIn(labels["commercial.plan.plus_monthly"], summary)
+            self.assertIn(f'datetime="{commercial_timestamp(first_end)}"', summary)
             deferred = preview("plus_monthly")
-            self.assertEqual(client.post(route + "/confirmar", headers=headers,
-                                         data={"quote": deferred, "confirm": True}).status_code, 200)
-            self.assertIn('action="/assinatura/trocar/desfazer"', client.get(route, headers=headers).text)
+            scheduled = client.post(route + "/confirmar", headers=headers,
+                                    data={"quote": deferred, "confirm": True}, follow_redirects=False)
+            self.assertEqual(scheduled.headers["location"], "/assinatura?aviso=troca_agendada")
+            page = unescape(client.get(scheduled.headers["location"], headers=headers).text)
+            self.assertIn(labels["notice.troca_agendada"], page)
+            self.assertIn('id="troca-agendada"', page)
+            self.assertIn(labels["commercial.change_scheduled_title"], page)
+            self.assertIn('action="/assinatura/trocar/desfazer"', page)
+            # While a change waits, other plans explain how to undo it instead of failing later.
+            self.assertNotIn('action="/assinatura/trocar/previsualizar"', page)
+            self.assertIn(labels["commercial.checkout_reason.change_scheduled"], page)
             self.assertEqual(client.post(route + "/desfazer", headers=other, data={"confirm": True}).status_code, 409)
-            self.assertEqual(client.post(route + "/desfazer", headers=headers, data={"confirm": True},
-                                         follow_redirects=False).status_code, 303)
+            undone = client.post(route + "/desfazer", headers=headers, data={"confirm": True}, follow_redirects=False)
+            self.assertEqual((undone.status_code, undone.headers["location"]), (303, "/assinatura?aviso=troca_desfeita"))
+            page = client.get(undone.headers["location"], headers=headers).text
+            self.assertIn(labels["notice.troca_desfeita"], page)
+            self.assertNotIn('id="troca-agendada"', page)
             self.assertIsNone(state["schedule"])

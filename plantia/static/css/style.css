@@ -2407,3 +2407,11 @@ nav {
 .error-panel h1 { font-size: clamp(1.25rem, 4vw, 1.6rem); line-height: 1.35; }
 .language-picker button, .language-picker select { min-height: 40px; }
 .journal-chip { min-height: 40px; }
+.scheduled-change { margin-block: .8rem; padding: .8rem 1rem; border-radius: 12px; border: 1px dashed var(--green-700); }
+.scheduled-change p { margin-block: 0 .5rem; }
+.plan-change-summary dl { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: .45rem 1rem; }
+.plan-change-summary dd { margin: 0; }
+.plan-change-summary label { display: block; margin-block: .8rem; }
+.plan-change-details { margin-block: .8rem; }
+.plan-change-details summary { cursor: pointer; min-height: 40px; }
+@media (max-width: 480px) { .plan-change-summary dl { grid-template-columns: 1fr; gap: .1rem; } .plan-change-summary dd { margin-block-end: .5rem; } }

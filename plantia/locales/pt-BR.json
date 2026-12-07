@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "Perfil da planta salvo.",
   "notice.cuidado_agendado": "Cuidado agendado.",
   "notice.cuidado_concluido": "Cuidado concluído.",
-  "notice.cuidado_reagendado": "Nova data salva."
+  "notice.cuidado_reagendado": "Nova data salva.",
+  "commercial.change_scheduled_title": "Troca de plano agendada:",
+  "commercial.change_starts": "a partir de",
+  "commercial.change_keeps_until": "Seu plano atual continua até essa data.",
+  "commercial.change_new_plan": "Novo plano",
+  "commercial.change_price_label": "Valor do plano",
+  "commercial.change_when": "Quando muda",
+  "commercial.change_now": "Agora, ao confirmar",
+  "commercial.change_charge_now": "Cobrança agora",
+  "commercial.change_no_charge": "Nenhuma cobrança agora",
+  "commercial.change_details": "Detalhes do cálculo",
+  "commercial.change_keep": "Manter meu plano atual",
+  "commercial.change_confirm": "Confirmar troca",
+  "commercial.checkout_reason.change_scheduled": "Você já tem uma troca de plano agendada. Desfaça-a para escolher outro plano.",
+  "notice.troca_agendada": "Troca de plano agendada. Seu plano atual continua até a data indicada.",
+  "notice.troca_atualizada": "Troca de plano solicitada. O novo plano aparece aqui assim que o pagamento for confirmado.",
+  "notice.troca_pendente": "Pagamento pendente. O novo plano começa assim que o pagamento for confirmado.",
+  "notice.troca_desfeita": "Alteração desfeita. Você continua no seu plano atual."
 }

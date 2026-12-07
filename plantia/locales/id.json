@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "Profil tanaman disimpan.",
   "notice.cuidado_agendado": "Perawatan dijadwalkan.",
   "notice.cuidado_concluido": "Perawatan selesai.",
-  "notice.cuidado_reagendado": "Tanggal baru disimpan."
+  "notice.cuidado_reagendado": "Tanggal baru disimpan.",
+  "commercial.change_scheduled_title": "Perubahan paket terjadwal:",
+  "commercial.change_starts": "mulai",
+  "commercial.change_keeps_until": "Paket Anda saat ini tetap berlaku sampai tanggal tersebut.",
+  "commercial.change_new_plan": "Paket baru",
+  "commercial.change_price_label": "Harga paket",
+  "commercial.change_when": "Kapan berubah",
+  "commercial.change_now": "Sekarang, saat Anda konfirmasi",
+  "commercial.change_charge_now": "Tagihan sekarang",
+  "commercial.change_no_charge": "Tidak ada tagihan sekarang",
+  "commercial.change_details": "Rincian perhitungan",
+  "commercial.change_keep": "Tetap di paket saat ini",
+  "commercial.change_confirm": "Konfirmasi perubahan",
+  "commercial.checkout_reason.change_scheduled": "Anda sudah punya perubahan paket terjadwal. Batalkan dulu untuk memilih paket lain.",
+  "notice.troca_agendada": "Perubahan paket dijadwalkan. Paket Anda saat ini tetap berlaku sampai tanggal yang ditampilkan.",
+  "notice.troca_atualizada": "Perubahan paket diminta. Paket baru akan muncul di sini setelah pembayaran dikonfirmasi.",
+  "notice.troca_pendente": "Pembayaran tertunda. Paket baru dimulai setelah pembayaran dikonfirmasi.",
+  "notice.troca_desfeita": "Perubahan dibatalkan. Anda tetap di paket saat ini."
 }

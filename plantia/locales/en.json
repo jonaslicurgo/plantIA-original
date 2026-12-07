@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "Plant profile saved.",
   "notice.cuidado_agendado": "Care task scheduled.",
   "notice.cuidado_concluido": "Care task completed.",
-  "notice.cuidado_reagendado": "New date saved."
+  "notice.cuidado_reagendado": "New date saved.",
+  "commercial.change_scheduled_title": "Plan change scheduled:",
+  "commercial.change_starts": "starting",
+  "commercial.change_keeps_until": "Your current plan stays until that date.",
+  "commercial.change_new_plan": "New plan",
+  "commercial.change_price_label": "Plan price",
+  "commercial.change_when": "When it changes",
+  "commercial.change_now": "Now, when you confirm",
+  "commercial.change_charge_now": "Charged now",
+  "commercial.change_no_charge": "No charge now",
+  "commercial.change_details": "Calculation details",
+  "commercial.change_keep": "Keep my current plan",
+  "commercial.change_confirm": "Confirm change",
+  "commercial.checkout_reason.change_scheduled": "You already have a plan change scheduled. Undo it to choose another plan.",
+  "notice.troca_agendada": "Plan change scheduled. Your current plan stays until the date shown.",
+  "notice.troca_atualizada": "Plan change requested. The new plan appears here as soon as the payment is confirmed.",
+  "notice.troca_pendente": "Payment pending. The new plan starts as soon as the payment is confirmed.",
+  "notice.troca_desfeita": "Change undone. You keep your current plan."
 }

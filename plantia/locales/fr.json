@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "Profil de la plante enregistré.",
   "notice.cuidado_agendado": "Soin planifié.",
   "notice.cuidado_concluido": "Soin terminé.",
-  "notice.cuidado_reagendado": "Nouvelle date enregistrée."
+  "notice.cuidado_reagendado": "Nouvelle date enregistrée.",
+  "commercial.change_scheduled_title": "Changement de formule prévu :",
+  "commercial.change_starts": "à partir du",
+  "commercial.change_keeps_until": "Votre formule actuelle reste active jusqu’à cette date.",
+  "commercial.change_new_plan": "Nouvelle formule",
+  "commercial.change_price_label": "Prix de la formule",
+  "commercial.change_when": "Quand cela change",
+  "commercial.change_now": "Maintenant, à la confirmation",
+  "commercial.change_charge_now": "Montant prélevé maintenant",
+  "commercial.change_no_charge": "Aucun prélèvement maintenant",
+  "commercial.change_details": "Détails du calcul",
+  "commercial.change_keep": "Garder ma formule actuelle",
+  "commercial.change_confirm": "Confirmer le changement",
+  "commercial.checkout_reason.change_scheduled": "Un changement de formule est déjà prévu. Annulez-le pour choisir une autre formule.",
+  "notice.troca_agendada": "Changement de formule prévu. Votre formule actuelle reste active jusqu’à la date indiquée.",
+  "notice.troca_atualizada": "Changement de formule demandé. La nouvelle formule apparaîtra ici dès que le paiement sera confirmé.",
+  "notice.troca_pendente": "Paiement en attente. La nouvelle formule commence dès que le paiement est confirmé.",
+  "notice.troca_desfeita": "Changement annulé. Vous gardez votre formule actuelle."
 }

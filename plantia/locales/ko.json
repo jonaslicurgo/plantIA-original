@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "식물 프로필을 저장했습니다.",
   "notice.cuidado_agendado": "관리 일정을 추가했습니다.",
   "notice.cuidado_concluido": "관리를 완료했습니다.",
-  "notice.cuidado_reagendado": "새 날짜를 저장했습니다."
+  "notice.cuidado_reagendado": "새 날짜를 저장했습니다.",
+  "commercial.change_scheduled_title": "예약된 요금제 변경:",
+  "commercial.change_starts": "시작일",
+  "commercial.change_keeps_until": "현재 요금제는 그날까지 유지됩니다.",
+  "commercial.change_new_plan": "새 요금제",
+  "commercial.change_price_label": "요금제 가격",
+  "commercial.change_when": "변경 시점",
+  "commercial.change_now": "확인하는 즉시",
+  "commercial.change_charge_now": "지금 청구되는 금액",
+  "commercial.change_no_charge": "지금은 청구되지 않습니다",
+  "commercial.change_details": "계산 세부 정보",
+  "commercial.change_keep": "현재 요금제 유지",
+  "commercial.change_confirm": "변경 확인",
+  "commercial.checkout_reason.change_scheduled": "이미 예약된 요금제 변경이 있습니다. 다른 요금제를 선택하려면 예약을 취소하세요.",
+  "notice.troca_agendada": "요금제 변경이 예약되었습니다. 현재 요금제는 표시된 날짜까지 유지됩니다.",
+  "notice.troca_atualizada": "요금제 변경을 요청했습니다. 결제가 확인되면 새 요금제가 여기에 표시됩니다.",
+  "notice.troca_pendente": "결제 대기 중입니다. 결제가 확인되면 새 요금제가 시작됩니다.",
+  "notice.troca_desfeita": "변경을 취소했습니다. 현재 요금제가 유지됩니다."
 }

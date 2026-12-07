@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "植物のプロフィールを保存しました。",
   "notice.cuidado_agendado": "お手入れを予定に追加しました。",
   "notice.cuidado_concluido": "お手入れを完了しました。",
-  "notice.cuidado_reagendado": "新しい日付を保存しました。"
+  "notice.cuidado_reagendado": "新しい日付を保存しました。",
+  "commercial.change_scheduled_title": "プラン変更の予定：",
+  "commercial.change_starts": "開始日",
+  "commercial.change_keeps_until": "現在のプランはその日まで続きます。",
+  "commercial.change_new_plan": "新しいプラン",
+  "commercial.change_price_label": "プランの料金",
+  "commercial.change_when": "変更のタイミング",
+  "commercial.change_now": "確定した時点",
+  "commercial.change_charge_now": "今回の請求額",
+  "commercial.change_no_charge": "今回の請求はありません",
+  "commercial.change_details": "計算の詳細",
+  "commercial.change_keep": "現在のプランのままにする",
+  "commercial.change_confirm": "変更を確定",
+  "commercial.checkout_reason.change_scheduled": "すでにプラン変更が予定されています。別のプランを選ぶには、予定を取り消してください。",
+  "notice.troca_agendada": "プラン変更を予定しました。現在のプランは表示された日まで続きます。",
+  "notice.troca_atualizada": "プラン変更を受け付けました。支払いが確認されると、新しいプランがここに表示されます。",
+  "notice.troca_pendente": "支払い待ちです。支払いが確認されると新しいプランが始まります。",
+  "notice.troca_desfeita": "変更を取り消しました。現在のプランのままです。"
 }

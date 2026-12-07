@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "Profilo della pianta salvato.",
   "notice.cuidado_agendado": "Cura programmata.",
   "notice.cuidado_concluido": "Cura completata.",
-  "notice.cuidado_reagendado": "Nuova data salvata."
+  "notice.cuidado_reagendado": "Nuova data salvata.",
+  "commercial.change_scheduled_title": "Cambio di piano programmato:",
+  "commercial.change_starts": "dal",
+  "commercial.change_keeps_until": "Il tuo piano attuale resta attivo fino a quella data.",
+  "commercial.change_new_plan": "Nuovo piano",
+  "commercial.change_price_label": "Prezzo del piano",
+  "commercial.change_when": "Quando cambia",
+  "commercial.change_now": "Ora, alla conferma",
+  "commercial.change_charge_now": "Addebito ora",
+  "commercial.change_no_charge": "Nessun addebito ora",
+  "commercial.change_details": "Dettagli del calcolo",
+  "commercial.change_keep": "Mantieni il mio piano attuale",
+  "commercial.change_confirm": "Conferma il cambio",
+  "commercial.checkout_reason.change_scheduled": "Hai già un cambio di piano programmato. Annullalo per scegliere un altro piano.",
+  "notice.troca_agendada": "Cambio di piano programmato. Il tuo piano attuale resta attivo fino alla data indicata.",
+  "notice.troca_atualizada": "Cambio di piano richiesto. Il nuovo piano comparirà qui non appena il pagamento sarà confermato.",
+  "notice.troca_pendente": "Pagamento in attesa. Il nuovo piano inizia non appena il pagamento è confermato.",
+  "notice.troca_desfeita": "Modifica annullata. Mantieni il tuo piano attuale."
 }

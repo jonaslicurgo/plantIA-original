@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "पौधे की प्रोफ़ाइल सहेजी गई।",
   "notice.cuidado_agendado": "देखभाल निर्धारित की गई।",
   "notice.cuidado_concluido": "देखभाल पूरी हुई।",
-  "notice.cuidado_reagendado": "नई तारीख सहेजी गई।"
+  "notice.cuidado_reagendado": "नई तारीख सहेजी गई।",
+  "commercial.change_scheduled_title": "प्लान बदलाव तय है:",
+  "commercial.change_starts": "शुरू होने की तारीख",
+  "commercial.change_keeps_until": "आपका मौजूदा प्लान उस तारीख तक चलता रहेगा।",
+  "commercial.change_new_plan": "नया प्लान",
+  "commercial.change_price_label": "प्लान की कीमत",
+  "commercial.change_when": "कब बदलेगा",
+  "commercial.change_now": "अभी, पुष्टि करते ही",
+  "commercial.change_charge_now": "अभी लिया जाने वाला शुल्क",
+  "commercial.change_no_charge": "अभी कोई शुल्क नहीं",
+  "commercial.change_details": "गणना का विवरण",
+  "commercial.change_keep": "मेरा मौजूदा प्लान रखें",
+  "commercial.change_confirm": "बदलाव की पुष्टि करें",
+  "commercial.checkout_reason.change_scheduled": "आपका एक प्लान बदलाव पहले से तय है। दूसरा प्लान चुनने के लिए उसे रद्द करें।",
+  "notice.troca_agendada": "प्लान बदलाव तय हो गया। आपका मौजूदा प्लान बताई गई तारीख तक चलता रहेगा।",
+  "notice.troca_atualizada": "प्लान बदलाव का अनुरोध भेजा गया। भुगतान की पुष्टि होते ही नया प्लान यहाँ दिखेगा।",
+  "notice.troca_pendente": "भुगतान बाकी है। भुगतान की पुष्टि होते ही नया प्लान शुरू होगा।",
+  "notice.troca_desfeita": "बदलाव रद्द किया गया। आपका मौजूदा प्लान जारी रहेगा।"
 }

@@ -50,10 +50,22 @@
         <time class="billing-date" datetime="{{ subscription.period_end }}">{{ subscription.period_end[:10] }}</time>{% endif %}
     </p>
     {% endif %}
+    {% if scheduled_change %}
+    <div class="scheduled-change" id="troca-agendada" role="status">
+        <p><strong>{{ tr("commercial.change_scheduled_title") }}</strong>
+            {{ tr("commercial.plan." ~ scheduled_change.plan) if scheduled_change.plan else "" }} ·
+            {{ tr("commercial.change_starts") }} <time class="billing-date" datetime="{{ scheduled_change.effective }}">{{ scheduled_change.effective[:10] }}</time></p>
+        <p>{{ tr("commercial.change_keeps_until") }}{% if scheduled_change.method == "pix" %} {{ tr("pix.change_deferred") }}{% endif %}</p>
+        <div class="subscription-actions">
+            {% if scheduled_change.ready %}<a class="btn btn-primary" href="/assinatura?plano={{ scheduled_change.plan }}">{{ tr("commercial.change_title") }}</a>{% endif %}
+            <form method="post" action="/assinatura/trocar/desfazer">
+                <input type="hidden" name="confirm" value="true">
+                <button class="btn btn-outline">{{ tr("commercial.change_undo") }}</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
     <div class="subscription-actions">
-        {% if manageable %}
-        <a class="btn btn-primary" href="/assinatura/trocar">{{ tr("commercial.change_title") }}</a>
-        {% endif %}
         {% if portal %}
         <form method="post" action="/assinatura/portal"><button class="btn btn-outline">{{ tr("commercial.manage_payment") }}</button></form>
         {% endif %}
@@ -80,12 +92,6 @@
     </details>
     {% endif %}
 </section>
-{% if scheduled_pix %}
-<p role="status">{{ tr("commercial.change_scheduled") }} {{ tr("commercial.plan." ~ scheduled_pix.plan) }} ·
-    <time datetime="{{ scheduled_pix.effective }}">{{ scheduled_pix.effective[:10] }}</time>
-    {% if scheduled_pix.ready %}<a class="btn btn-primary" href="/assinatura?plano={{ scheduled_pix.plan }}">{{ tr("commercial.change_title") }}</a>{% endif %}
-</p>
-{% endif %}
 {% if selected_plan %}
 <p><a href="/assinatura#planos">{{ tr("quota.plans") }}</a></p>
 {% else %}
@@ -209,8 +215,8 @@
                     <p class="plan-payment-note">{{ tr("commercial.use_pix") }}</p>
                     {% elif price.unavailable_reason == "subscription_blocked" and portal %}
                     <form method="post" action="/assinatura/portal"><button class="btn btn-outline" aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.manage_payment") }}</button></form>
-                    {% elif price.unavailable_reason == "card_active" and manageable %}
-                    <a class="btn btn-outline" href="/assinatura/trocar" aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.change_title") }}</a>
+                    {% elif price.unavailable_reason == "change_scheduled" %}
+                    <a class="btn btn-outline" href="#troca-agendada" aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.change_undo") }}</a>
                     {% else %}
                     <a class="btn btn-outline" href="/suporte" aria-describedby="plan-unavailable-{{ price.id }}">{{ tr("commercial.contact_support") }}</a>
                     {% endif %}

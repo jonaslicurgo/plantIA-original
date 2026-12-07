@@ -912,5 +912,22 @@
   "notice.perfil_salvo": "Pflanzenprofil gespeichert.",
   "notice.cuidado_agendado": "Pflege geplant.",
   "notice.cuidado_concluido": "Pflege erledigt.",
-  "notice.cuidado_reagendado": "Neues Datum gespeichert."
+  "notice.cuidado_reagendado": "Neues Datum gespeichert.",
+  "commercial.change_scheduled_title": "Tarifwechsel geplant:",
+  "commercial.change_starts": "ab",
+  "commercial.change_keeps_until": "Ihr aktueller Tarif bleibt bis zu diesem Datum aktiv.",
+  "commercial.change_new_plan": "Neuer Tarif",
+  "commercial.change_price_label": "Preis des Tarifs",
+  "commercial.change_when": "Wann sich etwas ändert",
+  "commercial.change_now": "Jetzt, mit der Bestätigung",
+  "commercial.change_charge_now": "Jetzt berechnet",
+  "commercial.change_no_charge": "Jetzt keine Abbuchung",
+  "commercial.change_details": "Details der Berechnung",
+  "commercial.change_keep": "Aktuellen Tarif behalten",
+  "commercial.change_confirm": "Wechsel bestätigen",
+  "commercial.checkout_reason.change_scheduled": "Es ist bereits ein Tarifwechsel geplant. Machen Sie ihn rückgängig, um einen anderen Tarif zu wählen.",
+  "notice.troca_agendada": "Tarifwechsel geplant. Ihr aktueller Tarif bleibt bis zum angegebenen Datum aktiv.",
+  "notice.troca_atualizada": "Tarifwechsel angefragt. Der neue Tarif erscheint hier, sobald die Zahlung bestätigt ist.",
+  "notice.troca_pendente": "Zahlung ausstehend. Der neue Tarif beginnt, sobald die Zahlung bestätigt ist.",
+  "notice.troca_desfeita": "Änderung rückgängig gemacht. Sie behalten Ihren aktuellen Tarif."
 }

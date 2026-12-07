@@ -97,7 +97,7 @@
         {% include 'partials/ai_quota_notice.html' %}
         {% endif %}
         {% endblock %}
-        {% if request.query_params.get("aviso") in ("email_confirmado", "perfil_salvo", "cuidado_agendado", "cuidado_concluido", "cuidado_reagendado") %}
+        {% if request.query_params.get("aviso") in ("email_confirmado", "perfil_salvo", "cuidado_agendado", "cuidado_concluido", "cuidado_reagendado", "troca_agendada", "troca_atualizada", "troca_pendente", "troca_desfeita") %}
         <p class="flash-notice" role="status">{{ tr("notice." ~ request.query_params.get("aviso")) }}</p>
         {% endif %}
         {% block content %}{% endblock %}

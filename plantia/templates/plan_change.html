@@ -2,49 +2,41 @@
 {% block title %}{{ tr("commercial.change_title") }} · PLANET-IA{% endblock %}
 {% block content %}
 <h1>{{ tr("commercial.change_title") }}</h1>
-<section class="commercial-panel">
-{% if result %}
-<p role="status">{{ tr("commercial.change_" ~ result) }}</p>
-{% elif quote %}
-<h2>{{ tr("commercial.plan." ~ quote.plan) }}</h2>
+<section class="commercial-panel plan-change-summary">
+{% macro money(value) %}<span data-currency="{{ quote.currency }}" data-money="{{ value / 100 }}">{{ quote.currency }} {{ "%.2f"|format(value / 100) }}</span>{% endmacro %}
 <dl>
-{% for key in (("due", "credit", "amount") if prepaid else ("due", "credit", "discount", "estimate")) %}
-    <dt>{{ tr("pix.change_price" if key == "amount" else "commercial.change_" ~ ("base" if key == "estimate" else key)) }}</dt>
-    <dd data-currency="{{ quote.currency }}" data-money="{{ quote[key] / 100 }}">{{ quote.currency }} {{ "%.2f"|format(quote[key] / 100) }}</dd>
-{% endfor %}
-    <dt>{{ tr("commercial.change_effective") }}</dt><dd><time datetime="{{ quote.effective }}">{{ quote.effective[:10] }}</time></dd>
-    {% if prepaid %}
-    <dt>{{ tr("commercial.change_method") }}</dt><dd>{{ tr("commercial.pay_card") ~ " / " ~ tr("pix.pay") if quote.deferred else "Pix" }}</dd>
-    {% else %}
-    <dt>{{ tr("commercial.change_next") }}</dt><dd><time datetime="{{ quote.next_bill }}">{{ quote.next_bill[:10] }}</time></dd>
-    {% endif %}
+    <dt>{{ tr("commercial.change_new_plan") }}</dt>
+    <dd><strong>{{ tr("commercial.plan." ~ quote.plan) }}</strong></dd>
+    <dt>{{ tr("commercial.change_price_label") }}</dt>
+    <dd>{{ money(quote.amount if prepaid else quote.estimate) }} · {{ tr("commercial.term." ~ ("annual" if quote.plan.endswith("annual") else "monthly")) }}</dd>
+    <dt>{{ tr("commercial.change_when") }}</dt>
+    <dd>{% if quote.deferred %}<time class="billing-date" datetime="{{ quote.effective }}">{{ quote.effective[:10] }}</time>{% else %}{{ tr("commercial.change_now") }}{% endif %}</dd>
+    <dt>{{ tr("commercial.change_charge_now") }}</dt>
+    <dd>{% if quote.due %}<strong>{{ money(quote.due) }}</strong>{% if prepaid %} · Pix{% endif %}{% else %}{{ tr("commercial.change_no_charge") }}{% endif %}</dd>
 </dl>
-<p>{{ tr("pix.change_deferred") if prepaid and quote.deferred else
+{% if quote.deferred %}
+<p>{{ tr("commercial.change_keeps_until") }}</p>
+{% endif %}
+{% if quote.credit or quote.discount or not prepaid %}
+<details class="plan-change-details">
+    <summary>{{ tr("commercial.change_details") }}</summary>
+    <dl>
+        {% if quote.credit %}<dt>{{ tr("commercial.change_credit") }}</dt><dd>{{ money(quote.credit) }}</dd>{% endif %}
+        {% if quote.discount %}<dt>{{ tr("commercial.change_discount") }}</dt><dd>{{ money(quote.discount) }}</dd>{% endif %}
+        {% if not prepaid %}<dt>{{ tr("commercial.change_next") }}</dt><dd><time class="billing-date" datetime="{{ quote.next_bill }}">{{ quote.next_bill[:10] }}</time></dd>{% endif %}
+    </dl>
+</details>
+{% endif %}
+<p class="plan-payment-note">{{ tr("pix.change_deferred") if prepaid and quote.deferred else
        tr("pix.prepaid." ~ ("annual" if quote.plan.endswith("annual") else "monthly")) if prepaid else tr("commercial.change_disclosure") }}</p>
 <form method="post" action="/assinatura/trocar/confirmar">
     <input type="hidden" name="quote" value="{{ quote.token }}">
     <label><input type="checkbox" name="confirm" value="true" required> {{ tr("commercial.renewal_confirm") }}</label>
-    <button class="btn btn-primary">{{ tr("pix.pay") if prepaid and not quote.deferred else tr("commercial.change_title") }}</button>
+    <div class="subscription-actions">
+        <button class="btn btn-primary">{{ tr("pix.pay") if prepaid and not quote.deferred else tr("commercial.change_confirm") }}</button>
+        <a class="btn btn-outline" href="/assinatura">{{ tr("commercial.change_keep") }}</a>
+    </div>
 </form>
-{% elif scheduled %}
-<p>{{ tr("commercial.change_scheduled") }} {% if pix_target %}{{ tr("commercial.plan." ~ pix_target) }} · {% endif %}<time datetime="{{ scheduled }}">{{ scheduled[:10] }}</time></p>
-{% if prepaid %}<p>{{ tr("pix.change_deferred") }}</p>{% endif %}
-<form method="post" action="/assinatura/trocar/desfazer">
-    <label><input type="checkbox" name="confirm" value="true" required> {{ tr("commercial.renewal_confirm") }}</label>
-    <button class="btn btn-outline">{{ tr("commercial.change_undo") }}</button>
-</form>
-{% endif %}
-{% if not result and not quote and (not scheduled or prepaid) %}
-<form method="post" action="/assinatura/trocar/previsualizar">
-    <label>{{ tr("commercial.change_title") }}
-    <select name="price" required>
-    {% for option in options %}
-        <option value="{{ option.id }}">{{ tr("commercial.plan." ~ option.plan) }} · {{ option.currency }} {{ "%.2f"|format(option.amount / 100) }}</option>
-    {% endfor %}
-    </select></label>
-    <button class="btn btn-primary">{{ tr("commercial.change_preview") }}</button>
-</form>
-{% endif %}
-<p><a href="/assinatura">{{ tr("commercial.title") }}</a></p>
 </section>
 {% endblock %}
+{% block scripts %}<script src="/static/js/commercial.js"></script>{% endblock %}
