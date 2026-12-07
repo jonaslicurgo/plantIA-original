@@ -878,5 +878,8 @@
   "pix.diagnostics": "Pix diagnostics",
   "pix.diagnostics_ready": "Pix available",
   "pix.diagnostics_off": "Pix unavailable",
-  "pix.diagnostics_settings": "Settings missing in the service:"
+  "pix.diagnostics_settings": "Settings missing in the service:",
+  "privacy.assisted": "To request it, open a ticket in Support.",
+  "privacy.google_reauth": "You just signed in with Google: confirm below to delete the account without a password.",
+  "privacy.google_reauth_needed": "Account created with Google? Sign out, sign in again with Google and return to this page within 10 minutes to delete it without a password."
 }

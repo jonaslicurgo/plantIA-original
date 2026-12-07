@@ -878,5 +878,8 @@
   "pix.diagnostics": "تشخيص Pix",
   "pix.diagnostics_ready": "Pix متاح",
   "pix.diagnostics_off": "Pix غير متاح",
-  "pix.diagnostics_settings": "إعدادات ناقصة في الخدمة:"
+  "pix.diagnostics_settings": "إعدادات ناقصة في الخدمة:",
+  "privacy.assisted": "لطلب ذلك، افتح طلبًا في الدعم.",
+  "privacy.google_reauth": "سجّلت الدخول عبر Google للتو: أكّد أدناه لحذف الحساب دون كلمة مرور.",
+  "privacy.google_reauth_needed": "هل أنشأت الحساب عبر Google؟ سجّل الخروج، ثم سجّل الدخول مجددًا عبر Google وعُد إلى هذه الصفحة خلال 10 دقائق لحذفه دون كلمة مرور."
 }

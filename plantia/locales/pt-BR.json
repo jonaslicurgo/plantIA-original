@@ -878,5 +878,8 @@
   "pix.diagnostics": "Diagnóstico do Pix",
   "pix.diagnostics_ready": "Pix disponível",
   "pix.diagnostics_off": "Pix indisponível",
-  "pix.diagnostics_settings": "Configurações pendentes no serviço:"
+  "pix.diagnostics_settings": "Configurações pendentes no serviço:",
+  "privacy.assisted": "Para isso, abra um atendimento em Suporte.",
+  "privacy.google_reauth": "Você entrou com Google há pouco: confirme abaixo para excluir a conta sem senha.",
+  "privacy.google_reauth_needed": "Conta criada com Google? Saia, entre novamente com Google e volte a esta página em até 10 minutos para excluir sem senha."
 }

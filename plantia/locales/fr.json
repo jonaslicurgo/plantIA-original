@@ -878,5 +878,8 @@
   "pix.diagnostics": "Diagnostic Pix",
   "pix.diagnostics_ready": "Pix disponible",
   "pix.diagnostics_off": "Pix indisponible",
-  "pix.diagnostics_settings": "Paramètres manquants dans le service :"
+  "pix.diagnostics_settings": "Paramètres manquants dans le service :",
+  "privacy.assisted": "Pour la demander, ouvrez une demande dans Assistance.",
+  "privacy.google_reauth": "Vous venez de vous connecter avec Google : confirmez ci-dessous pour supprimer le compte sans mot de passe.",
+  "privacy.google_reauth_needed": "Compte créé avec Google ? Déconnectez-vous, reconnectez-vous avec Google et revenez sur cette page dans les 10 minutes pour le supprimer sans mot de passe."
 }

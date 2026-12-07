@@ -878,5 +878,8 @@
   "pix.diagnostics": "Pix の診断",
   "pix.diagnostics_ready": "Pix は利用可能です",
   "pix.diagnostics_off": "Pix は利用できません",
-  "pix.diagnostics_settings": "サービスで不足している設定:"
+  "pix.diagnostics_settings": "サービスで不足している設定:",
+  "privacy.assisted": "依頼するには、サポートで問い合わせを作成してください。",
+  "privacy.google_reauth": "Google でログインしたばかりです。下で確認すると、パスワードなしでアカウントを削除できます。",
+  "privacy.google_reauth_needed": "Google で作成したアカウントですか？ ログアウトして Google で再度ログインし、10 分以内にこのページに戻ると、パスワードなしで削除できます。"
 }

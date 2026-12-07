@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="planet_delete_account">Delete account</string>
-    <string name="planet_delete_account_hint">Opens the privacy page to delete your account and its data. If you only sign in with Google, first set a password via \"Recover password\".</string>
+    <string name="planet_delete_account_hint">Opens the privacy page to delete your account and its data. If the account was created with Google, sign in again with Google on that page and delete it within 10 minutes, without a password.</string>
 </resources>

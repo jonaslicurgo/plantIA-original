@@ -878,5 +878,8 @@
   "pix.diagnostics": "Pix निदान",
   "pix.diagnostics_ready": "Pix उपलब्ध है",
   "pix.diagnostics_off": "Pix उपलब्ध नहीं है",
-  "pix.diagnostics_settings": "सेवा में अधूरी सेटिंग्स:"
+  "pix.diagnostics_settings": "सेवा में अधूरी सेटिंग्स:",
+  "privacy.assisted": "इसके लिए सहायता में अनुरोध खोलें।",
+  "privacy.google_reauth": "आपने अभी Google से साइन इन किया है: बिना पासवर्ड खाता हटाने के लिए नीचे पुष्टि करें।",
+  "privacy.google_reauth_needed": "Google से बनाया गया खाता? साइन आउट करें, Google से फिर साइन इन करें और बिना पासवर्ड हटाने के लिए 10 मिनट के भीतर इस पेज पर लौटें।"
 }

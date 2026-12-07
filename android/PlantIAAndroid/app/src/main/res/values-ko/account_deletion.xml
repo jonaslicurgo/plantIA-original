@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="planet_delete_account">계정 삭제</string>
-    <string name="planet_delete_account_hint">개인정보 페이지를 열어 계정과 데이터를 삭제합니다. Google로만 로그인하는 경우 먼저 \"비밀번호 복구\"에서 비밀번호를 설정하세요.</string>
+    <string name="planet_delete_account_hint">개인정보 페이지를 열어 계정과 데이터를 삭제합니다. Google로 만든 계정은 그 페이지에서 Google로 다시 로그인한 뒤 10분 이내에 비밀번호 없이 삭제할 수 있습니다.</string>
 </resources>

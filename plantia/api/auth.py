@@ -11,7 +11,9 @@ from starlette.background import BackgroundTask
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from plantia import accounts, commercial, google_login, verification_outbox
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from plantia.database import get_engine
 from plantia.i18n import catalog, legal_catalog, locale_for
 from plantia.security import COOKIE, secure_cookie
 
@@ -351,9 +353,16 @@ def verify(request: Request, token: str = Form(..., max_length=64), password: st
 def privacy(request: Request):
     from plantia.api.routes import templates
     owner = request.state.account_id
+    google_linked = google_reauth = False
+    if owner:
+        with get_engine().connect() as db:
+            google_linked = db.execute(text("SELECT 1 FROM google_identities WHERE account_id=:id"),
+                                       {"id": owner}).first() is not None
+            google_reauth = accounts.recent_google_reauthentication(db, owner, request.state.token)
     return templates.TemplateResponse(request, "privacy.html", {
         "legal": legal_catalog(locale_for(request)),
         "policy": "privacy",
+        "google_linked": google_linked, "google_reauth": google_reauth,
         "email_verified": accounts.verified(owner) if owner else False,
         "google_enabled": bool(google_login.client_id()),
         "privacy_contact": normalized(os.getenv("PLANET_PRIVACY_CONTACT", "")),
@@ -362,14 +371,14 @@ def privacy(request: Request):
 
 @router.post("/privacidade/excluir")
 @router.post("/api/auth/delete")
-def delete(request: Request, password: str = Form(..., max_length=128), confirm: bool = Form(False)):
+def delete(request: Request, password: str = Form("", max_length=128), confirm: bool = Form(False)):
     owner = request.state.account_id
     if not confirm:
         raise HTTPException(400, "privacy.confirm")
     if not accounts.allow_request(f"delete:{owner}", 4, 60):
         raise HTTPException(429, "Too many requests")
     try:
-        if not accounts.delete_account(owner, password):
+        if not accounts.delete_account(owner, password, session_token=request.state.token):
             raise HTTPException(403, "privacy.password")
     except accounts.AccountDeletionBlocked:
         raise HTTPException(409, "privacy.blocked") from None

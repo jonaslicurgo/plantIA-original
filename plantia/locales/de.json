@@ -878,5 +878,8 @@
   "pix.diagnostics": "Pix-Diagnose",
   "pix.diagnostics_ready": "Pix verfügbar",
   "pix.diagnostics_off": "Pix nicht verfügbar",
-  "pix.diagnostics_settings": "Fehlende Einstellungen im Dienst:"
+  "pix.diagnostics_settings": "Fehlende Einstellungen im Dienst:",
+  "privacy.assisted": "Dazu eröffne eine Anfrage im Support.",
+  "privacy.google_reauth": "Du hast dich gerade mit Google angemeldet: Bestätige unten, um das Konto ohne Passwort zu löschen.",
+  "privacy.google_reauth_needed": "Konto mit Google erstellt? Melde dich ab, melde dich erneut mit Google an und kehre innerhalb von 10 Minuten zu dieser Seite zurück, um es ohne Passwort zu löschen."
 }

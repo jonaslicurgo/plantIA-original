@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="planet_delete_account">アカウントを削除</string>
-    <string name="planet_delete_account_hint">プライバシーページを開き、アカウントとそのデータを削除します。Google のみでログインしている場合は、先に「パスワードを回復する」からパスワードを設定してください。</string>
+    <string name="planet_delete_account_hint">プライバシーページを開き、アカウントとそのデータを削除します。Google で作成したアカウントは、そのページで Google で再度ログインし、10 分以内にパスワードなしで削除できます。</string>
 </resources>

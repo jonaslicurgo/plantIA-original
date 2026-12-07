@@ -878,5 +878,8 @@
   "pix.diagnostics": "Pix 진단",
   "pix.diagnostics_ready": "Pix 사용 가능",
   "pix.diagnostics_off": "Pix 사용 불가",
-  "pix.diagnostics_settings": "서비스에 누락된 설정:"
+  "pix.diagnostics_settings": "서비스에 누락된 설정:",
+  "privacy.assisted": "요청하려면 고객 지원에서 문의를 여세요.",
+  "privacy.google_reauth": "방금 Google로 로그인했습니다. 아래에서 확인하면 비밀번호 없이 계정을 삭제합니다.",
+  "privacy.google_reauth_needed": "Google로 만든 계정인가요? 로그아웃한 뒤 Google로 다시 로그인하고 10분 이내에 이 페이지로 돌아오면 비밀번호 없이 삭제할 수 있습니다."
 }

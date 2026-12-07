@@ -259,14 +259,36 @@ class AccountDeletionBlocked(Exception):
     pass
 
 
-def delete_account(owner, password):
+GOOGLE_REAUTH_AGE = 10 * 60
+GOOGLE_REAUTH_PURPOSE = "google_reauth"
+
+
+def mark_google_reauthentication(db, account_id, session_token):
+    db.execute(text("INSERT OR REPLACE INTO account_tokens VALUES (:digest,:account,:purpose,:expires)"),
+               {"digest": digest("google-reauth:" + session_token), "account": account_id,
+                "purpose": GOOGLE_REAUTH_PURPOSE, "expires": int(time.time()) + GOOGLE_REAUTH_AGE})
+
+
+def recent_google_reauthentication(db, owner, session_token):
+    """True when this very session came from a Google sign-in in the last minutes."""
+    if not session_token:
+        return False
+    return db.execute(text("""SELECT 1 FROM account_tokens t JOIN google_identities g ON g.account_id=t.account_id
+        WHERE t.digest=:digest AND t.account_id=:id AND t.purpose=:purpose AND t.expires>:now"""),
+        {"digest": digest("google-reauth:" + session_token), "id": owner, "purpose": GOOGLE_REAUTH_PURPOSE,
+         "now": int(time.time())}).first() is not None
+
+
+def delete_account(owner, password, *, session_token=None):
     with get_engine().connect() as db:
         old_hash = db.execute(text("SELECT password FROM accounts WHERE id=:id AND suspended=0"), {"id": owner}).scalar()
-    try:
-        with HASH_SLOTS:
-            HASHER.verify(old_hash or DUMMY_HASH, password)
-    except VerifyMismatchError:
-        return False
+        google_ok = bool(old_hash) and recent_google_reauthentication(db, owner, session_token)
+    if not google_ok:
+        try:
+            with HASH_SLOTS:
+                HASHER.verify(old_hash or DUMMY_HASH, password)
+        except VerifyMismatchError:
+            return False
     with get_engine().begin() as db:
         db.exec_driver_sql("BEGIN IMMEDIATE")
         params = {"id": owner, "now": int(time.time())}

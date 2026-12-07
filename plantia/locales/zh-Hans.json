@@ -878,5 +878,8 @@
   "pix.diagnostics": "Pix 诊断",
   "pix.diagnostics_ready": "Pix 可用",
   "pix.diagnostics_off": "Pix 不可用",
-  "pix.diagnostics_settings": "服务中缺少的设置："
+  "pix.diagnostics_settings": "服务中缺少的设置：",
+  "privacy.assisted": "如需申请，请在“支持”中提交工单。",
+  "privacy.google_reauth": "你刚刚通过 Google 登录：在下方确认即可无需密码删除账户。",
+  "privacy.google_reauth_needed": "账户是通过 Google 创建的？请退出，再次通过 Google 登录，并在 10 分钟内返回此页面，即可无需密码删除。"
 }

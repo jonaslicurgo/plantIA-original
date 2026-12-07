@@ -878,5 +878,8 @@
   "pix.diagnostics": "Diagnostik Pix",
   "pix.diagnostics_ready": "Pix tersedia",
   "pix.diagnostics_off": "Pix tidak tersedia",
-  "pix.diagnostics_settings": "Pengaturan yang belum ada di layanan:"
+  "pix.diagnostics_settings": "Pengaturan yang belum ada di layanan:",
+  "privacy.assisted": "Untuk memintanya, buka tiket di Dukungan.",
+  "privacy.google_reauth": "Anda baru saja masuk dengan Google: konfirmasi di bawah untuk menghapus akun tanpa kata sandi.",
+  "privacy.google_reauth_needed": "Akun dibuat dengan Google? Keluar, masuk lagi dengan Google, lalu kembali ke halaman ini dalam 10 menit untuk menghapusnya tanpa kata sandi."
 }

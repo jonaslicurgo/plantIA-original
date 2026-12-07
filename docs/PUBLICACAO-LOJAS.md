@@ -7,7 +7,7 @@
 | Alvo da API | `targetSdk` e `compileSdk` 36. A Google Play exige API 36 para apps novos e atualizações desde 31/08/2026. |
 | Build de loja | `bundleRelease` gera o AAB apontando para a origem de produção informada no build. Sem origem, o build de loja falha. |
 | Assinatura | Chave de upload fora do repositório, por propriedades Gradle ou variáveis de ambiente. Use a Play App Signing. |
-| Exclusão de conta | Ajustes → **Excluir conta** abre `/privacidade#excluir`. Contas criadas só com Google definem antes uma senha em "Recuperar senha". |
+| Exclusão de conta | Ajustes → **Excluir conta** abre `/privacidade#excluir`. Contas criadas só com Google entram de novo com Google na página e excluem em até 10 minutos, sem senha. Contas com cobrança vinculada são orientadas ao Suporte. |
 | Pagamentos | O app Android não vende planos nem tem links para compra. Ele mostra o plano e a franquia de uma conta. Isso evita exigir o Google Play Billing. Não adicione botões, preços ou links para `/assinatura` no app sem integrar o Play Billing. |
 | Câmera | Opcional (`uses-feature required=false`). Sem câmera traseira, o app usa a frontal; sem câmera, só a galeria. |
 | Notificações | Respeitam a permissão do Android 13+ sem encerrar o app. |

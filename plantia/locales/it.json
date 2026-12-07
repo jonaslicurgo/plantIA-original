@@ -878,5 +878,8 @@
   "pix.diagnostics": "Diagnostica Pix",
   "pix.diagnostics_ready": "Pix disponibile",
   "pix.diagnostics_off": "Pix non disponibile",
-  "pix.diagnostics_settings": "Impostazioni mancanti nel servizio:"
+  "pix.diagnostics_settings": "Impostazioni mancanti nel servizio:",
+  "privacy.assisted": "Per richiederla, apri una richiesta in Supporto.",
+  "privacy.google_reauth": "Hai appena effettuato l'accesso con Google: conferma qui sotto per eliminare l'account senza password.",
+  "privacy.google_reauth_needed": "Account creato con Google? Esci, accedi di nuovo con Google e torna su questa pagina entro 10 minuti per eliminarlo senza password."
 }

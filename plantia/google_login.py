@@ -171,4 +171,8 @@ def sign_in(subject, email, owner=None):
                     VALUES (:email,:password,1)"""), {"email": email, "password": accounts.DUMMY_HASH}).lastrowid
             db.execute(text("INSERT INTO google_identities VALUES (:subject,:id)"),
                        {"subject": subject, "id": account_id})
-        return accounts._issue(db, account_id, "session", accounts.SESSION_AGE), account_id
+        token = accounts._issue(db, account_id, "session", accounts.SESSION_AGE)
+        # A Google sign-in counts as recent re-authentication for this session only,
+        # so accounts without a usable password can still delete themselves.
+        accounts.mark_google_reauthentication(db, account_id, token)
+        return token, account_id
