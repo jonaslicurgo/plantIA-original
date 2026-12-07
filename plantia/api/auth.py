@@ -27,7 +27,8 @@ PAGES = {
 }
 
 
-def render(request, action, message=None, status=200, *, open_google_link=False, verification_email=None):
+def render(request, action, message=None, status=200, *, open_google_link=False, verification_email=None,
+           existing_account=False, notice_sent=False):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"detail": catalog(locale_for(request)).get(message, message)}, status)
     from plantia.api.routes import templates
@@ -35,7 +36,8 @@ def render(request, action, message=None, status=200, *, open_google_link=False,
         {"action": action, "heading": PAGES[action], "message_key": message,
          "google_enabled": bool(google_login.client_id()), "google_link": bool(request.state.account_id),
          "open_google_link": open_google_link, "verification_email": verification_email,
-         "signed_in": bool(request.state.account_id), "google_canonical": _canonical_google_host(request),
+         "signed_in": bool(request.state.account_id), "existing_account": existing_account,
+         "notice_sent": notice_sent, "google_canonical": _canonical_google_host(request),
          "google_start_url": "/conta/google" if _canonical_google_host(request) else google_login.public_origin() + "/conta/google",
          "google_login_url": google_login.public_origin() + "/conta/entrar"}, status_code=status)
 
@@ -76,7 +78,7 @@ def register(request: Request, email: str = Form(...), password: str = Form(...)
             return render(request, "cadastro", "Too many requests", 429)
         token = accounts.login(email, password) if len(password) <= 128 else None
         if not token:
-            return render(request, "entrar", "auth.email_registered", 409)
+            return _existing_account(request, email)
         return _signed_in(request, token)
     token = accounts.login(email, password)
     owner = accounts.account_for(token)
@@ -100,6 +102,36 @@ def register(request: Request, email: str = Form(...), password: str = Form(...)
     if job:
         response.background = BackgroundTask(verification_outbox.process, job)
     return response
+
+
+def _existing_account(request, email):
+    """Point to the existing account; the mailbox owner gets a notice, never a code."""
+    try:
+        notice = accounts.reserve_account_notice(email)
+    except SQLAlchemyError:
+        notice = False
+    google = bool(google_login.client_id())
+    if request.url.path.startswith("/api/"):
+        response = JSONResponse({
+            "detail": catalog(locale_for(request))["auth.email_registered"], "code": "email_registered",
+            "login_url": "/conta/entrar", "recover_url": "/conta/recuperar",
+            "google_url": "/conta/google" if google else None, "notice_sent": notice}, 409)
+    else:
+        response = render(request, "cadastro", "auth.email_registered", 409, existing_account=True,
+                          notice_sent=notice)
+    if notice:
+        response.background = BackgroundTask(_deliver_account_notice, email, locale_for(request))
+    return response
+
+
+def _deliver_account_notice(email, locale):
+    log = logging.getLogger(__name__)
+    try:
+        accounts.send_account_notice(email, locale)
+    except (OSError, ValueError, KeyError) as error:
+        _log_email_failure("account_notice", error)
+    else:
+        log.info("PLANET-IA account notice outcome=provider_accepted")
 
 
 def _signed_in(request, token):
@@ -316,7 +348,8 @@ def _verification_delivery(request, email, *, status=202, message="privacy.sent"
     try:
         if not accounts.allow_request(f"verify:{accounts.digest(email)}", 2, 60):
             verification_outbox.record("frequency_limited")
-            return page(message, status)
+            # Nothing goes out now: say so instead of "a code will be sent".
+            return page("privacy.wait_resend", status)
         job = verification_outbox.enqueue(email, locale_for(request))
     except SQLAlchemyError:
         verification_outbox.record("database_error")

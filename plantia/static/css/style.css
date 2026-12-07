@@ -2100,7 +2100,7 @@ nav {
 }
 .planet-hero p { color: #f0faf2; }
 .planet-slogan { font-size: clamp(1.1rem, 3vw, 1.65rem); max-width: 36ch; margin-inline: auto; }
-.planet-actions, .account-links, .language-picker { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+.planet-actions, .account-links, .account-existing, .language-picker { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
 .planet-actions { justify-content: center; }
 .language-picker select, .account-panel input {
     color: inherit;

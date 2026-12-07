@@ -883,11 +883,16 @@
   "privacy.google_reauth": "Google でログインしたばかりです。下で確認すると、パスワードなしでアカウントを削除できます。",
   "privacy.google_reauth_needed": "Google で作成したアカウントですか？ ログアウトして Google で再度ログインし、10 分以内にこのページに戻ると、パスワードなしで削除できます。",
   "auth.registration_limited": "このネットワークからの登録が多すぎます。しばらくしてから再度お試しください。",
-  "auth.email_registered": "このメールアドレスには既にアカウントがあります。パスワードまたは Google でログインするか、パスワードを再設定してください。",
+  "auth.email_registered": "このメールアドレスは既に登録されている可能性があります。パスワードまたは Google でログインしてください。パスワードを忘れた場合は再設定してください。",
   "privacy.sent_later": "アカウントを作成しました！無料プランをすぐに利用できます。メール確認用のコードを送信しました。今すぐでも後でも確認できます。プランの契約には確認が必要です。",
   "privacy.verify_later": "アカウントを作成しました！無料プランをすぐに利用できます。メールはいつでも確認できます。プランの契約には確認が必要です。",
   "privacy.required_purchase": "プランの契約やサポートへの問い合わせには、メールの確認が必要です。",
   "privacy.continue_free": "無料プランで続ける",
   "commercial.checkout_reason.email_unverified": "プランを契約するにはメールを確認してください。",
-  "commercial.verify_to_continue": "メール未確認での無料利用の上限に達しました。続けるにはメールを確認してください。"
+  "commercial.verify_to_continue": "メール未確認での無料利用の上限に達しました。続けるにはメールを確認してください。",
+  "auth.exists_notice_sent": "このアドレスにログイン方法を記載したメールも送信しました。",
+  "auth.login_button": "ログイン",
+  "auth.exists_subject": "既にアカウントをお持ちです",
+  "auth.exists_body": "どなたか（あなたかもしれません）がこのメールアドレスで PLANET-IA のアカウントを作成しようとしましたが、既に登録されています。\n\nログインするには {login} を開き、パスワードまたは「Google で続行」を使用してください。\n\nパスワードを忘れた場合は {recover} で再設定できます。\n\n心当たりがない場合は、このメッセージを無視してください。アカウントには何も変更されていません。",
+  "privacy.wait_resend": "別のコードをリクエストする前に 1 分お待ちください。"
 }

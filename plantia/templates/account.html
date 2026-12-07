@@ -4,6 +4,14 @@
 <section class="account-panel">
     <h1>{{ tr(heading) }}</h1>
     {% if message_key %}<p class="account-message" role="status">{{ tr(message_key) }}</p>{% endif %}
+    {% if existing_account %}
+    {% if notice_sent %}<p>{{ tr("auth.exists_notice_sent") }}</p>{% endif %}
+    <div class="account-existing">
+        <a class="btn btn-primary" href="/conta/entrar">{{ tr("auth.login_button") }}</a>
+        <a class="btn btn-outline" href="/conta/recuperar">{{ tr("Recover password") }}</a>
+        {% if google_enabled %}<a class="btn btn-outline" href="{{ google_start_url }}">{{ tr("google.continue") }}</a>{% endif %}
+    </div>
+    {% else %}
     <form method="post" action="/conta/{{ action }}">
         {% if action not in ("redefinir", "verificar") %}
         <label>{{ tr("Email") }}
@@ -26,7 +34,8 @@
         {% endif %}
         <button class="btn btn-primary">{{ tr(heading) }}</button>
     </form>
-    {% if google_enabled and action in ("entrar", "cadastro") %}
+    {% endif %}
+    {% if google_enabled and action in ("entrar", "cadastro") and not existing_account %}
     {% if not google_link %}
     <a class="btn btn-outline" href="{{ google_start_url }}">{{ tr("google.continue") }}</a>
     {% endif %}
@@ -52,6 +61,7 @@
         <button class="btn btn-outline">{{ tr("privacy.resend") }}</button>
     </form>
     {% endif %}
+    {% if not existing_account %}
     <div class="account-links">
         {% if action != "verificar" %}<a href="/conta/verificar">{{ tr("privacy.verify") }}</a>{% endif %}
         {% if action != "entrar" %}<a href="/conta/entrar">{{ tr("Sign in") }}</a>{% endif %}
@@ -59,6 +69,7 @@
         {% if action != "recuperar" %}<a href="/conta/recuperar">{{ tr("Recover password") }}</a>{% endif %}
         {% if action == "recuperar" %}<a href="/conta/redefinir">{{ tr("I have a recovery code") }}</a>{% endif %}
     </div>
+    {% endif %}
 </section>
 {% endblock %}
 

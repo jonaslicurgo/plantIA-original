@@ -883,11 +883,16 @@
   "privacy.google_reauth": "Du hast dich gerade mit Google angemeldet: Bestätige unten, um das Konto ohne Passwort zu löschen.",
   "privacy.google_reauth_needed": "Konto mit Google erstellt? Melde dich ab, melde dich erneut mit Google an und kehre innerhalb von 10 Minuten zu dieser Seite zurück, um es ohne Passwort zu löschen.",
   "auth.registration_limited": "Zu viele Registrierungen aus diesem Netzwerk. Bitte versuche es später erneut.",
-  "auth.email_registered": "Für diese E-Mail gibt es bereits ein Konto. Melde dich mit Passwort oder Google an oder setze das Passwort zurück.",
+  "auth.email_registered": "Diese E-Mail ist möglicherweise bereits registriert. Melde dich mit deinem Passwort oder mit Google an. Passwort vergessen? Setze es zurück.",
   "privacy.sent_later": "Konto erstellt! Du kannst den kostenlosen Tarif sofort nutzen. Wir haben einen Code zur Bestätigung deiner E-Mail gesendet: bestätige jetzt oder später. Für ein Abo ist die Bestätigung erforderlich.",
   "privacy.verify_later": "Konto erstellt! Du kannst den kostenlosen Tarif sofort nutzen. Bestätige deine E-Mail, wann du willst: für ein Abo ist die Bestätigung erforderlich.",
   "privacy.required_purchase": "Bestätige deine E-Mail, um einen Tarif abzuschließen oder den Support zu kontaktieren.",
   "privacy.continue_free": "Mit dem kostenlosen Tarif fortfahren",
   "commercial.checkout_reason.email_unverified": "Bestätige deine E-Mail, um einen Tarif abzuschließen.",
-  "commercial.verify_to_continue": "Du hast das kostenlose Nutzungslimit ohne bestätigte E-Mail erreicht. Bestätige deine E-Mail, um fortzufahren."
+  "commercial.verify_to_continue": "Du hast das kostenlose Nutzungslimit ohne bestätigte E-Mail erreicht. Bestätige deine E-Mail, um fortzufahren.",
+  "auth.exists_notice_sent": "Wir haben an diese Adresse außerdem eine E-Mail mit Anmeldehinweisen gesendet.",
+  "auth.login_button": "Anmelden",
+  "auth.exists_subject": "Du hast bereits ein Konto",
+  "auth.exists_body": "Jemand, vielleicht du, hat versucht, mit dieser E-Mail ein PLANET-IA-Konto zu erstellen, aber sie ist bereits registriert.\n\nZum Anmelden öffne {login} und nutze dein Passwort oder Mit Google fortfahren.\n\nPasswort vergessen? Setze es unter {recover} zurück.\n\nWenn du das nicht warst, ignoriere diese Nachricht. An deinem Konto wurde nichts geändert.",
+  "privacy.wait_resend": "Bitte warte eine Minute, bevor du einen weiteren Code anforderst."
 }

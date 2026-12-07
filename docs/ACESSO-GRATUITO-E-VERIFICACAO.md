@@ -13,7 +13,8 @@ nada é exigido, como antes.
 | Suporte (abrir chamado e responder) | Exige e-mail confirmado, porque as respostas vão por e-mail. |
 | Recuperação de senha | Inalterada. |
 | Confirmar depois | `/conta/verificar` (e-mail preenchido) e "Reenviar código" continuam disponíveis; Privacidade mostra o estado. |
-| Cadastrar de novo um e-mail existente | Com a senha certa, entra; com outra senha, informa que o e-mail já tem conta. |
+| Cadastrar de novo um e-mail existente | Com a senha certa, entra. Com outra senha: aviso de que o e-mail pode já estar cadastrado, com **Fazer login**, **Recuperar senha** e **Continuar com Google** (quando configurado). O dono do endereço recebe um e-mail "Você já tem uma conta", sem código: no máximo 1 por hora e 3 por dia por endereço, 200 por hora no serviço, nunca para conta suspensa. A tela só diz que o aviso foi enviado quando ele foi de fato enfileirado. Log: `PLANET-IA account notice outcome=provider_accepted` ou `account_notice email delivery failed reason=…`. |
+| Reenviar código acima do limite (2 por minuto) | "Aguarde um minuto antes de pedir outro código", em vez de prometer um envio. |
 
 ## Proteção da franquia gratuita
 

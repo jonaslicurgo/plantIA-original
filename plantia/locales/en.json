@@ -883,11 +883,16 @@
   "privacy.google_reauth": "You just signed in with Google: confirm below to delete the account without a password.",
   "privacy.google_reauth_needed": "Account created with Google? Sign out, sign in again with Google and return to this page within 10 minutes to delete it without a password.",
   "auth.registration_limited": "Too many sign-ups from this network. Please try again later.",
-  "auth.email_registered": "This email already has an account. Sign in with your password or Google, or recover your password.",
+  "auth.email_registered": "This email may already be registered. Sign in with your password or with Google. If you forgot your password, recover it.",
   "privacy.sent_later": "Account created! You can use the free plan right away. We sent a code to confirm your email: confirm now or later. Confirmation is required to subscribe to a plan.",
   "privacy.verify_later": "Account created! You can use the free plan right away. Confirm your email whenever you like: confirmation is required to subscribe to a plan.",
   "privacy.required_purchase": "Confirm your email to subscribe to a plan or contact support.",
   "privacy.continue_free": "Continue on the free plan",
   "commercial.checkout_reason.email_unverified": "Confirm your email to subscribe to a plan.",
-  "commercial.verify_to_continue": "You have reached the free usage limit for unconfirmed emails. Confirm your email to continue."
+  "commercial.verify_to_continue": "You have reached the free usage limit for unconfirmed emails. Confirm your email to continue.",
+  "auth.exists_notice_sent": "We also sent this address an email with sign-in instructions.",
+  "auth.login_button": "Sign in",
+  "auth.exists_subject": "You already have an account",
+  "auth.exists_body": "Someone, perhaps you, tried to create a PLANET-IA account with this email, but it is already registered.\n\nTo sign in, go to {login} and use your password or Continue with Google.\n\nForgot your password? Recover it at {recover}\n\nIf this wasn't you, ignore this message. No changes were made to your account.",
+  "privacy.wait_resend": "Please wait a minute before requesting another code."
 }

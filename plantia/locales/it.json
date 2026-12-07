@@ -883,11 +883,16 @@
   "privacy.google_reauth": "Hai appena effettuato l'accesso con Google: conferma qui sotto per eliminare l'account senza password.",
   "privacy.google_reauth_needed": "Account creato con Google? Esci, accedi di nuovo con Google e torna su questa pagina entro 10 minuti per eliminarlo senza password.",
   "auth.registration_limited": "Troppe registrazioni da questa rete. Riprova più tardi.",
-  "auth.email_registered": "Questa email ha già un account. Accedi con la password o con Google, oppure recupera la password.",
+  "auth.email_registered": "Questa email potrebbe essere già registrata. Accedi con la password o con Google. Se hai dimenticato la password, recuperala.",
   "privacy.sent_later": "Account creato! Puoi usare subito il piano gratuito. Abbiamo inviato un codice per confermare la tua email: conferma ora o più tardi. La conferma è necessaria per sottoscrivere un piano.",
   "privacy.verify_later": "Account creato! Puoi usare subito il piano gratuito. Conferma la tua email quando vuoi: la conferma è necessaria per sottoscrivere un piano.",
   "privacy.required_purchase": "Conferma la tua email per sottoscrivere un piano o contattare l'assistenza.",
   "privacy.continue_free": "Continua con il piano gratuito",
   "commercial.checkout_reason.email_unverified": "Conferma la tua email per sottoscrivere un piano.",
-  "commercial.verify_to_continue": "Hai raggiunto il limite di uso gratuito senza email confermata. Conferma la tua email per continuare."
+  "commercial.verify_to_continue": "Hai raggiunto il limite di uso gratuito senza email confermata. Conferma la tua email per continuare.",
+  "auth.exists_notice_sent": "Abbiamo anche inviato a questo indirizzo un'email con le istruzioni di accesso.",
+  "auth.login_button": "Accedi",
+  "auth.exists_subject": "Hai già un account",
+  "auth.exists_body": "Qualcuno, forse tu, ha provato a creare un account PLANET-IA con questa email, ma è già registrata.\n\nPer accedere, vai su {login} e usa la password o Continua con Google.\n\nHai dimenticato la password? Recuperala su {recover}\n\nSe non sei stato tu, ignora questo messaggio. Nessuna modifica è stata fatta al tuo account.",
+  "privacy.wait_resend": "Attendi un minuto prima di richiedere un altro codice."
 }

@@ -883,11 +883,16 @@
   "privacy.google_reauth": "Anda baru saja masuk dengan Google: konfirmasi di bawah untuk menghapus akun tanpa kata sandi.",
   "privacy.google_reauth_needed": "Akun dibuat dengan Google? Keluar, masuk lagi dengan Google, lalu kembali ke halaman ini dalam 10 menit untuk menghapusnya tanpa kata sandi.",
   "auth.registration_limited": "Terlalu banyak pendaftaran dari jaringan ini. Coba lagi nanti.",
-  "auth.email_registered": "Email ini sudah memiliki akun. Masuk dengan kata sandi atau Google, atau pulihkan kata sandi.",
+  "auth.email_registered": "Email ini mungkin sudah terdaftar. Masuk dengan kata sandi atau dengan Google. Jika lupa kata sandi, pulihkan.",
   "privacy.sent_later": "Akun dibuat! Anda bisa langsung memakai paket gratis. Kami mengirim kode untuk mengonfirmasi email Anda: konfirmasi sekarang atau nanti. Konfirmasi diperlukan untuk berlangganan paket.",
   "privacy.verify_later": "Akun dibuat! Anda bisa langsung memakai paket gratis. Konfirmasi email kapan saja: konfirmasi diperlukan untuk berlangganan paket.",
   "privacy.required_purchase": "Konfirmasi email Anda untuk berlangganan paket atau menghubungi dukungan.",
   "privacy.continue_free": "Lanjutkan dengan paket gratis",
   "commercial.checkout_reason.email_unverified": "Konfirmasi email Anda untuk berlangganan paket.",
-  "commercial.verify_to_continue": "Anda telah mencapai batas penggunaan gratis tanpa email terkonfirmasi. Konfirmasi email untuk melanjutkan."
+  "commercial.verify_to_continue": "Anda telah mencapai batas penggunaan gratis tanpa email terkonfirmasi. Konfirmasi email untuk melanjutkan.",
+  "auth.exists_notice_sent": "Kami juga mengirim email berisi petunjuk masuk ke alamat ini.",
+  "auth.login_button": "Masuk",
+  "auth.exists_subject": "Anda sudah memiliki akun",
+  "auth.exists_body": "Seseorang, mungkin Anda, mencoba membuat akun PLANET-IA dengan email ini, tetapi email ini sudah terdaftar.\n\nUntuk masuk, buka {login} dan gunakan kata sandi atau Lanjutkan dengan Google.\n\nLupa kata sandi? Pulihkan di {recover}\n\nJika ini bukan Anda, abaikan pesan ini. Tidak ada perubahan pada akun Anda.",
+  "privacy.wait_resend": "Tunggu satu menit sebelum meminta kode lain."
 }

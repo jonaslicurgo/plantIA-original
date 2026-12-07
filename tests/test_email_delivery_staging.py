@@ -3,6 +3,7 @@
 Resend is simulated: no request leaves the process.
 """
 
+import html
 import io
 import json
 import logging
@@ -14,7 +15,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 import test_regression as fixture
-from plantia import accounts
+from plantia import accounts, google_login
 from plantia.config import configure_service_logging
 from plantia.database import get_engine
 
@@ -24,6 +25,7 @@ ENV = {"PLANET_REQUIRE_VERIFIED_EMAIL": "1", "PLANET_RESEND_API_KEY": "re_DoNotP
 
 class FakeResend:
     sent = []
+    payloads = []
     status = 200
     body = b'{"id":"fixture"}'
 
@@ -33,6 +35,7 @@ class FakeResend:
     def request(self, method, path, body=None, headers=None):
         if body is not None:
             FakeResend.sent.append(json.loads(body)["to"])
+            FakeResend.payloads.append(json.loads(body))
 
     def getresponse(self):
         outer = self
@@ -54,6 +57,7 @@ class FakeResend:
 class Registration(unittest.TestCase):
     def setUp(self):
         FakeResend.sent, FakeResend.status, FakeResend.body = [], 200, b'{"id":"fixture"}'
+        FakeResend.payloads = []
         for item in (patch.dict(os.environ, ENV), patch.object(accounts, "HTTPSConnection", FakeResend)):
             item.start()
             self.addCleanup(item.stop)
@@ -83,11 +87,14 @@ class Registration(unittest.TestCase):
         wrong = TestClient(fixture.app, base_url="https://testserver").post(
             "/conta/cadastro", data={"email": self.email, "password": fixture.NEW_PASSWORD})
         self.assertEqual(wrong.status_code, 409)
-        self.assertIn(fixture.catalog("pt-BR")["auth.email_registered"], wrong.text)
-        # Only the first sign-up sends a code; "resend" sends a new one.
-        self.assertEqual(FakeResend.sent, [[self.email]])
-        self.assertEqual(self.api.post("/conta/reenviar", data={"email": self.email}, headers=fixture.ORIGIN).status_code, 202)
+        self.assertIn(fixture.catalog("pt-BR")["auth.email_registered"], html.unescape(wrong.text))
+        # The first sign-up sends the code; the wrong-password attempt sends the
+        # "you already have an account" notice, which carries no code.
         self.assertEqual(FakeResend.sent, [[self.email], [self.email]])
+        self.assertEqual(FakeResend.payloads[1]["subject"],
+                         "PLANET-IA · " + fixture.catalog("pt-BR")["auth.exists_subject"])
+        self.assertEqual(self.api.post("/conta/reenviar", data={"email": self.email}, headers=fixture.ORIGIN).status_code, 202)
+        self.assertEqual(len(FakeResend.sent), 3)
 
     def test_verified_account_signs_in_and_gets_no_email(self):
         self.register()
@@ -142,6 +149,126 @@ class Registration(unittest.TestCase):
             self.assertEqual(self.register().status_code, 200)
         self.assertTrue(any("outcome=test_sender_recipient_restricted" in line for line in logs.output))
         self.assertFalse(any(self.email in line or "re_" in line for line in logs.output))
+
+
+class ExistingAccountSignUp(unittest.TestCase):
+    """Signing up with an address that already has an account."""
+
+    def setUp(self):
+        FakeResend.sent, FakeResend.payloads, FakeResend.status, FakeResend.body = [], [], 200, b'{"id":"fixture"}'
+        for item in (patch.dict(os.environ, ENV), patch.object(accounts, "HTTPSConnection", FakeResend)):
+            item.start()
+            self.addCleanup(item.stop)
+        with get_engine().begin() as db:
+            db.execute(text("DELETE FROM rate_windows"))
+        self.email = f"existente-{os.urandom(4).hex()}@example.com"
+        accounts.register(self.email, fixture.PASSWORD)
+        with get_engine().begin() as db:
+            db.execute(text("UPDATE accounts SET email_verified=1 WHERE email=:e"), {"e": self.email})
+        self.messages = fixture.catalog("pt-BR")
+
+    def attempt(self, path="/conta/cadastro", password=fixture.NEW_PASSWORD):
+        return TestClient(fixture.app, base_url="https://testserver").post(
+            path, data={"email": self.email, "password": password}, headers={"Accept-Language": "pt-BR"})
+
+    def verification_codes(self):
+        with get_engine().connect() as db:
+            return db.execute(text("""SELECT count(*) FROM account_tokens t JOIN accounts a ON a.id=t.account_id
+                WHERE a.email=:e AND t.purpose=:p"""), {"e": self.email, "p": accounts.VERIFICATION_PURPOSE}).scalar_one()
+
+    def test_page_guides_to_the_existing_account_and_sends_a_notice_without_code(self):
+        with patch.object(google_login, "client_id", return_value="fixture.apps.googleusercontent.com"):
+            response = self.attempt()
+        self.assertEqual(response.status_code, 409)
+        page = html.unescape(response.text)
+        for key in ("auth.email_registered", "auth.exists_notice_sent", "auth.login_button",
+                    "Recover password", "google.continue"):
+            self.assertIn(self.messages[key], page)
+        self.assertIn('href="/conta/entrar"', page)
+        self.assertIn('href="/conta/recuperar"', page)
+        self.assertIn('/conta/google"', page)
+        self.assertNotIn('action="/conta/cadastro"', page)
+        self.assertNotIn(self.messages["privacy.sent"], page)
+        self.assertNotIn(self.messages["privacy.sent_later"], page)
+        self.assertEqual(FakeResend.sent, [[self.email]])
+        notice = FakeResend.payloads[0]
+        self.assertEqual(notice["subject"], "PLANET-IA · " + self.messages["auth.exists_subject"])
+        self.assertIn("https://testserver/conta/entrar", notice["text"])
+        self.assertIn("https://testserver/conta/recuperar", notice["text"])
+        self.assertNotRegex(notice["text"], r"\b[0-9]{6}\b")
+        self.assertEqual(self.verification_codes(), 0)
+
+    def test_notice_is_limited_and_the_page_stops_claiming_it(self):
+        self.assertIn(self.messages["auth.exists_notice_sent"], html.unescape(self.attempt().text))
+        for _ in range(3):
+            again = self.attempt()
+            self.assertEqual(again.status_code, 409)
+            self.assertIn(self.messages["auth.email_registered"], html.unescape(again.text))
+            self.assertNotIn(self.messages["auth.exists_notice_sent"], html.unescape(again.text))
+        self.assertEqual(len(FakeResend.sent), accounts.ACCOUNT_NOTICE_PER_EMAIL_HOUR)
+
+    def test_no_notice_for_suspended_accounts_or_without_a_provider(self):
+        with get_engine().begin() as db:
+            db.execute(text("UPDATE accounts SET suspended=1 WHERE email=:e"), {"e": self.email})
+        self.assertNotIn(self.messages["auth.exists_notice_sent"], self.attempt().text)
+        with get_engine().begin() as db:
+            db.execute(text("UPDATE accounts SET suspended=0 WHERE email=:e"), {"e": self.email})
+        with patch.dict(os.environ, {"PLANET_RESEND_API_KEY": ""}):
+            response = self.attempt()
+        self.assertEqual(response.status_code, 409)
+        self.assertNotIn(self.messages["auth.exists_notice_sent"], response.text)
+        self.assertEqual(FakeResend.sent, [])
+
+    def test_api_reply_lists_the_ways_back(self):
+        response = self.attempt("/api/auth/register")
+        self.assertEqual(response.status_code, 409)
+        body = response.json()
+        self.assertEqual((body["code"], body["login_url"], body["recover_url"], body["notice_sent"]),
+                         ("email_registered", "/conta/entrar", "/conta/recuperar", True))
+        self.assertEqual(body["detail"], self.messages["auth.email_registered"])
+        self.assertIsNone(body["google_url"])
+
+    def test_right_password_still_signs_in_and_a_new_address_still_gets_a_code(self):
+        signed = self.attempt(password=fixture.PASSWORD)
+        self.assertEqual(signed.url.path, "/")
+        self.assertEqual(FakeResend.sent, [])
+        fresh = f"novo-{os.urandom(4).hex()}@example.com"
+        created = TestClient(fixture.app, base_url="https://testserver").post(
+            "/conta/cadastro", data={"email": fresh, "password": fixture.PASSWORD})
+        self.assertIn(self.messages["privacy.sent_later"], created.text)
+        self.assertEqual(FakeResend.sent, [[fresh]])
+        self.assertRegex(FakeResend.payloads[0]["text"], r"\b[0-9]{6}\b")
+
+    def test_every_language_renders_the_page_and_the_notice(self):
+        from plantia.i18n import LANGUAGES
+        self.assertEqual(len(LANGUAGES), 12)
+        for locale in LANGUAGES:
+            with self.subTest(locale=locale):
+                with get_engine().begin() as db:
+                    db.execute(text("DELETE FROM rate_windows"))
+                FakeResend.payloads = []
+                response = TestClient(fixture.app, base_url="https://testserver").post(
+                    "/conta/cadastro", data={"email": self.email, "password": fixture.NEW_PASSWORD},
+                    cookies={"planet_language": locale})
+                messages = fixture.catalog(locale)
+                page = html.unescape(response.text)
+                self.assertIn(messages["auth.login_button"], page)
+                self.assertIn(messages["auth.exists_notice_sent"], page)
+                self.assertEqual(FakeResend.payloads[-1]["subject"], "PLANET-IA · " + messages["auth.exists_subject"])
+
+
+class ResendThrottle(unittest.TestCase):
+    def test_throttled_resend_says_to_wait_instead_of_promising_a_code(self):
+        with patch.dict(os.environ, ENV), patch.object(accounts, "HTTPSConnection", FakeResend):
+            with get_engine().begin() as db:
+                db.execute(text("DELETE FROM rate_windows"))
+            api = TestClient(fixture.app, base_url="https://testserver")
+            email = f"aguarde-{os.urandom(4).hex()}@example.com"
+            replies = [api.post("/conta/reenviar", data={"email": email}).text for _ in range(3)]
+        messages = fixture.catalog("pt-BR")
+        self.assertIn(messages["privacy.sent"], replies[0])
+        self.assertNotIn(messages["privacy.sent"], replies[2])
+        self.assertIn(messages["privacy.wait_resend"], replies[2])
 
 
 class ServiceLogging(unittest.TestCase):

@@ -883,11 +883,16 @@
   "privacy.google_reauth": "Você entrou com Google há pouco: confirme abaixo para excluir a conta sem senha.",
   "privacy.google_reauth_needed": "Conta criada com Google? Saia, entre novamente com Google e volte a esta página em até 10 minutos para excluir sem senha.",
   "auth.registration_limited": "Muitos cadastros a partir desta rede. Tente novamente mais tarde.",
-  "auth.email_registered": "Este e-mail já tem uma conta. Entre com sua senha ou com o Google, ou recupere a senha.",
+  "auth.email_registered": "Este e-mail pode já estar cadastrado. Entre na sua conta com a senha ou com o Google. Se esqueceu a senha, recupere-a.",
   "privacy.sent_later": "Conta criada! Você já pode usar o plano gratuito. Enviamos um código para confirmar seu e-mail: confirme agora ou depois. A confirmação é necessária para contratar um plano.",
   "privacy.verify_later": "Conta criada! Você já pode usar o plano gratuito. Confirme seu e-mail quando quiser: a confirmação é necessária para contratar um plano.",
   "privacy.required_purchase": "Confirme seu e-mail para contratar um plano ou falar com o suporte.",
   "privacy.continue_free": "Continuar no plano gratuito",
   "commercial.checkout_reason.email_unverified": "Confirme seu e-mail para contratar um plano.",
-  "commercial.verify_to_continue": "Você atingiu o limite de uso gratuito sem e-mail confirmado. Confirme seu e-mail para continuar."
+  "commercial.verify_to_continue": "Você atingiu o limite de uso gratuito sem e-mail confirmado. Confirme seu e-mail para continuar.",
+  "auth.exists_notice_sent": "Também enviamos para esse endereço um e-mail com as instruções de acesso.",
+  "auth.login_button": "Fazer login",
+  "auth.exists_subject": "Você já tem uma conta",
+  "auth.exists_body": "Alguém, talvez você, tentou criar uma conta no PLANET-IA com este e-mail, mas ele já está cadastrado.\n\nPara entrar, acesse {login} e use sua senha ou Continuar com Google.\n\nEsqueceu a senha? Recupere em {recover}\n\nSe não foi você, ignore esta mensagem. Nenhuma alteração foi feita na sua conta.",
+  "privacy.wait_resend": "Aguarde um minuto antes de pedir outro código."
 }

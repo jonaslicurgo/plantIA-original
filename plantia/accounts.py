@@ -373,6 +373,45 @@ def email_delivery_configured():
     ))
 
 
+ACCOUNT_NOTICE_PER_EMAIL_HOUR = 1
+ACCOUNT_NOTICE_PER_EMAIL_DAY = 3
+ACCOUNT_NOTICE_SERVICE_HOUR = 200
+
+
+def reserve_account_notice(email):
+    """Whether to email "you already have an account" for a repeated sign-up.
+    Never for suspended accounts or without a provider; limited per address and
+    for the whole service, so the form cannot be used to flood a mailbox."""
+    if not email_delivery_configured():
+        return False
+    with get_engine().begin() as db:
+        db.exec_driver_sql("BEGIN IMMEDIATE")
+        if not db.execute(text("SELECT 1 FROM accounts WHERE email=:email AND suspended=0"),
+                          {"email": email}).first():
+            return False
+        key = digest(email)
+        return (hit_window(db, "account-notice:service", ACCOUNT_NOTICE_SERVICE_HOUR, 3600)
+                and hit_window(db, f"account-notice-hour:{key}", ACCOUNT_NOTICE_PER_EMAIL_HOUR, 3600)
+                and hit_window(db, f"account-notice-day:{key}", ACCOUNT_NOTICE_PER_EMAIL_DAY, 86400))
+
+
+def send_account_notice(email, locale):
+    """Tells the mailbox owner that the address already has an account. No code, no link that acts."""
+    strings = catalog(locale)
+    origin = os.environ["PLANET_PUBLIC_ORIGIN"].strip().rstrip("/")
+    login, recover = origin + "/conta/entrar", origin + "/conta/recuperar"
+    body = strings["auth.exists_body"].format(login=login, recover=recover)
+    paragraphs = "".join(f"<p>{escape(part)}</p>" for part in body.split("\n\n"))
+    direction = "rtl" if locale == "ar" else "ltr"
+    html = f"""<div lang="{escape(locale)}" dir="{direction}" style="background:#edf5ef;padding:24px;font-family:Arial,sans-serif;color:#173c2c">
+      <div style="max-width:520px;margin:auto;background:#fff;padding:24px;border:1px solid #c8dbce;border-radius:12px">
+        <strong>PLANET-IA</strong>{paragraphs}
+      </div>
+    </div>"""
+    send_email(email, f"PLANET-IA · {strings['auth.exists_subject']}", body, html=html,
+               idempotency_key="planet-account-notice-" + secrets.token_urlsafe(24))
+
+
 def send_recovery(email, token, locale):
     _send_code(email, token, locale, "Reset password", "Recovery code", "redefinir")
 

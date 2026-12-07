@@ -883,11 +883,16 @@
   "privacy.google_reauth": "Acabas de entrar con Google: confirma abajo para eliminar la cuenta sin contraseña.",
   "privacy.google_reauth_needed": "¿Cuenta creada con Google? Cierra sesión, vuelve a entrar con Google y regresa a esta página en menos de 10 minutos para eliminarla sin contraseña.",
   "auth.registration_limited": "Demasiados registros desde esta red. Inténtalo de nuevo más tarde.",
-  "auth.email_registered": "Este correo ya tiene una cuenta. Inicia sesión con tu contraseña o con Google, o recupera la contraseña.",
+  "auth.email_registered": "Es posible que este correo ya esté registrado. Inicia sesión con tu contraseña o con Google. Si olvidaste la contraseña, recupérala.",
   "privacy.sent_later": "¡Cuenta creada! Ya puedes usar el plan gratuito. Enviamos un código para confirmar tu correo: confírmalo ahora o después. La confirmación es necesaria para contratar un plan.",
   "privacy.verify_later": "¡Cuenta creada! Ya puedes usar el plan gratuito. Confirma tu correo cuando quieras: la confirmación es necesaria para contratar un plan.",
   "privacy.required_purchase": "Confirma tu correo para contratar un plan o hablar con soporte.",
   "privacy.continue_free": "Continuar en el plan gratuito",
   "commercial.checkout_reason.email_unverified": "Confirma tu correo para contratar un plan.",
-  "commercial.verify_to_continue": "Alcanzaste el límite de uso gratuito sin correo confirmado. Confirma tu correo para continuar."
+  "commercial.verify_to_continue": "Alcanzaste el límite de uso gratuito sin correo confirmado. Confirma tu correo para continuar.",
+  "auth.exists_notice_sent": "También enviamos a esa dirección un correo con las instrucciones de acceso.",
+  "auth.login_button": "Iniciar sesión",
+  "auth.exists_subject": "Ya tienes una cuenta",
+  "auth.exists_body": "Alguien, quizá tú, intentó crear una cuenta de PLANET-IA con este correo, pero ya está registrado.\n\nPara entrar, ve a {login} y usa tu contraseña o Continuar con Google.\n\n¿Olvidaste la contraseña? Recupérala en {recover}\n\nSi no fuiste tú, ignora este mensaje. No se hizo ningún cambio en tu cuenta.",
+  "privacy.wait_resend": "Espera un minuto antes de pedir otro código."
 }
