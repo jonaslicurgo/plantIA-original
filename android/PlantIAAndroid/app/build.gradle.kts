@@ -28,7 +28,9 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.plantia"
+        // Store identifier, permanent after the first Google Play upload. The Kotlin
+        // namespace stays com.plantia: changing it would move every class for no gain.
+        applicationId = "br.com.planetia"
         minSdk = 29   // Android 10+
         // Google Play requires API 36 for new apps and updates since 2026-08-31.
         targetSdk = 36

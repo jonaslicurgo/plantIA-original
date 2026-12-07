@@ -29,7 +29,7 @@ Senhas: `PLANET_UPLOAD_STORE_PASSWORD` e `PLANET_UPLOAD_KEY_PASSWORD` no ambient
 
 ## Antes do primeiro envio
 
-1. **Identificador do app.** Hoje é `com.plantia`, herdado do projeto original. Ele não pode mudar depois da publicação. Defina o identificador definitivo antes do primeiro envio.
+1. **Identificador do app:** `br.com.planetia` (depuração: `br.com.planetia.staging`). Não pode mudar depois do primeiro envio. O pacote Kotlin continua `com.plantia`, o que não aparece na loja. No Google Cloud, cadastre um cliente OAuth Android para `br.com.planetia` com o SHA-1 da **chave de assinatura da Play App Signing** (Play Console → Integridade do app) e outro com o SHA-1 da chave de upload, se testar o AAB assinado localmente. Quem tinha o APK `com.plantia.staging` instala o novo como outro app: entra de novo e refaz os lembretes; as plantas ficam no servidor.
 2. **Ficha da loja.** Nome, descrição curta e completa, ícone 512×512, imagem de destaque 1024×500 e capturas de tela de celular.
 3. **Política de privacidade:** `https://SEU_DOMINIO/privacidade`. **Exclusão de conta (URL web):** `https://SEU_DOMINIO/privacidade#excluir`.
 4. **Segurança dos dados.**

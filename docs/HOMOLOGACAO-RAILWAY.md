@@ -112,7 +112,7 @@ Após validar em staging, remova `PLANET_SMTP_HOST`, `PLANET_SMTP_PORT`,
   Chrome, e **Compartilhar → Adicionar à Tela de Início** no Safari.
   Verifique ícone, abertura, formulário, navegação, RTL e tela offline
   genérica em modo avião. O Service Worker guarda somente a página offline.
-- Instale o APK de depuração `com.plantia.staging` no Android. Em
+- Instale o APK de depuração `br.com.planetia.staging` no Android. Em
   **Configurações**, informe o domínio HTTPS e teste a conexão antes do login.
   Cadastre e verifique o e-mail na web. Teste câmera, galeria, diagnóstico,
   agenda e notificações, inclusive após reiniciar o aparelho. O APK
