@@ -31,7 +31,8 @@ class FakeResend:
         self.host = host
 
     def request(self, method, path, body=None, headers=None):
-        FakeResend.sent.append(json.loads(body)["to"])
+        if body is not None:
+            FakeResend.sent.append(json.loads(body)["to"])
 
     def getresponse(self):
         outer = self
@@ -52,7 +53,7 @@ class FakeResend:
 
 class Registration(unittest.TestCase):
     def setUp(self):
-        FakeResend.sent, FakeResend.status = [], 200
+        FakeResend.sent, FakeResend.status, FakeResend.body = [], 200, b'{"id":"fixture"}'
         for item in (patch.dict(os.environ, ENV), patch.object(accounts, "HTTPSConnection", FakeResend)):
             item.start()
             self.addCleanup(item.stop)
@@ -142,6 +143,44 @@ class Diagnostics(unittest.TestCase):
         self.assertTrue(report["resend_test_sender"])
         self.assertEqual(report["missing"], ["PLANET_RESEND_API_KEY"])
         self.assertFalse(report["configured"])
+
+
+class EmailCheck(unittest.TestCase):
+    GOOD = {**ENV, "PLANET_PUBLIC_ORIGIN": "https://staging.example.com", "RAILWAY_PUBLIC_DOMAIN": "staging.example.com"}
+
+    def test_settings_report_names_each_misconfiguration_without_values(self):
+        from scripts.email_check import settings_report
+        self.assertEqual(settings_report(self.GOOD)["problems"], [])
+        cases = {
+            "aspas": {"PLANET_RESEND_FROM": '"PLANET-IA <verify@mail.example.com>"'},
+            "re_": {"PLANET_RESEND_API_KEY": " 're_abc' "},
+            "resend.dev": {"PLANET_RESEND_FROM": "onboarding@resend.dev"},
+            "difere": {"PLANET_PUBLIC_ORIGIN": "https://other.example.com"},
+            "https": {"PLANET_PUBLIC_ORIGIN": "http://staging.example.com"},
+            "não é 1": {"PLANET_REQUIRE_VERIFIED_EMAIL": "0"},
+        }
+        for marker, change in cases.items():
+            report = settings_report({**self.GOOD, **change})
+            self.assertTrue(any(marker in item for item in report["problems"]), (marker, report))
+            self.assertNotIn("DoNotPrintThisKey", json.dumps(report))
+
+    def test_domain_status_and_test_send(self):
+        from scripts import email_check
+        FakeResend.status, FakeResend.body = 200, json.dumps(
+            {"data": [{"name": "mail.example.com", "status": "pending", "region": "us-east-1"}]}).encode()
+        FakeResend.sent = []
+        with patch.dict(os.environ, self.GOOD), patch.object(email_check, "HTTPSConnection", FakeResend), \
+                patch.object(accounts, "HTTPSConnection", FakeResend), \
+                patch("sys.stdout", new_callable=io.StringIO) as out:
+            code = email_check.main(["--send", "dest@example.com"])
+        report = json.loads(out.getvalue())
+        self.assertEqual(code, 1)
+        self.assertIn("Domínio mail.example.com na Resend com status pending", report["problems"])
+        self.assertEqual(report["test_email"], {"sent": True, "reason": "provider_accepted"})
+        self.assertEqual(FakeResend.sent, [["dest@example.com"]])
+        FakeResend.status, FakeResend.body = 401, b'{"name":"restricted_api_key"}'
+        with patch.object(email_check, "HTTPSConnection", FakeResend):
+            self.assertIn("só de envio", email_check.resend_domains("re_x")["reason"])
 
 
 if __name__ == "__main__":

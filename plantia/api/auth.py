@@ -307,6 +307,7 @@ def _verification_delivery(request, email, *, disclose=False, status=202, messag
             if isinstance(error, accounts.ResendDeliveryError) and error.status in {400, 401, 403, 422, 429}:
                 accounts.discard_rejected_code(token, accounts.VERIFICATION_PURPOSE, email=email)
             return False
+        verification_outbox.record("provider_accepted", "login")
         return True
 
     try:
