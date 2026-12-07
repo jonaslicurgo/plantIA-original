@@ -15,11 +15,27 @@ depois que o domínio de envio é verificado.
 | 3 | Você | Aguarde o status **Verified** (minutos a algumas horas). |
 | 4 | Você | Crie uma API key com permissão **Sending access** restrita a esse domínio. |
 | 5 | Você | No Railway (staging primeiro), defina `PLANET_RESEND_API_KEY`, `PLANET_RESEND_FROM="PLANET-IA <verificacao@mail.SEU_DOMINIO>"` e `PLANET_PUBLIC_ORIGIN`. |
-| 6 | Você | Rode `python -m scripts.payment_diagnostics` no serviço. Em `email`: `configured: true`, `missing: []`, `resend_test_sender: false`. |
-| 7 | Você | Cadastre um e-mail que não seja o da conta Resend e confira a chegada. Nos logs: `PLANET-IA verification outcome=provider_accepted`. |
+| 6 | Você | No shell do serviço: `python -m scripts.email_check`. Deve terminar com `"ok": true` e `"problems": []`. |
+| 7 | Você | `python -m scripts.email_check --send SEU_EMAIL@gmail.com` → `"sent": true`. Confira a caixa de entrada e o spam. |
+| 8 | Você | Cadastre uma conta nova no staging. Nos logs: `PLANET-IA verification outcome=provider_accepted`. |
 
-Enquanto o remetente for `onboarding@resend.dev`, o Resend só entrega ao e-mail
-do dono da conta Resend. O log mostra então `outcome=test_sender_recipient_restricted`.
+### Se o código não chegar
+
+Procure nos logs do Railway por `outcome=` e siga a linha correspondente:
+
+| Log | Causa | Correção |
+|---|---|---|
+| `provider_unconfigured` (e a página diz "indisponível") | Falta `PLANET_RESEND_API_KEY`, `PLANET_RESEND_FROM` ou `PLANET_PUBLIC_ORIGIN` | Defina a variável que `email_check` apontar |
+| `test_sender_recipient_restricted` | Remetente `onboarding@resend.dev` | Domínio próprio verificado (etapas 1–5) |
+| `sender_domain_unverified` | Domínio do remetente não verificado ou digitado diferente | Confira o DNS e se o domínio de `PLANET_RESEND_FROM` é exatamente o verificado |
+| `authentication` / `authentication_or_key_scope` | Chave inválida, revogada ou restrita a outro domínio | Gere uma chave nova para o domínio certo |
+| `invalid_request` | Remetente malformado (aspas coladas no valor do Railway) | Valor sem aspas externas: `PLANET-IA <verificacao@mail.SEU_DOMINIO>` |
+| `rate_or_quota_limit` | Limite diário/mensal do plano Resend | Aguarde ou mude de plano |
+| `frequency_limited` | Mais de 2 pedidos por minuto para o mesmo e-mail | Normal; espere 1 minuto |
+| `already_queued` | Envio anterior ainda na fila | Normal; o envio sai em segundos |
+| `account_ineligible` | E-mail já verificado ou conta suspensa | Normal; use "Entrar" |
+| `provider_accepted`, mas nada chega | Filtro do provedor de e-mail | Veja o spam; confira DKIM/SPF/DMARC "Verified" na Resend; em **Resend → Emails** veja se ficou "Delivered" ou "Bounced" |
+| Nenhuma linha `outcome=` | Logs INFO ocultos (código anterior ao `565b3d0`) ou cadastro não exige verificação | Implante o candidato; confira `PLANET_REQUIRE_VERIFIED_EMAIL=1` |
 
 **Plano:** o gratuito (3.000 e-mails/mês, 100/dia) basta para o lançamento.
 Passe para o pago quando os cadastros diários se aproximarem de 100. Confira os

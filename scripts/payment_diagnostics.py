@@ -39,7 +39,7 @@ def email_report(db):
 
 def report(account_id=None):
     with get_engine().connect() as db:
-        data = {"stripe_ready": stripe.ready(), "pix": pix.diagnostics(db), "email": email_report(db)}
+        data = {"stripe_ready": stripe.ready(), "stripe_test_clocks": stripe.test_clocks_enabled(), "pix": pix.diagnostics(db), "email": email_report(db)}
         if account_id is not None:
             from plantia.api.commercial import purchase_block
 

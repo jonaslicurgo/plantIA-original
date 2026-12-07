@@ -177,7 +177,16 @@ def customer(owner):
         return existing
     with get_engine().connect() as db:
         namespace = db.execute(text("SELECT namespace FROM commercial_installation WHERE id=1")).scalar_one()
-    result = send("/customers", {"metadata[planet_account]": owner}, f"planet-{mode()}-customer-{namespace}-{owner}")
+    params = {"metadata[planet_account]": owner}
+    if test_clocks_enabled():
+        # Sandbox homologation: one clock per customer, advanced in the Stripe
+        # Dashboard to reach renewals and the end of the promotion.
+        clock = send("/test_helpers/test_clocks", {"frozen_time": int(time()), "name": f"PLANET-IA {owner}"},
+                     f"planet-test-clock-{namespace}-{owner}")
+        if not re.fullmatch(r"clock_[A-Za-z0-9]+", clock.get("id", "")):
+            raise BillingError
+        params["test_clock"] = clock["id"]
+    result = send("/customers", params, f"planet-{mode()}-customer-{namespace}-{owner}")
     identifier = result.get("id", "")
     if not re.fullmatch(r"cus_[A-Za-z0-9]+", identifier):
         raise BillingError
@@ -418,6 +427,11 @@ def blocks_checkout(subscription):
 
 def staging_card_only():
     return mode() == "test" and os.getenv("PLANET_DEPLOYMENT") == "staging"
+
+
+def test_clocks_enabled():
+    """Staging Sandbox only, with an explicit switch; never in live mode."""
+    return staging_card_only() and os.getenv("PLANET_STRIPE_TEST_CLOCKS") == "1"
 
 
 def card_reconciliation_enabled():

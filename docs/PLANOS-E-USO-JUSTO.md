@@ -4,7 +4,7 @@
 |---|---:|---:|---|---|
 | Gratuito | — | — | 3 por mês | Identificação |
 | Plus | R$ 19,90 | R$ 149,90 | 50 por mês, com créditos extras quando concedidos | Identificação e diagnóstico |
-| Premium | R$ 29,90 | R$ 199,90 | Sem franquia mensal, sujeito a uso justo | Identificação, diagnóstico e assistente |
+| Premium | R$ 39,90 (cartão: R$ 29,90 nos 3 primeiros meses de uma nova assinatura) | R$ 199,90 | Sem franquia mensal, sujeito a uso justo | Identificação, diagnóstico e assistente |
 
 Biblioteca, jardim, histórico e acompanhamento manual continuam disponíveis.
 O servidor controla a permissão também em chamadas diretas à API.
@@ -46,9 +46,9 @@ interrompidas deixam de ocupar o controle de concorrência após dois minutos.
 2. Em Administração comercial, associe os quatro IDs de preço. As ofertas
    Premium existentes conservam IDs internos e mapeamentos de preço. Crie
    ofertas internacionais apenas quando houver valores aprovados.
-3. Habilite os produtos e as trocas de plano no Customer Portal de teste.
-   Assinantes ativos usam o Portal para trocar de plano. A vigência e o
-   acesso são atualizados a partir do webhook assinado e do estado retornado
-   pela API Stripe. Configure o comportamento de prorrateio no Portal.
+3. No Customer Portal de teste, deixe **desabilitadas** as trocas de plano:
+   o servidor recusa abrir o Portal se elas estiverem ativas. A troca é feita
+   na página `/assinatura`, com prévia proporcional (ver
+   `TROCA-DE-PLANOS-STAGING.md`). O Portal serve para cartão e cancelamento.
 4. Valide Checkout, Portal, renovação e eventos no staging. O servidor
    continua recusando credenciais e eventos de produção.
