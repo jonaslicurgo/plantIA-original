@@ -96,8 +96,9 @@ def register(request: Request, email: str = Form(...), password: str = Form(...)
     token = accounts.login(email, password)
     owner = accounts.account_for(token)
     job = None
-    if accounts.verification_required() and accounts.email_delivery_configured():
-        # The code goes out in the background; the free plan is usable at once,
+    if accounts.email_delivery_configured():
+        # The signup page always asks for the code, so it goes out whenever email works,
+        # even where confirmation is only required later. The free plan is usable at once,
         # and "resend" covers a code that could not be queued.
         try:
             job = verification_outbox.enqueue(email, locale_for(request))
