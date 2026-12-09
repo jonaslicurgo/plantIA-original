@@ -11,6 +11,8 @@ from sqlalchemy import text
 import test_regression as fixture
 from plantia import accounts, commercial
 from plantia.api.owner import finance, _period
+from plantia.services.ai_meter import failure_code
+from plantia.services.gemini_service import GeminiUnavailable
 from plantia.database import get_engine
 
 SECTIONS = ("/admin/central", "/admin/central/financeiro", "/admin/central/custos", "/admin/central/comercial",
@@ -113,9 +115,36 @@ class OwnerCentral(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(exported.content)) as book:
             self.assertIn("xl/worksheets/sheet3.xml", book.namelist())
             self.assertIn("Faturamento bruto", book.read("xl/worksheets/sheet1.xml").decode())
-        audit = client.get("/admin/central/tecnico").text
-        self.assertIn("expense.create", audit)
+        audit = client.get("/admin/central/tecnico", headers={"Accept-Language": "pt-BR"}).text
+        self.assertIn('title="expense.create">Despesa cadastrada<', audit)  # readable, original code kept
         self.assertNotIn(fixture.PASSWORD, audit)
+        english = client.get("/admin/central/tecnico", headers={"Accept-Language": "en"}).text
+        self.assertIn('title="expense.create">Expense added<', english)
+
+    def test_technical_page_explains_switches_and_ai_failures(self):
+        email, owner, _ = self.member("tech", "admin")
+        client = self.sign_in(email)
+        self.assertEqual(failure_code(ValueError("private text")), "ValueError")
+        class ServerError(Exception):
+            code = 503
+        try:
+            try:
+                raise ServerError("secret detail")
+            except ServerError as exc:
+                raise GeminiUnavailable("Error al identificar") from exc
+        except GeminiUnavailable as wrapped:
+            self.assertEqual(failure_code(wrapped), "ServerError:503")
+        now = int(time.time())
+        with commercial.transaction() as db:
+            for state, code in (("failed", "botany.inconclusive"), ("technical_failure", "ServerError:503"),
+                                ("technical_failure", None)):
+                db.execute(text("""INSERT INTO ai_meter(account_id,feature,created_at,state,error_code,provider_calls)
+                    VALUES (:owner,'identify',:now,:state,:code,3)"""), {"owner": owner, "now": now, "state": state, "code": code})
+        page = client.get("/admin/central/tecnico").text
+        for expected in ("Motivo", "Foto sem identificação segura", "Provedor de IA sobrecarregado",
+                         "Registro anterior ao detalhamento", "Pix"):
+            self.assertIn(expected, page)
+        self.assertNotIn("secret detail", page)
 
     def test_logo_leads_staff_to_admin_and_customers_home(self):
         _, _, staff = self.member("logo-staff", "admin")

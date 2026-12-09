@@ -198,20 +198,27 @@
     <article><h2>Volume</h2><strong>{% if t.disk %}{{ ((t.disk.used / t.disk.total * 100)|round|int) }}% usado{% else %}—{% endif %}</strong>{% if t.disk %}<p>{{ (t.disk.free / 1e9)|round(1) }} GB livres</p>{% endif %}</article>
     <article><h2>Backups</h2><strong>Railway</strong><p>Crie e restaure em Railway → serviço → Backups. Faça um antes de cada publicação.</p></article>
 </section>
-<section class="owner-panel"><h2>Configurações operacionais</h2><div class="owner-table"><table><tbody>
-    {% for name, value in t.flags %}<tr><th scope="row">{{ name }}</th><td>{{ value }}</td></tr>{% endfor %}
+<section class="owner-panel"><h2>Configurações operacionais</h2><div class="owner-table"><table>
+    <thead><tr><th>Configuração</th><th>Situação</th><th>Motivo</th></tr></thead><tbody>
+    {% for name, value, reason in t.flags %}<tr><th scope="row">{{ name }}</th><td>{{ value }}</td><td>{{ reason }}</td></tr>{% endfor %}
 </tbody></table></div><p class="owner-note">Valores de chaves e senhas nunca são exibidos.</p></section>
 <section class="owner-panel"><h2>Permissões</h2><div class="owner-table"><table>
     <thead><tr><th>Conta</th><th>E-mail</th><th>Perfil</th><th>E-mail confirmado</th><th>Situação</th></tr></thead>
     <tbody>{% for a in t.staff %}<tr><td>#{{ a.id }}</td><td>{{ a.email }}</td><td>{{ a.commercial_role }}</td><td>{{ "sim" if a.email_verified else "não" }}</td><td>{{ "suspensa" if a.suspended else "ativa" }}</td></tr>{% endfor %}</tbody>
 </table></div><p><a href="/admin/comercial#usuarios">Alterar perfis no painel de usuários</a></p></section>
+{% macro event(code) %}{% set label = tr("commercial.event." ~ code) %}<span title="{{ code }}">{{ code if label == "commercial.event." ~ code else label }}</span>{% endmacro %}
+<section class="owner-panel" id="falhas-ia"><h2>Falhas de IA (7 dias)</h2>
+{% if t.ai_failures %}<div class="owner-table"><table>
+    <thead><tr><th>Quando</th><th>Recurso</th><th>Motivo</th><th>Tentativas</th><th>Código</th></tr></thead>
+    <tbody>{% for f in t.ai_failures %}<tr><td>{{ day(f.created_at) }} {{ hour(f.created_at) }}</td><td>{{ {"identify": "Identificação", "health": "Saúde da planta", "summary": "Resumo botânico"}.get(f.feature, f.feature) }}</td>
+    <td><strong>{{ f.reason[0] }}</strong><br><small>{{ f.reason[1] }}</small></td><td>{{ f.provider_calls if f.provider_calls is not none else "—" }}</td><td><code>{{ f.error_code or f.state }}</code></td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="owner-empty">Nenhuma falha nos últimos 7 dias.</p>{% endif %}</section>
 <section class="owner-panel"><h2>Erros recentes</h2>
-    <ul class="owner-list">{% for name, n in t.ai_errors %}<li>IA · {{ name }}: {{ n }} falha(s) em 7 dias</li>{% endfor %}
-    {% for e in t.errors %}<li>{{ day(e.created_at) }} · {{ e.action }} · {{ e.target }}</li>{% endfor %}
-    {% if not t.ai_errors and not t.errors %}<li>Nenhum erro registrado.</li>{% endif %}</ul></section>
+    <ul class="owner-list">{% for e in t.errors %}<li>{{ day(e.created_at) }} · {{ event(e.action) }} · {{ e.target }}</li>{% endfor %}
+    {% if not t.errors %}<li>Nenhum erro registrado.</li>{% endif %}</ul></section>
 <section class="owner-panel"><h2>Auditoria administrativa</h2><div class="owner-table"><table>
     <thead><tr><th>Data</th><th>Responsável</th><th>Ação</th><th>Alvo</th></tr></thead>
-    <tbody>{% for a in t.audit %}<tr><td>{{ day(a.created_at) }}</td><td>#{{ a.actor }}</td><td>{{ a.action }}</td><td>{{ a.target }}</td></tr>{% else %}<tr><td colspan="4">Sem registros.</td></tr>{% endfor %}</tbody>
+    <tbody>{% for a in t.audit %}<tr><td>{{ day(a.created_at) }}</td><td>#{{ a.actor }}</td><td>{{ event(a.action) }}</td><td>{{ a.target }}</td></tr>{% else %}<tr><td colspan="4">Sem registros.</td></tr>{% endfor %}</tbody>
 </table></div></section>
 {% endif %}
 </div>

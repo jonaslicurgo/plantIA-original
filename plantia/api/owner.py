@@ -19,7 +19,7 @@ from fastapi import APIRouter, Form, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import text
 
-from plantia import commercial as billing
+from plantia import commercial as billing, refunds
 from plantia.database import get_engine
 from plantia.services import pix, stripe_billing as stripe
 
@@ -281,6 +281,83 @@ def _mask(email):
     return (name[:2] + "***@" + domain) if domain else "***"
 
 
+# Why an identification or other AI request did not complete, in plain words.
+FAILURE_REASONS = {
+    "botany.inconclusive": ("Foto sem identificação segura", "A IA respondeu, mas não reconheceu a planta com confiança "
+                            "(foto escura, desfocada, distante ou sem planta). Comportamento esperado; não é defeito."),
+    "request_or_result_rejected": ("Pedido ou resultado recusado", "Registro anterior ao detalhamento. Na identificação, "
+                                   "quase sempre é foto sem identificação segura."),
+    "provider_or_processing_failure": ("Falha técnica", "Registro anterior ao detalhamento: a IA não respondeu ou a resposta "
+                                       "não pôde ser processada. Se a IA respondeu, a consulta foi devolvida à franquia."),
+    "abandoned_reservation": ("Consulta interrompida", "A conexão caiu antes do fim; a reserva foi liberada automaticamente."),
+    "GeminiUnavailable": ("IA indisponível", "A chave da IA não estava disponível ou o provedor não respondeu."),
+    "ValueError": ("Resposta inválida da IA", "A IA respondeu em formato inesperado; a consulta não foi cobrada."),
+    "ValidationError": ("Resposta incompleta da IA", "A resposta veio sem campos obrigatórios; a consulta não foi cobrada."),
+    "ServerError": ("Provedor de IA instável", "O Google Gemini respondeu com erro interno ou sobrecarga após novas tentativas."),
+    "ClientError": ("Pedido recusado pelo provedor", "O Google Gemini recusou o pedido (cota, chave ou imagem não aceita)."),
+}
+
+
+def failure_reason(code):
+    code = code or ""
+    title, detail = FAILURE_REASONS.get(code.split(":")[0], ("Falha técnica", "Erro não classificado."))
+    if code.startswith("ClientError:429"):
+        title, detail = "Limite do provedor de IA", "O Google Gemini limitou a quantidade de pedidos naquele momento."
+    elif code.startswith(("ServerError:503", "ServerError:500")):
+        title = "Provedor de IA sobrecarregado"
+    return title, detail
+
+
+def ai_failures(db, since):
+    rows = db.execute(text("""SELECT id, feature, created_at, state, error_code, provider_calls, model,
+        input_tokens + output_tokens tokens FROM ai_meter WHERE created_at>=:t
+        AND state IN ('failed','technical_failure') ORDER BY id DESC LIMIT 50"""), {"t": since}).mappings().all()
+    return [dict(r, reason=failure_reason(r["error_code"] or ("request_or_result_rejected" if r["state"] == "failed"
+                                                               else "provider_or_processing_failure"))) for r in rows]
+
+
+def flags(db):
+    """Operational switches with their state and the reason, naming settings but never their values."""
+    mode = stripe.mode()
+    live = mode == "live"
+    rows = [("Modo da Stripe", "cobranças reais" if live else "testes (sandbox)",
+             "Produção cobra de verdade." if live else "Ambiente de testes: nenhum cartão é cobrado.")]
+    card = os.getenv("PLANET_STRIPE_LIVE_ENABLED") == "1"
+    rows.append(("Cobrança por cartão (live)", "ligada" if card else "desligada",
+                 "Assinaturas por cartão liberadas." if card else
+                 ("Desligada de propósito: o staging nunca pode cobrar." if not live else
+                  "Falta PLANET_STRIPE_LIVE_ENABLED=1.")))
+    diag = pix.diagnostics(db)
+    rows.append(("Pix", "disponível" if pix.enabled() else "desligado",
+                 "Clientes podem pagar por Pix." if pix.enabled() else
+                 ("Desligado de propósito até a validação no sandbox e a sua autorização. "
+                  if live else "") + ("Falta: " + ", ".join(diag["issues"]) + "." if diag["issues"] else "")))
+    rows.append(("Reembolsos de Pix pelo painel", "ligados" if pix.refunds_enabled() else "desligados",
+                 "O botão de reembolso de Pix funciona no painel comercial." if pix.refunds_enabled() else
+                 "Só faz sentido com Pix ligado; exige PLANET_REFUNDS_LIVE_ENABLED=1. "
+                 "Enquanto isso, reembolsos são feitos no painel da Stripe."))
+    auto = refunds._enabled()
+    rows.append(("Reembolso automático de arrependimento", "ligado" if auto else "desligado",
+                 "Pedidos aprovados são devolvidos automaticamente pela Stripe." if auto else
+                 "Pedidos de reembolso chegam ao suporte e você decide; a devolução é feita no painel da Stripe. "
+                 + ("Para automatizar: PLANET_REFUNDS_LIVE_ENABLED=1." if live else
+                    "No staging: PLANET_REFUNDS_SANDBOX_ENABLED=1.")))
+    email = all(os.getenv(k, "").strip() for k in ("PLANET_PUBLIC_ORIGIN", "PLANET_RESEND_API_KEY", "PLANET_RESEND_FROM"))
+    rows.append(("E-mail (Resend)", "configurado" if email else "NÃO configurado",
+                 "Confirmação, recuperação de senha e códigos do painel." if email else
+                 "Sem e-mail não há confirmação de conta, recuperação de senha nem acesso ao painel."))
+    google = bool(os.getenv("PLANET_GOOGLE_CLIENT_ID") and os.getenv("PLANET_GOOGLE_CLIENT_SECRET"))
+    rows.append(("Login Google", "configurado" if google else "não configurado",
+                 "Botão \"Entrar com Google\" disponível." if google else "Falta o ID ou o segredo do cliente Google."))
+    verify = os.getenv("PLANET_REQUIRE_VERIFIED_EMAIL") == "1"
+    rows.append(("Confirmação de e-mail obrigatória", "sim" if verify else "não",
+                 "Exigida antes de pagar e para acessar o painel." if verify else "Recomendado ligar em produção."))
+    gemini = bool(os.getenv("GEMINI_API_KEY"))
+    rows.append(("IA (Gemini)", "configurada" if gemini else "NÃO configurada",
+                 "Identificação de plantas ativa." if gemini else "Sem a chave, a identificação fica indisponível."))
+    return rows
+
+
 def technical_view(db):
     data = os.getenv("PLANET_DATA_DIR", "")
     database = os.path.join(data, "plantia.db") if data else ""
@@ -294,19 +371,8 @@ def technical_view(db):
         "disk": disk,
         "version": (os.getenv("RAILWAY_GIT_COMMIT_SHA") or "")[:7] or "indisponível",
         "environment": os.getenv("RAILWAY_ENVIRONMENT_NAME") or os.getenv("PLANET_DEPLOYMENT") or "local",
-        "flags": [
-            ("Modo da Stripe", stripe.mode()),
-            ("Cobrança por cartão (live)", "ligada" if os.getenv("PLANET_STRIPE_LIVE_ENABLED") == "1" else "desligada"),
-            ("Pix", "disponível" if pix.enabled() else "desligado"),
-            ("Reembolsos automáticos", "ligados" if pix.refunds_enabled() else "desligados"),
-            ("E-mail (Resend)", "configurado" if all(os.getenv(k, "").strip() for k in (
-                "PLANET_PUBLIC_ORIGIN", "PLANET_RESEND_API_KEY", "PLANET_RESEND_FROM")) else "NÃO configurado"),
-            ("Login Google", "configurado" if os.getenv("PLANET_GOOGLE_CLIENT_ID") and os.getenv("PLANET_GOOGLE_CLIENT_SECRET") else "não configurado"),
-            ("Confirmação de e-mail obrigatória", "sim" if os.getenv("PLANET_REQUIRE_VERIFIED_EMAIL") == "1" else "não"),
-            ("IA (Gemini)", "configurada" if os.getenv("GEMINI_API_KEY") else "NÃO configurada"),
-        ],
-        "ai_errors": db.execute(text("""SELECT feature, count(*) n FROM ai_meter WHERE created_at>=:t
-            AND state IN ('failed','technical_failure') GROUP BY feature"""), {"t": now - 7 * 86400}).all(),
+        "flags": flags(db),
+        "ai_failures": ai_failures(db, now - 7 * 86400),
         "errors": db.execute(text("""SELECT action,target,details,created_at FROM commercial_audit
             WHERE action='error' OR action LIKE '%conflict%' ORDER BY id DESC LIMIT 20""")).mappings().all(),
         "audit": db.execute(text("""SELECT actor,action,target,created_at FROM commercial_audit
@@ -320,7 +386,7 @@ def _render(request, section, context):
     from plantia.api.routes import templates
     public = os.getenv("PLANET_PUBLIC_ORIGIN", "").strip().rstrip("/") or "/"
     return templates.TemplateResponse(request, "owner.html", {
-        "section": section, "brl": brl, "day": _day,
+        "section": section, "brl": brl, "day": _day, "hour": lambda ts: datetime.fromtimestamp(ts, TZ).strftime("%H:%M") if ts else "",
         "iso": lambda ts: datetime.fromtimestamp(ts, TZ).date().isoformat(), "categories": CATEGORIES, "kinds": KINDS,
         "groups": GROUPS, "public_origin": public, **context})
 

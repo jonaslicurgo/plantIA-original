@@ -1,5 +1,6 @@
 """Atomic monthly quotas and Gemini usage accounting."""
 
+import re
 from contextlib import contextmanager
 from contextvars import ContextVar
 from time import time
@@ -76,6 +77,14 @@ def _unverified_free_guard(db, owner):
         raise HTTPException(403, "commercial.verify_to_continue")
 
 
+def failure_code(exc):
+    """A short, non-personal diagnosis: the underlying error class and provider status, never its message."""
+    cause = exc.__cause__ or exc
+    status = getattr(cause, "code", None) or getattr(cause, "status_code", None)
+    name = re.sub(r"[^A-Za-z0-9_]", "", type(cause).__name__)[:40] or "Exception"
+    return f"{name}:{status}" if isinstance(status, int) else name
+
+
 @contextmanager
 def measure(owner, feature):
     charged_credit = False
@@ -111,9 +120,10 @@ def measure(owner, feature):
     try:
         yield
     except Exception as exc:
-        state, error = "technical_failure", "provider_or_processing_failure"
+        state, error = "technical_failure", failure_code(exc)
         if isinstance(exc, HTTPException) and exc.status_code < 500:
-            state, error = "failed", "request_or_result_rejected"
+            detail = exc.detail if isinstance(exc.detail, str) and re.fullmatch(r"[a-z_.]{1,48}", exc.detail) else ""
+            state, error = "failed", detail or "request_or_result_rejected"
         raise
     finally:
         _active.reset(token)
