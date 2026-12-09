@@ -24,7 +24,9 @@ def validate(environ):
             environ.get("PLANET_INSECURE_LOCAL_HTTP") not in {None, "", "0"}):
         raise ValueError("Set the exact staging HTTPS origin and keep secure cookies enabled")
     domain = environ.get("RAILWAY_PUBLIC_DOMAIN")
-    if domain and origin.netloc != domain:
+    admin = urlsplit(environ.get("PLANET_ADMIN_ORIGIN", "")).netloc
+    # Railway reports one of the service's domains; it may be the separate admin domain.
+    if domain and domain not in {origin.netloc, admin} - {""}:
         raise ValueError("PLANET_PUBLIC_ORIGIN must match the service's Railway domain")
     if environ.get("PLANET_REQUIRE_VERIFIED_EMAIL") != "1":
         raise ValueError("Set PLANET_REQUIRE_VERIFIED_EMAIL=1 for staging")
