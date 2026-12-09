@@ -45,6 +45,10 @@ class SupportTests(unittest.TestCase):
         self.assertNotIn("/admin/comercial", self.public.get("/assinatura", headers=public).text)
         self.assertEqual(self.public.get("/admin/comercial", headers=public).status_code, 404)
         self.assertEqual(self.admin.get("/assinatura").status_code, 404)
+        signin = self.admin.get("/admin/entrar").text
+        self.assertIn('data-password-toggle="', signin)
+        self.assertIn('/static/js/password-visibility.js', signin)
+        self.assertEqual(self.admin.get("/static/js/password-visibility.js").status_code, 200)
         self.assertEqual(self.admin.get("/admin/comercial", headers=public, follow_redirects=False).status_code, 303)
         self.assertEqual(self.admin.post("/admin/entrar", headers={"Origin":"https://testserver"},
                                         data={"email":email,"password":fixture.PASSWORD}).status_code, 403)

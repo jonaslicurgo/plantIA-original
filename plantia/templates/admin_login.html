@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}PLANET-IA ADMIN{% endblock %}
+{% block scripts %}<script src="/static/js/password-visibility.js" defer></script>{% endblock %}
 {% block content %}
 <section class="account-panel">
 <h1>PLANET-IA ADMIN</h1>
@@ -8,7 +9,7 @@
 <label>{{ tr("support.code") }}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" required></label>
 {% else %}
 <label>{{ tr("Email") }}<input type="email" name="email" autocomplete="username" required></label>
-<label>{{ tr("Password") }}<input type="password" name="password" autocomplete="current-password" required></label>
+<label>{{ tr("Password") }}<input type="password" name="password" data-password-toggle="{{ tr('auth.show_password') }}" data-password-hide="{{ tr('auth.hide_password') }}" autocomplete="current-password" maxlength="128" required></label>
 {% endif %}
 <button class="btn btn-primary">{{ tr("Apply" if verify else "Sign in") }}</button>
 </form>
