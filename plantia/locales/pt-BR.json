@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "Despesa cadastrada",
   "commercial.event.expense.update": "Despesa alterada",
   "commercial.event.expense.paid": "Despesa paga",
-  "commercial.event.expense.delete": "Despesa excluída"
+  "commercial.event.expense.delete": "Despesa excluída",
+  "commercial.inconclusive_limit": "Você enviou muitas fotos sem identificação segura hoje. Elas não descontam da sua franquia; tente novamente amanhã com fotos nítidas da planta inteira."
 }

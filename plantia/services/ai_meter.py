@@ -77,6 +77,14 @@ def _unverified_free_guard(db, owner):
         raise HTTPException(403, "commercial.verify_to_continue")
 
 
+UNCOUNTED_IDENTIFICATIONS_PER_DAY = 10
+
+
+def uncounted(feature, state):
+    """An identification without a safe result (the only rejection inside it) never uses the allowance."""
+    return feature == "identify" and state == "failed"
+
+
 def failure_code(exc):
     """A short, non-personal diagnosis: the underlying error class and provider status, never its message."""
     cause = exc.__cause__ or exc
@@ -111,6 +119,11 @@ def measure(owner, feature):
             add_credits(db, owner, -1)
             charged_credit = True
         _unverified_free_guard(db, owner)
+        if feature == "identify" and db.execute(text("""SELECT count(*) FROM ai_meter WHERE account_id=:owner
+                AND feature='identify' AND state='failed' AND created_at>:since"""),
+                {"owner": owner, "since": int(time()) - 86400}).scalar_one() >= UNCOUNTED_IDENTIFICATIONS_PER_DAY:
+            # Inconclusive photos are free of charge, so they have their own daily ceiling.
+            raise HTTPException(429, "commercial.inconclusive_limit")
         record = db.execute(text("""INSERT INTO ai_meter(account_id,feature,created_at,state,credit_reserved)
             VALUES (:owner,:feature,:now,'running',:credit)"""),
             {"owner": owner, "feature": feature, "now": int(time()), "credit": int(charged_credit)}).lastrowid
@@ -135,5 +148,5 @@ def measure(owner, feature):
                 output_tokens=:out,token_reported=:reported,estimated_cost=:cost,error_code=:error,provider_calls=:calls,model=:model WHERE id=:record AND state='running'"""),
                        dict(state=state, inp=entry[0], out=entry[1], reported=int(entry[2]), cost=cost,
                             error=error, calls=entry[3], model=entry[4], record=record))
-            if result.rowcount and charged_credit and state == "technical_failure":
+            if result.rowcount and charged_credit and (state == "technical_failure" or uncounted(feature, state)):
                 add_credits(db, owner, 1)

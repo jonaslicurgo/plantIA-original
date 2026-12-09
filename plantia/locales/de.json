@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "Ausgabe erfasst",
   "commercial.event.expense.update": "Ausgabe geändert",
   "commercial.event.expense.paid": "Ausgabe bezahlt",
-  "commercial.event.expense.delete": "Ausgabe gelöscht"
+  "commercial.event.expense.delete": "Ausgabe gelöscht",
+  "commercial.inconclusive_limit": "Du hast heute viele Fotos ohne sichere Bestimmung gesendet. Sie werden nicht auf dein Kontingent angerechnet; versuche es morgen erneut mit scharfen Fotos der ganzen Pflanze."
 }

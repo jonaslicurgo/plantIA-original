@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "已登记支出",
   "commercial.event.expense.update": "已修改支出",
   "commercial.event.expense.paid": "支出已支付",
-  "commercial.event.expense.delete": "已删除支出"
+  "commercial.event.expense.delete": "已删除支出",
+  "commercial.inconclusive_limit": "您今天发送了许多无法可靠识别的照片。这些照片不会扣除您的额度；请明天使用清晰的整株植物照片再试。"
 }

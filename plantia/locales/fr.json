@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "Dépense ajoutée",
   "commercial.event.expense.update": "Dépense modifiée",
   "commercial.event.expense.paid": "Dépense payée",
-  "commercial.event.expense.delete": "Dépense supprimée"
+  "commercial.event.expense.delete": "Dépense supprimée",
+  "commercial.inconclusive_limit": "Vous avez envoyé aujourd'hui de nombreuses photos sans identification fiable. Elles ne sont pas décomptées de votre quota ; réessayez demain avec des photos nettes de la plante entière."
 }

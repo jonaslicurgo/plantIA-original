@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "Expense added",
   "commercial.event.expense.update": "Expense updated",
   "commercial.event.expense.paid": "Expense paid",
-  "commercial.event.expense.delete": "Expense deleted"
+  "commercial.event.expense.delete": "Expense deleted",
+  "commercial.inconclusive_limit": "You sent many photos without a reliable identification today. They do not use your allowance; please try again tomorrow with clear photos of the whole plant."
 }

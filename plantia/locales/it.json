@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "Spesa registrata",
   "commercial.event.expense.update": "Spesa modificata",
   "commercial.event.expense.paid": "Spesa pagata",
-  "commercial.event.expense.delete": "Spesa eliminata"
+  "commercial.event.expense.delete": "Spesa eliminata",
+  "commercial.inconclusive_limit": "Oggi hai inviato molte foto senza un'identificazione affidabile. Non vengono scalate dalla tua quota; riprova domani con foto nitide della pianta intera."
 }

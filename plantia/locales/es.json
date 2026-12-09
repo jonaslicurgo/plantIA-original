@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "Gasto registrado",
   "commercial.event.expense.update": "Gasto modificado",
   "commercial.event.expense.paid": "Gasto pagado",
-  "commercial.event.expense.delete": "Gasto eliminado"
+  "commercial.event.expense.delete": "Gasto eliminado",
+  "commercial.inconclusive_limit": "Hoy enviaste muchas fotos sin una identificación segura. No descuentan de tu cuota; inténtalo de nuevo mañana con fotos nítidas de la planta entera."
 }

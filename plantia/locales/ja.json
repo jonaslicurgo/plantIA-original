@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "経費を登録",
   "commercial.event.expense.update": "経費を変更",
   "commercial.event.expense.paid": "経費を支払済みに",
-  "commercial.event.expense.delete": "経費を削除"
+  "commercial.event.expense.delete": "経費を削除",
+  "commercial.inconclusive_limit": "本日は確実な識別ができなかった写真が多く送信されました。これらは利用枠から差し引かれません。明日、植物全体がはっきり写った写真で再度お試しください。"
 }

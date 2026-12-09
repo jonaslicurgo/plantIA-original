@@ -284,7 +284,7 @@ def _mask(email):
 # Why an identification or other AI request did not complete, in plain words.
 FAILURE_REASONS = {
     "botany.inconclusive": ("Foto sem identificação segura", "A IA respondeu, mas não reconheceu a planta com confiança "
-                            "(foto escura, desfocada, distante ou sem planta). Comportamento esperado; não é defeito."),
+                            "(foto escura, desfocada, distante ou sem planta). Comportamento esperado; não desconta da franquia."),
     "request_or_result_rejected": ("Pedido ou resultado recusado", "Registro anterior ao detalhamento. Na identificação, "
                                    "quase sempre é foto sem identificação segura."),
     "provider_or_processing_failure": ("Falha técnica", "Registro anterior ao detalhamento: a IA não respondeu ou a resposta "

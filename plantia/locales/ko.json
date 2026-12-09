@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "비용 등록",
   "commercial.event.expense.update": "비용 수정",
   "commercial.event.expense.paid": "비용 지급",
-  "commercial.event.expense.delete": "비용 삭제"
+  "commercial.event.expense.delete": "비용 삭제",
+  "commercial.inconclusive_limit": "오늘 확실하게 식별되지 않은 사진을 많이 보내셨습니다. 이 사진들은 이용 한도에서 차감되지 않습니다. 내일 식물 전체가 선명하게 나온 사진으로 다시 시도해 주세요."
 }

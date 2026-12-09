@@ -231,6 +231,7 @@ def allowance(db, owner):
     start_timestamp = month_start()
     used = db.execute(text("""SELECT count(*) FROM ai_meter WHERE account_id=:owner AND created_at>=:start
                       AND state <> 'technical_failure'
+                      AND NOT (feature='identify' AND state='failed')
                       AND (state <> 'running' OR created_at > :lease)
                       AND (:level <> 'plus' OR id > coalesce((SELECT last_prior_usage_id
                           FROM first_plus_allowances WHERE account_id=:owner), 0))"""),

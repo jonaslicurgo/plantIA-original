@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "Biaya ditambahkan",
   "commercial.event.expense.update": "Biaya diubah",
   "commercial.event.expense.paid": "Biaya dibayar",
-  "commercial.event.expense.delete": "Biaya dihapus"
+  "commercial.event.expense.delete": "Biaya dihapus",
+  "commercial.inconclusive_limit": "Hari ini Anda mengirim banyak foto tanpa identifikasi yang andal. Foto tersebut tidak mengurangi kuota Anda; coba lagi besok dengan foto tanaman utuh yang jelas."
 }

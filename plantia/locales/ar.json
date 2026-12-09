@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "تمت إضافة مصروف",
   "commercial.event.expense.update": "تم تعديل مصروف",
   "commercial.event.expense.paid": "تم دفع مصروف",
-  "commercial.event.expense.delete": "تم حذف مصروف"
+  "commercial.event.expense.delete": "تم حذف مصروف",
+  "commercial.inconclusive_limit": "لقد أرسلت اليوم صورًا كثيرة دون تعرّف موثوق. لا تُخصم هذه الصور من حصتك؛ يُرجى المحاولة مجددًا غدًا بصور واضحة للنبتة كاملة."
 }

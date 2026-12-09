@@ -953,5 +953,6 @@
   "commercial.event.expense.create": "खर्च जोड़ा गया",
   "commercial.event.expense.update": "खर्च बदला गया",
   "commercial.event.expense.paid": "खर्च का भुगतान हुआ",
-  "commercial.event.expense.delete": "खर्च हटाया गया"
+  "commercial.event.expense.delete": "खर्च हटाया गया",
+  "commercial.inconclusive_limit": "आज आपने कई ऐसी फ़ोटो भेजीं जिनकी पहचान भरोसेमंद नहीं हो सकी। ये आपके कोटे से नहीं घटतीं; कृपया कल पूरे पौधे की साफ़ फ़ोटो के साथ फिर से कोशिश करें।"
 }
