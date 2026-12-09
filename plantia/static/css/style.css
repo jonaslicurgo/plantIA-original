@@ -2415,3 +2415,9 @@ nav {
 .plan-change-details { margin-block: .8rem; }
 .plan-change-details summary { cursor: pointer; min-height: 40px; }
 @media (max-width: 480px) { .plan-change-summary dl { grid-template-columns: 1fr; gap: .1rem; } .plan-change-summary dd { margin-block-end: .5rem; } }
+.flash-error { background: #fdecec; color: #8a1c1c; border-color: #f3b9b9; }
+[data-theme="dark"] .flash-error { background: #3a1616; color: #fbdada; border-color: #7a2b2b; }
+.my-account .account-panel { margin-block-end: 1rem; }
+.my-account-data { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: .5rem 1rem; }
+.my-account-data dd { margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+@media (max-width: 480px) { .my-account-data { grid-template-columns: 1fr; gap: .15rem; } .my-account-data dd { margin-block-end: .6rem; } }

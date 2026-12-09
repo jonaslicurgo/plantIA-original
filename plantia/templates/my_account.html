@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("account.title") }} · PLANET-IA{% endblock %}
+{% block content %}
+<div class="my-account">
+<h1>{{ tr("account.title") }}</h1>
+{% if error %}<p class="flash-notice flash-error" role="alert">{{ tr(error) }}</p>{% endif %}
+<section class="account-panel">
+    <h2>{{ tr("account.data") }}</h2>
+    <dl class="my-account-data">
+        <dt>{{ tr("Email") }}</dt><dd>{{ email }}</dd>
+        <dt>{{ tr("account.email_status") }}</dt>
+        <dd>{% if email_verified %}{{ tr("account.email_confirmed") }}{% else %}{{ tr("account.email_pending") }}
+            <a class="btn btn-primary" href="/conta/verificar">{{ tr("account.confirm") }}</a>{% endif %}</dd>
+        {% if google_linked %}<dt>Google</dt><dd>{{ tr("account.google") }}</dd>{% endif %}
+        <dt>{{ tr("account.plan") }}</dt>
+        <dd>{{ tr("commercial.plan." ~ plan) }}{% if period_end %} · {{ tr("commercial.period_end") }}
+            <time class="billing-date" datetime="{{ period_end }}">{{ period_end }}</time>{% endif %}
+            <a class="btn btn-outline" href="/assinatura">{{ tr("account.see_plan") }}</a></dd>
+    </dl>
+</section>
+<section class="account-panel">
+    <h2>{{ tr("account.password") }}</h2>
+    <form method="post" action="/minha-conta/senha">
+        <label>{{ tr("account.current_password") }}<input type="password" name="current_password" autocomplete="current-password" required maxlength="128"></label>
+        <label>{{ tr("account.new_password") }}<input type="password" name="new_password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+        <p class="plan-payment-note">{{ tr("account.password_hint") }}</p>
+        <button class="btn btn-primary">{{ tr("account.save_password") }}</button>
+    </form>
+    <p><a href="/conta/recuperar">{{ tr("account.no_password") }}</a></p>
+</section>
+<section class="account-panel">
+    <h2>{{ tr("account.manage") }}</h2>
+    <p><a class="btn btn-outline" href="/privacidade">{{ tr("account.privacy") }}</a>
+       <a class="btn btn-outline" href="/suporte">{{ tr("account.support") }}</a></p>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/commercial.js"></script>{% endblock %}

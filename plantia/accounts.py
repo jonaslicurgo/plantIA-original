@@ -189,6 +189,29 @@ def reset_password(token, password):
     return True
 
 
+def change_password(account_id, current, new, keep_token):
+    """Replace a known password; every other session and pending code ends."""
+    with get_engine().connect() as db:
+        stored = db.execute(text("SELECT password FROM accounts WHERE id=:id AND suspended=0"),
+                            {"id": account_id}).scalar()
+    try:
+        with HASH_SLOTS:
+            HASHER.verify(stored or DUMMY_HASH, current)
+    except VerifyMismatchError:
+        return False
+    if not stored:
+        return False
+    password_hash = _password_hash(new)
+    with get_engine().begin() as db:
+        db.exec_driver_sql("BEGIN IMMEDIATE")
+        changed = db.execute(text("UPDATE accounts SET password=:new WHERE id=:id AND password=:old"),
+                             {"new": password_hash, "id": account_id, "old": stored}).rowcount
+        if changed:
+            db.execute(text("DELETE FROM account_tokens WHERE account_id=:id AND digest<>:keep"),
+                       {"id": account_id, "keep": digest(keep_token or "")})
+    return bool(changed)
+
+
 def verification_required():
     return os.getenv("PLANET_REQUIRE_VERIFIED_EMAIL") == "1"
 

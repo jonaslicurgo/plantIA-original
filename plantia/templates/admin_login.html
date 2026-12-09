@@ -1,16 +1,39 @@
 {% extends "base.html" %}
 {% block title %}PLANET-IA ADMIN{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/admin.css">{% endblock %}
 {% block content %}
-<section class="account-panel">
-<h1>PLANET-IA ADMIN</h1>
+<section class="account-panel admin-login">
+<h1>{{ "Código de acesso" if verify else "Área administrativa" }}</h1>
+{% if error == "denied" %}
+<p class="form-error" role="alert">Não foi possível entrar. Confira o e-mail e a senha. A conta precisa ter permissão administrativa e o e-mail confirmado.</p>
+{% elif error == "code" %}
+<p class="form-error" role="alert">Código inválido ou expirado. Entre novamente para receber outro código.</p>
+{% endif %}
+{% if verify %}
+<p>Enviamos um código de 8 dígitos para o e-mail da conta. Ele vale por 5 minutos.</p>
+{% else %}
+<p>Entre com o e-mail e a senha da sua conta PLANET-IA autorizada. Em seguida, você recebe um código por e-mail para concluir a entrada.</p>
+{% endif %}
 <form action="{{ '/admin/verificar' if verify else '/admin/entrar' }}" method="post">
 {% if verify %}
-<label>{{ tr("support.code") }}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" required></label>
+<label>{{ tr("support.code") }}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required autofocus></label>
 {% else %}
-<label>{{ tr("Email") }}<input type="email" name="email" autocomplete="username" required></label>
+<label>{{ tr("Email") }}<input type="email" name="email" autocomplete="username" required autofocus></label>
 <label>{{ tr("Password") }}<input type="password" name="password" autocomplete="current-password" required></label>
 {% endif %}
-<button class="btn btn-primary">{{ tr("Apply" if verify else "Sign in") }}</button>
+<button class="btn btn-primary">{{ "Entrar" if verify else "Continuar" }}</button>
 </form>
+{% if verify %}
+<p><a href="/admin/entrar">Não recebeu? Entrar novamente</a></p>
+{% elif public_origin_url %}
+<details class="admin-help">
+    <summary>Não consegue entrar?</summary>
+    <ul>
+        <li>Confirme o e-mail da sua conta em <a href="{{ public_origin_url }}/minha-conta">Minha conta</a>, no aplicativo.</li>
+        <li>Se você entra com o Google ou esqueceu a senha, crie uma senha em <a href="{{ public_origin_url }}/conta/recuperar">Esqueci minha senha</a>.</li>
+        <li>A permissão administrativa é concedida por outro administrador, no painel de usuários.</li>
+    </ul>
+</details>
+{% endif %}
 </section>
 {% endblock %}

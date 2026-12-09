@@ -4,6 +4,7 @@ Rutas FastAPI: páginas HTML y API REST.
 
 from __future__ import annotations
 
+import os
 import asyncio
 from contextlib import asynccontextmanager, suppress
 import hashlib
@@ -22,6 +23,7 @@ from sqlalchemy import text
 
 from plantia import accounts, commercial, refunds, support
 from plantia.admin_auth import router as admin_router
+from plantia.api.owner import router as owner_router
 from plantia.api.auth import router as auth_router
 from plantia.api.commercial import router as commercial_router
 from plantia.api.support import router as support_router
@@ -30,7 +32,7 @@ from plantia.api.health import router as health_router
 from plantia.api.encyclopedia import router as encyclopedia_router
 from plantia.config import ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES, PAGE_SIZE, UPLOADS_DIR, ensure_directories, get_gemini_model
 from plantia.i18n import LANGUAGES, catalog, locale_for, translations
-from plantia.security import enforce_security, secure_cookie
+from plantia.security import admin_origin, enforce_security, secure_cookie
 from plantia.database import get_engine, init_database
 from plantia.schemas.planta import PlantaListResponse, PlantaResponse, PlantaUpdate
 from plantia.utils.taxon import species_name
@@ -44,6 +46,20 @@ TEMPLATES_DIR = PACKAGE_DIR / "templates"
 STATIC_DIR = PACKAGE_DIR / "static"
 
 router = APIRouter()
+def navigation_context(request):
+    """Logo target: the admin domain for authorised staff, the home page for everyone else."""
+    state = request.state
+    if getattr(state, "admin_site", False):
+        return {"public_origin_url": os.getenv("PLANET_PUBLIC_ORIGIN", "").strip().rstrip("/")}
+    owner = getattr(state, "account_id", None)
+    origin = admin_origin()
+    if not owner or not origin:
+        return {}
+    with get_engine().connect() as db:
+        staff = commercial.role(db, owner) in {"admin", "auditor"}
+    return {"admin_entry_url": origin + "/admin/entrar"} if staff else {}
+
+
 def quota_context(request):
     owner = request.state.account_id
     path = request.url.path
@@ -61,7 +77,7 @@ def quota_context(request):
         }}
 
 
-templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations, quota_context])
+templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations, quota_context, navigation_context])
 templates.env.globals["image_url"] = lambda path: f"/uploads/{Path(path).name}"
 
 
@@ -228,7 +244,7 @@ async def pagina_publica(request: Request):
 @router.get("/", response_class=HTMLResponse)
 async def pagina_inicio(request: Request):
     if request.state.admin_site:
-        return RedirectResponse("/admin/comercial" if request.state.account_id else "/admin/entrar", 303)
+        return RedirectResponse("/admin/central" if request.state.account_id else "/admin/entrar", 303)
     owner = request.state.account_id
     if owner is None:
         return await pagina_publica(request)
@@ -526,6 +542,7 @@ def create_app():
     app.add_exception_handler(RequestValidationError, error_handler)
     app.middleware("http")(enforce_security)
     app.include_router(admin_router)
+    app.include_router(owner_router)
     app.include_router(auth_router)
     app.include_router(commercial_router)
     app.include_router(support_router)

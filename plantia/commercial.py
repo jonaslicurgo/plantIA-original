@@ -104,8 +104,22 @@ def init():
             """CREATE TABLE IF NOT EXISTS first_plus_allowances (
                 account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
                 last_prior_usage_id INTEGER NOT NULL)""",
+            # Owner-entered costs: the only source for expenses, fees and taxes not
+            # reported by an integration. Soft-deleted to keep the audit trail.
+            """CREATE TABLE IF NOT EXISTS owner_expenses (
+                id INTEGER PRIMARY KEY, kind TEXT NOT NULL, category TEXT NOT NULL, description TEXT NOT NULL,
+                amount INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'BRL', due INTEGER NOT NULL,
+                paid_at INTEGER, campaign TEXT, created_by INTEGER NOT NULL, created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)""",
+            """CREATE INDEX IF NOT EXISTS owner_expenses_due ON owner_expenses(deleted,due)""",
         ):
             db.exec_driver_sql(statement)
+        if "created_at" not in {row[1] for row in db.exec_driver_sql("PRAGMA table_info(accounts)")}:
+            # Older accounts keep NULL: their signup date was never recorded.
+            db.exec_driver_sql("ALTER TABLE accounts ADD COLUMN created_at INTEGER")
+        db.exec_driver_sql("""CREATE TRIGGER IF NOT EXISTS accounts_created_at AFTER INSERT ON accounts
+            WHEN NEW.created_at IS NULL BEGIN
+            UPDATE accounts SET created_at=CAST(strftime('%s','now') AS INTEGER) WHERE id=NEW.id; END""")
         db.execute(text("INSERT OR IGNORE INTO commercial_installation VALUES (1,:ns)"), {"ns": uuid4().hex})
         db.execute(text("INSERT OR IGNORE INTO commercial_rules VALUES (1,:payload)"), {"payload": Rules().model_dump_json()})
         db.exec_driver_sql("""CREATE TABLE IF NOT EXISTS plus_credit_ledger (

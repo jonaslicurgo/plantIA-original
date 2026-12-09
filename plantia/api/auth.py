@@ -1,5 +1,6 @@
 """Account endpoints shared by the web and Android clients."""
 
+from datetime import datetime, timezone
 import logging
 import os
 import secrets
@@ -439,6 +440,41 @@ def verify(request: Request, token: str = Form(..., max_length=64), password: st
     response.set_cookie(COOKIE, result, max_age=accounts.SESSION_AGE,
                         httponly=True, secure=secure_cookie(), samesite="lax")
     return response
+
+
+def _my_account(request, error=None, status=200):
+    from plantia.api.routes import templates
+    owner = request.state.account_id
+    with get_engine().connect() as db:
+        email = db.execute(text("SELECT email FROM accounts WHERE id=:id"), {"id": owner}).scalar()
+        google_linked = db.execute(text("SELECT 1 FROM google_identities WHERE account_id=:id"),
+                                   {"id": owner}).first() is not None
+        usage = commercial.allowance(db, owner)
+        subscription = commercial.current_subscription(db, owner)
+    return templates.TemplateResponse(request, "my_account.html", {
+        "email": email, "email_verified": accounts.verified(owner), "google_linked": google_linked,
+        "plan": usage.get("plan") or "free",
+        "period_end": datetime.fromtimestamp(subscription["period_end"], timezone.utc).date().isoformat()
+        if commercial.entitled(subscription) and subscription["period_end"] else None,
+        "error": error}, status_code=status)
+
+
+@router.get("/minha-conta")
+def my_account(request: Request):
+    return _my_account(request)
+
+
+@router.post("/minha-conta/senha")
+def change_password(request: Request, current_password: str = Form(..., max_length=128),
+                    new_password: str = Form(..., max_length=128)):
+    owner = request.state.account_id
+    if not accounts.allow_request(f"password-change:{owner}", 5, 600):
+        return _my_account(request, "Too many requests", 429)
+    if not 12 <= len(new_password) <= 128:
+        return _my_account(request, "auth.password_length", 400)
+    if not accounts.change_password(owner, current_password, new_password, request.state.token):
+        return _my_account(request, "account.wrong_password", 403)
+    return RedirectResponse("/minha-conta?aviso=senha_alterada", 303)
 
 
 @router.get("/privacidade")

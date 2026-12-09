@@ -45,13 +45,14 @@
         })();
     </script>
 </head>
-<body{% if request.state.account_id %} data-private-page{% endif %}{% if mensaje %} data-flash="{{ tr(mensaje) }}" data-flash-type="success"{% elif error %} data-flash="{{ error }}" data-flash-type="error"{% endif %}>
+<body{% if request.state.admin_site %} class="admin-site"{% endif %}{% if request.state.account_id %} data-private-page{% endif %}{% if mensaje %} data-flash="{{ tr(mensaje) }}" data-flash-type="success"{% elif error %} data-flash="{{ error }}" data-flash-type="error"{% endif %}>
     {% block header %}
     <header class="header">
         <div class="container header-inner">
-            <a href="/" class="logo">
+            {# Authorised staff reach the admin domain through the logo; everyone else goes home. #}
+            <a href="{{ admin_entry_url or '/' }}" class="logo"{% if admin_entry_url %} title="PLANET-IA ADMIN"{% endif %}>
                 <img class="logo-img" src="/static/img/logo.png" alt="PLANET-IA">
-                <span class="logo-text">PLANET-IA{% if request.state.admin_site %} ADMIN{% endif %}</span>
+                <span class="logo-text">PLANET-IA{% if request.state.admin_site %}<span class="admin-badge">ADMIN</span>{% endif %}</span>
             </a>
 
             <button type="button" class="nav-toggle" id="nav-toggle" aria-label="{{ tr("Abrir menú") }}" aria-expanded="false" aria-controls="main-nav">
@@ -63,8 +64,15 @@
             <nav id="main-nav">
                 {% if request.state.admin_site %}
                 {% if request.state.account_id %}
-                <a href="/admin/comercial" class="nav-link">{{ tr("commercial.dashboard") }}</a>
-                <a href="/admin/suporte" class="nav-link">{{ tr("support.title") }} <span data-support-count="/admin/suporte/notificacoes"></span></a>
+                {% set p = request.url.path %}
+                <a href="/admin/central" class="nav-link{% if p == '/admin/central' %} active{% endif %}">Visão geral</a>
+                <a href="/admin/central/financeiro" class="nav-link{% if p.startswith('/admin/central/financeiro') %} active{% endif %}">Financeiro</a>
+                <a href="/admin/central/custos" class="nav-link{% if p == '/admin/central/custos' %} active{% endif %}">Custos</a>
+                <a href="/admin/central/comercial" class="nav-link{% if p == '/admin/central/comercial' or p.startswith('/admin/comercial') %} active{% endif %}">Comercial</a>
+                <a href="/admin/central/marketing" class="nav-link{% if p == '/admin/central/marketing' %} active{% endif %}">Marketing</a>
+                <a href="/admin/suporte" class="nav-link{% if p.startswith('/admin/suporte') or p == '/admin/central/suporte' %} active{% endif %}">{{ tr("support.title") }} <span data-support-count="/admin/suporte/notificacoes"></span></a>
+                <a href="/admin/central/tecnico" class="nav-link{% if p == '/admin/central/tecnico' %} active{% endif %}">Técnico</a>
+                {% if public_origin_url %}<a href="{{ public_origin_url }}" class="nav-link">Voltar ao aplicativo</a>{% endif %}
                 <form action="/admin/sair" method="post"><button class="btn btn-outline">{{ tr("Sign out") }}</button></form>
                 {% endif %}
                 {% else %}
@@ -74,6 +82,7 @@
                 <a href="/jardim" class="nav-link">{{ tr("garden.title") }}</a>
                 <a href="/enciclopedia" class="nav-link{% if request.url.path.startswith('/enciclopedia') %} active{% endif %}">{{ tr("botany.title") }}</a>{% endif %}
                 <a href="/suporte" class="nav-link">{{ tr("support.title") }}{% if request.state.account_id %} <span data-support-count="/api/suporte/notificacoes"></span>{% endif %}</a>
+                {% if request.state.account_id %}<a href="/minha-conta" class="nav-link{% if request.url.path == '/minha-conta' %} active{% endif %}">{{ tr("account.title") }}</a>{% endif %}
                 <button type="button" class="theme-toggle" id="theme-toggle" aria-label="{{ tr("Cambiar tema") }}" title="{{ tr("Cambiar tema claro/oscuro") }}">
                     <span class="theme-toggle-icon theme-toggle-icon--sun" aria-hidden="true">☀️</span>
                     <span class="theme-toggle-icon theme-toggle-icon--moon" aria-hidden="true">🌙</span>
@@ -97,7 +106,7 @@
         {% include 'partials/ai_quota_notice.html' %}
         {% endif %}
         {% endblock %}
-        {% if request.query_params.get("aviso") in ("email_confirmado", "perfil_salvo", "cuidado_agendado", "cuidado_concluido", "cuidado_reagendado", "troca_agendada", "troca_atualizada", "troca_pendente", "troca_desfeita") %}
+        {% if request.query_params.get("aviso") in ("email_confirmado", "perfil_salvo", "cuidado_agendado", "cuidado_concluido", "cuidado_reagendado", "troca_agendada", "troca_atualizada", "troca_pendente", "troca_desfeita", "senha_alterada") %}
         <p class="flash-notice" role="status">{{ tr("notice." ~ request.query_params.get("aviso")) }}</p>
         {% endif %}
         {% block content %}{% endblock %}
