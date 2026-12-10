@@ -718,6 +718,32 @@ def webhook(event):
     except (AttributeError, KeyError, TypeError) as exc:
         raise InvalidEvent from exc
     sync_subscription(identifier, event_id=event["id"], kind=kind)
+    if kind == "invoice.paid":
+        record_invoice(obj, identifier, event)
+
+
+def record_invoice(invoice, subscription, event):
+    """Keep the amount and currency Stripe actually charged (promotion, proration
+    and local-currency invoices included). One row per invoice: duplicated or late
+    deliveries of the same invoice never count twice."""
+    identifier, amount, currency = invoice.get("id"), invoice.get("amount_paid"), invoice.get("currency")
+    if (not isinstance(identifier, str) or not re.fullmatch(r"in_[A-Za-z0-9]+", identifier)
+            or type(amount) is not int or amount < 0
+            or not isinstance(currency, str) or not re.fullmatch(r"[a-z]{3}", currency)):
+        logging.getLogger(__name__).warning("PLANET-IA Stripe invoice without usable amount")
+        return
+    paid_at = (invoice.get("status_transitions") or {}).get("paid_at")
+    if type(paid_at) is not int:
+        paid_at = event.get("created") if type(event.get("created")) is int else int(time())
+    with transaction() as db:
+        owner = db.execute(text("""SELECT account_id FROM billing_customers
+            WHERE provider='stripe' AND external_id=:id"""), {"id": invoice.get("customer")}).scalar()
+        if owner is None:
+            return
+        db.execute(text("""INSERT OR IGNORE INTO card_invoices(invoice_id,account_id,subscription,event_id,amount,currency,paid_at)
+            VALUES (:id,:owner,:sub,:event,:amount,:currency,:paid)"""),
+                   dict(id=identifier, owner=owner, sub=subscription, event=event["id"], amount=amount,
+                        currency=currency.upper(), paid=paid_at))
 
 
 def sync_subscription(identifier, *, event_id=None, kind=None, expected_customer=None):

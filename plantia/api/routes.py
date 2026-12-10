@@ -37,7 +37,7 @@ from plantia.database import get_engine, init_database
 from plantia.schemas.planta import PlantaListResponse, PlantaResponse, PlantaUpdate
 from plantia.utils.taxon import species_name
 from plantia.services import ai_meter, pix, stripe_billing
-from plantia.services.gemini_service import GeminiService, GeminiUnavailable, PROMPT
+from plantia.services.gemini_service import GeminiService, GeminiUnavailable, PROMPT, calibrar_confianza
 from plantia.services.planta_service import PlantaService
 from plantia.utils.jinja_filters import detalle_json_fields
 
@@ -143,7 +143,8 @@ def _identify(content, mime_type, owner, locale):
         if cached and (UPLOADS_DIR / Path(cached.image_path).name).is_file():
             return cached
         with ai_meter.measure(owner, "identify"):
-            result = GeminiService.identificar(prepared, actual_type, LANGUAGES[locale][1], already_prepared=True)
+            result = calibrar_confianza(
+                GeminiService.identificar(prepared, actual_type, LANGUAGES[locale][1], already_prepared=True))
             if (result.estado_identificacion == "inconclusive" or result.confianza == "bajo"
                     or not result.nombre_comun.strip() or not species_name(result.nombre_cientifico)):
                 raise HTTPException(422, "botany.inconclusive")

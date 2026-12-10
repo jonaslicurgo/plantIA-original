@@ -1,5 +1,12 @@
 # Changelog
 
+## Missão final: financeiro, IA e e-mails
+
+- Painel financeiro: a receita de cartão passa a usar o valor efetivamente cobrado em cada fatura (promoção, cobrança proporcional de upgrade), sem contar duas vezes a mesma fatura reenviada pelo Stripe. Antes, todo pagamento antigo era estimado pelo preço atual da assinatura.
+- Pagamentos em outra moeda (preço local do Stripe) aparecem separados, com a moeda, e ficam fora do total em R$; a planilha exportada ganhou a coluna “Moeda”.
+- Identificação: a IA só declara confiança alta quando descarta as espécies parecidas (principalmente do mesmo gênero) e lista as que não puder descartar; havendo candidata parecida com confiança média ou alta, o resultado fica como confiança média.
+- E-mail do Pix: a data de validade do acesso aparece no formato do idioma do cliente.
+
 ## Auditoria de lançamento: correções comprovadas
 
 - Caderno da planta: depois de salvar, a página volta para a ficha da planta com o aviso “Anotação salva” (12 idiomas). Antes, recarregar a página reenviava o formulário ou mostrava “Esta ação não está disponível aqui”.

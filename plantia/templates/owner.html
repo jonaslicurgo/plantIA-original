@@ -48,7 +48,7 @@
     <article><h2>Pagantes ativos</h2><strong>{{ o.paying }}</strong><p>{% for plan, n in o.plans.items() %}{{ tr("commercial.plan." ~ plan) }}: {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</p></article>
     <article><h2>Receita recorrente mensal</h2><strong>{{ brl(o.mrr) }}</strong><p>{{ tag("estimado") }} anuais divididos por 12</p></article>
     <article><h2>Vendas no mês</h2><strong>{{ o.sales_count }}</strong></article>
-    <article><h2>Faturamento bruto no mês</h2><strong>{{ brl(o.month.gross) }}</strong><p>{{ tag("real") }} Pix {{ brl(o.month.gross_real) }} · {{ tag("estimado") }} cartão {{ brl(o.month.gross_estimated) }}</p></article>
+    <article><h2>Faturamento bruto no mês</h2><strong>{{ brl(o.month.gross) }}</strong><p>{{ tag("real") }} {{ brl(o.month.gross_real) }}{% if o.month.gross_estimated %} · {{ tag("estimado") }} {{ brl(o.month.gross_estimated) }}{% endif %}{% for code, value in o.month.foreign %} · {{ code }} {{ "%.2f"|format(value / 100) }} fora do total{% endfor %}</p></article>
     <article><h2>Faturamento líquido no mês</h2><strong>{{ brl(o.month.net) }}</strong><p>Bruto menos reembolsos, contestações, taxas e impostos registrados</p></article>
     <article><h2>Despesas no mês</h2><strong>{{ brl(o.month.operating) }}</strong><p>{{ tag("manual") }} sem taxas e impostos</p></article>
     <article class="{{ 'owner-negative' if o.month.result < 0 else 'owner-positive' }}"><h2>Resultado no mês</h2><strong>{{ brl(o.month.result) }}</strong><p>Líquido menos despesas. Não é lucro contábil.</p></article>
@@ -72,7 +72,7 @@
     <button type="button" class="btn btn-outline" data-print>Exportar PDF</button>
 </p>
 <section class="owner-cards">
-    <article><h2>Faturamento bruto</h2><strong>{{ brl(f.gross) }}</strong><p>{{ tag("real") }} Pix {{ brl(f.gross_real) }} · {{ tag("estimado") }} cartão {{ brl(f.gross_estimated) }}</p></article>
+    <article><h2>Faturamento bruto</h2><strong>{{ brl(f.gross) }}</strong><p>{{ tag("real") }} {{ brl(f.gross_real) }}{% if f.gross_estimated %} · {{ tag("estimado") }} {{ brl(f.gross_estimated) }}{% endif %}{% for code, value in f.foreign %} · {{ code }} {{ "%.2f"|format(value / 100) }} fora do total{% endfor %}</p></article>
     <article><h2>Reembolsos</h2><strong>{{ brl(f.refunds) }}</strong>{{ tag("real") }}</article>
     <article><h2>Contestações perdidas</h2><strong>{{ brl(f.disputes) }}</strong>{{ tag("real") }}</article>
     <article><h2>Taxas Stripe</h2><strong>{{ brl(f.fees) }}</strong>{{ tag("manual") }}</article>
@@ -87,7 +87,7 @@
     <h2>Pagamentos recebidos</h2>
     <div class="owner-table"><table>
         <thead><tr><th>Data</th><th>Forma</th><th>Plano</th><th>Valor</th><th>Origem</th><th>Situação</th><th>Conta</th></tr></thead>
-        <tbody>{% for r in f.payments %}<tr><td>{{ day(r.at) }}</td><td>{{ r.method }}</td><td>{{ tr("commercial.plan." ~ r.plan) }}</td><td>{{ brl(r.amount) }}</td><td>{{ tag(r.origin) }}</td><td>{{ "reembolsado" if r.state == "refunded" else "pago" }}</td><td>#{{ r.account_id }}</td></tr>
+        <tbody>{% for r in f.payments %}<tr><td>{{ day(r.at) }}</td><td>{{ r.method }}</td><td>{{ tr("commercial.plan." ~ r.plan) }}</td><td>{{ brl(r.amount) if r.currency == "BRL" else r.currency ~ " " ~ "%.2f"|format(r.amount / 100) }}</td><td>{{ tag(r.origin) }}</td><td>{{ "reembolsado" if r.state == "refunded" else "pago" }}</td><td>#{{ r.account_id }}</td></tr>
         {% else %}<tr><td colspan="7">Nenhum pagamento no período.</td></tr>{% endfor %}</tbody>
     </table></div>
 </section>

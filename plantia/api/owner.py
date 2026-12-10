@@ -85,20 +85,35 @@ def _monthly(row):
 
 
 def payments(db, start, end):
-    """Money received in [start, end): Pix orders are real; card amounts are
-    estimated from each paid invoice event and the subscription's recorded price."""
+    """Money received in [start, end). Pix orders and card invoices are the amounts
+    actually charged; card events recorded before invoices were kept are estimated
+    from the subscription's price."""
     rows = [dict(r, method="Pix", origin="real") for r in db.execute(text("""
         SELECT created AS at, account_id, plan, amount, 'BRL' AS currency, state
         FROM pix_orders WHERE state IN ('paid','refunded') AND created>=:s AND created<:e"""),
         {"s": start, "e": end}).mappings()]
+    rows += [dict(r, method="Cartão", origin="real", state="paid") for r in db.execute(text("""
+        SELECT i.paid_at AS at, i.account_id, coalesce(s.plan, '') AS plan, i.amount, i.currency
+        FROM card_invoices i LEFT JOIN subscriptions s ON s.provider='stripe' AND s.external_id=i.subscription
+        WHERE i.paid_at>=:s AND i.paid_at<:e AND i.amount>0"""), {"s": start, "e": end}).mappings()]
     rows += [dict(r, method="Cartão", origin="estimado", state="paid") for r in db.execute(text("""
         SELECT e.received_at AS at, e.account_id, s.plan, s.amount, s.currency
         FROM billing_events e JOIN subscriptions s ON s.provider='stripe' AND s.account_id=e.account_id
             AND s.external_id=(SELECT external_id FROM subscriptions WHERE provider='stripe'
                 AND account_id=e.account_id ORDER BY checked_at DESC LIMIT 1)
-        WHERE e.kind='invoice.paid' AND e.received_at>=:s AND e.received_at<:e AND s.amount>0"""),
+        WHERE e.kind='invoice.paid' AND e.received_at>=:s AND e.received_at<:e AND s.amount>0
+            AND NOT EXISTS (SELECT 1 FROM card_invoices i WHERE i.event_id=e.event_id)"""),
         {"s": start, "e": end}).mappings()]
     return sorted(rows, key=lambda r: r["at"], reverse=True)
+
+
+def foreign_totals(rows):
+    """Card charges in the customer's local currency: shown apart, never added to R$."""
+    totals = {}
+    for row in rows:
+        if row["currency"] != "BRL":
+            totals[row["currency"]] = totals.get(row["currency"], 0) + row["amount"]
+    return sorted(totals.items())
 
 
 def expenses(db, start=None, end=None):
@@ -122,14 +137,16 @@ def finance(db, start, end):
     by_cat = {}
     for row in costs:
         by_cat[row["category"]] = by_cat.get(row["category"], 0) + row["amount"]
-    real = sum(r["amount"] for r in received if r["origin"] == "real")
-    estimated = sum(r["amount"] for r in received if r["origin"] == "estimado")
+    brl = [r for r in received if r["currency"] == "BRL"]
+    real = sum(r["amount"] for r in brl if r["origin"] == "real")
+    estimated = sum(r["amount"] for r in brl if r["origin"] == "estimado")
     gross = real + estimated
     deductions = sum(v for k, v in by_cat.items() if k in DEDUCTIONS)
     net = gross - refunds_card - refunds_pix - disputes - deductions
     operating = sum(v for k, v in by_cat.items() if k not in DEDUCTIONS)
     return {
         "payments": received, "gross": gross, "gross_real": real, "gross_estimated": estimated,
+        "foreign": foreign_totals(received),
         "refunds": refunds_card + refunds_pix, "disputes": disputes, "fees": by_cat.get("stripe", 0),
         "taxes": by_cat.get("impostos", 0), "net": net, "operating": operating, "result": net - operating,
         "expenses": costs, "by_category": by_cat,
@@ -193,7 +210,7 @@ def overview(db):
     cancellations = db.execute(text("""SELECT count(DISTINCT account_id) FROM billing_events
         WHERE kind='customer.subscription.deleted' AND received_at>=:t"""), {"t": last30}).scalar()
     year_start = _months_back(12)
-    revenue12 = series(payments(db, year_start, now + 1), "mes")
+    revenue12 = series([r for r in payments(db, year_start, now + 1) if r["currency"] == "BRL"], "mes")
     paying12 = series([{"at": r["at"], "amount": 1} for r in first_paid if r["at"] >= year_start], "mes")
     return {
         "users": users["total"], "verified": users["verified"], "dated_users": users["dated"],
@@ -608,13 +625,15 @@ def export(request: Request, de: str = "", ate: str = ""):
     money = lambda cents: round(cents / 100, 2)
     summary = [["PLANET-IA · Financeiro", f'{filters["de"]} a {filters["ate"]}'],
                ["Faturamento bruto (R$)", money(fin["gross"])],
-               ["  Pix (real)", money(fin["gross_real"])], ["  Cartão (estimado)", money(fin["gross_estimated"])],
+               ["  Valores reais (Pix e faturas de cartão)", money(fin["gross_real"])],
+               ["  Cartão (estimado, eventos antigos)", money(fin["gross_estimated"])],
+               *[[f"Cartão em moeda local ({code}), fora do total em R$", money(value)] for code, value in fin["foreign"]],
                ["Reembolsos", money(fin["refunds"])], ["Contestações perdidas", money(fin["disputes"])],
                ["Taxas Stripe (registradas)", money(fin["fees"])], ["Impostos (registrados)", money(fin["taxes"])],
                ["Faturamento líquido", money(fin["net"])], ["Despesas operacionais", money(fin["operating"])],
                ["Resultado operacional", money(fin["result"])]]
-    received = [["Data", "Forma", "Plano", "Valor (R$)", "Origem do valor", "Situação", "Conta"]] + [
-        [_day(r["at"]), r["method"], r["plan"], money(r["amount"]), r["origin"],
+    received = [["Data", "Forma", "Plano", "Valor", "Moeda", "Origem do valor", "Situação", "Conta"]] + [
+        [_day(r["at"]), r["method"], r["plan"], money(r["amount"]), r["currency"], r["origin"],
          "reembolsado" if r["state"] == "refunded" else "pago", r["account_id"]] for r in fin["payments"]]
     costs = [["Vencimento", "Tipo", "Categoria", "Descrição", "Campanha", "Valor (R$)", "Situação", "Pago em"]] + [
         [_day(r["due"]), KINDS.get(r["kind"], r["kind"]), CATEGORIES.get(r["category"], r["category"]), r["description"],

@@ -29,6 +29,8 @@ Responde ÚNICAMENTE con un objeto JSON válido (sin markdown, sin texto adicion
 Reglas:
 - Si la imagen no muestra una planta, es insuficiente, o hay especies similares que no puedes distinguir, usa estado_identificacion "inconclusive", confianza "bajo" y deja nombre_cientifico vacío. No adivines.
 - Usa estado_identificacion "identified" solo con un binomio de especie razonablemente apoyado por rasgos visibles.
+- Usa confianza "alto" solo si los rasgos visibles descartan las especies parecidas, en especial las del mismo género (hojas, flores, cálices, indumento). Si una especie parecida no se puede descartar, usa confianza "medio".
+- En "candidatos" incluye las especies parecidas que no puedas descartar (del mismo género u otras), cada una con su confianza.
 - No generes instrucciones de consumo, preparación, dosis, propiedades medicinales ni declaraciones de seguridad o toxicidad. Los campos de toxicidad se dejan vacíos.
 
 {
@@ -96,6 +98,21 @@ Reglas:
 
 Si no puedes identificar la especie, responde con estado_identificacion "inconclusive".
 Conserva las claves JSON, los nombres taxonómicos y los valores alto/medio/bajo."""
+
+
+CONFIDENCE_ORDER = {"bajo": 0, "medio": 1, "alto": 2}
+
+
+def calibrar_confianza(result):
+    """Never report more certainty than the answer itself supports: when the model
+    lists another species it cannot rule out, the identification is at most "medio"."""
+    main = " ".join(result.nombre_cientifico.lower().split()[:2])
+    rivals = [c for c in result.candidatos
+              if c.nombre_cientifico.strip() and " ".join(c.nombre_cientifico.lower().split()[:2]) != main
+              and CONFIDENCE_ORDER.get(c.confianza, 0) >= CONFIDENCE_ORDER["medio"]]
+    if rivals and result.confianza == "alto":
+        result.confianza = "medio"
+    return result
 
 
 class GeminiUnavailable(Exception):
