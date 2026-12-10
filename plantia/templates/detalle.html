@@ -35,7 +35,7 @@
         <div class="detail-layout">
             <aside class="detail-sidebar">
                 <img src="{{ image_url(planta.image_path) }}" alt="{{ planta.nombre_comun }}" class="detail-sidebar-img zoomable">
-                <time class="detail-date">{{ tr("Identificada el") }} {{ planta.created_at.strftime('%d/%m/%Y · %H:%M') }}</time>
+                <time class="detail-date">{{ tr("Identificada el {fecha}").replace("{fecha}", format_date(planta.created_at, True)) }}</time>
 
                 {% if luna %}
                 <div class="moon-card" aria-label="{{ tr("Calendario lunar") }}">

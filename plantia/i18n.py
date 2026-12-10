@@ -50,9 +50,32 @@ def legal_catalog(locale):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+_EN_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def format_date(value, locale, with_time=False):
+    """Numeric date in the order each language expects (no locale database needed)."""
+    if value is None:
+        return ""
+    if locale == "en":
+        text = f"{_EN_MONTHS[value.month - 1]} {value.day}, {value.year}"
+    elif locale == "de":
+        text = value.strftime("%d.%m.%Y")
+    elif locale in ("ja", "zh-Hans"):
+        text = value.strftime("%Y/%m/%d")
+    elif locale == "ko":
+        text = f"{value.year}. {value.month}. {value.day}."
+    else:
+        text = value.strftime("%d/%m/%Y")
+    if with_time and hasattr(value, "hour"):
+        text += value.strftime(" · %H:%M")
+    return text
+
+
 def translations(request):
     locale = locale_for(request)
     messages = catalog(locale)
     return {"locale": locale, "languages": LANGUAGES,
             "tr": lambda key: messages.get(key, key),
+            "format_date": lambda value, with_time=False: format_date(value, locale, with_time),
             "rtl": locale == "ar"}

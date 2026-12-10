@@ -45,7 +45,7 @@
             <p class="scientific"><em>{{ planta.nombre_cientifico }}</em></p>
             <div class="plant-card-meta">
                 <span class="badge badge-{{ planta.confianza }}">{{ tr(planta.confianza) }}</span>
-                <time>{{ planta.created_at.strftime('%d/%m/%Y') }}</time>
+                <time>{{ format_date(planta.created_at) }}</time>
             </div>
             {% if planta.notas_usuario and planta.notas_usuario.strip() %}
             {% set primera_nota = planta.notas_usuario.strip().split('\n') | first %}
