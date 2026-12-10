@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PWA = ROOT / "plantia/static/pwa"
 SKILL = ROOT / ".claude/skills/pwa-installation-specialist"
 GUIDES = ["android-chrome", "android-samsung", "android-firefox", "android-other", "ios-safari-26", "ios-safari",
-          "ios-browser", "ios-open-safari", "inapp-android", "inapp-ios", "desktop"]
+          "ios-browser", "ios-open-safari", "inapp-android", "inapp-ios", "desktop-chromium", "desktop-safari", "desktop"]
 
 
 class PWAInstall(unittest.TestCase):
@@ -51,7 +51,6 @@ class PWAInstall(unittest.TestCase):
         home = self.client.get("/", headers={"Accept-Language": "pt-BR"})
         self.assertEqual(home.status_code, 200)
         self.assertIn(unescape(catalog("pt-BR")["install.cta"]), unescape(home.text))
-        self.assertIn("data-pwa-invite hidden", home.text)
         self.assertIn('id="pwa-install-dialog"', home.text)
         # Right below "Identify a plant for free", before anything else.
         hero = home.text[home.text.index('class="landing-primary"'):]
@@ -60,18 +59,18 @@ class PWAInstall(unittest.TestCase):
         # Links opened from WhatsApp or Gmail carry this referrer: it must not hide the button.
         self.assertNotIn('indexOf("android-app://")', script)
         self.assertIn('el.hidden = info.standalone; });', script)
-        # The sales page explains installation with the visitor's own guide (the script shows one).
+        # The sales page offers one install button only; instructions live in the dialog it opens.
         for locale in fixture.LANGUAGES:
             with self.subTest(locale=locale):
                 messages = catalog(locale)
-                page = unescape(self.client.get("/", headers={"Accept-Language": locale}).text)
-                for key in ("install.sales_title", "install.cta", "install.step.native_tap", "install.step.ios_share_bottom", "install.step.done"):
-                    self.assertIn(messages[key], page)
-                inline = page[page.index("data-pwa-inline"):page.index('id="pwa-install-dialog"')]
-                for guide in ["native"] + GUIDES:
-                    self.assertEqual(inline.count(f'data-pwa-guide="{guide}"'), 1, guide)
-                self.assertIn("pwa-hit", inline)
-                self.assertNotIn("{app}", page)
+                page = self.client.get("/", headers={"Accept-Language": locale}).text
+                main = page[:page.index('id="pwa-install-dialog"')]
+                self.assertEqual(main.count("data-pwa-install "), 1)
+                self.assertNotIn("data-pwa-invite", main)
+                self.assertNotIn("data-pwa-inline", main)
+                self.assertNotIn("data-pwa-copy-link", main)
+                self.assertNotIn("pwa-url", main)
+                self.assertIn(unescape(messages["install.cta_desktop"]), unescape(main))
         for path in ("/", "/privacidade", "/instalar", "/conta/entrar"):
             with self.subTest(path=path):
                 page = self.client.get(path).text

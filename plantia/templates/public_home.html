@@ -16,7 +16,6 @@
 {% endblock %}
 {% block content %}
 <div class="landing" id="conteudo">
-    {% include "partials/install_invite.html" %}
     <section class="landing-hero" aria-labelledby="landing-title">
         <div class="landing-hero-copy">
             <h1 id="landing-title">{{ tr("landing.title") }}</h1>
@@ -35,15 +34,6 @@
         <p><strong dir="ltr">444.000+</strong> {{ tr("landing.catalog") }}</p>
         <p><strong>12</strong> {{ tr("landing.languages") }}</p>
     </div>
-
-    {% import "partials/install_guides.html" as pwa with context %}
-    <section class="landing-section landing-install-guide" id="instalar-app" aria-labelledby="landing-install-title" data-pwa-browser-only>
-        <h2 id="landing-install-title">{{ tr("install.sales_title") }}</h2>
-        <p class="pwa-lead">{{ tr("install.sales_text") }}</p>
-        {% include "partials/install_button.html" %}
-        <div class="pwa-inline" data-pwa-inline>{% for key in pwa.inline_guides %}{{ pwa.guide(key) }}{% endfor %}</div>
-        <p class="pwa-muted"><a href="/instalar">{{ tr("install.help_link") }}</a></p>
-    </section>
 
     <section class="landing-section" aria-labelledby="landing-features">
         <h2 id="landing-features">{{ tr("landing.features") }}</h2>

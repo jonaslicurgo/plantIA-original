@@ -956,6 +956,7 @@
   "commercial.event.expense.delete": "已删除支出",
   "commercial.inconclusive_limit": "您今天发送了许多无法可靠识别的照片。这些照片不会扣除您的额度；请明天使用清晰的整株植物照片再试。",
   "install.cta": "安装到我的手机",
+  "install.cta_desktop": "安装到我的电脑",
   "install.admin_cta": "添加到主屏幕",
   "install.admin_title": "安装管理面板",
   "install.admin_note": "仅限团队使用的快捷方式，与订阅用户的应用分开。它会在独立窗口中打开面板；仍需登录并输入验证码。",
@@ -988,6 +989,8 @@
   "install.title.inapp-android": "在 Instagram、Facebook、TikTok 或 WhatsApp 内（Android）",
   "install.title.inapp-ios": "在 Instagram、Facebook、TikTok 或 WhatsApp 内（iPhone）",
   "install.title.desktop": "在电脑上",
+  "install.title.desktop-chromium": "在 Chrome 或 Edge 中（电脑）",
+  "install.title.desktop-safari": "在 Safari 中（Mac）",
   "install.title.native": "快速安装",
   "install.sales_title": "把 PLANET-IA 安装到手机",
   "install.sales_text": "免费，无需应用商店，也无需注册。下面是在您手机上的操作方法：只需点几下。",
@@ -1055,5 +1058,15 @@
   "install.faq.missing.q": "找不到安装选项怎么办？",
   "install.faq.missing.a": "请更新浏览器，或在 Chrome（Android）或 Safari（iPhone 和 iPad）中打开此地址。如仍需帮助，请联系：",
   "landing.signup_free": "免费注册",
-  "auth.signup_free_note": "免费，无需信用卡：只需邮箱和密码。"
+  "auth.signup_free_note": "免费，无需信用卡：只需邮箱和密码。",
+  "install.step.desktop_icon": "点击地址栏右端的安装图标。",
+  "install.step.desktop_confirm_install": "点击“安装”。",
+  "install.step.desktop_menu_note": "如果没有看到图标，请打开浏览器菜单（⋮ 或 …）并查找“安装”。",
+  "install.step.safari_file": "点击屏幕顶部菜单栏中的“文件”。",
+  "install.step.safari_dock": "点击“添加到程序坞”。",
+  "install.step.desktop_confirm_add": "点击“添加”。",
+  "install.step.desktop_done": "完成！PLANET-IA 会在独立窗口中打开，并出现在电脑的应用中。",
+  "install.ui.file": "文件",
+  "install.ui.edit": "编辑",
+  "install.ui.add_dock": "添加到程序坞"
 }

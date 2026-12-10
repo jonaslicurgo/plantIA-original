@@ -956,6 +956,7 @@
   "commercial.event.expense.delete": "비용 삭제",
   "commercial.inconclusive_limit": "오늘 확실하게 식별되지 않은 사진을 많이 보내셨습니다. 이 사진들은 이용 한도에서 차감되지 않습니다. 내일 식물 전체가 선명하게 나온 사진으로 다시 시도해 주세요.",
   "install.cta": "내 휴대폰에 설치",
+  "install.cta_desktop": "내 컴퓨터에 설치",
   "install.admin_cta": "홈 화면에 추가",
   "install.admin_title": "관리자 패널 설치",
   "install.admin_note": "팀 전용 바로가기로, 구독자용 앱과 분리되어 있습니다. 패널을 별도 창에서 열며, 로그인과 인증 코드는 계속 필요합니다.",
@@ -988,6 +989,8 @@
   "install.title.inapp-android": "Instagram, Facebook, TikTok, WhatsApp 안에서 (Android)",
   "install.title.inapp-ios": "Instagram, Facebook, TikTok, WhatsApp 안에서 (iPhone)",
   "install.title.desktop": "컴퓨터에서",
+  "install.title.desktop-chromium": "Chrome 또는 Edge(컴퓨터)",
+  "install.title.desktop-safari": "Safari(Mac)",
   "install.title.native": "빠른 설치",
   "install.sales_title": "휴대폰에 PLANET-IA 설치하기",
   "install.sales_text": "무료이며 앱 스토어나 가입이 필요 없습니다. 아래에서 내 휴대폰에서 하는 방법을 확인하세요. 몇 번만 누르면 됩니다.",
@@ -1055,5 +1058,15 @@
   "install.faq.missing.q": "설치 항목이 보이지 않아요. 어떻게 하나요?",
   "install.faq.missing.a": "브라우저를 업데이트하거나 이 주소를 Chrome(Android) 또는 Safari(iPhone 및 iPad)에서 여세요. 그래도 도움이 필요하면 문의하세요:",
   "landing.signup_free": "무료로 가입하기",
-  "auth.signup_free_note": "무료이며 신용카드가 필요 없습니다. 이메일과 비밀번호만 있으면 됩니다."
+  "auth.signup_free_note": "무료이며 신용카드가 필요 없습니다. 이메일과 비밀번호만 있으면 됩니다.",
+  "install.step.desktop_icon": "주소 표시줄 오른쪽 끝의 설치 아이콘을 클릭하세요.",
+  "install.step.desktop_confirm_install": "“설치”를 클릭하세요.",
+  "install.step.desktop_menu_note": "아이콘이 보이지 않으면 브라우저 메뉴(⋮ 또는 …)를 열고 “설치”를 찾으세요.",
+  "install.step.safari_file": "화면 위쪽 메뉴 막대에서 “파일”을 클릭하세요.",
+  "install.step.safari_dock": "“Dock에 추가”를 클릭하세요.",
+  "install.step.desktop_confirm_add": "“추가”를 클릭하세요.",
+  "install.step.desktop_done": "완료! PLANET-IA가 별도 창으로 열리고 컴퓨터의 앱 목록에 추가됩니다.",
+  "install.ui.file": "파일",
+  "install.ui.edit": "편집",
+  "install.ui.add_dock": "Dock에 추가"
 }
