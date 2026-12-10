@@ -1,5 +1,11 @@
 # Changelog
 
+## Instalação definitiva: um botão, o mínimo de toques
+
+- Botão único “Instalar PLANET-IA” (12 idiomas) logo abaixo de “Identificar planta grátis”, em qualquer aparelho.
+- Confirmação nativa sempre que o navegador oferece; instruções só ao tocar e só quando a instalação manual é obrigatória (iPhone, Mac, navegadores internos), sem links nem alternativas extras.
+- Quando o navegador confirma que o aplicativo já está instalado, o botão vira “Abrir PLANET-IA” e indica onde abri-lo.
+
 ## Instalação simplificada para qualquer pessoa
 
 - Botão grande “Instalar no meu celular” (12 idiomas) e seção “Instale o PLANET-IA no seu celular” na página de vendas, que mostra só o passo a passo do aparelho do visitante.

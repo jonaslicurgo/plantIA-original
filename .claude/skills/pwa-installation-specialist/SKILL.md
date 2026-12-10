@@ -33,6 +33,30 @@ from the project.
 | `scripts/make_icons.py` | Builds 192/512 "any", 512 maskable, 180 apple-touch-icon, 48 favicon and 11 iOS splash screens from one brand image (`--crop` cuts a symbol out of a logo, `--source-background` removes a flat background). Prints the splash `<link>` tags. |
 | `scripts/check_pwa.py` | Read-only audit of a deployed URL: HTTPS, manifest, icon sizes read from the PNG, maskable, apple-touch-icon opaque 180×180, service worker type/scope, help page, `--forbid` old brand names. Run it on staging and production. |
 
+## Definitive flow (approved on a real iPhone and a Samsung Galaxy S25 Ultra)
+
+Fewest taps the platform allows; nothing else on the page.
+
+1. **One button, one label on every device** ("Install APP"), right under the page's main call to action.
+   No second install section, no invitation banner on sales pages, no address or "copy link" on the page.
+2. **Native prompt first.** Chrome, Edge and Samsung Internet (Android and computers): the tap calls the
+   browser's own `beforeinstallprompt` → system "Install" dialog. Two taps in total.
+3. **Manual only when unavoidable**, shown in the dialog only after the tap, only the detected guide,
+   one short instruction per step with a drawing and arrow; no titles, no versions, no links:
+   - iPhone/iPad Safari ≤18: Share → Add to Home Screen → Add (Apple's mandatory steps).
+   - iOS 26 Safari: ••• → Share → Add to Home Screen → Add.
+   - Chrome/Edge/Firefox on iOS ≥16.4: Share → Add to Home Screen → Add.
+   - In-app browsers: Android gets one "Open in browser" button (`intent://`); iPhone gets two steps.
+   - Mac Safari 17+: File → Add to Dock → Add. Chrome/Edge without the event: address-bar icon → Install.
+   - Computer browsers that cannot install (Firefox, old Safari): no button.
+4. **Already installed:** list the app in its own manifest (`related_applications: [{"platform": "webapp",
+   "url": "<manifest path>"}]`, keep `prefer_related_applications: false`). Where
+   `navigator.getInstalledRelatedApps()` confirms it (Chromium), the button reads "Open APP"
+   (`data-pwa-label-open`) and its tap shows one line: computer → "Open in APP" in the address bar;
+   phone → tap the icon on the home screen. A page cannot launch its installed app by itself; never fake it.
+5. **Inside the installed app** the button is hidden; the first launch shows a one-time welcome.
+6. Never hide the button in the browser because of a stored flag or an `android-app://` referrer.
+
 ## Procedure
 
 1. **Audit first.** `python scripts/check_pwa.py https://site --name "APP" --page /install --forbid "OldName"`.

@@ -7,7 +7,9 @@
  *                             installed app; in the browser it always stays and opens the native prompt or,
  *                             when there is none, the illustrated guide (a past install cannot be confirmed:
  *                             the app may have been removed). A <button> without href also opens the desktop guide.
- *                             data-pwa-label-desktop: text for computers, put in its [data-pwa-label] child.
+ *                             data-pwa-label-open: text put in its [data-pwa-label] child when the browser
+ *                             confirms the app is already installed (getInstalledRelatedApps); a tap then shows
+ *                             the "open-desktop" or "open-phone" guide (a site cannot launch its app by itself).
  *   #pwa-install-dialog       <dialog> holding one [data-pwa-guide="<key>"] section per guide.
  *   [data-pwa-guide="<key>"]  instructions; keys: android-chrome, android-samsung, android-firefox,
  *                             android-other, ios-safari, ios-safari-26, ios-browser, ios-open-safari,
@@ -107,6 +109,7 @@
 
     var KEY = "pwa-install";
     var deferredPrompt = null;
+    var appInstalled = false;  // only when the browser itself confirms it
 
     function storage(name, value) {
         try {
@@ -137,10 +140,14 @@
         var computer = info.os === "desktop";
         all("[data-pwa-install]").forEach(function (el) {
             // On a computer the button is offered only where the browser can install (or has its own prompt).
-            el.hidden = info.standalone || (computer && info.guide === "desktop" && !deferredPrompt &&
+            el.hidden = info.standalone || (computer && info.guide === "desktop" && !deferredPrompt && !appInstalled &&
                 !el.closest("[data-pwa-help-page]"));
             var label = el.querySelector("[data-pwa-label]");
-            if (label && computer && el.getAttribute("data-pwa-label-desktop")) label.textContent = el.getAttribute("data-pwa-label-desktop");
+            if (label) {
+                if (!label.hasAttribute("data-pwa-label-install")) label.setAttribute("data-pwa-label-install", label.textContent);
+                var open = appInstalled && !deferredPrompt && el.getAttribute("data-pwa-label-open");
+                label.textContent = open || label.getAttribute("data-pwa-label-install");
+            }
         });
         all("[data-pwa-browser-only]").forEach(function (el) { el.hidden = info.standalone; });
         all("[data-pwa-installed]").forEach(function (el) { el.hidden = !info.standalone; });
@@ -217,6 +224,11 @@
 
     function install(event, trigger) {
         var info = current();
+        if (appInstalled && !deferredPrompt) {
+            // Already installed: one instruction to open it (browsers do not let a page launch its app).
+            if (openDialog(info.os === "desktop" ? "open-desktop" : "open-phone")) event.preventDefault();
+            return;
+        }
         if (deferredPrompt) {
             event.preventDefault();
             var prompt = deferredPrompt;
@@ -245,6 +257,7 @@
 
     root.addEventListener("appinstalled", function () {
         deferredPrompt = null;
+        appInstalled = true;
         storage("installed", Date.now());
         document.documentElement.removeAttribute("data-pwa-prompt");
         closeDialog();
@@ -255,6 +268,14 @@
 
     function ready() {
         render();
+        // Chromium (Android and computers) can tell a page that its own web app is installed, when the
+        // manifest lists itself in related_applications with platform "webapp".
+        if (navigator.getInstalledRelatedApps) {
+            navigator.getInstalledRelatedApps().then(function (apps) {
+                appInstalled = apps.some(function (app) { return app.platform === "webapp"; });
+                if (appInstalled) render();
+            }).catch(function () {});
+        }
         document.addEventListener("click", function (event) {
             var target = event.target.closest ? event.target : event.target.parentElement;
             if (!target) return;

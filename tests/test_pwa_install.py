@@ -19,6 +19,7 @@ PWA = ROOT / "plantia/static/pwa"
 SKILL = ROOT / ".claude/skills/pwa-installation-specialist"
 GUIDES = ["android-chrome", "android-samsung", "android-firefox", "android-other", "ios-safari-26", "ios-safari",
           "ios-browser", "ios-open-safari", "inapp-android", "inapp-ios", "desktop-chromium", "desktop-safari", "desktop"]
+OPEN_GUIDES = ["open-desktop", "open-phone"]
 
 
 class PWAInstall(unittest.TestCase):
@@ -38,7 +39,7 @@ class PWAInstall(unittest.TestCase):
                 response = self.client.get("/instalar", headers={"Accept-Language": locale}, follow_redirects=False)
                 self.assertEqual(response.status_code, 200)
                 body = unescape(response.text)
-                for key in ("install.page_title", "install.cta", "install.faq.free.a", "install.step.ios26_web_app",
+                for key in ("install.page_title", "install.cta", "install.faq.free.a", "install.step.ios26_add_home",
                             "install.step.chrome_install", "install.step.inapp_ios_menu", "install.ui.add_home"):
                     self.assertIn(messages[key], body)
                 for guide in GUIDES:
@@ -59,6 +60,12 @@ class PWAInstall(unittest.TestCase):
         # Links opened from WhatsApp or Gmail carry this referrer: it must not hide the button.
         self.assertNotIn('indexOf("android-app://")', script)
         self.assertIn('el.hidden = info.standalone; });', script)
+        dialog = home.text[home.text.index('id="pwa-install-dialog"'):]
+        for guide in OPEN_GUIDES:
+            self.assertEqual(dialog.count(f'data-pwa-guide="{guide}"'), 1, guide)
+        self.assertNotIn("<a ", dialog[:dialog.index("</dialog>")].replace('<a class="pwa-install-button" data-pwa-open-browser', ""))
+        manifest = json.loads((PWA / "manifest.webmanifest").read_text(encoding="utf-8"))
+        self.assertIn({"platform": "webapp", "url": "/static/pwa/manifest.webmanifest"}, manifest["related_applications"])
         # The sales page offers one install button only; instructions live in the dialog it opens.
         for locale in fixture.LANGUAGES:
             with self.subTest(locale=locale):
@@ -70,7 +77,8 @@ class PWAInstall(unittest.TestCase):
                 self.assertNotIn("data-pwa-inline", main)
                 self.assertNotIn("data-pwa-copy-link", main)
                 self.assertNotIn("pwa-url", main)
-                self.assertIn(unescape(messages["install.cta_desktop"]), unescape(main))
+                self.assertIn('data-pwa-label-open="%s"' % messages["install.open_app"], unescape(main))
+                self.assertNotIn("/instalar\">" + messages.get("install.help_link", "-"), page)
         for path in ("/", "/privacidade", "/instalar", "/conta/entrar"):
             with self.subTest(path=path):
                 page = self.client.get(path).text
