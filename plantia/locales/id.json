@@ -1068,5 +1068,6 @@
   "Trasplantada el {fecha}": "Dipindah pot pada {fecha}",
   "Podada el {fecha}": "Dipangkas pada {fecha}",
   "Floreció el {fecha}": "Berbunga pada {fecha}",
-  "Cambié el sustrato el {fecha}": "Media tanam diganti pada {fecha}"
+  "Cambié el sustrato el {fecha}": "Media tanam diganti pada {fecha}",
+  "notice.nota_salva": "Catatan disimpan"
 }

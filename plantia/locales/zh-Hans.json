@@ -1068,5 +1068,6 @@
   "Trasplantada el {fecha}": "{fecha}换盆",
   "Podada el {fecha}": "{fecha}修剪",
   "Floreció el {fecha}": "{fecha}开花",
-  "Cambié el sustrato el {fecha}": "{fecha}更换基质"
+  "Cambié el sustrato el {fecha}": "{fecha}更换基质",
+  "notice.nota_salva": "记录已保存"
 }

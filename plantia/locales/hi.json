@@ -1068,5 +1068,6 @@
   "Trasplantada el {fecha}": "{fecha} को गमला बदला",
   "Podada el {fecha}": "{fecha} को छँटाई की",
   "Floreció el {fecha}": "{fecha} को फूल आए",
-  "Cambié el sustrato el {fecha}": "{fecha} को मिट्टी बदली"
+  "Cambié el sustrato el {fecha}": "{fecha} को मिट्टी बदली",
+  "notice.nota_salva": "नोट सहेजा गया"
 }

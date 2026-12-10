@@ -1068,5 +1068,6 @@
   "Trasplantada el {fecha}": "{fecha} 분갈이",
   "Podada el {fecha}": "{fecha} 가지치기",
   "Floreció el {fecha}": "{fecha} 개화",
-  "Cambié el sustrato el {fecha}": "{fecha} 배양토 교체"
+  "Cambié el sustrato el {fecha}": "{fecha} 배양토 교체",
+  "notice.nota_salva": "기록을 저장했습니다"
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## Auditoria de lançamento: correções comprovadas
+
+- Caderno da planta: depois de salvar, a página volta para a ficha da planta com o aviso “Anotação salva” (12 idiomas). Antes, recarregar a página reenviava o formulário ou mostrava “Esta ação não está disponível aqui”.
+- A data de renovação das consultas aparece no formato de cada idioma (ex.: 01/01/2027, Jan 1, 2027), também na mensagem de limite atingido.
+
 ## Traduções revisadas com contexto botânico (12 idiomas)
 
 - Revisados os 229 textos antigos nos 11 idiomas traduzidos e no espanhol original: "Abonada" passa a significar adubada (não "assinante"), "Género" é o gênero botânico, "Confiança: Alta/Média/Baixa" substitui "Trust: alto"/"contralto", e foram corrigidos solo, rega, luz, vaso e substrato, fases da lua, "Aplicar", "Limpar", "Ver ficha completa" e a concordância no feminino (Regada, Arrosée, Annaffiata).

@@ -1068,5 +1068,6 @@
   "Trasplantada el {fecha}": "Repotted on {fecha}",
   "Podada el {fecha}": "Pruned on {fecha}",
   "Floreció el {fecha}": "Flowered on {fecha}",
-  "Cambié el sustrato el {fecha}": "Changed the potting mix on {fecha}"
+  "Cambié el sustrato el {fecha}": "Changed the potting mix on {fecha}",
+  "notice.nota_salva": "Note saved"
 }

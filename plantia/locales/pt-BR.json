@@ -1068,5 +1068,6 @@
   "Trasplantada el {fecha}": "Transplantada em {fecha}",
   "Podada el {fecha}": "Podada em {fecha}",
   "Floreció el {fecha}": "Floresceu em {fecha}",
-  "Cambié el sustrato el {fecha}": "Troquei o substrato em {fecha}"
+  "Cambié el sustrato el {fecha}": "Troquei o substrato em {fecha}",
+  "notice.nota_salva": "Anotação salva"
 }
