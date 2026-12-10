@@ -54,8 +54,7 @@
 
 {% macro shot(kind) -%}
 <span class="pwa-shot pwa-shot--{{ kind }}" aria-hidden="true"><span class="pwa-screen">
-{%- if kind == "native-button" %}{{ page() }}<span class="pwa-ui-center">{% call hit("up") %}<span class="pwa-ui-cta">{{ tr("install.cta") }}</span>{% endcall %}</span>
-{%- elif kind == "chrome-kebab" %}{{ url_bar("kebab") }}{{ page() }}
+{%- if kind == "chrome-kebab" %}{{ url_bar("kebab") }}{{ page() }}
 {%- elif kind == "chrome-menu" %}{{ url_bar(None) }}{{ menu([("tabs", "install.ui.new_tab"), ("star", "install.ui.bookmarks")], ("install", "install.ui.install_app")) }}
 {%- elif kind == "android-install" %}{{ android_dialog("install.ui.install") }}
 {%- elif kind == "android-add" %}{{ android_dialog("install.ui.add") }}
@@ -109,8 +108,7 @@
 <{{ "details" if help_page else "section" }} class="pwa-guide" data-pwa-guide="{{ key }}"{% if not help_page %} hidden{% endif %}>
 {% if help_page %}<summary><span>{{ tr("install.title." ~ key) }}</span><span class="pwa-recommended">{{ tr("install.recommended") }}</span></summary>{% endif %}{# Elsewhere the guide is already the visitor's own: no technical title. #}
 <div class="pwa-guide-body">
-{% if key == "native" %}{{ steps([("native_tap", "native-button"), ("confirm_install", "android-install")]) }}
-{% elif key == "android-chrome" %}{{ steps([("chrome_menu", "chrome-kebab"), ("chrome_install", "chrome-menu"), ("confirm_install", "android-install")]) }}
+{% if key == "android-chrome" %}{{ steps([("chrome_menu", "chrome-kebab"), ("chrome_install", "chrome-menu"), ("confirm_install", "android-install")]) }}
 {% elif key == "android-samsung" %}{{ steps([("samsung_menu", "samsung-bar"), ("samsung_add_to", "samsung-menu"), ("samsung_home", "samsung-target"), ("confirm_add", "android-add")]) }}
 {% elif key == "android-firefox" %}{{ steps([("firefox_menu", "firefox-kebab"), ("firefox_install", "firefox-menu"), ("confirm_add", "android-add")]) }}
 {% elif key == "android-other" %}{{ steps([("other_menu", None), ("other_install", None), ("other_chrome", None)]) }}
