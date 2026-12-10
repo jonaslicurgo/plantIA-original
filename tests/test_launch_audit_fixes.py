@@ -151,6 +151,7 @@ class IdentificationConfidenceIsCalibrated(unittest.TestCase):
     def test_prompt_asks_to_rule_out_congeners(self):
         from plantia.services.gemini_service import PROMPT
         self.assertIn("mismo género", PROMPT)
+        self.assertIn("especie parecida más probable", PROMPT)
 
 
 if __name__ == "__main__":
