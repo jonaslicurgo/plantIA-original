@@ -1068,5 +1068,6 @@
   "Trasplantada el {fecha}": "{fecha}に植え替え",
   "Podada el {fecha}": "{fecha}に剪定",
   "Floreció el {fecha}": "{fecha}に開花",
-  "Cambié el sustrato el {fecha}": "{fecha}に用土を交換"
+  "Cambié el sustrato el {fecha}": "{fecha}に用土を交換",
+  "notice.nota_salva": "記録を保存しました"
 }

@@ -1068,5 +1068,6 @@
   "Trasplantada el {fecha}": "نُقلت إلى أصيص جديد في {fecha}",
   "Podada el {fecha}": "قُلّمت في {fecha}",
   "Floreció el {fecha}": "أزهرت في {fecha}",
-  "Cambié el sustrato el {fecha}": "غيّرت التربة في {fecha}"
+  "Cambié el sustrato el {fecha}": "غيّرت التربة في {fecha}",
+  "notice.nota_salva": "تم حفظ الملاحظة"
 }

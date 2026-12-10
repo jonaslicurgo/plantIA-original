@@ -35,7 +35,7 @@
     {% if quota.warning %}
     {% include 'partials/ai_quota_notice.html' %}
     {% else %}
-    <p>{{ tr("quota.renews") }} <time datetime="{{ quota.renews_on }}">{{ quota.renews_on }}</time> (UTC)</p>
+    <p>{{ tr("quota.renews") }} <time datetime="{{ quota.renews_on }}">{{ format_date(quota.renews_on) }}</time> (UTC)</p>
     {% endif %}
     {% endif %}
     {% if subscription %}

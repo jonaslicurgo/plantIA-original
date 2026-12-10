@@ -31,7 +31,7 @@ from plantia.api.garden import router as garden_router
 from plantia.api.health import router as health_router
 from plantia.api.encyclopedia import router as encyclopedia_router
 from plantia.config import ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES, PAGE_SIZE, UPLOADS_DIR, ensure_directories, get_gemini_model
-from plantia.i18n import LANGUAGES, catalog, locale_for, translations
+from plantia.i18n import LANGUAGES, catalog, format_date, locale_for, translations
 from plantia.security import admin_origin, enforce_security, secure_cookie
 from plantia.database import get_engine, init_database
 from plantia.schemas.planta import PlantaListResponse, PlantaResponse, PlantaUpdate
@@ -345,33 +345,11 @@ def guardar_notas(
     notas_usuario: str = Form(""),
     redirect: str = Form("detalle"),
 ):
-    from plantia.utils.moon import moon_info
-
     planta = PlantaService.actualizar_notas(planta_id, notas_usuario, request.state.account_id)
     if planta is None:
         raise HTTPException(status_code=404, detail="Not found")
-    mensaje = "Note saved"
-    contexto = {
-        "planta": planta,
-        "mensaje": mensaje,
-        "focus_cuaderno": True,
-    }
-    if redirect == "index":
-        return templates.TemplateResponse(
-            request,
-            "index.html",
-            {**contexto, "error": None},
-        )
-    return templates.TemplateResponse(
-        request,
-        "detalle.html",
-        _contexto_detalle(
-            planta,
-            mensaje=mensaje,
-            focus_cuaderno=True,
-            luna=moon_info(),
-        ),
-    )
+    # Post/Redirect/Get: recarregar a página não reenvia o formulário nem cai num 405.
+    return RedirectResponse(f"/plantas/{planta_id}?aviso=nota_salva#cuaderno-planta", status_code=303)
 
 
 @router.post("/plantas/{planta_id}/eliminar")
@@ -541,7 +519,9 @@ def create_app():
             if key == "commercial.quota":
                 with get_engine().connect() as db:
                     quota = commercial.allowance(db, request.state.account_id)
-                body["detail"] = catalog(locale_for(request))["quota.exhausted"] + " " + quota["renews_on"] + " (UTC)."
+                locale = locale_for(request)
+                body["detail"] = (catalog(locale)["quota.exhausted"] + " "
+                                  + format_date(quota["renews_on"], locale) + " (UTC).")
                 body["plans_url"] = "/assinatura#planos"
             if key == "commercial.verify_to_continue":
                 body["verify_url"] = "/conta/verificar"

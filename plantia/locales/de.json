@@ -1068,5 +1068,6 @@
   "Trasplantada el {fecha}": "Umgetopft am {fecha}",
   "Podada el {fecha}": "Geschnitten am {fecha}",
   "Floreció el {fecha}": "Geblüht am {fecha}",
-  "Cambié el sustrato el {fecha}": "Substrat gewechselt am {fecha}"
+  "Cambié el sustrato el {fecha}": "Substrat gewechselt am {fecha}",
+  "notice.nota_salva": "Notiz gespeichert"
 }

@@ -1,5 +1,6 @@
 """Web locale negotiation and translation catalog."""
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 import json
@@ -55,8 +56,10 @@ _EN_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oc
 
 def format_date(value, locale, with_time=False):
     """Numeric date in the order each language expects (no locale database needed)."""
-    if value is None:
+    if value is None or value == "":
         return ""
+    if isinstance(value, str):
+        value = date.fromisoformat(value[:10])
     if locale == "en":
         text = f"{_EN_MONTHS[value.month - 1]} {value.day}, {value.year}"
     elif locale == "de":

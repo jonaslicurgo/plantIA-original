@@ -1,5 +1,5 @@
 <aside class="commercial-panel" role="status">
     <p><strong>{{ tr("quota." ~ quota.warning) }}</strong></p>
-    <p>{{ tr("quota.renews") }} <time datetime="{{ quota.renews_on }}">{{ quota.renews_on }}</time> (UTC)</p>
+    <p>{{ tr("quota.renews") }} <time datetime="{{ quota.renews_on }}">{{ format_date(quota.renews_on) }}</time> (UTC)</p>
     <a class="btn btn-outline" href="/assinatura#planos">{{ tr("quota.plans") }}</a>
 </aside>
