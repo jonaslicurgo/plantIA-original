@@ -9,3 +9,6 @@
     {% for key in pwa.android_guides + pwa.ios_guides + pwa.other_guides %}{{ pwa.guide(key) }}{% endfor %}
     {% if not request.state.admin_site %}<p class="pwa-dialog-foot"><a href="/instalar">{{ tr("install.help_link") }}</a></p>{% endif %}
 </dialog>
+{% if not request.state.admin_site %}{# Install confirmations: after the browser reports it, and on the first launch of the app. #}
+<p class="pwa-toast" data-pwa-installed-now hidden role="status">{{ tr("install.installed_now") }}</p>
+<p class="pwa-toast" data-pwa-welcome hidden role="status">{{ tr("install.welcome") }}</p>{% endif %}

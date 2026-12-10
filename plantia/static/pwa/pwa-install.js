@@ -17,6 +17,11 @@
  *   [data-pwa-open-browser]   on Android in-app browsers, becomes an intent:// link to a real browser.
  *   [data-pwa-app-name]       filled with the detected in-app browser name (Instagram, Facebook...).
  *   [data-pwa-help-page]      on a help page: opens the detected guide and marks it with .pwa-current.
+ *   [data-pwa-inline]         shows only the visitor's guide (or "native" when the browser's own prompt
+ *                             is ready); hidden in the installed app. For a sales or landing page.
+ *   [data-pwa-installed-now]  shown when the browser reports the install (Chromium "appinstalled").
+ *   [data-pwa-welcome]        shown once, on the first launch of the installed app (the only install
+ *                             signal iOS gives). Both hide again after a few seconds.
  *
  * Platform rules respected: the native prompt only opens from a user tap on the browser's own
  * beforeinstallprompt event; iOS has no install API, so it gets illustrated Share-menu steps.
@@ -140,6 +145,17 @@
         if (invite) {
             invite.hidden = installed || info.os === "desktop" || !inviteAllowed(storage("dismissed"), Date.now());
         }
+        var shown = deferredPrompt ? "native" : info.guide;
+        all("[data-pwa-inline]").forEach(function (box) {
+            box.hidden = info.standalone;
+            Array.prototype.forEach.call(box.querySelectorAll("[data-pwa-guide]"), function (el) {
+                el.hidden = el.getAttribute("data-pwa-guide") !== shown;
+            });
+        });
+        if (info.standalone && !storage("welcomed")) {
+            storage("welcomed", Date.now());
+            announce("[data-pwa-welcome]");
+        }
         var help = document.querySelector("[data-pwa-help-page]");
         if (help && info.guide !== "installed") {
             var section = help.querySelector('[data-pwa-guide="' + info.guide + '"]');
@@ -151,6 +167,13 @@
             }
         }
         return info;
+    }
+
+    function announce(selector) {
+        all(selector).forEach(function (el) {
+            el.hidden = false;
+            setTimeout(function () { el.hidden = true; }, 12000);
+        });
     }
 
     function openDialog(guide) {
@@ -201,7 +224,8 @@
         deferredPrompt = event;
         document.documentElement.setAttribute("data-pwa-prompt", "ready");
         // The browser offers the install again, so the app is not (or no longer) installed.
-        if (storage("installed")) { storage("installed", null); render(); }
+        if (storage("installed")) storage("installed", null);
+        render();  // the guides on the page switch to the one-tap "native" steps
     });
 
     root.addEventListener("appinstalled", function () {
@@ -211,7 +235,8 @@
         closeDialog();
         all("[data-pwa-invite]").forEach(function (el) { el.hidden = true; });
         if (!document.querySelector("[data-pwa-help-page]")) all("[data-pwa-install]").forEach(function (el) { el.hidden = true; });
-        all("[data-pwa-installed-now]").forEach(function (el) { el.hidden = false; });
+        all("[data-pwa-inline]").forEach(function (el) { el.hidden = true; });
+        announce("[data-pwa-installed-now]");
     });
 
     function ready() {

@@ -53,7 +53,7 @@ class OwnerCentral(unittest.TestCase):
         email, _, _ = self.member("install", "admin")
         page = self.sign_in(email).get("/admin/central").text
         self.assertIn("nav-install-admin", page)
-        self.assertIn("Instalar painel", page)
+        self.assertIn("Adicionar à tela inicial", page)
         self.assertIn("/static/pwa/admin.webmanifest", page)
         self.assertNotIn("/static/pwa/manifest.webmanifest", page)
         # Members of the public never get the staff shortcut.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Instalação simplificada para qualquer pessoa
+
+- Botão grande “Instalar no meu celular” (12 idiomas) e seção “Instale o PLANET-IA no seu celular” na página de vendas, que mostra só o passo a passo do aparelho do visitante.
+- Uma instrução por etapa, letras grandes e linguagem simples, com desenhos das telas reais do Safari (iOS 18 e 26), Chrome, Samsung Internet, Firefox e dos navegadores internos das redes sociais, destacando com seta onde tocar.
+- Confirmação de instalação: aviso quando o Android confirma a instalação e boas-vindas na primeira abertura do aplicativo instalado (inclusive no iPhone).
+- Painel administrativo: opção “Adicionar à tela inicial”, somente na área administrativa.
+
 ## Instalação: botão “Instalar aplicativo” e atalho do painel administrativo
 
 - Botão destacado “Instalar aplicativo” (12 idiomas) na página de vendas e na página inicial do aplicativo; some também no navegador depois que o Chrome confirma a instalação e volta se o aplicativo for removido.
