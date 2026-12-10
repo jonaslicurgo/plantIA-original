@@ -81,11 +81,13 @@ staff, and point the guides' copy/open links to the admin origin. The service wo
 never caches pages (navigations go to the network with `no-store`). Sign-in and second-factor rules stay
 exactly as they were: installing creates a shortcut, never a session.
 
-## Hiding the button once installed
+## Hiding the button: only inside the installed app
 
-`appinstalled` stores a flag and hides `[data-pwa-install]` in the browser too; when the browser fires
-`beforeinstallprompt` again (the app was removed), the flag is cleared and the button returns. The help
-page always keeps its button. iOS gives no signal, so there the button hides only inside the installed app.
+Hide `[data-pwa-install]` only in standalone mode. In the browser, keep it even after an install:
+a past install cannot be confirmed (Samsung Internet may never fire `beforeinstallprompt` again after the
+app is removed), and a missing button leaves people stuck. Without a native prompt it opens the guide.
+Never treat `document.referrer` "android-app://" as installed: Android sets it for every link opened
+from another app (WhatsApp, Gmail, Messages), which hid the button for visitors arriving from a chat.
 
 ## Guides anyone can follow (older and first-time users)
 

@@ -3,9 +3,10 @@
  * Reusable: no framework, no build step, no app names; all text comes from the page.
  *
  * Page hooks (all optional):
- *   [data-pwa-install]        button or link (keep href="/install-help" for no-JS). Hidden when installed,
- *                             and in the browser once Chromium reported the install (until it offers it again).
- *                             A <button> without href also opens the desktop guide in the dialog.
+ *   [data-pwa-install]        button or link (keep href="/install-help" for no-JS). Hidden only inside the
+ *                             installed app; in the browser it always stays and opens the native prompt or,
+ *                             when there is none, the illustrated guide (a past install cannot be confirmed:
+ *                             the app may have been removed). A <button> without href also opens the desktop guide.
  *   #pwa-install-dialog       <dialog> holding one [data-pwa-guide="<key>"] section per guide.
  *   [data-pwa-guide="<key>"]  instructions; keys: android-chrome, android-samsung, android-firefox,
  *                             android-other, ios-safari, ios-safari-26, ios-browser, ios-open-safari,
@@ -111,7 +112,9 @@
     function standalone() {
         return ["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"].some(function (mode) {
             return root.matchMedia && root.matchMedia("(display-mode: " + mode + ")").matches;
-        }) || root.navigator.standalone === true || document.referrer.indexOf("android-app://") === 0;
+        }) || root.navigator.standalone === true;
+        // Not document.referrer "android-app://": Android sets it for any link opened from another app
+        // (WhatsApp, Gmail, Messages), so it does not mean the app is installed.
     }
 
     function current() {
@@ -125,9 +128,7 @@
         var info = current();
         var installed = info.standalone || !!storage("installed");
         document.documentElement.setAttribute("data-pwa-os", info.os);
-        // The help page keeps its button: it is where people come back after removing the app.
-        var hideButtons = info.standalone || (installed && !document.querySelector("[data-pwa-help-page]"));
-        all("[data-pwa-install]").forEach(function (el) { el.hidden = hideButtons; });
+        all("[data-pwa-install]").forEach(function (el) { el.hidden = info.standalone; });
         all("[data-pwa-browser-only]").forEach(function (el) { el.hidden = info.standalone; });
         all("[data-pwa-installed]").forEach(function (el) { el.hidden = !info.standalone; });
         all("[data-pwa-app-name]").forEach(function (el) {
@@ -234,7 +235,6 @@
         document.documentElement.removeAttribute("data-pwa-prompt");
         closeDialog();
         all("[data-pwa-invite]").forEach(function (el) { el.hidden = true; });
-        if (!document.querySelector("[data-pwa-help-page]")) all("[data-pwa-install]").forEach(function (el) { el.hidden = true; });
         all("[data-pwa-inline]").forEach(function (el) { el.hidden = true; });
         announce("[data-pwa-installed-now]");
     });

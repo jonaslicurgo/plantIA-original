@@ -22,8 +22,9 @@
             <h1 id="landing-title">{{ tr("landing.title") }}</h1>
             <p>{{ tr("landing.subtitle") }}</p>
             <a class="landing-primary" href="/assinatura/escolher?plano=free"><span class="camera-icon" aria-hidden="true"></span> {{ tr("identify.start_free") }}</a>
-            <p class="landing-free">{{ tr("landing.free").replace("{count}", free_limit|string) }}</p>
+            {# Right below the main button, so nobody has to look for it. #}
             <div class="landing-install">{% include "partials/install_button.html" %}<p class="landing-free">{{ tr("install.cta_note") }}</p></div>
+            <p class="landing-free">{{ tr("landing.free").replace("{count}", free_limit|string) }}</p>
         </div>
         <picture class="landing-canopy">
             <source media="(max-width: 640px)" srcset="/static/img/landing-canopy-small.webp">

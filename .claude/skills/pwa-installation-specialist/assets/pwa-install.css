@@ -10,7 +10,7 @@
 .pwa-install-button:hover, .pwa-install-button:focus-visible { background: #206344; color: #fff; text-decoration: none; }
 .pwa-install-button:focus-visible, .pwa-dialog :focus-visible, .pwa-invite :focus-visible { outline: 3px solid var(--focus-ring, #22c55e88); outline-offset: 2px; }
 [data-theme="dark"] .pwa-install-button { background: #3ddc84; border-color: #3ddc84; color: #0b1f14; }
-.landing-install { margin-top: 1rem; }
+.landing-install { margin-top: .75rem; }
 
 .pwa-icon { display: inline-flex; flex: none; }
 .pwa-invite {
