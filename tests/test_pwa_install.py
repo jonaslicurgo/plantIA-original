@@ -53,6 +53,13 @@ class PWAInstall(unittest.TestCase):
         self.assertIn(unescape(catalog("pt-BR")["install.cta"]), unescape(home.text))
         self.assertIn("data-pwa-invite hidden", home.text)
         self.assertIn('id="pwa-install-dialog"', home.text)
+        # Right below "Identify a plant for free", before anything else.
+        hero = home.text[home.text.index('class="landing-primary"'):]
+        self.assertLess(hero.index("data-pwa-install"), hero.index('class="landing-free"'))
+        script = (PWA / "pwa-install.js").read_text(encoding="utf-8")
+        # Links opened from WhatsApp or Gmail carry this referrer: it must not hide the button.
+        self.assertNotIn('indexOf("android-app://")', script)
+        self.assertIn('el.hidden = info.standalone; });', script)
         # The sales page explains installation with the visitor's own guide (the script shows one).
         for locale in fixture.LANGUAGES:
             with self.subTest(locale=locale):
