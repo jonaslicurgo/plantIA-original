@@ -62,6 +62,9 @@ def navigation_context(request):
 
 def install_context(request):
     """Address given in the installation guides, for copying or opening in another browser."""
+    if getattr(request.state, "admin_site", False):
+        # The staff panel installs from its own address; it never points to the subscribers' app.
+        return {"install_url": admin_origin() + "/"}
     origin = os.getenv("PLANET_PUBLIC_ORIGIN", "").strip().rstrip("/") or str(request.base_url).rstrip("/")
     return {"install_url": origin + "/instalar"}
 

@@ -3,7 +3,9 @@
  * Reusable: no framework, no build step, no app names; all text comes from the page.
  *
  * Page hooks (all optional):
- *   [data-pwa-install]        button or link (keep href="/install-help" for no-JS). Hidden when installed.
+ *   [data-pwa-install]        button or link (keep href="/install-help" for no-JS). Hidden when installed,
+ *                             and in the browser once Chromium reported the install (until it offers it again).
+ *                             A <button> without href also opens the desktop guide in the dialog.
  *   #pwa-install-dialog       <dialog> holding one [data-pwa-guide="<key>"] section per guide.
  *   [data-pwa-guide="<key>"]  instructions; keys: android-chrome, android-samsung, android-firefox,
  *                             android-other, ios-safari, ios-safari-26, ios-browser, ios-open-safari,
@@ -118,7 +120,9 @@
         var info = current();
         var installed = info.standalone || !!storage("installed");
         document.documentElement.setAttribute("data-pwa-os", info.os);
-        all("[data-pwa-install]").forEach(function (el) { el.hidden = info.standalone; });
+        // The help page keeps its button: it is where people come back after removing the app.
+        var hideButtons = info.standalone || (installed && !document.querySelector("[data-pwa-help-page]"));
+        all("[data-pwa-install]").forEach(function (el) { el.hidden = hideButtons; });
         all("[data-pwa-browser-only]").forEach(function (el) { el.hidden = info.standalone; });
         all("[data-pwa-installed]").forEach(function (el) { el.hidden = !info.standalone; });
         all("[data-pwa-app-name]").forEach(function (el) {
@@ -174,7 +178,7 @@
         if (root.__pwaLastFocus && root.__pwaLastFocus.focus) root.__pwaLastFocus.focus();
     }
 
-    function install(event) {
+    function install(event, trigger) {
         var info = current();
         if (deferredPrompt) {
             event.preventDefault();
@@ -186,7 +190,8 @@
             }).catch(function () {});
             return;
         }
-        if (info.guide === "installed" || info.guide === "desktop") return;  // follow the link to the help page
+        if (info.guide === "installed") return;
+        if (info.guide === "desktop" && trigger.hasAttribute("href")) return;  // follow the link to the help page
         if (openDialog(info.guide)) event.preventDefault();
     }
 
@@ -195,6 +200,8 @@
         event.preventDefault();
         deferredPrompt = event;
         document.documentElement.setAttribute("data-pwa-prompt", "ready");
+        // The browser offers the install again, so the app is not (or no longer) installed.
+        if (storage("installed")) { storage("installed", null); render(); }
     });
 
     root.addEventListener("appinstalled", function () {
@@ -203,6 +210,7 @@
         document.documentElement.removeAttribute("data-pwa-prompt");
         closeDialog();
         all("[data-pwa-invite]").forEach(function (el) { el.hidden = true; });
+        if (!document.querySelector("[data-pwa-help-page]")) all("[data-pwa-install]").forEach(function (el) { el.hidden = true; });
         all("[data-pwa-installed-now]").forEach(function (el) { el.hidden = false; });
     });
 
@@ -211,7 +219,8 @@
         document.addEventListener("click", function (event) {
             var target = event.target.closest ? event.target : event.target.parentElement;
             if (!target) return;
-            if (target.closest("[data-pwa-install]")) return install(event);
+            var trigger = target.closest("[data-pwa-install]");
+            if (trigger) return install(event, trigger);
             if (target.closest("[data-pwa-close]")) return closeDialog();
             var dismiss = target.closest("[data-pwa-dismiss]");
             if (dismiss) {

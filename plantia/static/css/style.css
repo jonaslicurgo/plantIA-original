@@ -2425,3 +2425,7 @@ nav {
 /* Public header: "create a free account" next to "sign in". */
 #main-nav .nav-signup { padding: .45rem .9rem; white-space: nowrap; text-decoration: none; }
 .account-free-note { margin-block-start: .5rem; font-weight: 600; color: var(--accent-strong); }
+
+/* Install button on the app home and the staff-panel shortcut. */
+.app-install { margin-block-start: .75rem; }
+#main-nav .nav-install-admin { white-space: nowrap; }
