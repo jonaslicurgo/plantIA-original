@@ -1,0 +1,10 @@
+{% import "partials/install_guides.html" as pwa with context %}
+<dialog id="pwa-install-dialog" class="pwa-dialog" aria-labelledby="pwa-dialog-title">
+    <div class="pwa-dialog-head">
+        <img src="/static/pwa/planet-ia-192.png" alt="" width="48" height="48">
+        <h2 id="pwa-dialog-title">{{ tr("install.dialog_title") }}</h2>
+        <button type="button" class="pwa-close" data-pwa-close aria-label="{{ tr('install.close') }}">×</button>
+    </div>
+    {% for key in pwa.android_guides + pwa.ios_guides + pwa.other_guides %}{{ pwa.guide(key) }}{% endfor %}
+    <p class="pwa-dialog-foot"><a href="/instalar">{{ tr("install.help_link") }}</a></p>
+</dialog>

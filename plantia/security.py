@@ -33,7 +33,7 @@ def admin_origin():
 
 
 PUBLIC_PAGES = {"/conta/google", "/conta/google/callback", "/", "/inicio", "/assinatura/escolher", "/conta/entrar", "/conta/cadastro", "/conta/recuperar",
-                "/conta/redefinir", "/conta/verificar", "/conta/reenviar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/idioma", "/health"}
+                "/conta/redefinir", "/conta/verificar", "/conta/reenviar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/instalar", "/idioma", "/health"}
 AUTH_API = {"/api/auth/google/start", "/api/auth/google", "/api/auth/login", "/api/auth/register", "/api/auth/recover", "/api/auth/reset",
             "/api/auth/verify", "/api/auth/resend-verification"}
 UPLOAD_ROUTES = {"/identificar", "/api/plantas/identificar"}

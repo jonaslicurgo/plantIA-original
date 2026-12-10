@@ -60,6 +60,12 @@ def navigation_context(request):
     return {"admin_entry_url": origin + "/admin/entrar"} if staff else {}
 
 
+def install_context(request):
+    """Address given in the installation guides, for copying or opening in another browser."""
+    origin = os.getenv("PLANET_PUBLIC_ORIGIN", "").strip().rstrip("/") or str(request.base_url).rstrip("/")
+    return {"install_url": origin + "/instalar"}
+
+
 def quota_context(request):
     owner = request.state.account_id
     path = request.url.path
@@ -77,7 +83,7 @@ def quota_context(request):
         }}
 
 
-templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations, quota_context, navigation_context])
+templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations, quota_context, navigation_context, install_context])
 templates.env.globals["image_url"] = lambda path: f"/uploads/{Path(path).name}"
 
 
@@ -169,7 +175,7 @@ def service_worker():
 def set_language(request: Request, language: str = Form(...), page: str = Form("/")):
     if language not in LANGUAGES:
         raise HTTPException(400, "Invalid language")
-    allowed = {"/", "/inicio", "/plantas", "/enciclopedia", "/enciclopedia/pessoal", "/jardim", "/assinatura", "/admin/comercial", "/conta/entrar", "/conta/cadastro", "/conta/recuperar", "/conta/redefinir", "/conta/verificar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/suporte", "/admin/suporte", "/admin/suporte/modelos", "/admin/entrar", "/admin/verificar"}
+    allowed = {"/", "/inicio", "/plantas", "/enciclopedia", "/enciclopedia/pessoal", "/jardim", "/assinatura", "/admin/comercial", "/conta/entrar", "/conta/cadastro", "/conta/recuperar", "/conta/redefinir", "/conta/verificar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/instalar", "/suporte", "/admin/suporte", "/admin/suporte/modelos", "/admin/entrar", "/admin/verificar"}
     allowed.update(f"/assinatura?plano={plan}" for plan in commercial.PAID)
     response = RedirectResponse(page if page in allowed or re.fullmatch(r"/(?:(?:plantas|enciclopedia|jardim)/[0-9]+|plantas/[0-9]+/saude|enciclopedia/especies/[a-z0-9-]+|(?:admin/suporte/ficha|suporte)/PI-[A-F0-9]{16})", page) else "/", 303)
     response.set_cookie("planet_language", language, max_age=31536000, httponly=True,
@@ -239,6 +245,12 @@ async def pagina_publica(request: Request):
         request, "public_home.html", await run_in_threadpool(_public_home, request.state.account_id),
         headers={"Cache-Control": "private, no-store"},
     )
+
+
+@router.get("/instalar", response_class=HTMLResponse)
+def pagina_instalar(request: Request):
+    """Permanent installation help; public, no account needed."""
+    return templates.TemplateResponse(request, "install.html", {}, headers={"Cache-Control": "private, no-store"})
 
 
 @router.get("/", response_class=HTMLResponse)

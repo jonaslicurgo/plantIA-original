@@ -1,0 +1,52 @@
+{# Installation guides, shared by the dialog (one guide at a time) and the /instalar help page (all of them).
+   pwa-install.js picks the guide for the visitor's system and browser. #}
+{% macro icon(name) -%}
+<span class="pwa-icon pwa-icon--{{ name }}" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+{%- if name == "share" %}<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>
+{%- elif name == "add" %}<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>
+{%- elif name == "kebab" %}<circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/>
+{%- elif name == "more" %}<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>
+{%- elif name == "menu" %}<path d="M4 6h16M4 12h16M4 18h16"/>
+{%- elif name == "install" %}<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>
+{%- elif name == "browser" %}<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>
+{%- elif name == "check" %}<path d="M5 12.5l4.5 4.5L19 7.5"/>
+{%- endif %}</svg></span>
+{%- endmacro %}
+
+{% macro steps(items) -%}
+<ol class="pwa-steps">
+{% for name, key in items %}<li>{{ icon(name) }}<span>{{ tr(key) }}</span></li>
+{% endfor %}</ol>
+{%- endmacro %}
+
+{% macro copy_link(url) -%}
+<p class="pwa-actions"><button type="button" class="btn btn-outline" data-pwa-copy-link data-url="{{ url }}" data-copied="{{ tr('install.copied') }}">{{ tr("install.copy_link") }}</button> <span class="pwa-copy-status" data-pwa-copy-status role="status"></span></p>
+{%- endmacro %}
+
+{% macro guide(key, help_page=False) -%}
+{% set url = install_url %}
+<{{ "details" if help_page else "section" }} class="pwa-guide" data-pwa-guide="{{ key }}"{% if not help_page %} hidden{% endif %}>
+{% if help_page %}<summary><span>{{ tr("install.title." ~ key) }}</span><span class="pwa-recommended">{{ tr("install.recommended") }}</span></summary>{% else %}<h3>{{ tr("install.title." ~ key) }}</h3>{% endif %}
+<div class="pwa-guide-body">
+{% if key == "android-chrome" %}{{ steps([("kebab", "install.android_chrome.s1"), ("install", "install.android_chrome.s2"), ("check", "install.confirm_install")]) }}
+{% elif key == "android-samsung" %}{{ steps([("menu", "install.android_samsung.s1"), ("add", "install.android_samsung.s2"), ("check", "install.confirm_add")]) }}
+{% elif key == "android-firefox" %}{{ steps([("kebab", "install.android_firefox.s1"), ("install", "install.android_firefox.s2"), ("check", "install.confirm_add")]) }}
+{% elif key == "android-other" %}{{ steps([("kebab", "install.android_other.s1"), ("add", "install.android_other.s2"), ("browser", "install.android_other.s3")]) }}
+{% elif key == "ios-safari" %}{{ steps([("share", "install.ios_safari.s1"), ("add", "install.ios_safari.s2"), ("check", "install.ios_confirm")]) }}
+{% elif key == "ios-safari-26" %}{{ steps([("more", "install.ios_safari_26.s1"), ("add", "install.ios_safari_26.s2"), ("check", "install.ios_safari_26.s3")]) }}
+{% elif key == "ios-browser" %}{{ steps([("share", "install.ios_browser.s1"), ("add", "install.ios_browser.s2"), ("check", "install.ios_confirm")]) }}
+{% elif key == "ios-open-safari" %}<p>{{ tr("install.ios_open_safari.text") }}</p>{{ copy_link(url) }}
+{% elif key in ("inapp-android", "inapp-ios") %}{% set parts = tr("install.inapp.text").split("{app}", 1) %}<p>{{ parts[0] }}<strong data-pwa-app-name>{{ tr("install.inapp.generic") }}</strong>{{ parts[1] if parts|length > 1 else "" }}</p>
+{% if key == "inapp-android" %}{{ steps([("kebab", "install.inapp_android.s1")]) }}
+<p class="pwa-actions"><a class="btn btn-primary" data-pwa-open-browser data-url="{{ url }}" href="{{ url }}" hidden>{{ tr("install.open_browser") }}</a></p>
+{% else %}{{ steps([("more", "install.inapp_ios.s1")]) }}{% endif %}
+{{ copy_link(url) }}
+{% elif key == "desktop" %}<p>{{ tr("install.desktop.text") }}</p><p class="pwa-url" dir="ltr">{{ url }}</p>{{ copy_link(url) }}<p class="pwa-muted">{{ tr("install.desktop.note") }}</p>
+{% endif %}
+</div>
+</{{ "details" if help_page else "section" }}>
+{%- endmacro %}
+
+{% set android_guides = ["android-chrome", "android-samsung", "android-firefox", "android-other"] %}
+{% set ios_guides = ["ios-safari-26", "ios-safari", "ios-browser", "ios-open-safari"] %}
+{% set other_guides = ["inapp-android", "inapp-ios", "desktop"] %}
