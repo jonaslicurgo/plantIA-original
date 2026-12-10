@@ -2,8 +2,8 @@
 [data-pwa-install][hidden], [data-pwa-invite][hidden], [data-pwa-guide][hidden], [data-pwa-installed][hidden], [data-pwa-installed-now][hidden], [data-pwa-browser-only][hidden], [data-pwa-open-browser][hidden] { display: none !important; }
 .pwa-install-button {
     display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
-    min-height: 48px; padding: .7rem 1.25rem; border-radius: 999px;
-    background: #173c2c; color: #fff; font-weight: 700; text-decoration: none;
+    min-height: 60px; padding: .85rem 1.6rem; border-radius: 999px; font-size: 1.2rem;
+    background: #173c2c; color: #fff; font-weight: 800; text-decoration: none;
     border: 2px solid #173c2c; box-shadow: 0 6px 18px -8px rgba(23, 60, 44, .6);
     max-width: 100%; text-align: center; line-height: 1.25;
 }
@@ -38,13 +38,61 @@
 .pwa-guide h3 { margin: .25rem 0 .5rem; font-size: 1rem; }
 .pwa-dialog-foot { margin: .75rem 0 0; font-size: .9rem; }
 
-.pwa-steps { list-style: none; counter-reset: pwa; margin: .5rem 0; padding: 0; display: grid; gap: .6rem; }
-.pwa-steps li { counter-increment: pwa; display: grid; grid-template-columns: 2rem 2.5rem 1fr; align-items: center; gap: .5rem; }
-.pwa-steps li::before { content: counter(pwa); grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #173c2c; color: #fff; font-weight: 700; font-size: .9rem; }
-.pwa-steps .pwa-icon { grid-column: 2; grid-row: 1; justify-content: center; align-items: center; width: 2.5rem; height: 2.5rem; border-radius: 10px; background: var(--accent-soft, #f0fdf4); color: #0a7aff; border: 1px solid var(--border, #e5e7eb); }
-.pwa-steps li > span:last-child { grid-column: 3; grid-row: 1; }
+/* One instruction per step, in large plain text, with a drawing of the real screen. */
+.pwa-steps { list-style: none; counter-reset: pwa; margin: .75rem 0; padding: 0; display: grid; gap: 1.1rem; }
+.pwa-steps li { counter-increment: pwa; display: grid; grid-template-columns: 2.6rem 1fr; gap: .35rem .75rem; align-items: start; }
+.pwa-steps li::before { content: counter(pwa); grid-row: 1 / span 2; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #173c2c; color: #fff; font-weight: 800; font-size: 1.2rem; }
+.pwa-step-text { font-size: 1.2rem; line-height: 1.45; font-weight: 600; padding-top: .3rem; }
+.pwa-lead { font-size: 1.15rem; line-height: 1.5; }
+.pwa-done { display: flex; gap: .6rem; align-items: center; margin: .5rem 0 0; padding: .75rem 1rem; border-radius: 12px; background: var(--accent-soft, #f0fdf4); font-size: 1.1rem; font-weight: 700; }
+.pwa-done .pwa-icon { color: #15803d; }
 [data-theme="dark"] .pwa-steps li::before { background: #3ddc84; color: #0b1f14; }
-[data-theme="dark"] .pwa-steps .pwa-icon { color: #5aa9ff; }
+
+/* Drawings of the phone screen. The highlighted spot and the orange arrow show exactly where to tap. */
+.pwa-shot { grid-column: 2; display: block; max-width: 19rem; }
+.pwa-screen { position: relative; display: flex; flex-direction: column; gap: .5rem; min-height: 7.5rem; padding: .55rem; border: 3px solid #1f2937; border-radius: 18px; background: #f8fafc; color: #111827; font-size: .95rem; overflow: visible; }
+.pwa-screen .pwa-icon svg { width: 22px; height: 22px; }
+.pwa-ui-bar { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .35rem .5rem; border-radius: 12px; background: #e5e7eb; color: #374151; }
+.pwa-ui-bottom { margin-top: auto; }
+.pwa-ui-url { flex: 1; padding: .2rem .6rem; border-radius: 999px; background: #fff; color: #4b5563; font-size: .85rem; }
+.pwa-ui-page { display: grid; gap: .35rem; padding: .2rem .3rem; }
+.pwa-ui-page i { display: block; height: .45rem; border-radius: 4px; background: #d1d5db; }
+.pwa-ui-page i:nth-child(2) { width: 75%; } .pwa-ui-page i:nth-child(3) { width: 55%; }
+.pwa-ui-menu, .pwa-ui-sheet { display: grid; gap: .15rem; align-self: flex-end; min-width: 70%; padding: .35rem; border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.pwa-ui-menu--center, .pwa-ui-sheet { align-self: stretch; }
+.pwa-ui-item { display: flex; align-items: center; gap: .5rem; padding: .4rem .5rem; border-radius: 8px; }
+.pwa-ui-muted { color: #2563eb; }
+.pwa-ui-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; padding: .4rem; border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.18); text-align: center; font-size: .8rem; }
+.pwa-ui-grid > span, .pwa-ui-grid .pwa-hit > span { display: grid; justify-items: center; gap: .2rem; padding: .3rem; }
+.pwa-ui-dialog { display: grid; gap: .6rem; margin: auto 0; padding: .75rem; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+.pwa-ui-app { display: flex; align-items: center; gap: .6rem; }
+.pwa-ui-app img { border-radius: 9px; }
+.pwa-ui-actions { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; color: #1d4ed8; font-weight: 700; }
+.pwa-ui-button { display: inline-block; padding: .3rem .8rem; border-radius: 999px; background: #1d4ed8; color: #fff; }
+.pwa-ui-sheethead { display: flex; justify-content: space-between; align-items: center; color: #2563eb; font-weight: 600; }
+.pwa-ui-link { font-weight: 800; }
+.pwa-ui-toggle { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .4rem .5rem; border-radius: 10px; background: #fff; }
+.pwa-ui-switch { flex: none; width: 2.4rem; height: 1.4rem; border-radius: 999px; background: #22c55e; position: relative; }
+.pwa-ui-switch::after { content: ""; position: absolute; inset-block: .15rem; inset-inline-end: .15rem; width: 1.1rem; border-radius: 50%; background: #fff; }
+.pwa-ui-center { display: flex; justify-content: center; margin: auto 0; }
+.pwa-ui-cta { display: inline-block; padding: .45rem .9rem; border-radius: 999px; background: #173c2c; color: #fff; font-weight: 700; font-size: .85rem; }
+.pwa-hit { position: relative; display: inline-flex; border-radius: 10px; box-shadow: 0 0 0 3px #f97316; background: #fff7ed; animation: pwa-pulse 1.6s ease-in-out infinite; }
+.pwa-ui-menu .pwa-hit, .pwa-ui-sheet .pwa-hit { display: flex; font-weight: 800; }
+.pwa-arrow { position: absolute; width: 34px; height: 34px; fill: none; stroke: #ea580c; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); pointer-events: none; }
+.pwa-hit--up .pwa-arrow { top: calc(100% + 2px); left: 50%; transform: translateX(-50%); }
+.pwa-hit--down .pwa-arrow { bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%) rotate(180deg); }
+.pwa-hit--side .pwa-arrow { top: 50%; inset-inline-end: calc(100% + 2px); transform: translateY(-50%) rotate(90deg); }
+[dir="rtl"] .pwa-hit--side .pwa-arrow { transform: translateY(-50%) rotate(-90deg); }
+@keyframes pwa-pulse { 50% { box-shadow: 0 0 0 6px rgba(249, 115, 22, .45); } }
+@media (prefers-reduced-motion: reduce) { .pwa-hit { animation: none; } }
+
+/* Install confirmations. */
+.pwa-toast { position: fixed; inset-inline: 1rem; bottom: 1rem; z-index: 60; max-width: 32rem; margin: 0 auto; padding: 1rem 1.2rem; border-radius: 14px; background: #173c2c; color: #fff; font-size: 1.1rem; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+
+/* Sales page: the visitor's own guide. */
+.landing-install-guide .pwa-install-button { margin: .25rem 0 .75rem; }
+.pwa-inline .pwa-guide { margin-top: .5rem; }
+.pwa-inline .pwa-guide h3 { font-size: 1.15rem; }
 .pwa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .pwa-copy-status { font-size: .9rem; color: var(--accent-strong, #15803d); }
 .pwa-url { padding: .5rem .75rem; border-radius: 8px; background: var(--surface-2, #f3f4f6); word-break: break-all; font-family: ui-monospace, monospace; }
@@ -73,3 +121,14 @@
 @media (prefers-reduced-motion: reduce) { .pwa-install-button { transition: none; } }
 .pwa-invite .btn, .pwa-install-button { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 @media (max-width: 420px) { .pwa-invite-actions .btn { flex: 1 1 auto; } }
+/* Pages that allow breaking anywhere must not split words inside the guides. */
+.pwa-guide, .pwa-install-button, .pwa-toast { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+.pwa-ui-actions { flex-wrap: wrap; }
+.pwa-ui-actions > span, .pwa-ui-sheethead > span, .pwa-ui-button, .pwa-ui-link { white-space: nowrap; }
+.pwa-ui-grid { font-size: .78rem; }
+.pwa-steps li { grid-template-columns: 2.6rem minmax(0, 1fr); }
+.pwa-shot, .pwa-screen, .pwa-ui-bar, .pwa-ui-menu, .pwa-ui-sheet, .pwa-ui-dialog { min-width: 0; max-width: 100%; }
+.pwa-ui-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pwa-ui-bar { gap: .25rem; }
+.pwa-ui-bar .pwa-icon svg { width: 20px; height: 20px; }
+.pwa-ui-grid { font-size: .72rem; gap: .25rem; padding: .3rem; } .pwa-ui-grid > span, .pwa-ui-grid .pwa-hit > span { padding: .25rem .15rem; }

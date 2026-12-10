@@ -38,8 +38,8 @@ class PWAInstall(unittest.TestCase):
                 response = self.client.get("/instalar", headers={"Accept-Language": locale}, follow_redirects=False)
                 self.assertEqual(response.status_code, 200)
                 body = unescape(response.text)
-                for key in ("install.page_title", "install.cta", "install.faq.free.a", "install.ios_safari_26.s3",
-                            "install.android_chrome.s2", "install.inapp_ios.s1"):
+                for key in ("install.page_title", "install.cta", "install.faq.free.a", "install.step.ios26_web_app",
+                            "install.step.chrome_install", "install.step.inapp_ios_menu", "install.ui.add_home"):
                     self.assertIn(messages[key], body)
                 for guide in GUIDES:
                     # Once on the page, once in the dialog that every page carries.
@@ -53,6 +53,18 @@ class PWAInstall(unittest.TestCase):
         self.assertIn(unescape(catalog("pt-BR")["install.cta"]), unescape(home.text))
         self.assertIn("data-pwa-invite hidden", home.text)
         self.assertIn('id="pwa-install-dialog"', home.text)
+        # The sales page explains installation with the visitor's own guide (the script shows one).
+        for locale in fixture.LANGUAGES:
+            with self.subTest(locale=locale):
+                messages = catalog(locale)
+                page = unescape(self.client.get("/", headers={"Accept-Language": locale}).text)
+                for key in ("install.sales_title", "install.cta", "install.step.native_tap", "install.step.ios_share_bottom", "install.step.done"):
+                    self.assertIn(messages[key], page)
+                inline = page[page.index("data-pwa-inline"):page.index('id="pwa-install-dialog"')]
+                for guide in ["native"] + GUIDES:
+                    self.assertEqual(inline.count(f'data-pwa-guide="{guide}"'), 1, guide)
+                self.assertIn("pwa-hit", inline)
+                self.assertNotIn("{app}", page)
         for path in ("/", "/privacidade", "/instalar", "/conta/entrar"):
             with self.subTest(path=path):
                 page = self.client.get(path).text

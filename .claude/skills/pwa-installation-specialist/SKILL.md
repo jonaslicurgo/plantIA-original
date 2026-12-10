@@ -87,6 +87,18 @@ exactly as they were: installing creates a shortcut, never a session.
 `beforeinstallprompt` again (the app was removed), the flag is cleared and the button returns. The help
 page always keeps its button. iOS gives no signal, so there the button hides only inside the installed app.
 
+## Guides anyone can follow (older and first-time users)
+
+- One instruction per step, large text (about 1.2rem), plain words, numbered.
+- Under each step, a drawing of the real screen region (address bar, menu, share sheet, confirm dialog)
+  built in HTML/CSS with the browser's own labels translated per language; the spot to tap is highlighted
+  and an orange arrow points at it. Drawings are `aria-hidden`; the text alone must be enough.
+- On the sales/landing page put `[data-pwa-inline]` with every guide plus a `native` guide: the script
+  shows only the visitor's guide, and the one-tap native steps when `beforeinstallprompt` is ready.
+- Confirm installs where possible: `[data-pwa-installed-now]` on `appinstalled` (Chromium) and
+  `[data-pwa-welcome]` once on the first launch of the installed app (the only signal on iOS).
+- Watch pages that set `overflow-wrap: anywhere`: it splits words inside the drawings; reset it on the guides.
+
 ## Guide keys and platform facts
 
 | Key | When | What the user does |
