@@ -75,6 +75,7 @@
 {%- elif kind == "inapp-kebab" %}<span class="pwa-ui-bar pwa-ui-top">{{ icon("close") }}<span class="pwa-ui-url" dir="ltr">planet-ia</span>{% call hit("up") %}{{ icon("kebab") }}{% endcall %}</span>{{ page() }}
 {%- elif kind == "inapp-more" %}<span class="pwa-ui-bar pwa-ui-top">{{ icon("close") }}<span class="pwa-ui-url" dir="ltr">planet-ia</span>{% call hit("up") %}{{ icon("more") }}{% endcall %}</span>{{ page() }}
 {%- elif kind == "desktop-addressbar" %}{{ url_bar("install") }}{{ page() }}
+{%- elif kind == "desktop-open" %}<span class="pwa-ui-bar pwa-ui-top"><span class="pwa-ui-url" dir="ltr">planet-ia</span>{% call hit("up") %}<span class="pwa-ui-link pwa-ui-open">{{ icon("browser") }}{{ tr("install.ui.open_in_app") }}</span>{% endcall %}</span>{{ page() }}
 {%- elif kind == "desktop-dialog" %}{{ android_dialog("install.ui.install") }}
 {%- elif kind == "mac-menubar" %}<span class="pwa-ui-bar pwa-ui-top pwa-ui-menubar"><b>Safari</b>{% call hit("up") %}<span class="pwa-ui-link">{{ tr("install.ui.file") }}</span>{% endcall %}<span>{{ tr("install.ui.edit") }}</span></span>{{ page() }}
 {%- elif kind == "mac-file-menu" %}{{ menu([("tabs", "install.ui.new_tab")], ("add", "install.ui.add_dock"), "center") }}
@@ -88,7 +89,7 @@
 <ol class="pwa-steps">
 {% for key, kind in items %}<li><span class="pwa-step-text">{{ tr("install.step." ~ key) }}</span>{% if kind %}{{ shot(kind) }}{% endif %}</li>
 {% endfor %}</ol>
-<p class="pwa-done">{{ icon("check") }}<span>{{ tr(done) }}</span></p>
+{% if done %}<p class="pwa-done">{{ icon("check") }}<span>{{ tr(done) }}</span></p>{% endif %}
 {%- endmacro %}
 
 {% macro copy_link(url) -%}
@@ -114,17 +115,16 @@
 {% elif key == "android-firefox" %}{{ steps([("firefox_menu", "firefox-kebab"), ("firefox_install", "firefox-menu"), ("confirm_add", "android-add")]) }}
 {% elif key == "android-other" %}{{ steps([("other_menu", None), ("other_install", None), ("other_chrome", None)]) }}
 {% elif key == "ios-safari" %}{{ steps([("ios_share_bottom", "ios-share-bottom"), ("ios_add_home", "ios-sheet"), ("ios_add_confirm", "ios-add")]) }}
-{% elif key == "ios-safari-26" %}{{ steps([("ios26_more", "ios26-more"), ("ios26_share", "ios26-menu"), ("ios26_add_home", "ios-sheet-more"), ("ios26_web_app", "ios-add-web")]) }}
+{% elif key == "ios-safari-26" %}{{ steps([("ios26_more", "ios26-more"), ("ios26_share", "ios26-menu"), ("ios26_add_home", "ios-sheet-more"), ("ios_add_confirm", "ios-add-web")]) }}
 {% elif key == "ios-browser" %}{{ steps([("ios_browser_share", "ios-share-top"), ("ios26_add_home", "ios-sheet-more"), ("ios_add_confirm", "ios-add")]) }}
 {% elif key == "ios-open-safari" %}<p class="pwa-lead">{{ tr("install.ios_open_safari.text") }}</p>{{ copy_link(url) }}
 {% elif key in ("inapp-android", "inapp-ios") %}{% set parts = tr("install.step.inapp_lead").split("{app}", 1) %}<p class="pwa-lead">{{ parts[0] }}<strong data-pwa-app-name>{{ tr("install.inapp.generic") }}</strong>{{ parts[1] if parts|length > 1 else "" }}</p>
 {% if key == "inapp-android" %}<p class="pwa-actions"><a class="pwa-install-button" data-pwa-open-browser data-url="{{ url }}" href="{{ url }}" hidden>{{ icon("browser") }}<span>{{ tr("install.open_browser") }}</span></a></p>
-<p class="pwa-muted">{{ tr("install.step.inapp_android_alt") }}</p>
-{{ inapp_steps("inapp_android_menu", "inapp-kebab") }}
 {% else %}{{ inapp_steps("inapp_ios_menu", "inapp-more") }}{% endif %}
-{{ copy_link(url) }}
-{% elif key == "desktop-chromium" %}{{ steps([("desktop_icon", "desktop-addressbar"), ("desktop_confirm_install", "desktop-dialog")], "install.step.desktop_done") }}<p class="pwa-muted">{{ tr("install.step.desktop_menu_note") }}</p>
+{% elif key == "desktop-chromium" %}{{ steps([("desktop_icon", "desktop-addressbar"), ("desktop_confirm_install", "desktop-dialog")], "install.step.desktop_done") }}
 {% elif key == "desktop-safari" %}{{ steps([("safari_file", "mac-menubar"), ("safari_dock", "mac-file-menu"), ("desktop_confirm_add", "mac-add")], "install.step.desktop_done") }}
+{% elif key == "open-desktop" %}{{ steps([("open_desktop", "desktop-open")], None) }}
+{% elif key == "open-phone" %}{{ steps([("open_phone", None)], None) }}
 {% elif key == "desktop" %}<p class="pwa-lead">{{ tr("install.desktop.text") }}</p><p class="pwa-url" dir="ltr">{{ url }}</p>{{ copy_link(url) }}<p class="pwa-muted">{{ tr("install.desktop.note") }}</p>
 {% endif %}
 </div>
@@ -134,4 +134,5 @@
 {% set android_guides = ["android-chrome", "android-samsung", "android-firefox", "android-other"] %}
 {% set ios_guides = ["ios-safari-26", "ios-safari", "ios-browser", "ios-open-safari"] %}
 {% set other_guides = ["inapp-android", "inapp-ios", "desktop-chromium", "desktop-safari", "desktop"] %}
-{% set inline_guides = ["native"] + android_guides + ios_guides + other_guides %}
+{# The dialog: every guide the script may pick, plus "already installed: open it". #}
+{% set dialog_guides = android_guides + ios_guides + other_guides + ["open-desktop", "open-phone"] %}

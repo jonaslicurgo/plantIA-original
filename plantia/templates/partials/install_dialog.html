@@ -6,8 +6,7 @@
         <button type="button" class="pwa-close" data-pwa-close aria-label="{{ tr('install.close') }}">×</button>
     </div>
     {% if request.state.admin_site %}<p class="pwa-muted">{{ tr("install.admin_note") }}</p>{% endif %}
-    {% for key in pwa.android_guides + pwa.ios_guides + pwa.other_guides %}{{ pwa.guide(key) }}{% endfor %}
-    {% if not request.state.admin_site %}<p class="pwa-dialog-foot"><a href="/instalar">{{ tr("install.help_link") }}</a></p>{% endif %}
+    {% for key in pwa.dialog_guides %}{{ pwa.guide(key) }}{% endfor %}
 </dialog>
 {% if not request.state.admin_site %}{# Install confirmations: after the browser reports it, and on the first launch of the app. #}
 <p class="pwa-toast" data-pwa-installed-now hidden role="status">{{ tr("install.installed_now") }}</p>

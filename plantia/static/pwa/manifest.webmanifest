@@ -6,14 +6,42 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#173c2c",
   "theme_color": "#173c2c",
-  "categories": ["education", "lifestyle", "utilities"],
+  "categories": [
+    "education",
+    "lifestyle",
+    "utilities"
+  ],
   "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "/static/pwa/manifest.webmanifest"
+    }
+  ],
   "icons": [
-    {"src":"/static/pwa/planet-ia-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"/static/pwa/planet-ia-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
-    {"src":"/static/pwa/planet-ia-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+    {
+      "src": "/static/pwa/planet-ia-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/pwa/planet-ia-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/pwa/planet-ia-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
