@@ -28,6 +28,7 @@ from the project.
 | File | Use |
 |---|---|
 | `assets/pwa-install.js` | Drop-in installer: detection, native prompt, guides dialog, invitation, copy link, open-in-browser. No framework; all text comes from the page. Copy it unchanged into the app (a test should compare the copies). |
+| `assets/pwa-install.css` | Styles for the button, invitation, dialog and help page; uses the app's CSS variables with fallbacks. |
 | `scripts/test_detection.mjs` | `node scripts/test_detection.mjs assets/pwa-install.js`: real user agents → expected guide, plus the invitation policy. Extend it when adding a browser. |
 | `scripts/make_icons.py` | Builds 192/512 "any", 512 maskable, 180 apple-touch-icon, 48 favicon and 11 iOS splash screens from one brand image (`--crop` cuts a symbol out of a logo, `--source-background` removes a flat background). Prints the splash `<link>` tags. |
 | `scripts/check_pwa.py` | Read-only audit of a deployed URL: HTTPS, manifest, icon sizes read from the PNG, maskable, apple-touch-icon opaque 180×180, service worker type/scope, help page, `--forbid` old brand names. Run it on staging and production. |

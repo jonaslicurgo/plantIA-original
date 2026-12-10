@@ -71,3 +71,5 @@
     .pwa-invite-actions .btn { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .pwa-install-button { transition: none; } }
+.pwa-invite .btn, .pwa-install-button { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+@media (max-width: 420px) { .pwa-invite-actions .btn { flex: 1 1 auto; } }

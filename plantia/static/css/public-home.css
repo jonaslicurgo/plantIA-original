@@ -124,3 +124,11 @@ body:has(.landing) {
 }
 .landing-billing input { accent-color: #174d35; }
 .landing-billing label:has(:checked) { background: #e7f1e7; border-color: #639b74; }
+@media (max-width: 480px) {
+    /* Phones: "create free account" stays on the logo row; language and sign in go below. */
+    .landing-nav-actions { display: contents; }
+    .landing-nav .landing-brand { order: 0; flex: 1 0 auto; }
+    .landing-nav .landing-signup { order: 1; }
+    .landing-nav .language-picker { order: 2; }
+    .landing-nav .landing-link:not(.landing-signup) { order: 3; }
+}
