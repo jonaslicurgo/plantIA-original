@@ -44,7 +44,7 @@ mesma caixa.
 | `4000 0007 6000 0002` | Aprovado, cartão brasileiro |
 | `4000 0025 0000 3155` | Exige autenticação 3D Secure |
 | `4000 0000 0000 9995` | Recusado (saldo insuficiente) |
-| `4000 0000 0000 0341` | Aceito no cadastro, recusado nas cobranças seguintes (falha de renovação) |
+| `4000 0000 0000 0341` | Recusado já no Checkout (validado no staging em 10/12/2026). Para a falha de renovação, assine com `4242…` e depois, no Dashboard (Clientes → cliente → Formas de pagamento), adicione `…0341` e defina como padrão |
 
 **Pix de teste:** na página da Stripe, **Simular digitalização** e depois
 autorizar ou deixar pendente.
@@ -89,7 +89,7 @@ Marque cada caso como OK ou anote o que divergiu.
 | D2 | `+t02` (Plus Anual) | Trocar para Plus Mensal | Agendada para a renovação; botão para desfazer |
 | D3 | `+t02` | Desfazer D2 | Volta ao Plus Anual sem cobrança |
 | D4 | `+t04` (Premium Anual) | Trocar para Plus Anual | Downgrade agendado para a renovação |
-| D5 | `+t11` | Assine Plus Mensal com `4000 0000 0000 0341`, depois troque para Premium | Upgrade recusado; plano anterior mantido |
+| D5 | `+t11` | Assine Plus Mensal com `4242…`, defina `…0341` como padrão no Dashboard e troque para Premium | Upgrade recusado; plano anterior mantido |
 
 ### E. Renovação e fim da promoção (relógio de teste)
 
@@ -100,7 +100,7 @@ Só para contas criadas com `PLANET_STRIPE_TEST_CLOCKS=1`.
 | E1 | `+t03` (Premium Mensal promo) | Avance 1 mês, depois mais 1, depois mais 1 | 2ª e 3ª faturas de R$ 29,90; acesso contínuo |
 | E2 | `+t03` | Avance mais 1 mês | 4ª fatura de R$ 39,90 |
 | E3 | `+t01` (Plus Mensal) | Avance 1 mês | Renovação de R$ 19,90; franquia de 50 renovada na virada do mês (00:00 UTC) |
-| E4 | `+t11` (`…0341`) | Avance 1 mês | Fatura recusada; assinatura `past_due` e acesso pago suspenso (volta à franquia gratuita). Troque o cartão no Portal para `4242…` e pague a fatura: acesso restaurado |
+| E4 | `+t11` (`…0341` como padrão, ver acima) | Avance 1 mês | Fatura recusada; assinatura `past_due` e acesso pago suspenso (volta à franquia gratuita). Troque o cartão no Portal para `4242…` e pague a fatura: acesso restaurado |
 | E5 | `+t02` (troca agendada em D2, refeita) | Avance até a renovação | Plano novo na data; primeira fatura com o valor novo |
 
 **Pix não renova sozinho:** é pré-pago. A renovação aparece nos últimos 7 dias,

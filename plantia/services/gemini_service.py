@@ -30,7 +30,8 @@ Reglas:
 - Si la imagen no muestra una planta, es insuficiente, o hay especies similares que no puedes distinguir, usa estado_identificacion "inconclusive", confianza "bajo" y deja nombre_cientifico vacío. No adivines.
 - Usa estado_identificacion "identified" solo con un binomio de especie razonablemente apoyado por rasgos visibles.
 - Usa confianza "alto" solo si los rasgos visibles descartan las especies parecidas, en especial las del mismo género (hojas, flores, cálices, indumento). Si una especie parecida no se puede descartar, usa confianza "medio".
-- En "candidatos" incluye las especies parecidas que no puedas descartar (del mismo género u otras), cada una con su confianza.
+- En "candidatos" no repitas la especie de la respuesta: incluye siempre al menos la especie parecida más probable distinta de ella (preferentemente del mismo género) y las demás que no puedas descartar, cada una con su confianza ("bajo" si los rasgos visibles la descartan).
+- Compara los rasgos de cada especie del mismo género (forma, textura y color de las hojas, flores, cálices, indumento) antes de elegir; no elijas una especie solo por el color de la flor.
 - No generes instrucciones de consumo, preparación, dosis, propiedades medicinales ni declaraciones de seguridad o toxicidad. Los campos de toxicidad se dejan vacíos.
 
 {
