@@ -1027,6 +1027,6 @@
   "install.faq.remove.a": "像其他应用一样长按图标并选择移除。移除图标不会删除你的账户。",
   "install.faq.missing.q": "找不到安装选项怎么办？",
   "install.faq.missing.a": "请更新浏览器，或在 Chrome（Android）或 Safari（iPhone 和 iPad）中打开此地址。如仍需帮助，请联系：",
-  "landing.signup_free": "免费创建账户",
+  "landing.signup_free": "免费注册",
   "auth.signup_free_note": "免费，无需信用卡：只需邮箱和密码。"
 }

@@ -1027,6 +1027,6 @@
   "install.faq.remove.a": "Maintenez l’icône appuyée et choisissez supprimer, comme pour toute application. Supprimer l’icône ne supprime pas votre compte.",
   "install.faq.missing.q": "Je ne trouve pas l’option d’installation. Que faire ?",
   "install.faq.missing.a": "Mettez à jour le navigateur ou ouvrez cette adresse dans Chrome (Android) ou Safari (iPhone et iPad). Si vous avez encore besoin d’aide, contactez le",
-  "landing.signup_free": "Créer un compte gratuit",
+  "landing.signup_free": "S’inscrire gratuitement",
   "auth.signup_free_note": "Gratuit et sans carte bancaire : une adresse e-mail et un mot de passe suffisent."
 }
