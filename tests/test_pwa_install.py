@@ -1,0 +1,131 @@
+"""PWA installation: public help in every language, installable manifest, PLANET-IA icons."""
+
+import json
+import re
+import shutil
+import subprocess
+import unittest
+from html import unescape
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from PIL import Image
+
+import test_regression as fixture
+from plantia.i18n import catalog
+
+ROOT = Path(__file__).resolve().parent.parent
+PWA = ROOT / "plantia/static/pwa"
+SKILL = ROOT / ".claude/skills/pwa-installation-specialist"
+GUIDES = ["android-chrome", "android-samsung", "android-firefox", "android-other", "ios-safari-26", "ios-safari",
+          "ios-browser", "ios-open-safari", "inapp-android", "inapp-ios", "desktop"]
+
+
+class PWAInstall(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(fixture.app, base_url="https://testserver")
+
+    def test_help_page_is_public_and_complete_in_all_twelve_languages(self):
+        keys = {key for key in catalog("pt-BR") if key.startswith("install.")}
+        self.assertGreater(len(keys), 60)
+        for locale in fixture.LANGUAGES:
+            messages = catalog(locale)
+            with self.subTest(locale=locale):
+                self.assertEqual(keys - set(messages), set(), "missing installation texts")
+                for key in keys:
+                    self.assertTrue(messages[key].strip(), key)
+                    self.assertNotIn("PlantIA", messages[key])
+                response = self.client.get("/instalar", headers={"Accept-Language": locale}, follow_redirects=False)
+                self.assertEqual(response.status_code, 200)
+                body = unescape(response.text)
+                for key in ("install.page_title", "install.cta", "install.faq.free.a", "install.ios_safari_26.s3",
+                            "install.android_chrome.s2", "install.inapp_ios.s1"):
+                    self.assertIn(messages[key], body)
+                for guide in GUIDES:
+                    # Once on the page, once in the dialog that every page carries.
+                    self.assertEqual(response.text.count(f'data-pwa-guide="{guide}"'), 2, guide)
+                self.assertNotIn("{app}", body)
+                self.assertIn('href="/instalar" data-pwa-install', response.text)
+
+    def test_install_offer_on_public_pages_without_account(self):
+        home = self.client.get("/", headers={"Accept-Language": "pt-BR"})
+        self.assertEqual(home.status_code, 200)
+        self.assertIn(unescape(catalog("pt-BR")["install.cta"]), unescape(home.text))
+        self.assertIn("data-pwa-invite hidden", home.text)
+        self.assertIn('id="pwa-install-dialog"', home.text)
+        for path in ("/", "/privacidade", "/instalar", "/conta/entrar"):
+            with self.subTest(path=path):
+                page = self.client.get(path).text
+                self.assertIn('<link rel="manifest" href="/static/pwa/manifest.webmanifest">', page)
+                self.assertIn('<link rel="apple-touch-icon" href="/static/pwa/planet-ia-apple-180.png">', page)
+                self.assertIn('<meta name="apple-mobile-web-app-title" content="PLANET-IA">', page)
+                self.assertIn('src="/static/pwa/pwa-install.js"', page)
+                self.assertIn('href="/instalar"', page)
+                for href in re.findall(r'href="(/static/pwa/[^"]+)"', page):
+                    self.assertTrue((ROOT / "plantia" / href.lstrip("/")).is_file(), href)
+
+    def test_signed_in_home_keeps_camera_and_shows_invitation(self):
+        email = "pwa-install@example.com"
+        api = TestClient(fixture.app, base_url="https://testserver")
+        api.post("/api/auth/register", data={"email": email, "password": fixture.PASSWORD})
+        browser = TestClient(fixture.app, base_url="https://testserver")
+        signed = browser.post("/conta/entrar", data={"email": email, "password": fixture.PASSWORD}, follow_redirects=False)
+        self.assertEqual(signed.status_code, 303, signed.text)
+        page = browser.get("/").text
+        self.assertIn('id="upload-form"', page)
+        self.assertIn('id="camera-btn"', page)
+        self.assertIn("data-pwa-invite hidden", page)
+        self.assertEqual(browser.get("/instalar").status_code, 200)
+
+    def test_admin_site_is_not_installable(self):
+        page = self.client.get("https://admin.testserver/admin/entrar").text
+        self.assertNotIn("manifest.webmanifest", page)
+        self.assertNotIn("pwa-install", page)
+        self.assertEqual(self.client.get("https://admin.testserver/instalar").status_code, 404)
+
+    def test_manifest_and_icons_carry_the_planet_ia_identity(self):
+        manifest = json.loads((PWA / "manifest.webmanifest").read_text(encoding="utf-8"))
+        self.assertEqual((manifest["name"], manifest["short_name"]), ("PLANET-IA", "PLANET-IA"))
+        self.assertEqual((manifest["id"], manifest["start_url"], manifest["scope"]), ("/", "/", "/"))
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertFalse(manifest["prefer_related_applications"])
+        purposes = {}
+        for icon in manifest["icons"]:
+            path = ROOT / "plantia" / icon["src"].lstrip("/")
+            self.assertTrue(path.is_file(), icon["src"])
+            self.assertIn("planet-ia", path.name)
+            with Image.open(path) as image:
+                self.assertEqual(f"{image.width}x{image.height}", icon["sizes"])
+                self.assertEqual(image.mode, "RGB", "icons must be opaque")
+            purposes.setdefault(icon["purpose"], set()).add(icon["sizes"])
+        self.assertEqual(purposes, {"any": {"192x192", "512x512"}, "maskable": {"512x512"}})
+        with Image.open(PWA / "planet-ia-apple-180.png") as apple:
+            self.assertEqual((apple.size, apple.mode), ((180, 180), "RGB"))
+        old = {"icon-192.png", "icon-512.png", "maskable-512.png", "apple-180.png"}
+        self.assertEqual(old & {path.name for path in PWA.iterdir()}, set(), "old PlantIA icons must be gone")
+        template = (ROOT / "plantia/templates/base.html").read_text(encoding="utf-8")
+        self.assertNotIn("/static/img/logo.png\" type=\"image/png\"", template)
+        for splash in re.findall(r'apple-touch-startup-image" href="/static/pwa/([^"]+)"', template):
+            self.assertTrue((PWA / splash).is_file(), splash)
+            self.assertTrue(splash.startswith("planet-ia-splash-"))
+
+    def test_service_worker_is_served_from_the_root_scope(self):
+        response = self.client.get("/sw.js")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("javascript", response.headers["content-type"])
+        self.assertIn('register("/sw.js", { scope: "/" })', (PWA / "install.js").read_text(encoding="utf-8"))
+
+    def test_app_uses_the_skill_installer_unchanged(self):
+        self.assertEqual((PWA / "pwa-install.js").read_bytes(), (SKILL / "assets/pwa-install.js").read_bytes())
+        self.assertTrue((SKILL / "SKILL.md").is_file())
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_platform_detection(self):
+        script = SKILL / "scripts/test_detection.mjs"
+        result = subprocess.run(["node", str(script), str(SKILL / "assets/pwa-install.js")],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

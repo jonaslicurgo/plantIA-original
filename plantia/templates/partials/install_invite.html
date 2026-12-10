@@ -1,0 +1,12 @@
+{# Dismissible invitation for phones; pwa-install.js decides whether to show it. #}
+<aside class="pwa-invite" data-pwa-invite hidden aria-labelledby="pwa-invite-title">
+    <img src="/static/pwa/planet-ia-192.png" alt="" width="44" height="44">
+    <div class="pwa-invite-text">
+        <p id="pwa-invite-title"><strong>{{ tr("install.invite_title") }}</strong></p>
+        <p>{{ tr("install.invite_text") }}</p>
+    </div>
+    <div class="pwa-invite-actions">
+        <a class="btn btn-primary" href="/instalar" data-pwa-install>{{ tr("install.invite_action") }}</a>
+        <button type="button" class="btn btn-outline" data-pwa-dismiss>{{ tr("install.not_now") }}</button>
+    </div>
+</aside>

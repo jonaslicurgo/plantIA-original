@@ -1,5 +1,14 @@
 # Changelog
 
+## Instalação simplificada do aplicativo (PWA)
+
+- Botão “Instalar PLANET-IA gratuitamente” na página inicial e página pública permanente `/instalar`, sem cadastro nem assinatura.
+- Android: abre a instalação nativa (`beforeinstallprompt`) no Chrome, Samsung Internet e Edge; nos demais casos, passos ilustrados por navegador. iPhone e iPad: passos ilustrados para Safari até o iOS 18, Safari no iOS 26 e Chrome, Edge e Firefox a partir do iOS 16.4.
+- Navegadores internos do Instagram, Facebook, TikTok e WhatsApp: orientação para abrir no navegador, com “Abrir no navegador” (Android) e “Copiar link”.
+- Convite discreto que pode ser dispensado (volta após 14 e 28 dias e depois não aparece mais); tudo é ocultado no aplicativo instalado. Textos nos 12 idiomas.
+- Ícones, ícone adaptável do Android, apple-touch-icon, telas de abertura do iOS e logotipo do cabeçalho com o símbolo do PLANET-IA, sem a marca antiga PlantIA.
+- Skill reutilizável `.claude/skills/pwa-installation-specialist` com o instalador, gerador de ícones, auditoria de instalabilidade e testes de detecção.
+
 ## Finalização de pagamentos para o lançamento
 
 - Cartão: Checkout somente com cartão e sem Link também em produção. Paginação completa das sessões. Assinaturas de clientes sem vínculo são registradas uma vez e confirmadas, sem reenvios infinitos. Cancelamento, retomada e troca de plano atualizam o estado local na hora.

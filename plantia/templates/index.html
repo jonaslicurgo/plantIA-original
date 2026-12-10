@@ -4,6 +4,7 @@
 
 {% block quota_notice %}{% endblock %}
 {% block content %}
+{% include "partials/install_invite.html" %}
 <header class="identify-heading">
     <h1>{{ tr("Identificar planta") }}</h1>
     {% if ai_quota %}

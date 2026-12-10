@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "partials/install_guides.html" as pwa with context %}
+{% block title %}PLANET-IA · {{ tr("install.page_title") }}{% endblock %}
+{% block content %}
+<article class="pwa-help" data-pwa-help-page aria-labelledby="pwa-help-title">
+    <header class="pwa-help-head">
+        <img src="/static/pwa/planet-ia-192.png" alt="" width="72" height="72">
+        <div>
+            <h1 id="pwa-help-title">{{ tr("install.page_title") }}</h1>
+            <p>{{ tr("install.page_intro") }}</p>
+        </div>
+    </header>
+
+    <p class="pwa-installed-note" data-pwa-installed hidden role="status">{{ tr("install.installed") }}</p>
+    <p class="pwa-installed-note" data-pwa-installed-now hidden role="status">{{ tr("install.installed_now") }}</p>
+
+    <div class="pwa-help-cta" data-pwa-browser-only>
+        {% include "partials/install_button.html" %}
+        <p class="pwa-muted">{{ tr("install.cta_note") }}</p>
+    </div>
+
+    <section aria-labelledby="pwa-android">
+        <h2 id="pwa-android">{{ tr("install.android") }}</h2>
+        <p class="pwa-muted">{{ tr("install.android_note") }}</p>
+        {% for key in pwa.android_guides %}{{ pwa.guide(key, True) }}{% endfor %}
+    </section>
+
+    <section aria-labelledby="pwa-ios">
+        <h2 id="pwa-ios">{{ tr("install.ios") }}</h2>
+        {% for key in pwa.ios_guides %}{{ pwa.guide(key, True) }}{% endfor %}
+    </section>
+
+    <section aria-labelledby="pwa-other">
+        <h2 id="pwa-other">{{ tr("install.other_situations") }}</h2>
+        {% for key in pwa.other_guides %}{{ pwa.guide(key, True) }}{% endfor %}
+    </section>
+
+    <section aria-labelledby="pwa-faq" class="pwa-faq">
+        <h2 id="pwa-faq">{{ tr("install.faq_title") }}</h2>
+        {% for item in ["free", "space", "camera", "login", "remove", "missing"] %}
+        <details>
+            <summary>{{ tr("install.faq." ~ item ~ ".q") }}</summary>
+            <p>{{ tr("install.faq." ~ item ~ ".a") }}{% if item == "missing" %} <a href="/suporte">{{ tr("support.title") }}</a>{% endif %}</p>
+        </details>
+        {% endfor %}
+    </section>
+</article>
+{% endblock %}

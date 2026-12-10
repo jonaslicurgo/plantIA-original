@@ -5,7 +5,7 @@
 <a class="landing-skip" href="#conteudo">{{ tr("landing.skip") }}</a>
 <header class="landing-header">
     <div class="container landing-nav">
-        <a href="/inicio" class="landing-brand"><img src="/static/img/landing-logo.webp" alt="" width="36" height="36"> <span>PLANET-IA</span></a>
+        <a href="/inicio" class="landing-brand"><img src="/static/pwa/planet-ia-192.png" alt="" width="36" height="36"> <span>PLANET-IA</span></a>
         <div class="landing-nav-actions">
             {% include "partials/language_picker.html" %}
             <a class="landing-link" href="/conta/entrar">{{ tr("landing.login") }}</a>
@@ -15,12 +15,14 @@
 {% endblock %}
 {% block content %}
 <div class="landing" id="conteudo">
+    {% include "partials/install_invite.html" %}
     <section class="landing-hero" aria-labelledby="landing-title">
         <div class="landing-hero-copy">
             <h1 id="landing-title">{{ tr("landing.title") }}</h1>
             <p>{{ tr("landing.subtitle") }}</p>
             <a class="landing-primary" href="/assinatura/escolher?plano=free"><span class="camera-icon" aria-hidden="true"></span> {{ tr("identify.start_free") }}</a>
             <p class="landing-free">{{ tr("landing.free").replace("{count}", free_limit|string) }}</p>
+            <div class="landing-install">{% include "partials/install_button.html" %}<p class="landing-free">{{ tr("install.cta_note") }}</p></div>
         </div>
         <picture class="landing-canopy">
             <source media="(max-width: 640px)" srcset="/static/img/landing-canopy-small.webp">
@@ -145,6 +147,7 @@
             <a href="/suporte">{{ tr("support.title") }}</a>
             <a href="/termos">{{ tr("commercial.terms") }}</a>
             <a href="/privacidade">{{ tr("privacy.title") }}</a>
+            <a href="/instalar" data-pwa-browser-only>{{ tr("install.footer_link") }}</a>
             <a href="/cancelamento-e-reembolso">{{ tr("landing.refunds") }}</a>
         </nav>
         <p>{{ tr("AI results are for guidance") }} · <a href="https://github.com/entreunosyceros/plantIA">{{ tr("Original project") }}</a> · GPL v3</p>
