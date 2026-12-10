@@ -1,5 +1,5 @@
 /* Installation button, invitation, dialog and help page. Uses the app's tokens with fallbacks. */
-[data-pwa-install][hidden], [data-pwa-invite][hidden], [data-pwa-guide][hidden], [data-pwa-installed][hidden], [data-pwa-installed-now][hidden], [data-pwa-browser-only][hidden], [data-pwa-open-browser][data-pwa-install][hidden], [data-pwa-invite][hidden], [data-pwa-guide][hidden], [data-pwa-installed][hidden], [data-pwa-installed-now][hidden], [data-pwa-browser-only][hidden], [data-pwa-open-browser][hidden] { display: none !important; }
+[data-pwa-install][hidden], [data-pwa-invite][hidden], [data-pwa-guide][hidden], [data-pwa-installed][hidden], [data-pwa-installed-now][hidden], [data-pwa-browser-only][hidden], [data-pwa-open-browser][hidden] { display: none !important; }
 .pwa-install-button {
     display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
     min-height: 48px; padding: .7rem 1.25rem; border-radius: 999px;

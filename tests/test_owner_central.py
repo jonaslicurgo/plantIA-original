@@ -49,6 +49,16 @@ class OwnerCentral(unittest.TestCase):
         self.assertEqual(verified.headers["location"], "/admin/central")
         return client
 
+    def test_staff_panel_offers_its_own_install_shortcut(self):
+        email, _, _ = self.member("install", "admin")
+        page = self.sign_in(email).get("/admin/central").text
+        self.assertIn("nav-install-admin", page)
+        self.assertIn("Instalar painel", page)
+        self.assertIn("/static/pwa/admin.webmanifest", page)
+        self.assertNotIn("/static/pwa/manifest.webmanifest", page)
+        # Members of the public never get the staff shortcut.
+        self.assertNotIn("nav-install-admin", self.public.get("/").text)
+
     def test_unconfirmed_admin_gets_guidance_without_revealing_roles(self):
         email, _, _ = self.member("unconfirmed", "admin", verified=False)
         blocked = self.admin.post("/admin/entrar", headers=self.origin,

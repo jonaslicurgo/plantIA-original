@@ -77,11 +77,38 @@ class PWAInstall(unittest.TestCase):
         self.assertIn("data-pwa-invite hidden", page)
         self.assertEqual(browser.get("/instalar").status_code, 200)
 
-    def test_admin_site_is_not_installable(self):
+    def test_admin_panel_installs_as_a_separate_staff_app(self):
         page = self.client.get("https://admin.testserver/admin/entrar").text
-        self.assertNotIn("manifest.webmanifest", page)
-        self.assertNotIn("pwa-install", page)
+        # Own manifest and icons, never the subscribers' app.
+        self.assertIn('href="/static/pwa/admin.webmanifest"', page)
+        self.assertNotIn("manifest.webmanifest\"", page.replace("admin.webmanifest\"", ""))
+        self.assertIn("planet-ia-admin-apple-180.png", page)
+        self.assertNotIn("planet-ia-splash", page)
+        self.assertNotIn("/instalar", page)
+        self.assertNotIn("data-pwa-invite", page)
+        self.assertIn('data-url="https://admin.testserver/"', page)
+        # The install button is for signed-in staff only.
+        self.assertNotIn("nav-install-admin", page)
         self.assertEqual(self.client.get("https://admin.testserver/instalar").status_code, 404)
+        self.assertEqual(self.client.get("https://admin.testserver/static/pwa/admin.webmanifest").status_code, 200)
+        worker = self.client.get("https://admin.testserver/sw.js")
+        self.assertEqual(worker.status_code, 200)
+        self.assertEqual(worker.headers["cache-control"], "no-cache")
+        # Visitors who are not staff land on the sign-in page, as before.
+        start = self.client.get("https://admin.testserver/", follow_redirects=False)
+        self.assertEqual((start.status_code, start.headers["location"]), (303, "/admin/entrar"))
+        manifest = json.loads((PWA / "admin.webmanifest").read_text(encoding="utf-8"))
+        public = json.loads((PWA / "manifest.webmanifest").read_text(encoding="utf-8"))
+        self.assertNotEqual(manifest["id"], public["id"])
+        self.assertEqual((manifest["start_url"], manifest["scope"], manifest["display"]), ("/", "/", "standalone"))
+        for icon in manifest["icons"]:
+            path = ROOT / "plantia" / icon["src"].lstrip("/")
+            self.assertIn("planet-ia-admin", path.name)
+            with Image.open(path) as image:
+                self.assertEqual(f"{image.width}x{image.height}", icon["sizes"])
+        public_page = self.client.get("/instalar").text
+        self.assertNotIn("admin.webmanifest", public_page)
+        self.assertNotIn("planet-ia-admin", public_page)
 
     def test_manifest_and_icons_carry_the_planet_ia_identity(self):
         manifest = json.loads((PWA / "manifest.webmanifest").read_text(encoding="utf-8"))

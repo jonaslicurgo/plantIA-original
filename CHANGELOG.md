@@ -1,5 +1,10 @@
 # Changelog
 
+## Instalação: botão “Instalar aplicativo” e atalho do painel administrativo
+
+- Botão destacado “Instalar aplicativo” (12 idiomas) na página de vendas e na página inicial do aplicativo; some também no navegador depois que o Chrome confirma a instalação e volta se o aplicativo for removido.
+- Painel administrativo instalável como aplicativo separado (“PLANET-IA Admin”), com manifesto e ícone próprios, botão visível somente para a equipe logada; login e código de verificação continuam obrigatórios.
+
 ## Instalação simplificada do aplicativo (PWA)
 
 - Botão “Instalar PLANET-IA gratuitamente” na página inicial e página pública permanente `/instalar`, sem cadastro nem assinatura.

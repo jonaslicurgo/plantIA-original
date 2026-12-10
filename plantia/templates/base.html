@@ -4,15 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}PLANET-IA{% endblock %}</title>
-    <meta name="theme-color" content="#173c2c">
+{% set admin_app = request.state.admin_site %}{% set pwa_icon = "planet-ia-admin" if admin_app else "planet-ia" %}
+    <meta name="theme-color" content="{{ '#1e2a33' if admin_app else '#173c2c' }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-{% if not request.state.admin_site %}    <link rel="manifest" href="/static/pwa/manifest.webmanifest">{% endif %}
-    <link rel="apple-touch-icon" href="/static/pwa/planet-ia-apple-180.png">
-    <meta name="apple-mobile-web-app-title" content="PLANET-IA">
-    <meta name="application-name" content="PLANET-IA">
+    {# The staff panel lives on its own origin, so its installed app is separate from the subscribers' app. #}
+    <link rel="manifest" href="/static/pwa/{{ 'admin.webmanifest' if admin_app else 'manifest.webmanifest' }}">
+    <link rel="apple-touch-icon" href="/static/pwa/{{ pwa_icon }}-apple-180.png">
+    <meta name="apple-mobile-web-app-title" content="{{ 'PLANET Admin' if admin_app else 'PLANET-IA' }}">
+    <meta name="application-name" content="{{ 'PLANET-IA Admin' if admin_app else 'PLANET-IA' }}">
     <meta name="mobile-web-app-capable" content="yes">
-    <link rel="apple-touch-startup-image" href="/static/pwa/planet-ia-splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+{% if not admin_app %}    <link rel="apple-touch-startup-image" href="/static/pwa/planet-ia-splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
     <link rel="apple-touch-startup-image" href="/static/pwa/planet-ia-splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
     <link rel="apple-touch-startup-image" href="/static/pwa/planet-ia-splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
     <link rel="apple-touch-startup-image" href="/static/pwa/planet-ia-splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -23,11 +25,11 @@
     <link rel="apple-touch-startup-image" href="/static/pwa/planet-ia-splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
     <link rel="apple-touch-startup-image" href="/static/pwa/planet-ia-splash-1536x2048.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
     <link rel="apple-touch-startup-image" href="/static/pwa/planet-ia-splash-1640x2360.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-{% if not request.state.admin_site %}    <script src="/static/pwa/install.js" defer></script>
+{% endif %}    <script src="/static/pwa/install.js" defer></script>
     <script src="/static/pwa/pwa-install.js" defer></script>
-    <link rel="stylesheet" href="/static/pwa/pwa-install.css">{% endif %}
-    <link rel="icon" href="/static/pwa/planet-ia-favicon-48.png" type="image/png" sizes="48x48">
-    <link rel="icon" href="/static/pwa/planet-ia-192.png" type="image/png" sizes="192x192">
+    <link rel="stylesheet" href="/static/pwa/pwa-install.css">
+    <link rel="icon" href="/static/pwa/{{ pwa_icon }}-favicon-48.png" type="image/png" sizes="48x48">
+    <link rel="icon" href="/static/pwa/{{ pwa_icon }}-192.png" type="image/png" sizes="192x192">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
@@ -78,6 +80,8 @@
                 <a href="/admin/central/marketing" class="nav-link{% if p == '/admin/central/marketing' %} active{% endif %}">Marketing</a>
                 <a href="/admin/suporte" class="nav-link{% if p.startswith('/admin/suporte') or p == '/admin/central/suporte' %} active{% endif %}">{{ tr("support.title") }} <span data-support-count="/admin/suporte/notificacoes"></span></a>
                 <a href="/admin/central/tecnico" class="nav-link{% if p == '/admin/central/tecnico' %} active{% endif %}">Técnico</a>
+                {# Staff-only shortcut: installs the panel from its own origin, apart from the subscribers' app. #}
+                <button type="button" class="btn btn-outline nav-install-admin" data-pwa-install>{{ tr("install.admin_cta") }}</button>
                 {% if public_origin_url %}<a href="{{ public_origin_url }}" class="nav-link">Voltar ao aplicativo</a>{% endif %}
                 <form action="/admin/sair" method="post"><button class="btn btn-outline">{{ tr("Sign out") }}</button></form>
                 {% endif %}
@@ -128,7 +132,7 @@
     </footer>
     {% endblock %}
 
-    {% if not request.state.admin_site %}{% include "partials/install_dialog.html" %}{% endif %}
+    {% include "partials/install_dialog.html" %}
     <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
 
     <script id="ui-messages" type="application/json">{{ {

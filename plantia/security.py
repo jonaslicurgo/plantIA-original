@@ -95,7 +95,7 @@ async def enforce_security(request, call_next):
     request.state.admin_site = admin_site
     legacy_commercial = not origin_admin and (path == "/admin/comercial" or path.startswith("/admin/comercial/"))
     if ((path == "/admin" or path.startswith("/admin/")) and not admin_site and not legacy_commercial
-            or admin_site and path not in {"/", "/idioma", "/health"}
+            or admin_site and path not in {"/", "/idioma", "/health", "/sw.js"}
             and not path.startswith(("/admin/", "/static/"))):
         return _reject(request, "Not found", 404)
     if path.startswith("/static/") or path in {"/health", "/sw.js"} or (path in {"/api/stripe/webhook", "/api/stripe/webhook/live"} and method == "POST"):

@@ -71,6 +71,22 @@ from the project.
     Then publish to staging and run `check_pwa.py` against it.
 11. **Report the physical-device checks** that emulation cannot prove (list below).
 
+## Staff or admin panel as a separate app
+
+When the admin panel runs on its own origin, give it its own installed app instead of hiding install:
+a separate manifest (`id` different from the public one, `start_url` "/" so visitors still land on the
+sign-in page), icons with a visibly different background, its own `apple-mobile-web-app-title`, no splash
+screens, no invitation and no link to the public help page. Show the install button only to signed-in
+staff, and point the guides' copy/open links to the admin origin. The service worker may be shared if it
+never caches pages (navigations go to the network with `no-store`). Sign-in and second-factor rules stay
+exactly as they were: installing creates a shortcut, never a session.
+
+## Hiding the button once installed
+
+`appinstalled` stores a flag and hides `[data-pwa-install]` in the browser too; when the browser fires
+`beforeinstallprompt` again (the app was removed), the flag is cleared and the button returns. The help
+page always keeps its button. iOS gives no signal, so there the button hides only inside the installed app.
+
 ## Guide keys and platform facts
 
 | Key | When | What the user does |
