@@ -956,6 +956,7 @@
   "commercial.event.expense.delete": "Ausgabe gelöscht",
   "commercial.inconclusive_limit": "Du hast heute viele Fotos ohne sichere Bestimmung gesendet. Sie werden nicht auf dein Kontingent angerechnet; versuche es morgen erneut mit scharfen Fotos der ganzen Pflanze.",
   "install.cta": "Auf meinem Handy installieren",
+  "install.cta_desktop": "Auf meinem Computer installieren",
   "install.admin_cta": "Zum Startbildschirm hinzufügen",
   "install.admin_title": "Admin-Panel installieren",
   "install.admin_note": "Verknüpfung nur für das Team, getrennt von der App der Abonnenten. Sie öffnet das Panel in einem eigenen Fenster; Anmeldung und Bestätigungscode bleiben erforderlich.",
@@ -988,6 +989,8 @@
   "install.title.inapp-android": "In Instagram, Facebook, TikTok oder WhatsApp (Android)",
   "install.title.inapp-ios": "In Instagram, Facebook, TikTok oder WhatsApp (iPhone)",
   "install.title.desktop": "Am Computer",
+  "install.title.desktop-chromium": "In Chrome oder Edge (Computer)",
+  "install.title.desktop-safari": "In Safari (Mac)",
   "install.title.native": "Schnell installieren",
   "install.sales_title": "PLANET-IA auf Ihrem Handy installieren",
   "install.sales_text": "Kostenlos, ohne App-Store und ohne Registrierung. Unten sehen Sie, wie es auf Ihrem Handy geht: nur wenige Fingertipps.",
@@ -1055,5 +1058,15 @@
   "install.faq.missing.q": "Ich finde die Installationsoption nicht. Was nun?",
   "install.faq.missing.a": "Aktualisiere den Browser oder öffne diese Adresse in Chrome (Android) bzw. Safari (iPhone und iPad). Brauchst du weiter Hilfe, wende dich an den",
   "landing.signup_free": "Kostenlos registrieren",
-  "auth.signup_free_note": "Kostenlos und ohne Kreditkarte: nur E-Mail-Adresse und Passwort."
+  "auth.signup_free_note": "Kostenlos und ohne Kreditkarte: nur E-Mail-Adresse und Passwort.",
+  "install.step.desktop_icon": "Klicken Sie auf das Installationssymbol rechts in der Adressleiste.",
+  "install.step.desktop_confirm_install": "Klicken Sie auf „Installieren“.",
+  "install.step.desktop_menu_note": "Wenn das Symbol fehlt, öffnen Sie das Browsermenü (⋮ oder …) und suchen Sie „Installieren“.",
+  "install.step.safari_file": "Klicken Sie oben in der Menüleiste auf „Ablage“.",
+  "install.step.safari_dock": "Klicken Sie auf „Zum Dock hinzufügen“.",
+  "install.step.desktop_confirm_add": "Klicken Sie auf „Hinzufügen“.",
+  "install.step.desktop_done": "Fertig! PLANET-IA öffnet sich in einem eigenen Fenster und steht bei den Apps des Computers.",
+  "install.ui.file": "Ablage",
+  "install.ui.edit": "Bearbeiten",
+  "install.ui.add_dock": "Zum Dock hinzufügen"
 }

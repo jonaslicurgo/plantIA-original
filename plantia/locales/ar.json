@@ -956,6 +956,7 @@
   "commercial.event.expense.delete": "تم حذف مصروف",
   "commercial.inconclusive_limit": "لقد أرسلت اليوم صورًا كثيرة دون تعرّف موثوق. لا تُخصم هذه الصور من حصتك؛ يُرجى المحاولة مجددًا غدًا بصور واضحة للنبتة كاملة.",
   "install.cta": "التثبيت على هاتفي",
+  "install.cta_desktop": "التثبيت على حاسوبي",
   "install.admin_cta": "إضافة إلى الشاشة الرئيسية",
   "install.admin_title": "تثبيت لوحة الإدارة",
   "install.admin_note": "اختصار مخصص للفريق فقط، منفصل عن تطبيق المشتركين. يفتح اللوحة في نافذة مستقلة، ويبقى تسجيل الدخول ورمز التحقق مطلوبين.",
@@ -988,6 +989,8 @@
   "install.title.inapp-android": "داخل Instagram أو Facebook أو TikTok أو WhatsApp (Android)",
   "install.title.inapp-ios": "داخل Instagram أو Facebook أو TikTok أو WhatsApp (iPhone)",
   "install.title.desktop": "على الكمبيوتر",
+  "install.title.desktop-chromium": "في Chrome أو Edge (الحاسوب)",
+  "install.title.desktop-safari": "في Safari (Mac)",
   "install.title.native": "تثبيت سريع",
   "install.sales_title": "ثبّت PLANET-IA على هاتفك",
   "install.sales_text": "مجانًا، بلا متجر تطبيقات وبلا تسجيل. اطّلع أدناه على طريقة التثبيت على هاتفك: بضع لمسات فقط.",
@@ -1055,5 +1058,15 @@
   "install.faq.missing.q": "لا أجد خيار التثبيت. ماذا أفعل؟",
   "install.faq.missing.a": "حدّث المتصفح أو افتح هذا العنوان في Chrome (Android) أو Safari (iPhone وiPad). إذا احتجت إلى مساعدة، تواصل مع:",
   "landing.signup_free": "اشترك مجانًا",
-  "auth.signup_free_note": "مجاني ودون بطاقة ائتمان: يكفي بريد إلكتروني وكلمة مرور."
+  "auth.signup_free_note": "مجاني ودون بطاقة ائتمان: يكفي بريد إلكتروني وكلمة مرور.",
+  "install.step.desktop_icon": "انقر على أيقونة التثبيت في طرف شريط العنوان.",
+  "install.step.desktop_confirm_install": "انقر على «تثبيت».",
+  "install.step.desktop_menu_note": "إن لم تظهر الأيقونة، افتح قائمة المتصفح (⋮ أو …) وابحث عن «تثبيت».",
+  "install.step.safari_file": "انقر على «ملف» في شريط القوائم أعلى الشاشة.",
+  "install.step.safari_dock": "انقر على «إضافة إلى Dock».",
+  "install.step.desktop_confirm_add": "انقر على «إضافة».",
+  "install.step.desktop_done": "تم! يفتح PLANET-IA في نافذة مستقلة ويظهر بين تطبيقات الحاسوب.",
+  "install.ui.file": "ملف",
+  "install.ui.edit": "تحرير",
+  "install.ui.add_dock": "إضافة إلى Dock"
 }

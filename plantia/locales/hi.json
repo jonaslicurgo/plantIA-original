@@ -956,6 +956,7 @@
   "commercial.event.expense.delete": "खर्च हटाया गया",
   "commercial.inconclusive_limit": "आज आपने कई ऐसी फ़ोटो भेजीं जिनकी पहचान भरोसेमंद नहीं हो सकी। ये आपके कोटे से नहीं घटतीं; कृपया कल पूरे पौधे की साफ़ फ़ोटो के साथ फिर से कोशिश करें।",
   "install.cta": "मेरे फ़ोन पर इंस्टॉल करें",
+  "install.cta_desktop": "मेरे कंप्यूटर पर इंस्टॉल करें",
   "install.admin_cta": "होम स्क्रीन पर जोड़ें",
   "install.admin_title": "एडमिन पैनल इंस्टॉल करें",
   "install.admin_note": "केवल टीम के लिए शॉर्टकट, सदस्यों के ऐप से अलग। यह पैनल को अपनी अलग विंडो में खोलता है; लॉग इन और सत्यापन कोड अब भी ज़रूरी हैं।",
@@ -988,6 +989,8 @@
   "install.title.inapp-android": "Instagram, Facebook, TikTok या WhatsApp के अंदर (Android)",
   "install.title.inapp-ios": "Instagram, Facebook, TikTok या WhatsApp के अंदर (iPhone)",
   "install.title.desktop": "कंप्यूटर पर",
+  "install.title.desktop-chromium": "Chrome या Edge में (कंप्यूटर)",
+  "install.title.desktop-safari": "Safari में (Mac)",
   "install.title.native": "जल्दी इंस्टॉल करें",
   "install.sales_title": "अपने फ़ोन पर PLANET-IA इंस्टॉल करें",
   "install.sales_text": "यह मुफ़्त है, बिना ऐप स्टोर और बिना साइन अप के। नीचे देखें कि अपने फ़ोन पर कैसे करें: बस कुछ टैप।",
@@ -1055,5 +1058,15 @@
   "install.faq.missing.q": "मुझे इंस्टॉल का विकल्प नहीं मिल रहा। अब क्या करूँ?",
   "install.faq.missing.a": "ब्राउज़र अपडेट करें या यह पता Chrome (Android) या Safari (iPhone और iPad) में खोलें। फिर भी मदद चाहिए तो यहाँ संपर्क करें:",
   "landing.signup_free": "मुफ़्त साइन अप करें",
-  "auth.signup_free_note": "मुफ़्त और बिना क्रेडिट कार्ड: बस एक ईमेल और पासवर्ड।"
+  "auth.signup_free_note": "मुफ़्त और बिना क्रेडिट कार्ड: बस एक ईमेल और पासवर्ड।",
+  "install.step.desktop_icon": "पता बार के दाईं ओर इंस्टॉल आइकन पर क्लिक करें।",
+  "install.step.desktop_confirm_install": "“इंस्टॉल करें” पर क्लिक करें।",
+  "install.step.desktop_menu_note": "अगर आइकन न दिखे, तो ब्राउज़र मेन्यू (⋮ या …) खोलें और “इंस्टॉल” खोजें।",
+  "install.step.safari_file": "स्क्रीन के ऊपर मेन्यू बार में “फ़ाइल” पर क्लिक करें।",
+  "install.step.safari_dock": "“Dock में जोड़ें” पर क्लिक करें।",
+  "install.step.desktop_confirm_add": "“जोड़ें” पर क्लिक करें।",
+  "install.step.desktop_done": "हो गया! PLANET-IA अपनी अलग विंडो में खुलता है और कंप्यूटर के ऐप्स में रहता है।",
+  "install.ui.file": "फ़ाइल",
+  "install.ui.edit": "संपादित करें",
+  "install.ui.add_dock": "Dock में जोड़ें"
 }

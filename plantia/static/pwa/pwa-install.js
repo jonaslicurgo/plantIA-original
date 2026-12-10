@@ -7,10 +7,11 @@
  *                             installed app; in the browser it always stays and opens the native prompt or,
  *                             when there is none, the illustrated guide (a past install cannot be confirmed:
  *                             the app may have been removed). A <button> without href also opens the desktop guide.
+ *                             data-pwa-label-desktop: text for computers, put in its [data-pwa-label] child.
  *   #pwa-install-dialog       <dialog> holding one [data-pwa-guide="<key>"] section per guide.
  *   [data-pwa-guide="<key>"]  instructions; keys: android-chrome, android-samsung, android-firefox,
  *                             android-other, ios-safari, ios-safari-26, ios-browser, ios-open-safari,
- *                             inapp-android, inapp-ios, desktop.
+ *                             inapp-android, inapp-ios, desktop-chromium, desktop-safari, desktop.
  *   [data-pwa-invite]         dismissible invitation, shown on phones only, with [data-pwa-dismiss] inside.
  *   [data-pwa-installed]      shown only when the app is already installed.
  *   [data-pwa-browser-only]   hidden when the app runs installed.
@@ -68,6 +69,8 @@
             result.osVersion = Math.max(os, safari);
         } else if (android) {
             result.osVersion = version(ua.match(/Android (\d+)\.?(\d+)?/));
+        } else if (result.browser === "safari") {
+            result.osVersion = version(ua.match(/Version\/(\d+)\.?(\d+)?/));
         }
 
         if (result.standalone) result.guide = "installed";
@@ -78,7 +81,10 @@
             else result.guide = result.osVersion >= 16.4 ? "ios-browser" : "ios-open-safari";
         } else if (android) {
             result.guide = {chrome: "android-chrome", samsung: "android-samsung", firefox: "android-firefox"}[result.browser] || "android-other";
-        } else result.guide = "desktop";
+        } else if (result.browser === "chrome" || result.browser === "edge") result.guide = "desktop-chromium";
+        // Safari 17 (macOS Sonoma) adds web apps to the Dock.
+        else if (result.browser === "safari" && result.osVersion >= 17) result.guide = "desktop-safari";
+        else result.guide = "desktop";  // this computer's browser cannot install: send people to the phone
         return result;
     }
 
@@ -128,7 +134,14 @@
         var info = current();
         var installed = info.standalone || !!storage("installed");
         document.documentElement.setAttribute("data-pwa-os", info.os);
-        all("[data-pwa-install]").forEach(function (el) { el.hidden = info.standalone; });
+        var computer = info.os === "desktop";
+        all("[data-pwa-install]").forEach(function (el) {
+            // On a computer the button is offered only where the browser can install (or has its own prompt).
+            el.hidden = info.standalone || (computer && info.guide === "desktop" && !deferredPrompt &&
+                !el.closest("[data-pwa-help-page]"));
+            var label = el.querySelector("[data-pwa-label]");
+            if (label && computer && el.getAttribute("data-pwa-label-desktop")) label.textContent = el.getAttribute("data-pwa-label-desktop");
+        });
         all("[data-pwa-browser-only]").forEach(function (el) { el.hidden = info.standalone; });
         all("[data-pwa-installed]").forEach(function (el) { el.hidden = !info.standalone; });
         all("[data-pwa-app-name]").forEach(function (el) {
@@ -216,6 +229,7 @@
         }
         if (info.guide === "installed") return;
         if (info.guide === "desktop" && trigger.hasAttribute("href")) return;  // follow the link to the help page
+        // Instructions only when the browser has no install prompt of its own and the person asked for it.
         if (openDialog(info.guide)) event.preventDefault();
     }
 

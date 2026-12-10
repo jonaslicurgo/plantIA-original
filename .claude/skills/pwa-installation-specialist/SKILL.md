@@ -99,6 +99,8 @@ from another app (WhatsApp, Gmail, Messages), which hid the button for visitors 
   shows only the visitor's guide, and the one-tap native steps when `beforeinstallprompt` is ready.
 - Confirm installs where possible: `[data-pwa-installed-now]` on `appinstalled` (Chromium) and
   `[data-pwa-welcome]` once on the first launch of the installed app (the only signal on iOS).
+- On a computer, label the button for the computer (`data-pwa-label-desktop`) and offer it only where the
+  browser can install (Chrome, Edge, Safari 17+ on Mac); Firefox and older Safari get no button.
 - Watch pages that set `overflow-wrap: anywhere`: it splits words inside the drawings; reset it on the guides.
 
 ## Guide keys and platform facts
@@ -115,7 +117,9 @@ from another app (WhatsApp, Gmail, Messages), which hid the button for visitors 
 | `ios-browser` | Chrome/Edge/Firefox on iOS ≥ 16.4 | Share → Add to Home Screen |
 | `ios-open-safari` | other iOS browsers below 16.4 | copy link, open in Safari |
 | `inapp-android` / `inapp-ios` | Instagram, Facebook, Messenger, TikTok, WhatsApp, Snapchat, LinkedIn, Line, Telegram, Android `wv` | open in the real browser (menu or `intent://` on Android), copy link |
-| `desktop` | computers | open the address on the phone; Chrome/Edge desktop may still get the native prompt |
+| `desktop-chromium` | Chrome, Edge on a computer without the event | install icon at the end of the address bar → Install |
+| `desktop-safari` | Safari 17+ on Mac | File → Add to Dock → Add |
+| `desktop` | other computer browsers (Firefox, older Safari) | no button on sales pages; help page says to open the address on the phone |
 
 iPadOS reports a Mac user agent; detect it with `platform === "MacIntel" && maxTouchPoints > 1`.
 On iPhone the installed app keeps its own storage: users may need to sign in again (say so in the FAQ).
