@@ -1,5 +1,6 @@
 """Atomic monthly quotas and Gemini usage accounting."""
 
+import re
 from contextlib import contextmanager
 from contextvars import ContextVar
 from time import time
@@ -76,6 +77,22 @@ def _unverified_free_guard(db, owner):
         raise HTTPException(403, "commercial.verify_to_continue")
 
 
+UNCOUNTED_IDENTIFICATIONS_PER_DAY = 10
+
+
+def uncounted(feature, state):
+    """An identification without a safe result (the only rejection inside it) never uses the allowance."""
+    return feature == "identify" and state == "failed"
+
+
+def failure_code(exc):
+    """A short, non-personal diagnosis: the underlying error class and provider status, never its message."""
+    cause = exc.__cause__ or exc
+    status = getattr(cause, "code", None) or getattr(cause, "status_code", None)
+    name = re.sub(r"[^A-Za-z0-9_]", "", type(cause).__name__)[:40] or "Exception"
+    return f"{name}:{status}" if isinstance(status, int) else name
+
+
 @contextmanager
 def measure(owner, feature):
     charged_credit = False
@@ -102,6 +119,11 @@ def measure(owner, feature):
             add_credits(db, owner, -1)
             charged_credit = True
         _unverified_free_guard(db, owner)
+        if feature == "identify" and db.execute(text("""SELECT count(*) FROM ai_meter WHERE account_id=:owner
+                AND feature='identify' AND state='failed' AND created_at>:since"""),
+                {"owner": owner, "since": int(time()) - 86400}).scalar_one() >= UNCOUNTED_IDENTIFICATIONS_PER_DAY:
+            # Inconclusive photos are free of charge, so they have their own daily ceiling.
+            raise HTTPException(429, "commercial.inconclusive_limit")
         record = db.execute(text("""INSERT INTO ai_meter(account_id,feature,created_at,state,credit_reserved)
             VALUES (:owner,:feature,:now,'running',:credit)"""),
             {"owner": owner, "feature": feature, "now": int(time()), "credit": int(charged_credit)}).lastrowid
@@ -111,9 +133,10 @@ def measure(owner, feature):
     try:
         yield
     except Exception as exc:
-        state, error = "technical_failure", "provider_or_processing_failure"
+        state, error = "technical_failure", failure_code(exc)
         if isinstance(exc, HTTPException) and exc.status_code < 500:
-            state, error = "failed", "request_or_result_rejected"
+            detail = exc.detail if isinstance(exc.detail, str) and re.fullmatch(r"[a-z_.]{1,48}", exc.detail) else ""
+            state, error = "failed", detail or "request_or_result_rejected"
         raise
     finally:
         _active.reset(token)
@@ -125,5 +148,5 @@ def measure(owner, feature):
                 output_tokens=:out,token_reported=:reported,estimated_cost=:cost,error_code=:error,provider_calls=:calls,model=:model WHERE id=:record AND state='running'"""),
                        dict(state=state, inp=entry[0], out=entry[1], reported=int(entry[2]), cost=cost,
                             error=error, calls=entry[3], model=entry[4], record=record))
-            if result.rowcount and charged_credit and state == "technical_failure":
+            if result.rowcount and charged_credit and (state == "technical_failure" or uncounted(feature, state)):
                 add_credits(db, owner, 1)

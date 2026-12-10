@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% set titles = {"visao": "Visão geral", "financeiro": "Financeiro", "custos": "Custos operacionais", "comercial": "Gestão comercial",
+                 "marketing": "Marketing", "suporte": "Suporte", "tecnico": "Gestão técnica e segurança"} %}
+{% block title %}{{ titles[section] }} · PLANET-IA ADMIN{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/admin.css">{% endblock %}
+{% macro tag(kind) %}<span class="origin-tag origin-{{ kind }}">{{ {"real": "real", "estimado": "estimado", "projetado": "projetado", "manual": "registro manual"}[kind] }}</span>{% endmacro %}
+{% macro pct(value) %}{{ "—" if value is none else ("%.1f"|format(value * 100))|replace(".", ",") ~ "%" }}{% endmacro %}
+{% macro bars(points, money=True, label="") %}
+{% if points %}
+{% set top = points | map(attribute=1) | max %}
+<figure class="owner-chart" role="img" aria-label="{{ label }}">
+    <div class="owner-bars">
+    {% for key, value in points %}
+        <div class="owner-bar" title="{{ key }}: {{ brl(value|round|int) if money else value }}">
+            <span class="owner-bar-value">{{ brl(value|round|int) if money else value }}</span>
+            <span class="owner-bar-fill" style="height: {{ (value / top * 100) if top else 0 }}%"></span>
+            <span class="owner-bar-label">{{ key }}</span>
+        </div>
+    {% endfor %}
+    </div>
+    <figcaption>{{ label }}</figcaption>
+</figure>
+{% else %}
+<p class="owner-empty">Sem registros no período.</p>
+{% endif %}
+{% endmacro %}
+{% macro period(action, groups=False) %}
+<form class="owner-filter" method="get" action="{{ action }}">
+    <label>De <input type="date" name="de" value="{{ filters.de }}"></label>
+    <label>Até <input type="date" name="ate" value="{{ filters.ate }}"></label>
+    {% if groups %}<label>Agrupar por <select name="agrupar">{% for key, name in groups.items() %}<option value="{{ key }}"{% if filters.agrupar == key %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}
+    <button class="btn btn-outline">Aplicar</button>
+</form>
+{% endmacro %}
+{% block content %}
+<div class="owner">
+<header class="owner-head">
+    <h1>{{ titles[section] }}</h1>
+    <p class="owner-legend">{{ tag("real") }} registrado pela integração ou por você · {{ tag("estimado") }} calculado a partir de eventos e preços · {{ tag("projetado") }} previsão</p>
+</header>
+{% set notices = {"despesa_salva": "Despesa salva.", "despesa_paga": "Despesa marcada como paga.", "despesa_excluida": "Despesa excluída."} %}
+{% if request.query_params.get("aviso") in notices %}<p class="flash-notice" role="status">{{ notices[request.query_params.get("aviso")] }}</p>{% endif %}
+
+{% if section == "visao" %}
+<section class="owner-cards" aria-label="Indicadores">
+    <article><h2>Usuários</h2><strong>{{ o.users }}</strong><p>{{ o.verified }} com e-mail confirmado</p></article>
+    <article><h2>Gratuitos</h2><strong>{{ o.free }}</strong></article>
+    <article><h2>Pagantes ativos</h2><strong>{{ o.paying }}</strong><p>{% for plan, n in o.plans.items() %}{{ tr("commercial.plan." ~ plan) }}: {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</p></article>
+    <article><h2>Receita recorrente mensal</h2><strong>{{ brl(o.mrr) }}</strong><p>{{ tag("estimado") }} anuais divididos por 12</p></article>
+    <article><h2>Vendas no mês</h2><strong>{{ o.sales_count }}</strong></article>
+    <article><h2>Faturamento bruto no mês</h2><strong>{{ brl(o.month.gross) }}</strong><p>{{ tag("real") }} Pix {{ brl(o.month.gross_real) }} · {{ tag("estimado") }} cartão {{ brl(o.month.gross_estimated) }}</p></article>
+    <article><h2>Faturamento líquido no mês</h2><strong>{{ brl(o.month.net) }}</strong><p>Bruto menos reembolsos, contestações, taxas e impostos registrados</p></article>
+    <article><h2>Despesas no mês</h2><strong>{{ brl(o.month.operating) }}</strong><p>{{ tag("manual") }} sem taxas e impostos</p></article>
+    <article class="{{ 'owner-negative' if o.month.result < 0 else 'owner-positive' }}"><h2>Resultado no mês</h2><strong>{{ brl(o.month.result) }}</strong><p>Líquido menos despesas. Não é lucro contábil.</p></article>
+    <article><h2>Renovações previstas (30 dias)</h2><strong>{{ brl(o.forecast) }}</strong><p>{{ tag("projetado") }} assinaturas por cartão sem cancelamento</p></article>
+    <article><h2>Conversão</h2><strong>{{ pct(o.conversion) }}</strong><p>Pagantes ÷ usuários</p></article>
+    <article><h2>Cancelamento (30 dias)</h2><strong>{{ pct(o.churn) }}</strong><p>{{ o.cancellations }} cancelamento(s)</p></article>
+    <article><h2>Novos clientes (30 dias)</h2><strong>{{ o.new_users }}</strong><p>{% if o.dated_users < o.users %}{{ o.users - o.dated_users }} conta(s) anteriores sem data de cadastro{% endif %}</p></article>
+    <article><h2>Novos pagantes (30 dias)</h2><strong>{{ o.new_paying }}</strong></article>
+    <article><h2>Custo de IA no mês</h2><strong>{{ brl(ai.cost) if ai.configured else "—" }}</strong><p>{% if ai.configured %}{{ tag("estimado") }} {{ ai.requests }} consulta(s){% else %}Taxas de IA não cadastradas no painel comercial{% endif %}</p></article>
+    <article><h2>Suporte</h2><strong>{{ support.open + support.pending }}</strong><p>{{ support.open }} aberto(s) · {{ support.pending }} aguardando cliente</p></article>
+</section>
+<div class="owner-grid">
+    <section class="owner-panel"><h2>Faturamento bruto · 12 meses</h2>{{ bars(o.revenue12, True, "Faturamento bruto por mês") }}</section>
+    <section class="owner-panel"><h2>Novos pagantes · 12 meses</h2>{{ bars(o.paying12, False, "Novos pagantes por mês") }}</section>
+</div>
+
+{% elif section == "financeiro" %}
+{{ period("/admin/central/financeiro", groups) }}
+<p class="owner-actions">
+    <a class="btn btn-outline" href="/admin/central/financeiro/exportar.xlsx?de={{ filters.de }}&ate={{ filters.ate }}">Exportar Excel</a>
+    <button type="button" class="btn btn-outline" data-print>Exportar PDF</button>
+</p>
+<section class="owner-cards">
+    <article><h2>Faturamento bruto</h2><strong>{{ brl(f.gross) }}</strong><p>{{ tag("real") }} Pix {{ brl(f.gross_real) }} · {{ tag("estimado") }} cartão {{ brl(f.gross_estimated) }}</p></article>
+    <article><h2>Reembolsos</h2><strong>{{ brl(f.refunds) }}</strong>{{ tag("real") }}</article>
+    <article><h2>Contestações perdidas</h2><strong>{{ brl(f.disputes) }}</strong>{{ tag("real") }}</article>
+    <article><h2>Taxas Stripe</h2><strong>{{ brl(f.fees) }}</strong>{{ tag("manual") }}</article>
+    <article><h2>Impostos</h2><strong>{{ brl(f.taxes) }}</strong>{{ tag("manual") }}</article>
+    <article><h2>Faturamento líquido</h2><strong>{{ brl(f.net) }}</strong></article>
+    <article><h2>Despesas operacionais</h2><strong>{{ brl(f.operating) }}</strong><p>Pagas {{ brl(f.paid) }} · pendentes {{ brl(f.pending) }} (inclui taxas e impostos)</p></article>
+    <article class="{{ 'owner-negative' if f.result < 0 else 'owner-positive' }}"><h2>Resultado operacional</h2><strong>{{ brl(f.result) }}</strong></article>
+</section>
+<p class="owner-note">O valor exato de cada cobrança por cartão e as taxas efetivamente retidas ficam no painel da Stripe. Registre as taxas mensais como despesa na categoria "Taxas Stripe" para que entrem no líquido.</p>
+<section class="owner-panel"><h2>Receitas por {{ groups[filters.agrupar]|lower }}</h2>{{ bars(chart, True, "Receitas no período") }}</section>
+<section class="owner-panel">
+    <h2>Pagamentos recebidos</h2>
+    <div class="owner-table"><table>
+        <thead><tr><th>Data</th><th>Forma</th><th>Plano</th><th>Valor</th><th>Origem</th><th>Situação</th><th>Conta</th></tr></thead>
+        <tbody>{% for r in f.payments %}<tr><td>{{ day(r.at) }}</td><td>{{ r.method }}</td><td>{{ tr("commercial.plan." ~ r.plan) }}</td><td>{{ brl(r.amount) }}</td><td>{{ tag(r.origin) }}</td><td>{{ "reembolsado" if r.state == "refunded" else "pago" }}</td><td>#{{ r.account_id }}</td></tr>
+        {% else %}<tr><td colspan="7">Nenhum pagamento no período.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+<section class="owner-panel" id="despesas">
+    <h2>Despesas e contas</h2>
+    {% if role == "admin" %}
+    {% set e = editing %}
+    <form class="owner-form" method="post" action="{{ '/admin/central/despesas/' ~ e.id if e else '/admin/central/despesas' }}">
+        {% if e %}<input type="hidden" name="action" value="salvar">{% endif %}
+        <input type="hidden" name="de" value="{{ filters.de }}"><input type="hidden" name="ate" value="{{ filters.ate }}">
+        <label>Descrição<input name="description" maxlength="200" required value="{{ e.description if e else '' }}"></label>
+        <label>Valor (R$)<input name="amount" inputmode="decimal" placeholder="49,90" required value="{{ ('%.2f'|format(e.amount / 100))|replace('.', ',') if e else '' }}"></label>
+        <label>Vencimento<input type="date" name="due" required value="{{ iso(e.due) if e else filters.ate }}"></label>
+        <label>Categoria<select name="category">{% for key, name in categories.items() %}<option value="{{ key }}"{% if e and e.category == key %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+        <label>Tipo<select name="kind">{% for key, name in kinds.items() %}<option value="{{ key }}"{% if e and e.kind == key %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+        <label>Campanha (publicidade)<input name="campaign" maxlength="80" value="{{ e.campaign or '' if e else '' }}"></label>
+        <label class="owner-check"><input type="checkbox" name="paid" value="true"{% if e and e.paid_at %} checked{% endif %}> Já está paga</label>
+        <div class="owner-actions"><button class="btn btn-primary">{{ "Salvar alterações" if e else "Adicionar despesa" }}</button>
+        {% if e %}<a class="btn btn-outline" href="/admin/central/financeiro?de={{ filters.de }}&ate={{ filters.ate }}#despesas">Cancelar edição</a>{% endif %}</div>
+    </form>
+    {% else %}<p class="owner-note">Seu perfil de auditor permite apenas consulta.</p>{% endif %}
+    <div class="owner-table"><table>
+        <thead><tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Situação</th>{% if role == "admin" %}<th>Ações</th>{% endif %}</tr></thead>
+        <tbody>{% for r in f.expenses %}<tr>
+            <td>{{ day(r.due) }}</td><td>{{ r.description }}{% if r.campaign %} · {{ r.campaign }}{% endif %}</td>
+            <td>{{ categories.get(r.category, r.category) }}</td><td>{{ kinds.get(r.kind, r.kind) }}</td><td>{{ brl(r.amount) }}</td>
+            <td>{{ "paga em " ~ day(r.paid_at) if r.paid_at else "pendente" }}</td>
+            {% if role == "admin" %}<td class="owner-row-actions">
+                <a href="/admin/central/financeiro?de={{ filters.de }}&ate={{ filters.ate }}&editar={{ r.id }}#despesas">Editar</a>
+                {% if not r.paid_at %}<form method="post" action="/admin/central/despesas/{{ r.id }}"><input type="hidden" name="action" value="pagar"><input type="hidden" name="de" value="{{ filters.de }}"><input type="hidden" name="ate" value="{{ filters.ate }}"><button class="link-button">Marcar paga</button></form>{% endif %}
+                <form method="post" action="/admin/central/despesas/{{ r.id }}" data-confirm="Excluir esta despesa?"><input type="hidden" name="action" value="excluir"><input type="hidden" name="de" value="{{ filters.de }}"><input type="hidden" name="ate" value="{{ filters.ate }}"><button class="link-button">Excluir</button></form>
+            </td>{% endif %}
+        </tr>{% else %}<tr><td colspan="7">Nenhuma despesa com vencimento no período.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+
+{% elif section == "custos" %}
+{{ period("/admin/central/custos") }}
+<section class="owner-cards">
+    {% for key, name in categories.items() %}<article><h2>{{ name }}</h2><strong>{{ brl(f.by_category.get(key, 0)) }}</strong>{{ tag("manual") }}</article>{% endfor %}
+    <article><h2>Consumo de IA</h2><strong>{{ ai.requests }}</strong><p>consulta(s) · {{ ai.users }} usuário(s)</p></article>
+    <article><h2>Custo estimado de IA</h2><strong>{{ brl(ai.cost) if ai.configured else "—" }}</strong><p>{% if ai.configured %}{{ tag("estimado") }}{% else %}Cadastre as taxas por consulta e por token no painel de preços e planos{% endif %}</p></article>
+    <article><h2>Custo por consulta</h2><strong>{{ brl((ai.per_request or 0)|round|int) if ai.configured and ai.per_request is not none else "—" }}</strong>{% if ai.configured %}{{ tag("estimado") }}{% endif %}</article>
+    <article><h2>Custo operacional por cliente pagante</h2><strong>{{ brl(per_client|round|int) if per_client is not none else "—" }}</strong><p>Despesas do período e IA ÷ {{ paying }} pagante(s)</p></article>
+</section>
+<section class="owner-panel"><h2>IA por recurso</h2><div class="owner-table"><table>
+    <thead><tr><th>Recurso</th><th>Consultas</th><th>Chamadas ao provedor</th><th>Usuários</th><th>Falhas</th><th>Custo</th></tr></thead>
+    <tbody>{% for r in ai.rows %}<tr><td>{{ r.feature }}</td><td>{{ r.requests }}</td><td>{{ r.calls }}</td><td>{{ r.users }}</td><td>{{ r.errors }}</td><td>{{ brl((r.cost / 10000)|round|int) if ai.configured else "—" }}</td></tr>{% else %}<tr><td colspan="6">Sem consumo no período.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<p class="owner-note">As faturas de Railway, Gemini, Resend, Stripe e domínios não são importadas automaticamente. Registre-as em <a href="/admin/central/financeiro#despesas">Financeiro → Despesas</a>.</p>
+
+{% elif section == "comercial" %}
+{{ period("/admin/central/comercial") }}
+<section class="owner-cards">
+    <article><h2>Clientes cadastrados</h2><strong>{{ users }}</strong></article>
+    <article><h2>Gratuitos</h2><strong>{{ users - c.active|length }}</strong></article>
+    {% for plan in ("plus_monthly", "plus_annual", "monthly", "annual") %}
+    <article><h2>{{ tr("commercial.plan." ~ plan) }}</h2><strong>{{ c.active | selectattr("plan", "equalto", plan) | list | length }}</strong></article>
+    {% endfor %}
+    <article><h2>Novos pagantes</h2><strong>{{ c.new }}</strong><p>Cartão {{ c.card_new }} · Pix {{ c.pix_new }}</p></article>
+    <article><h2>Renovações</h2><strong>{{ c.renewals }}</strong></article>
+    <article><h2>Cancelamentos</h2><strong>{{ c.cancellations }}</strong><p>{{ c.cancel_pending }} com cancelamento agendado</p></article>
+    <article><h2>Pagamentos recusados</h2><strong>{{ c.failed }}</strong></article>
+    <article><h2>Assinaturas vencidas ou em atraso</h2><strong>{{ c.overdue }}</strong><p>{{ c.pix_expired }} Pix expirado(s) no período</p></article>
+    <article><h2>Promoção Premium Mensal</h2><strong>{{ "ativa" if c.coupon else "sem cupom" }}</strong><p>R$ 29,90 nos 3 primeiros meses, depois R$ 39,90</p></article>
+</section>
+<section class="owner-panel"><h2>Preços em vigor</h2><div class="owner-table"><table>
+    <thead><tr><th>Mercado</th><th>Plano</th><th>Valor</th><th>Vinculado à Stripe</th></tr></thead>
+    <tbody>{% for p in c.prices %}<tr><td>{{ p.market }}</td><td>{{ tr("commercial.plan." ~ p.plan) }}</td><td>{{ brl(p.amount) if p.currency == "BRL" else p.currency ~ " " ~ "%.2f"|format(p.amount / 100) }}</td><td>{{ "sim" if p.mapped else "não" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p><a class="btn btn-outline" href="/admin/comercial">Gerenciar planos, preços e usuários</a></p></section>
+<section class="owner-panel"><h2>Histórico comercial</h2><div class="owner-table"><table>
+    <thead><tr><th>Data</th><th>Conta</th><th>Evento</th><th>Situação</th></tr></thead>
+    <tbody>{% for h in c.history %}<tr><td>{{ day(h.received_at) }}</td><td>#{{ h.account_id }}</td><td>{{ h.kind }}</td><td>{{ tr("commercial.status." ~ h.status) }}</td></tr>{% else %}<tr><td colspan="4">Sem eventos.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+
+{% elif section == "marketing" %}
+{{ period("/admin/central/marketing") }}
+<section class="owner-cards">
+    <article><h2>Investimento em publicidade</h2><strong>{{ brl(m.spend) }}</strong>{{ tag("manual") }}</article>
+    <article><h2>Novos pagantes</h2><strong>{{ m.new }}</strong></article>
+    <article><h2>Custo de aquisição (CAC)</h2><strong>{{ brl(m.cac|round|int) if m.cac is not none else "—" }}</strong>{% if m.cac is not none %}{{ tag("estimado") }}{% endif %}</article>
+    <article><h2>Retorno sobre investimento</h2><strong>{{ pct(m.roi) }}</strong><p>(faturamento bruto − publicidade) ÷ publicidade</p></article>
+    <article><h2>Origem dos clientes</h2><strong>—</strong><p>Indisponível: o aplicativo não registra a origem do cadastro.</p></article>
+</section>
+<section class="owner-panel"><h2>Campanhas</h2><div class="owner-table"><table>
+    <thead><tr><th>Campanha</th><th>Investimento</th></tr></thead>
+    <tbody>{% for name, value in m.campaigns %}<tr><td>{{ name }}</td><td>{{ brl(value) }}</td></tr>{% else %}<tr><td colspan="2">Nenhuma campanha no período.</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="owner-note">Para registrar uma campanha, adicione uma despesa na categoria "Publicidade" com o nome da campanha em <a href="/admin/central/financeiro#despesas">Financeiro → Despesas</a>.</p></section>
+
+{% elif section == "suporte" %}
+<section class="owner-cards">
+    <article><h2>Abertos</h2><strong>{{ s.open }}</strong></article>
+    <article><h2>Aguardando cliente</h2><strong>{{ s.pending }}</strong></article>
+    <article><h2>Encerrados</h2><strong>{{ s.resolved }}</strong></article>
+</section>
+<p class="owner-actions"><a class="btn btn-primary" href="/admin/suporte">Abrir central de chamados</a> <a class="btn btn-outline" href="/admin/suporte/modelos">Respostas prontas</a></p>
+<section class="owner-panel"><h2>Atualizados recentemente</h2><div class="owner-table"><table>
+    <thead><tr><th>Chamado</th><th>Assunto</th><th>Situação</th><th>Aberto em</th><th>Atualizado</th></tr></thead>
+    <tbody>{% for t in s.latest %}<tr><td>#{{ t.id }}</td><td>{{ tr("support.category." ~ t.category) }}</td><td>{{ {"": "aberto", "pending": "aguardando cliente", "resolved": "encerrado"}.get(t.status, t.status) }}</td><td>{{ day(t.created) }}</td><td>{{ day(t.updated) }}</td></tr>{% else %}<tr><td colspan="5">Nenhum chamado.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+
+{% elif section == "tecnico" %}
+<section class="owner-cards">
+    <article><h2>Ambiente</h2><strong>{{ t.environment }}</strong><p>Versão {{ t.version }}</p></article>
+    <article><h2>Banco de dados</h2><strong>{{ ("%.1f"|format(t.database_mb))|replace(".", ",") ~ " MB" if t.database_mb is not none else "—" }}</strong></article>
+    <article><h2>Volume</h2><strong>{% if t.disk %}{{ ((t.disk.used / t.disk.total * 100)|round|int) }}% usado{% else %}—{% endif %}</strong>{% if t.disk %}<p>{{ (t.disk.free / 1e9)|round(1) }} GB livres</p>{% endif %}</article>
+    <article><h2>Backups</h2><strong>Railway</strong><p>Crie e restaure em Railway → serviço → Backups. Faça um antes de cada publicação.</p></article>
+</section>
+<section class="owner-panel"><h2>Configurações operacionais</h2><div class="owner-table"><table>
+    <thead><tr><th>Configuração</th><th>Situação</th><th>Motivo</th></tr></thead><tbody>
+    {% for name, value, reason in t.flags %}<tr><th scope="row">{{ name }}</th><td>{{ value }}</td><td>{{ reason }}</td></tr>{% endfor %}
+</tbody></table></div><p class="owner-note">Valores de chaves e senhas nunca são exibidos.</p></section>
+<section class="owner-panel"><h2>Permissões</h2><div class="owner-table"><table>
+    <thead><tr><th>Conta</th><th>E-mail</th><th>Perfil</th><th>E-mail confirmado</th><th>Situação</th></tr></thead>
+    <tbody>{% for a in t.staff %}<tr><td>#{{ a.id }}</td><td>{{ a.email }}</td><td>{{ a.commercial_role }}</td><td>{{ "sim" if a.email_verified else "não" }}</td><td>{{ "suspensa" if a.suspended else "ativa" }}</td></tr>{% endfor %}</tbody>
+</table></div><p><a href="/admin/comercial#usuarios">Alterar perfis no painel de usuários</a></p></section>
+{% macro event(code) %}{% set label = tr("commercial.event." ~ code) %}<span title="{{ code }}">{{ code if label == "commercial.event." ~ code else label }}</span>{% endmacro %}
+<section class="owner-panel" id="falhas-ia"><h2>Falhas de IA (7 dias)</h2>
+{% if t.ai_failures %}<div class="owner-table"><table>
+    <thead><tr><th>Quando</th><th>Recurso</th><th>Motivo</th><th>Tentativas</th><th>Código</th></tr></thead>
+    <tbody>{% for f in t.ai_failures %}<tr><td>{{ day(f.created_at) }} {{ hour(f.created_at) }}</td><td>{{ {"identify": "Identificação", "health": "Saúde da planta", "summary": "Resumo botânico"}.get(f.feature, f.feature) }}</td>
+    <td><strong>{{ f.reason[0] }}</strong><br><small>{{ f.reason[1] }}</small></td><td>{{ f.provider_calls if f.provider_calls is not none else "—" }}</td><td><code>{{ f.error_code or f.state }}</code></td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="owner-empty">Nenhuma falha nos últimos 7 dias.</p>{% endif %}</section>
+<section class="owner-panel"><h2>Erros recentes</h2>
+    <ul class="owner-list">{% for e in t.errors %}<li>{{ day(e.created_at) }} · {{ event(e.action) }} · {{ e.target }}</li>{% endfor %}
+    {% if not t.errors %}<li>Nenhum erro registrado.</li>{% endif %}</ul></section>
+<section class="owner-panel"><h2>Auditoria administrativa</h2><div class="owner-table"><table>
+    <thead><tr><th>Data</th><th>Responsável</th><th>Ação</th><th>Alvo</th></tr></thead>
+    <tbody>{% for a in t.audit %}<tr><td>{{ day(a.created_at) }}</td><td>#{{ a.actor }}</td><td>{{ event(a.action) }}</td><td>{{ a.target }}</td></tr>{% else %}<tr><td colspan="4">Sem registros.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin.js" defer></script>{% endblock %}

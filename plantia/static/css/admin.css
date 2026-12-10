@@ -1,0 +1,49 @@
+/* PLANET-IA ADMIN: owner management centre. */
+.admin-site .header { background: #10291f; border-bottom-color: #10291f; }
+.admin-site .header .logo-text, .admin-site .header .nav-link { color: #e8f6ee; }
+.admin-site .header .nav-link:hover, .admin-site .header .nav-link.active { color: #fff; background: rgba(255, 255, 255, .12); }
+.admin-site .nav-toggle-bar { background: #e8f6ee; }
+.admin-site #main-nav .btn-outline { color: #e8f6ee; border-color: rgba(232, 246, 238, .5); background: transparent; }
+.admin-badge { margin-inline-start: .35rem; padding: .1rem .45rem; border-radius: 6px; background: #22c55e; color: #0b2117; font-size: .7rem; font-weight: 700; letter-spacing: .04em; }
+.owner-head h1 { margin-block-end: .3rem; }
+.owner-legend, .owner-note { color: var(--text-muted, #4b5563); font-size: .9rem; }
+.origin-tag { display: inline-block; margin-inline-end: .25rem; padding: .05rem .45rem; border-radius: 999px; font-size: .72rem; font-weight: 600; border: 1px solid currentColor; }
+.origin-real { color: #15803d; } .origin-estimado { color: #b45309; } .origin-projetado { color: #1d4ed8; } .origin-manual { color: #6b21a8; }
+.owner-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: .8rem; margin-block: 1rem; }
+.owner-cards article { padding: .9rem 1rem; border-radius: 14px; background: var(--card-bg, #fff); border: 1px solid var(--border, #e5e7eb); }
+.owner-cards h2 { margin: 0 0 .3rem; font-size: .85rem; font-weight: 600; color: var(--text-muted, #4b5563); }
+.owner-cards strong { display: block; font-size: 1.45rem; line-height: 1.2; }
+.owner-cards p { margin: .35rem 0 0; font-size: .8rem; color: var(--text-muted, #4b5563); }
+.owner-positive strong { color: #15803d; } .owner-negative strong { color: #b91c1c; }
+.owner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+.owner-panel { margin-block: 1rem; padding: 1rem; border-radius: 14px; background: var(--card-bg, #fff); border: 1px solid var(--border, #e5e7eb); }
+.owner-panel h2 { margin-block-start: 0; font-size: 1.1rem; }
+.owner-table { overflow-x: auto; }
+.owner-table table { inline-size: 100%; border-collapse: collapse; font-size: .9rem; }
+.owner-table th, .owner-table td { padding: .5rem .6rem; border-block-end: 1px solid var(--border, #e5e7eb); text-align: start; vertical-align: top; }
+.owner-row-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.owner-row-actions form { display: inline; }
+.link-button { padding: 0; border: 0; background: none; color: var(--accent-strong, #15803d); text-decoration: underline; cursor: pointer; font: inherit; min-height: 32px; }
+.owner-filter, .owner-form { display: flex; flex-wrap: wrap; gap: .7rem; align-items: end; margin-block: 1rem; }
+.owner-filter label, .owner-form label { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; font-weight: 600; }
+.owner-form label { flex: 1 1 12rem; }
+.owner-form .owner-check { flex-direction: row; align-items: center; flex: 0 0 auto; }
+.owner-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.owner-chart { margin: 0; }
+.owner-bars { display: flex; align-items: flex-end; gap: .35rem; block-size: 12rem; overflow-x: auto; padding-block-end: .2rem; }
+.owner-bar { flex: 1 0 2.6rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; block-size: 100%; }
+.owner-bar-fill { inline-size: 70%; min-block-size: 2px; border-radius: 6px 6px 0 0; background: #22a35a; }
+.owner-bar-value { font-size: .66rem; white-space: nowrap; }
+.owner-bar-label { font-size: .7rem; margin-block-start: .2rem; white-space: nowrap; }
+.owner-chart figcaption { font-size: .8rem; color: var(--text-muted, #4b5563); }
+.owner-empty { color: var(--text-muted, #4b5563); }
+.owner-list { padding-inline-start: 1.1rem; }
+[data-theme="dark"] .owner-cards article, [data-theme="dark"] .owner-panel { background: #13251c; border-color: #2a4436; }
+@media (max-width: 640px) { .owner-cards { grid-template-columns: 1fr 1fr; } .owner-cards strong { font-size: 1.15rem; } }
+@media print {
+    .header, .footer, .owner-filter, .owner-actions, .owner-form, .owner-row-actions, .flash-notice { display: none !important; }
+    .owner-panel, .owner-cards article { break-inside: avoid; border-color: #999; }
+    body { background: #fff; }
+}
+.admin-login .form-error { padding: .7rem .9rem; border-radius: 10px; background: #fdecec; color: #8a1c1c; border: 1px solid #f3b9b9; }
+.admin-help { margin-block-start: 1rem; } .admin-help summary { cursor: pointer; min-height: 40px; }

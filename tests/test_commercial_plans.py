@@ -102,6 +102,39 @@ class CommercialPlans(unittest.TestCase):
                 self.fail("The fourth Free consultation must be rejected")
         self.assertEqual(quota.exception.detail, "commercial.quota")
 
+    def test_inconclusive_identification_is_free_but_capped_daily(self):
+        owner, headers = self.member("inconclusive")
+        def inconclusive():
+            with self.assertRaises(HTTPException):
+                with ai_meter.measure(owner, "identify"):
+                    raise HTTPException(422, "botany.inconclusive")
+        for _ in range(4):
+            inconclusive()
+        with commercial.transaction() as db:
+            self.assertEqual(commercial.allowance(db, owner)["used"], 0)
+            code = db.execute(text("SELECT error_code FROM ai_meter WHERE account_id=:o ORDER BY id DESC LIMIT 1"),
+                              {"o": owner}).scalar_one()
+        self.assertEqual(code, "botany.inconclusive")
+        for _ in range(3):
+            with ai_meter.measure(owner, "identify"):
+                pass
+        with self.assertRaises(HTTPException) as quota:
+            with ai_meter.measure(owner, "identify"):
+                self.fail("Only conclusive identifications use the allowance")
+        self.assertEqual(quota.exception.detail, "commercial.quota")
+        premium, _ = self.member("inconclusive-premium")
+        fixture.grant_fixture_subscription(premium, "premium_annual")
+        for _ in range(ai_meter.UNCOUNTED_IDENTIFICATIONS_PER_DAY):
+            with self.assertRaises(HTTPException):
+                with ai_meter.measure(premium, "identify"):
+                    raise HTTPException(422, "botany.inconclusive")
+        with self.assertRaises(HTTPException) as capped:
+            with ai_meter.measure(premium, "identify"):
+                self.fail("Repeated inconclusive photos must pause for the day")
+        self.assertEqual(capped.exception.detail, "commercial.inconclusive_limit")
+        for locale in fixture.LANGUAGES:
+            self.assertIn("commercial.inconclusive_limit", fixture.catalog(locale))
+
     def test_quota_warnings_and_technical_credit_refund(self):
         owner, headers = self.member("quota-warnings")
         for _ in range(2):

@@ -59,7 +59,7 @@ class SupportTests(unittest.TestCase):
         accepted = self.admin.post("/admin/verificar", headers=self.origin, data={"code":code}, follow_redirects=False)
         self.assertEqual(accepted.status_code, 303)
         self.assertIn(ADMIN_COOKIE, self.admin.cookies)
-        self.assertIn("PLANET-IA ADMIN", self.admin.get("/admin/comercial").text)
+        self.assertIn('class="admin-badge">ADMIN', self.admin.get("/admin/comercial").text)
         self.assertEqual(friend.post("/admin/verificar", headers={**self.origin, "Cookie":f"{CHALLENGE}={saved_challenge}"},
                                      data={"code":code}).status_code, 403)
         with commercial.transaction() as db:

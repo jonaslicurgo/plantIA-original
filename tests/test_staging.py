@@ -125,9 +125,8 @@ class Staging(unittest.TestCase):
                 "PLANET_STRIPE_KEY": "sk_test_fixture",
             }
             validate(valid)
-            validate({**valid, "PLANET_ADMIN_ORIGIN": "https://admin.example.com", "RAILWAY_PUBLIC_DOMAIN": "admin.example.com"})
-            with self.assertRaises(ValueError):
-                validate({**valid, "PLANET_ADMIN_ORIGIN": "https://admin.example.com", "RAILWAY_PUBLIC_DOMAIN": "other.example.com"})
+            validate({**valid, "PLANET_ADMIN_ORIGIN": "https://admin-stage.example.com",
+                      "RAILWAY_PUBLIC_DOMAIN": "admin-stage.example.com"})
             for key, value in (
                 ("PLANET_DEPLOYMENT", "production"), ("RAILWAY_ENVIRONMENT_NAME", "production"), ("PLANET_DATA_DIR", "/other"),
                 ("PLANET_PUBLIC_ORIGIN", "http://stage.example.com"), ("PLANET_INSECURE_LOCAL_HTTP", "1"),

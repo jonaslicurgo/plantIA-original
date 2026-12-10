@@ -35,6 +35,42 @@ class AuthStability(unittest.TestCase):
                     self.assertEqual(response.json()["detail"], messages[key])
             sender.assert_not_called()
 
+    def test_first_code_is_sent_at_signup_when_confirmation_is_only_required_later(self):
+        # Production runs without PLANET_REQUIRE_VERIFIED_EMAIL: the first code must still go out.
+        with patch.dict("os.environ", {"PLANET_REQUIRE_VERIFIED_EMAIL": ""}), \
+                patch("plantia.accounts.send_verification") as sender, \
+                patch("plantia.accounts.send_recovery") as recovery:
+            for index, locale in enumerate(fixture.LANGUAGES):
+                with self.subTest(locale=locale):
+                    with fixture.get_engine().begin() as db:
+                        db.execute(text("DELETE FROM rate_windows"))
+                    email = f"first-code-{index}-{locale.lower()}@example.com"
+                    headers = {**self.headers, "Accept-Language": locale}
+                    sender.reset_mock()
+                    result = self.api.post("/conta/cadastro", data={"email": email, "password": fixture.PASSWORD},
+                                           headers=headers, follow_redirects=False)
+                    self.assertEqual(result.headers["location"], "/conta/verificar?conta=nova&enviado=1")
+                    sender.assert_called_once()
+                    self.assertEqual((sender.call_args.args[0], sender.call_args.args[2]), (email, locale))
+                    code = sender.call_args.args[1]
+                    page = self.api.get("/conta/verificar?conta=nova&enviado=1", headers=headers).text
+                    self.assertIn(fixture.catalog(locale)["privacy.sent_later"].split("{")[0][:20], page)
+                    # A second signup attempt or reload never sends a duplicate code.
+                    self.api.post("/conta/cadastro", data={"email": email, "password": fixture.PASSWORD},
+                                  headers=headers, follow_redirects=False)
+                    sender.assert_called_once()
+                    self.api.cookies.clear()
+                    self.assertEqual(self.api.post("/conta/reenviar", data={"email": email}, headers=headers).status_code, 202)
+                    self.assertEqual(sender.call_count, 2)
+                    verified = self.api.post("/conta/verificar", headers=headers, follow_redirects=False,
+                                             data={"email": email, "password": fixture.PASSWORD, "token": code})
+                    self.assertEqual(verified.status_code, 303)
+                    self.api.cookies.clear()
+                    self.assertEqual(self.api.post("/conta/recuperar", data={"email": email}, headers=headers).status_code, 200)
+                    self.assertEqual(recovery.call_args.args[0], email)
+                    self.assertEqual(recovery.call_args.args[2], locale)
+                    self.api.cookies.clear()
+
     def test_delayed_first_email_can_verify_after_successful_resends(self):
         email = "verification-delayed-first@example.com"
         data = {"email": email, "password": fixture.PASSWORD}
