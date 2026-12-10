@@ -1026,5 +1026,7 @@
   "install.faq.remove.q": "Como remover o aplicativo?",
   "install.faq.remove.a": "Mantenha o dedo sobre o ícone e escolha remover, como em qualquer aplicativo. Remover o ícone não exclui a sua conta.",
   "install.faq.missing.q": "Não encontrei a opção de instalar. E agora?",
-  "install.faq.missing.a": "Atualize o navegador ou abra este endereço no Chrome (Android) ou no Safari (iPhone e iPad). Se ainda precisar de ajuda, fale com o"
+  "install.faq.missing.a": "Atualize o navegador ou abra este endereço no Chrome (Android) ou no Safari (iPhone e iPad). Se ainda precisar de ajuda, fale com o",
+  "landing.signup_free": "Criar conta grátis",
+  "auth.signup_free_note": "Gratuito e sem cartão de crédito: basta um e-mail e uma senha."
 }

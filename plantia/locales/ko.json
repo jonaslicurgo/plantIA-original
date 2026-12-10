@@ -1026,5 +1026,7 @@
   "install.faq.remove.q": "앱은 어떻게 삭제하나요?",
   "install.faq.remove.a": "다른 앱처럼 아이콘을 길게 누르고 삭제를 선택하세요. 아이콘을 삭제해도 계정은 삭제되지 않습니다.",
   "install.faq.missing.q": "설치 항목이 보이지 않아요. 어떻게 하나요?",
-  "install.faq.missing.a": "브라우저를 업데이트하거나 이 주소를 Chrome(Android) 또는 Safari(iPhone 및 iPad)에서 여세요. 그래도 도움이 필요하면 문의하세요:"
+  "install.faq.missing.a": "브라우저를 업데이트하거나 이 주소를 Chrome(Android) 또는 Safari(iPhone 및 iPad)에서 여세요. 그래도 도움이 필요하면 문의하세요:",
+  "landing.signup_free": "무료 계정 만들기",
+  "auth.signup_free_note": "무료이며 신용카드가 필요 없습니다. 이메일과 비밀번호만 있으면 됩니다."
 }

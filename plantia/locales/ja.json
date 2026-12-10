@@ -1026,5 +1026,7 @@
   "install.faq.remove.q": "アプリを削除するには？",
   "install.faq.remove.a": "ほかのアプリと同じように、アイコンを長押しして削除を選びます。アイコンを削除してもアカウントは削除されません。",
   "install.faq.missing.q": "インストールの項目が見つかりません。どうすればいいですか？",
-  "install.faq.missing.a": "ブラウザを更新するか、このアドレスをChrome（Android）またはSafari（iPhone・iPad）で開いてください。それでも解決しない場合はこちら："
+  "install.faq.missing.a": "ブラウザを更新するか、このアドレスをChrome（Android）またはSafari（iPhone・iPad）で開いてください。それでも解決しない場合はこちら：",
+  "landing.signup_free": "無料でアカウント作成",
+  "auth.signup_free_note": "無料、クレジットカード不要。メールアドレスとパスワードだけで登録できます。"
 }
