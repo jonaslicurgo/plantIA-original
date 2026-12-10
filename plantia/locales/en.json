@@ -1026,5 +1026,7 @@
   "install.faq.remove.q": "How do I remove the app?",
   "install.faq.remove.a": "Press and hold the icon and choose remove, as with any app. Removing the icon does not delete your account.",
   "install.faq.missing.q": "I can't find the install option. What now?",
-  "install.faq.missing.a": "Update your browser or open this address in Chrome (Android) or Safari (iPhone and iPad). If you still need help, contact"
+  "install.faq.missing.a": "Update your browser or open this address in Chrome (Android) or Safari (iPhone and iPad). If you still need help, contact",
+  "landing.signup_free": "Create free account",
+  "auth.signup_free_note": "Free and no credit card: just an email and a password."
 }

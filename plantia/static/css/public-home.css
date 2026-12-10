@@ -23,6 +23,8 @@ body:has(.landing) {
     white-space: nowrap;
 }
 .landing-link { font-weight: 700; }
+.landing-nav .landing-signup { background: #173c2c; border-color: #173c2c; color: #fff; }
+.landing-nav .landing-signup:hover, .landing-nav .landing-signup:focus-visible { background: #206344; color: #fff; }
 .landing-brand, .landing-link, .landing-primary { text-decoration: none; }
 .landing-skip { position: fixed; inset-block-start: .5rem; inset-inline-start: .5rem; z-index: 10; padding: .6rem; background: white; transform: translateY(-180%); }
 .landing-skip:focus { transform: none; }

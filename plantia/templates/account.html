@@ -8,6 +8,7 @@
     <p class="account-offer">{{ tr("commercial.chosen_plan") }} <strong>{{ tr("commercial.plan." ~ offer_plan) }}</strong></p>
     {% if action != "verificar" and not existing_account %}<p>{{ tr("commercial.account_for_plan") }}</p>{% endif %}
     {% endif %}
+    {% if action == "cadastro" and not offer_plan and not existing_account %}<p class="account-free-note">{{ tr("auth.signup_free_note") }}</p>{% endif %}
     {% if action == "verificar" and purchase and signed_in and not code_sent %}
     <form method="post" action="/conta/verificar/enviar">
         {% if offer_plan %}<input type="hidden" name="plano" value="{{ offer_plan }}">{% endif %}

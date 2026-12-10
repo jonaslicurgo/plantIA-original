@@ -9,6 +9,7 @@
         <div class="landing-nav-actions">
             {% include "partials/language_picker.html" %}
             <a class="landing-link" href="/conta/entrar">{{ tr("landing.login") }}</a>
+            {% if not request.state.account_id %}<a class="landing-link landing-signup" href="/assinatura/escolher?plano=free">{{ tr("landing.signup_free") }}</a>{% endif %}
         </div>
     </div>
 </header>
@@ -122,7 +123,7 @@
                 <ul>{% for feature, allowed in benefits[tier].items() if allowed %}<li>{{ tr("commercial.feature." ~ feature) }}</li>{% endfor %}</ul>
                 <div class="plan-card-actions">
                 {% if tier == "free" %}
-                <a class="landing-primary" href="/assinatura/escolher?plano=free">{{ tr("identify.start_free") }}</a>
+                <a class="landing-primary" href="/assinatura/escolher?plano=free">{{ tr("identify.start_free" if current_plan else "landing.signup_free") }}</a>
                 {% else %}
                 {% for offer in offers[tier] %}
                 {% if offer.plan == current_plan %}

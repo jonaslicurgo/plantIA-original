@@ -2421,3 +2421,7 @@ nav {
 .my-account-data { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: .5rem 1rem; }
 .my-account-data dd { margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 @media (max-width: 480px) { .my-account-data { grid-template-columns: 1fr; gap: .15rem; } .my-account-data dd { margin-block-end: .6rem; } }
+
+/* Public header: "create a free account" next to "sign in". */
+#main-nav .nav-signup { padding: .45rem .9rem; white-space: nowrap; text-decoration: none; }
+.account-free-note { margin-block-start: .5rem; font-weight: 600; color: var(--accent-strong); }

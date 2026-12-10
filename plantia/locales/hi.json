@@ -1026,5 +1026,7 @@
   "install.faq.remove.q": "ऐप कैसे हटाएँ?",
   "install.faq.remove.a": "किसी भी ऐप की तरह आइकन को दबाकर रखें और हटाएँ चुनें। आइकन हटाने से आपका खाता नहीं मिटता।",
   "install.faq.missing.q": "मुझे इंस्टॉल का विकल्प नहीं मिल रहा। अब क्या करूँ?",
-  "install.faq.missing.a": "ब्राउज़र अपडेट करें या यह पता Chrome (Android) या Safari (iPhone और iPad) में खोलें। फिर भी मदद चाहिए तो यहाँ संपर्क करें:"
+  "install.faq.missing.a": "ब्राउज़र अपडेट करें या यह पता Chrome (Android) या Safari (iPhone और iPad) में खोलें। फिर भी मदद चाहिए तो यहाँ संपर्क करें:",
+  "landing.signup_free": "मुफ़्त खाता बनाएँ",
+  "auth.signup_free_note": "मुफ़्त और बिना क्रेडिट कार्ड: बस एक ईमेल और पासवर्ड।"
 }

@@ -1026,5 +1026,7 @@
   "install.faq.remove.q": "Wie entferne ich die App?",
   "install.faq.remove.a": "Halte das Symbol gedrückt und wähle Entfernen, wie bei jeder App. Das Entfernen löscht dein Konto nicht.",
   "install.faq.missing.q": "Ich finde die Installationsoption nicht. Was nun?",
-  "install.faq.missing.a": "Aktualisiere den Browser oder öffne diese Adresse in Chrome (Android) bzw. Safari (iPhone und iPad). Brauchst du weiter Hilfe, wende dich an den"
+  "install.faq.missing.a": "Aktualisiere den Browser oder öffne diese Adresse in Chrome (Android) bzw. Safari (iPhone und iPad). Brauchst du weiter Hilfe, wende dich an den",
+  "landing.signup_free": "Kostenloses Konto erstellen",
+  "auth.signup_free_note": "Kostenlos und ohne Kreditkarte: nur E-Mail-Adresse und Passwort."
 }
