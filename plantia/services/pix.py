@@ -17,7 +17,7 @@ from sqlalchemy import text
 
 from plantia import accounts, commercial
 from plantia.database import get_engine
-from plantia.i18n import catalog
+from plantia.i18n import catalog, format_date
 from plantia.services import stripe_billing as stripe
 
 PRICES = {"plus_monthly": 1990, "plus_annual": 14990, "monthly": 3990, "annual": 19990}
@@ -525,7 +525,7 @@ def notify_one():
     strings = catalog(job["locale"])
     message = strings["pix.email_" + job["kind"]].format(
         plan=strings["commercial.plan." + job["plan"]],
-        date=datetime.fromtimestamp(job["paid_until"], timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        date=format_date(datetime.fromtimestamp(job["paid_until"], timezone.utc), job["locale"], True) + " UTC",
     )
     accounts.send_email(job["email"], "PLANET-IA · Pix", message + "\n\n" + stripe.origin() + "/assinatura",
                         "planet-pix-" + job["id"] + "-" + job["kind"])

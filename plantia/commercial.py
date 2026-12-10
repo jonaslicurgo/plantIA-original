@@ -84,6 +84,10 @@ def init():
             """CREATE TABLE IF NOT EXISTS billing_events (
                 provider TEXT NOT NULL, event_id TEXT NOT NULL, account_id INTEGER, kind TEXT NOT NULL,
                 status TEXT NOT NULL, received_at INTEGER NOT NULL, PRIMARY KEY(provider,event_id))""",
+            """CREATE TABLE IF NOT EXISTS card_invoices (
+                invoice_id TEXT PRIMARY KEY, account_id INTEGER, subscription TEXT NOT NULL, event_id TEXT NOT NULL,
+                amount INTEGER NOT NULL, currency TEXT NOT NULL, paid_at INTEGER NOT NULL)""",
+            """CREATE INDEX IF NOT EXISTS card_invoices_paid ON card_invoices(paid_at)""",
             """CREATE TABLE IF NOT EXISTS checkout_pending (
                 account_id INTEGER PRIMARY KEY REFERENCES accounts(id), price_id INTEGER NOT NULL,
                 request_key TEXT NOT NULL, expires INTEGER NOT NULL, url TEXT)""",

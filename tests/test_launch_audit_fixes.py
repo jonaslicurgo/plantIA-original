@@ -91,5 +91,67 @@ class LocalizedRenewalDate(Base):
         self.assertNotIn(renews, response.json()["detail"])
 
 
+
+class CardRevenueUsesChargedAmounts(Base):
+    """The financial panel counts what Stripe charged, once per invoice, and keeps
+    local-currency charges (Adaptive Pricing) out of the R$ total."""
+
+    def invoice(self, owner, number, amount, currency="brl", paid_at=None):
+        return {"id": f"in_audit{owner}x{number}", "customer": f"cus_audit{owner}", "amount_paid": amount,
+                "currency": currency, "status_transitions": {"paid_at": paid_at or 1_800_000_000 + number},
+                "parent": {"subscription_details": {"subscription": f"sub_audit{owner}"}}}
+
+    def deliver(self, owner, number, amount, currency="brl", event=None):
+        from unittest.mock import patch
+        from plantia.services import stripe_billing
+        body = {"id": event or f"evt_audit{owner}x{number}", "type": "invoice.paid", "created": 1_800_000_000,
+                "data": {"object": self.invoice(owner, number, amount, currency)}}
+        with patch.object(stripe_billing, "sync_subscription"):
+            stripe_billing.webhook(body)
+
+    def test_promotion_proration_duplicates_and_foreign_currency(self):
+        from plantia.api import owner as panel
+        owner, _ = self.account(verified=True)
+        with commercial.transaction() as db:
+            db.execute(text("INSERT INTO billing_customers VALUES (:owner,'stripe',:id)"),
+                       {"owner": owner, "id": f"cus_audit{owner}"})
+            db.execute(text("""INSERT INTO subscriptions(account_id,provider,external_id,plan,status,period_end,
+                cancel_pending,currency,amount,market,checked_at)
+                VALUES (:owner,'stripe',:sub,'monthly','active',1900000000,0,'BRL',3990,'BR',1)"""),
+                       {"owner": owner, "sub": f"sub_audit{owner}"})
+        self.deliver(owner, 1, 2990)                 # Premium promotion month
+        self.deliver(owner, 2, 1999)                 # proportional upgrade
+        self.deliver(owner, 2, 1999, event=f"evt_audit{owner}dup")  # same invoice delivered again
+        self.deliver(owner, 3, 358, currency="usd")  # customer abroad, Adaptive Pricing
+        with get_engine().connect() as db:
+            fin = panel.finance(db, 1_800_000_000, 1_800_000_100)
+        mine = [r for r in fin["payments"] if r["account_id"] == owner]
+        self.assertEqual(sorted((r["amount"], r["currency"], r["origin"]) for r in mine),
+                         [(358, "USD", "real"), (1999, "BRL", "real"), (2990, "BRL", "real")])
+        self.assertEqual(fin["gross_real"], 2990 + 1999)
+        self.assertEqual(dict(fin["foreign"]), {"USD": 358})
+
+
+
+class IdentificationConfidenceIsCalibrated(unittest.TestCase):
+    def result(self, confidence, *candidates):
+        from plantia.schemas.planta import IdentificacionGemini
+        return IdentificacionGemini(nombre_comun="Sálvia", nombre_cientifico="Salvia guaranitica", confianza=confidence,
+                                    candidatos=[{"nombre_cientifico": n, "confianza": c} for n, c in candidates])
+
+    def test_a_plausible_look_alike_caps_high_confidence(self):
+        from plantia.services.gemini_service import calibrar_confianza
+        self.assertEqual(calibrar_confianza(self.result("alto", ("Salvia guaranitica", "alto"),
+                                                        ("Salvia officinalis", "medio"))).confianza, "medio")
+        # The same species repeated, or only unlikely rivals, keep the model's confidence.
+        self.assertEqual(calibrar_confianza(self.result("alto", ("Salvia guaranitica L.", "alto"),
+                                                        ("Salvia officinalis", "bajo"))).confianza, "alto")
+        self.assertEqual(calibrar_confianza(self.result("medio", ("Salvia officinalis", "alto"))).confianza, "medio")
+
+    def test_prompt_asks_to_rule_out_congeners(self):
+        from plantia.services.gemini_service import PROMPT
+        self.assertIn("mismo género", PROMPT)
+
+
 if __name__ == "__main__":
     unittest.main()
