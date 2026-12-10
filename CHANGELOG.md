@@ -1,5 +1,12 @@
 # Changelog
 
+## Traduções revisadas com contexto botânico (12 idiomas)
+
+- Revisados os 229 textos antigos nos 11 idiomas traduzidos e no espanhol original: "Abonada" passa a significar adubada (não "assinante"), "Género" é o gênero botânico, "Confiança: Alta/Média/Baixa" substitui "Trust: alto"/"contralto", e foram corrigidos solo, rega, luz, vaso e substrato, fases da lua, "Aplicar", "Limpar", "Ver ficha completa" e a concordância no feminino (Regada, Arrosée, Annaffiata).
+- Os botões rápidos do caderno gravam a frase inteira no idioma escolhido (antes ficava em espanhol com a data em outro idioma). As anotações já salvas não foram alteradas.
+- Datas da ficha e da lista de plantas no formato de cada idioma (ex.: Dec 3, 2026; 03.12.2026; 2026/12/03).
+- Testes automáticos de tradução contextual, com exceções explícitas para palavras legitimamente iguais entre idiomas.
+
 ## Instalação definitiva: um botão, o mínimo de toques
 
 - Botão único “Instalar PLANET-IA” (12 idiomas) logo abaixo de “Identificar planta grátis”, em qualquer aparelho.
