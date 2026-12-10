@@ -101,7 +101,7 @@
 {% macro guide(key, help_page=False) -%}
 {% set url = install_url %}
 <{{ "details" if help_page else "section" }} class="pwa-guide" data-pwa-guide="{{ key }}"{% if not help_page %} hidden{% endif %}>
-{% if help_page %}<summary><span>{{ tr("install.title." ~ key) }}</span><span class="pwa-recommended">{{ tr("install.recommended") }}</span></summary>{% else %}<h3>{{ tr("install.title." ~ key) }}</h3>{% endif %}
+{% if help_page %}<summary><span>{{ tr("install.title." ~ key) }}</span><span class="pwa-recommended">{{ tr("install.recommended") }}</span></summary>{% endif %}{# Elsewhere the guide is already the visitor's own: no technical title. #}
 <div class="pwa-guide-body">
 {% if key == "native" %}{{ steps([("native_tap", "native-button"), ("confirm_install", "android-install")]) }}
 {% elif key == "android-chrome" %}{{ steps([("chrome_menu", "chrome-kebab"), ("chrome_install", "chrome-menu"), ("confirm_install", "android-install")]) }}
