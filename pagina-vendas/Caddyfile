@@ -10,11 +10,20 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options SAMEORIGIN
+		Strict-Transport-Security "max-age=31536000"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		-Server
 	}
+	# Endereço canônico e prévias de link (WhatsApp, Facebook) com o domínio em uso.
+	@html path / /index.html
+	templates @html {
+		mime text/html
+	}
+	@vtt path *.vtt
+	header @vtt Content-Type "text/vtt; charset=utf-8"
 	@media path /assets/* /videos/*
 	header @media Cache-Control "public, max-age=604800"
-	@pages path / /index.html /config.js /i18n/*
+	@pages path / /index.html /config.js /i18n/* /robots.txt
 	header @pages Cache-Control "public, max-age=300"
 	file_server
 }

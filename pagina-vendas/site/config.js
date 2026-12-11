@@ -42,7 +42,7 @@ window.PLANET_CONFIG = {
     br:   { src: "videos/planet-ia-br-1080.mp4",      // PLANET-IA_Publicidade_01, 1080×1920, 32 s
             srcMobile: "videos/planet-ia-br-720.mp4", // celulares e conexões lentas, 720×1280
             poster: "videos/planet-ia-br-capa.webp",
-            vertical: true, captions: null, captionsLang: "pt-BR", narrated: true },
+            vertical: true, captions: "videos/planet-ia-br.vtt", captionsLang: "pt-BR", narrated: true },
     intl: { src: null, poster: null, captions: null, narrated: false },
     byLang: {}
   },
