@@ -1072,5 +1072,6 @@
   "notice.nota_salva": "تم حفظ الملاحظة",
   "commercial.market_name.BR": "البرازيل · R$",
   "commercial.market_name.INTL": "دولي · US$",
-  "commercial.event.price.stripe_sync": "تمت مزامنة السعر مع Stripe"
+  "commercial.event.price.stripe_sync": "تمت مزامنة السعر مع Stripe",
+  "support.email_invalid": "أدخل عنوان بريد إلكتروني صالحًا."
 }

@@ -1072,5 +1072,6 @@
   "notice.nota_salva": "Nota salvata",
   "commercial.market_name.BR": "Brasile · R$",
   "commercial.market_name.INTL": "Internazionale · US$",
-  "commercial.event.price.stripe_sync": "Prezzo sincronizzato con Stripe"
+  "commercial.event.price.stripe_sync": "Prezzo sincronizzato con Stripe",
+  "support.email_invalid": "Inserisci un indirizzo email valido."
 }

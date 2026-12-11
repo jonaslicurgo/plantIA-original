@@ -1072,5 +1072,6 @@
   "notice.nota_salva": "नोट सहेजा गया",
   "commercial.market_name.BR": "ब्राज़ील · R$",
   "commercial.market_name.INTL": "अंतरराष्ट्रीय · US$",
-  "commercial.event.price.stripe_sync": "कीमत Stripe के साथ सिंक की गई"
+  "commercial.event.price.stripe_sync": "कीमत Stripe के साथ सिंक की गई",
+  "support.email_invalid": "मान्य ईमेल पता दर्ज करें।"
 }

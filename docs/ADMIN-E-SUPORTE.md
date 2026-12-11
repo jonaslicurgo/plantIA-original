@@ -61,9 +61,18 @@ assinatura e as comunicações de recuperação existentes são preservados.
 
 `/suporte` oferece perguntas frequentes e acesso às minutas jurídicas sem
 autenticação. Abrir um protocolo, acompanhar a conversa e acessar anexos
-exige sessão de cliente. Configure `PLANET_SUPPORT_EMAIL` com a caixa
-comercial confirmada e monitore as respostas recebidas nela. A página
-oculta o link de e-mail se o endereço estiver ausente ou inválido.
+exige sessão de cliente.
+
+O e-mail oficial de contato é `planetia.contato@gmail.com`. Administradores
+podem trocá-lo na fila de atendimento (campo "E-mail oficial de contato"),
+sem alterar o código. Ele aparece em `/suporte` e em `/privacidade`. Também
+vai como "Responder para" (Reply-To) em todos os e-mails do PLANET-IA, de
+modo que as respostas dos clientes chegam a essa caixa. Ordem de prioridade:
+1. o valor salvo no painel;
+2. `PLANET_SUPPORT_EMAIL` (ou `PLANET_PRIVACY_CONTACT`, na Privacidade);
+3. o contato oficial.
+
+Campo vazio volta ao padrão.
 Administradores configuram o WhatsApp na fila de atendimento com número
 internacional completo. Um campo vazio oculta o botão. Cancelamento e
 reembolso entram na fila pelo assunto específico e não acionam a Stripe.
