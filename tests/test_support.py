@@ -164,12 +164,18 @@ class SupportTests(unittest.TestCase):
         with patch.dict("os.environ", {"PLANET_SUPPORT_EMAIL": ""}):
             self.assertIn('href="mailto:planetia.contato@gmail.com"', self.public.get("/suporte").text)
             self.assertIn("planetia.contato@gmail.com", self.public.get("/privacidade").text)
+            with patch.dict("os.environ", {"PLANET_PRIVACY_CONTACT": "antigo@example.com"}):
+                self.assertNotIn("antigo@example.com", self.public.get("/privacidade").text)
+            for legal in ("/termos", "/cancelamento-e-reembolso"):
+                self.assertIn('href="mailto:planetia.contato@gmail.com"', self.public.get(legal).text)
             self.assertEqual(self.admin.post(contact_path, headers=self.origin,
                                              data={"whatsapp": "+12025550123", "email": "nao-e-email"}).status_code, 400)
             self.assertEqual(self.admin.post(contact_path, headers=self.origin,
                                              data={"whatsapp": "+12025550123", "email": "Contato@Example.org"},
                                              follow_redirects=False).status_code, 303)
             self.assertIn('href="mailto:contato@example.org"', self.public.get("/suporte").text)
+            self.assertIn('href="mailto:contato@example.org"', self.public.get("/termos").text)
+            self.assertIn("contato@example.org", self.public.get("/privacidade").text)
             self.assertEqual(support_module.contact_email(), "contato@example.org")
             self.assertIn("contato@example.org", self.admin.get("/admin/suporte").text)
             self.admin.post(contact_path, headers=self.origin, data={"whatsapp": "", "email": "", "email_field": "1"}, follow_redirects=False)

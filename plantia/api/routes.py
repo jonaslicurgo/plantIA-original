@@ -90,6 +90,14 @@ templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[tr
 templates.env.globals["image_url"] = lambda path: f"/uploads/{Path(path).name}"
 
 
+def _official_contact():
+    from plantia import support as _support
+    return _support.contact_email(None)
+
+
+templates.env.globals["official_contact"] = _official_contact
+
+
 def _contexto_detalle(planta, *, mensaje: str | None, focus_cuaderno: bool, luna) -> dict:
     return {
         "planta": planta,
