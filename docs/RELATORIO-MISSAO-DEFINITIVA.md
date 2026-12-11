@@ -123,3 +123,81 @@ Depois do item 1, verifico a propagação, a validação no Railway, o HTTPS, os
 - Política CSP no aplicativo.
 - Teste de restauração de backup em serviço isolado.
 - Narração internacional na voz original: os vídeos internacionais hoje usam a narração em português com legendas.
+
+---
+
+# Missão consolidada de correções (11/12/2026, tarde)
+
+## Alterações publicadas (produção `b19876f`, página de vendas `b8180c8`)
+
+**Política de cancelamento e reembolso, padronizada nos 12 idiomas:**
+- o cancelamento não gera reembolso automático, nem integral nem proporcional;
+- o acesso continua até o fim do período pago;
+- cada pedido de reembolso é analisado individualmente pela administração;
+- os direitos legais ficam preservados: art. 49 do CDC (7 dias), prazo de 14 dias na União Europeia, direitos locais, cobranças indevidas e falhas;
+- o contato é o canal de atendimento editável no painel.
+
+Onde a política aparece:
+- página de Cancelamento e Reembolso;
+- Termos;
+- tela de cancelamento da assinatura;
+- condições exibidas antes da contratação;
+- página de Suporte;
+- pergunta "Como cancelo?" da página de vendas.
+
+**Exposição tecnológica.** Os textos públicos deixaram de citar Gemini, Stripe, Railway e Resend. Agora falam em "sistemas automatizados de inteligência artificial", "processador de pagamentos" e "prestadores especializados". Mudaram:
+- Termos e Privacidade: fornecedores descritos por categoria, com a lista disponível a pedido;
+- mensagens de análise e identificação na tela principal;
+- destaque da biblioteca botânica;
+- e-mail de reembolso confirmado;
+- mensagens de troca de plano;
+- aviso de modo de teste;
+- campo de referência da cobrança;
+- texto de preços internacionais da página de vendas.
+
+Também saíram:
+- a metatag de ferramenta de desenvolvimento da página de vendas;
+- a descrição interna da API.
+
+O login com Google continua citado, porque é uma escolha visível do cliente.
+
+**Rotina de manutenção:**
+- segundas-feiras, das 22h às 23h (Brasília), a partir de 14/12/2026;
+- emergências permitidas fora da janela;
+- sem indisponibilidade programada;
+- documentada em `docs/GUIA-DO-PROPRIETARIO.md` (seção 5) e em `CLAUDE.md`.
+
+**Testes novos:** `tests/test_public_disclosure.py` verifica, nos 12 idiomas, os textos jurídicos e as mensagens sem fornecedores, a política e o contato nas três páginas jurídicas, o árabe da direita para a esquerda e a página de vendas.
+
+## Validação
+
+- **Testes:** 261 OK no desenvolvimento (1 pulado). No staging, os mesmos testes passam, com 2 pulados porque a página de vendas não faz parte dessa branch.
+- **Produção, 12 idiomas × Termos, Privacidade e Cancelamento:** 0 menções a fornecedores, contato oficial presente e árabe da direita para a esquerda.
+- **Celular (360 px), em ar, hi, ja e pt-BR:** nenhuma rolagem lateral nas páginas jurídicas nem na página de vendas.
+- **Produção:** `/health`, `/inicio`, login e suporte respondem 200. Preços inalterados. Identificação sem login responde 401.
+- **Backup antes da publicação:** `50779bb4` (11/12, 16:35 UTC).
+
+## Auditoria de exposição: o que permanece e por quê
+
+- **Endereço técnico do app:** `…up.railway.app` aparece nos links do app e da instalação. Só sai com um domínio próprio para o aplicativo, o que exige DNS no Registro.br e ajustes de login Google e Stripe. Isso fica para uma janela de manutenção, depois do domínio da página de vendas.
+- **Cabeçalhos HTTP da hospedagem:** o próprio Railway insere `server` e `x-railway-*`, e não é possível removê-los no plano atual.
+- **Repositório público (GPL v3):**
+  - o código-fonte é público por escolha de visibilidade, não por exigência da licença;
+  - a pasta `docs/` contém documentação operacional: serviços usados, endereço do staging, relatórios e estratégia comercial;
+  - não há senhas, tokens nem dados de clientes;
+  - o e-mail pessoal está nos metadados de autor de 33 commits antigos.
+  
+  A decisão sobre o que fazer é do proprietário (lista de ações).
+- **Documentação interna:** pode seguir técnica (por exemplo, a ficha da Google Play precisa declarar o tratamento das fotos).
+
+## Pendências jurídicas (minuta, sem aprovação jurídica)
+
+1. **Identificação do fornecedor (Decreto 7.962/2013, art. 2º):**
+   - falta o nome ou razão social, o CPF ou CNPJ e o endereço físico;
+   - o endereço eletrônico já é exibido;
+   - não inventei nenhum dado.
+2. **Controlador e canal do encarregado (LGPD, art. 9º, III, e art. 41):** a Política de Privacidade precisa identificar o controlador e indicar o canal do encarregado. O e-mail oficial pode servir como esse canal.
+3. **Lei aplicável e foro:** os Termos não definem.
+4. **Plano da API de IA:** confirmar se o plano contratado proíbe o uso das fotos para fins do fornecedor. Se for o plano gratuito, a Privacidade e a ficha da Google Play precisam declarar esse compartilhamento.
+5. **Venda à União Europeia:** a perda do direito de retratação em conteúdo digital exige consentimento expresso no checkout. Hoje vale o prazo de 14 dias, o que é seguro, mas um advogado deve confirmar.
+6. **Revisão por advogado** dos três documentos. O selo "Minuta para revisão jurídica" foi mantido de propósito.
