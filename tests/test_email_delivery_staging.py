@@ -195,6 +195,7 @@ class ExistingAccountSignUp(unittest.TestCase):
         self.assertEqual(notice["subject"], "PLANET-IA · " + self.messages["auth.exists_subject"])
         self.assertIn("https://testserver/conta/entrar", notice["text"])
         self.assertIn("https://testserver/conta/recuperar", notice["text"])
+        self.assertEqual(notice.get("reply_to"), "planetia.contato@gmail.com")
         self.assertNotRegex(notice["text"], r"\b[0-9]{6}\b")
         self.assertEqual(self.verification_codes(), 0)
 

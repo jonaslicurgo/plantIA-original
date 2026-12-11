@@ -49,7 +49,7 @@ def list_tickets(request: Request, page: int = Query(1, ge=1, le=200)):
     can_submit = bool(owner and accounts.purchase_allowed(owner))
     with get_engine().connect() as db:
         whatsapp = db.exec_driver_sql("SELECT whatsapp FROM support_contacts WHERE id=1").scalar()
-        contact = normalized(os.getenv("PLANET_SUPPORT_EMAIL", ""))
+        contact = support.contact_email(db)
         if not can_submit:
             return render(request, "support.html", can_submit=False, whatsapp=whatsapp, contact=contact)
         rows = db.execute(text("""SELECT id,category,status,updated,client_unread
@@ -225,11 +225,14 @@ def queue(request: Request, category: str = "", status: str = "", locale: str = 
         mail_failed = db.exec_driver_sql("SELECT count(*) FROM support_mail WHERE due=-1").scalar()
         stats = db.execute(text("""SELECT status,count(*) total FROM support_tickets GROUP BY status""")).mappings().all()
         whatsapp = db.exec_driver_sql("SELECT whatsapp FROM support_contacts WHERE id=1").scalar()
+        saved_email = db.exec_driver_sql("SELECT email FROM support_contacts WHERE id=1").scalar() or ""
+        contact = support.contact_email(db)
         report = db.execute(text("""SELECT category,count(*) total,avg(first_reply-created) first_seconds,
                        avg(resolved-created) resolution_seconds FROM support_tickets """
                        + filters + " GROUP BY category"), params).mappings().all()
     return render(request, "support_queue.html", editable=role == "admin", mail_failed=mail_failed, tickets=rows[:40], stats=stats, report=report, refund_rows=refund_rows,
-                  whatsapp=whatsapp, filters=params, categories=support.CATEGORIES, states=support.STATES, since=since, until=until,
+                  whatsapp=whatsapp, contact=contact, saved_email=saved_email, official_contact=support.OFFICIAL_CONTACT,
+                  filters=params, categories=support.CATEGORIES, states=support.STATES, since=since, until=until,
                   timestamp=_timestamp, page=page, more=len(rows) > 40)
 
 
@@ -280,14 +283,23 @@ def edit_template(request: Request, category: Category = Form(...), locale: str 
 
 
 @router.post("/admin/suporte/contato")
-def set_contact(request: Request, whatsapp: str = Form("", max_length=16)):
+def set_contact(request: Request, whatsapp: str = Form("", max_length=16),
+                email: str | None = Form(None, max_length=254), email_field: str = Form("")):
     if whatsapp and not re.fullmatch(r"\+[1-9][0-9]{7,14}", whatsapp):
         raise HTTPException(400, "support.whatsapp_invalid")
+    address = None
+    if email and email.strip():
+        address = normalized(email)
+        if not address:
+            raise HTTPException(400, "support.email_invalid")
     with commercial.transaction() as db:
         actor, _ = _require(db, request, write=True)
-        db.execute(text("""INSERT INTO support_contacts VALUES (1,:number)
+        db.execute(text("""INSERT INTO support_contacts (id, whatsapp) VALUES (1,:number)
             ON CONFLICT(id) DO UPDATE SET whatsapp=excluded.whatsapp"""),
                    {"number": whatsapp})
+        if email_field or email:
+            db.execute(text("UPDATE support_contacts SET email=:email WHERE id=1"), {"email": address or ""})
+            commercial.audit(db, actor, "support.contact", "email", {"custom": bool(address)})
         commercial.audit(db, actor, "support.contact", "whatsapp", {"enabled": bool(whatsapp)})
     return RedirectResponse("/admin/suporte", 303)
 

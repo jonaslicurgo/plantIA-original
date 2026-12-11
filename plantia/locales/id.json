@@ -1072,5 +1072,6 @@
   "notice.nota_salva": "Catatan disimpan",
   "commercial.market_name.BR": "Brasil · R$",
   "commercial.market_name.INTL": "Internasional · US$",
-  "commercial.event.price.stripe_sync": "Harga disinkronkan dengan Stripe"
+  "commercial.event.price.stripe_sync": "Harga disinkronkan dengan Stripe",
+  "support.email_invalid": "Masukkan alamat email yang valid."
 }

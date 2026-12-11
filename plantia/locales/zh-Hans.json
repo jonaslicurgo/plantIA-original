@@ -1072,5 +1072,6 @@
   "notice.nota_salva": "记录已保存",
   "commercial.market_name.BR": "巴西 · R$",
   "commercial.market_name.INTL": "国际 · US$",
-  "commercial.event.price.stripe_sync": "价格已与 Stripe 同步"
+  "commercial.event.price.stripe_sync": "价格已与 Stripe 同步",
+  "support.email_invalid": "请输入有效的电子邮件地址。"
 }

@@ -1,5 +1,7 @@
 # PLANET-IA
 
+**Contato oficial do proprietário:** planetia.contato@gmail.com — administração, suporte técnico e comercial, segurança e contato institucional. O endereço exibido no aplicativo é editável no painel administrativo (Suporte → E-mail oficial de contato), sem alterar o código.
+
 > Branch de desenvolvimento comercial. A configuração desta versão, autenticação e homologação estão no [CHANGELOG](CHANGELOG.md).
 
 <img width="1200" height="655" alt="PlantIA" src="https://github.com/user-attachments/assets/cc8c9c52-1a06-4704-818b-60c9afd33cec" />

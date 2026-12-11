@@ -470,8 +470,20 @@ def _send_code(email, token, locale, subject, code, page):
                f"{os.environ['PLANET_PUBLIC_ORIGIN'].strip().rstrip('/')}/conta/{page}\n\n{strings[code]}\n{token}")
 
 
+def _reply_to():
+    """Respostas dos clientes vão para o contato oficial definido no painel."""
+    try:
+        from plantia.support import contact_email
+        return contact_email()
+    except Exception:
+        return None
+
+
 def send_email(email, subject, body, idempotency_key=None, *, html=None):
     payload = {"from": os.environ["PLANET_RESEND_FROM"].strip(), "to": [email], "subject": subject, "text": body}
+    reply_to = _reply_to()
+    if reply_to and reply_to != email:
+        payload["reply_to"] = reply_to
     if html:
         payload["html"] = html
     headers = {

@@ -6,6 +6,9 @@
 {% if editable %}
 <p><a href="/admin/suporte/modelos">{{ tr("support.templates") }}</a></p>
 <form class="botany-filters support-panel" action="/admin/suporte/contato" method="post">
+<input type="hidden" name="email_field" value="1">
+<label>E-mail oficial de contato <input name="email" type="email" maxlength="254" value="{{ saved_email or contact or '' }}" placeholder="{{ official_contact }}" dir="ltr"></label>
+<p>Aparece no Suporte e na Privacidade e recebe as respostas dos clientes aos e-mails do PLANET-IA. Em branco, vale {{ official_contact }}.</p>
 <label>WhatsApp <input name="whatsapp" type="tel" maxlength="16" value="{{ whatsapp or '' }}" dir="ltr"></label>
 <p>{{ tr("support.whatsapp_invalid") }}</p>
 <button class="btn btn-outline">{{ tr("Apply") }}</button>

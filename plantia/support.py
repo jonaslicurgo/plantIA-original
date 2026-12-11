@@ -41,6 +41,33 @@ def init():
                 id INTEGER PRIMARY KEY CHECK(id=1), whatsapp TEXT NOT NULL)""",
         ):
             db.exec_driver_sql(statement)
+        columns = {row[1] for row in db.exec_driver_sql("PRAGMA table_info(support_contacts)")}
+        if "email" not in columns:
+            db.exec_driver_sql("ALTER TABLE support_contacts ADD COLUMN email TEXT NOT NULL DEFAULT ''")
+
+
+# Contato oficial do proprietário: usado até que outro seja salvo no painel (Suporte).
+OFFICIAL_CONTACT = "planetia.contato@gmail.com"
+
+
+def contact_email(db=None, *fallback_env):
+    """E-mail oficial: o salvo no painel; senão a variável de ambiente; senão o contato oficial."""
+    import os
+    from plantia.api.auth import normalized
+    saved = ""
+    try:
+        if db is None:
+            with get_engine().connect() as conn:
+                saved = conn.exec_driver_sql("SELECT email FROM support_contacts WHERE id=1").scalar() or ""
+        else:
+            saved = db.exec_driver_sql("SELECT email FROM support_contacts WHERE id=1").scalar() or ""
+    except Exception:
+        saved = ""
+    for candidate in (saved, *(os.getenv(name, "") for name in fallback_env), os.getenv("PLANET_SUPPORT_EMAIL", "")):
+        value = normalized(candidate) if candidate else None
+        if value:
+            return value
+    return OFFICIAL_CONTACT
 
 
 def template(db, category, locale):

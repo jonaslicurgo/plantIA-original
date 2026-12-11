@@ -159,6 +159,21 @@ class SupportTests(unittest.TestCase):
             visible = self.public.get("/suporte").text
         self.assertIn('href="https://wa.me/12025550123"', visible)
         self.assertIn('href="mailto:support@example.com"', visible)
+        # Contato oficial: padrão do proprietário, editável no painel sem mudar código.
+        from plantia import support as support_module
+        with patch.dict("os.environ", {"PLANET_SUPPORT_EMAIL": ""}):
+            self.assertIn('href="mailto:planetia.contato@gmail.com"', self.public.get("/suporte").text)
+            self.assertIn("planetia.contato@gmail.com", self.public.get("/privacidade").text)
+            self.assertEqual(self.admin.post(contact_path, headers=self.origin,
+                                             data={"whatsapp": "+12025550123", "email": "nao-e-email"}).status_code, 400)
+            self.assertEqual(self.admin.post(contact_path, headers=self.origin,
+                                             data={"whatsapp": "+12025550123", "email": "Contato@Example.org"},
+                                             follow_redirects=False).status_code, 303)
+            self.assertIn('href="mailto:contato@example.org"', self.public.get("/suporte").text)
+            self.assertEqual(support_module.contact_email(), "contato@example.org")
+            self.assertIn("contato@example.org", self.admin.get("/admin/suporte").text)
+            self.admin.post(contact_path, headers=self.origin, data={"whatsapp": "", "email": "", "email_field": "1"}, follow_redirects=False)
+            self.assertEqual(support_module.contact_email(), "planetia.contato@gmail.com")
 
     def test_spam_and_malformed_attachments_are_blocked_without_ai(self):
         _, owner, customer = self.member("attachment")

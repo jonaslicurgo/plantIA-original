@@ -16,7 +16,7 @@ Complementa `docs/PUBLICACAO-LOJAS.md` (build, assinatura, identificador).
 | Pacote | `br.com.planetia` |
 | Categoria | Casa e decoração (alternativa: Educação) |
 | Tags sugeridas | Plantas, Jardinagem, Identificação |
-| E-mail de contato | **depende de você**: um e-mail público de suporte do domínio |
+| E-mail de contato | `planetia.contato@gmail.com` (contato oficial; editável no painel em Suporte) |
 | Site | `https://SEU_DOMINIO/` |
 | Política de privacidade | `https://SEU_DOMINIO/privacidade` |
 | Exclusão de conta (URL) | `https://SEU_DOMINIO/privacidade#excluir` |
@@ -226,7 +226,7 @@ permissão de armazenamento.
 - [ ] Chave de upload gerada e guardada fora do repositório; Play App Signing ativado
 - [ ] Cliente OAuth Android para `br.com.planetia` com o SHA-1 da Play App Signing
 - [ ] Ícone 512, imagem de destaque e capturas de tela
-- [ ] E-mail público de suporte
+- [x] E-mail público de suporte: `planetia.contato@gmail.com`
 - [ ] Decisão de público-alvo (18+ ou ajustar Termos)
 - [ ] Conferir o plano da API Gemini para a resposta de "compartilhamento" de fotos
 - [ ] Conta de teste para a revisão

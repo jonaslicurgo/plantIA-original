@@ -481,6 +481,7 @@ def change_password(request: Request, current_password: str = Form(..., max_leng
 @router.get("/privacidade")
 def privacy(request: Request):
     from plantia.api.routes import templates
+    from plantia import support as _support
     owner = request.state.account_id
     google_linked = google_reauth = False
     if owner:
@@ -494,7 +495,7 @@ def privacy(request: Request):
         "google_linked": google_linked, "google_reauth": google_reauth,
         "email_verified": accounts.verified(owner) if owner else False,
         "google_enabled": bool(google_login.client_id()),
-        "privacy_contact": normalized(os.getenv("PLANET_PRIVACY_CONTACT", "")),
+        "privacy_contact": _support.contact_email(None, "PLANET_PRIVACY_CONTACT"),
     })
 
 

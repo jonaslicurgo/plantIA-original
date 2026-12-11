@@ -105,7 +105,7 @@ Corrigidos antes, na auditoria de lançamento:
    - Renovação recusada: na stg11, adicione `4000 0000 0000 0341` como forma padrão e avance 1 mês. Esperado: `past_due` e volta à franquia gratuita. Depois troque para `4242…` e pague a fatura: o acesso volta.
 2. **Webhook duplicado:** no Dashboard → Workbench → Eventos, reenvie um `invoice.paid` já entregue. Esperado: nenhuma alteração de valores no painel.
 3. **Painel admin no staging:**
-   - Conceda temporariamente o papel de admin a `jonaslicurgopro+stg07@gmail.com` em admin-staging.
+   - Conceda temporariamente o papel de admin a à conta de teste stg07 em admin-staging.
    - Compare o Financeiro com os pagamentos da seção 2, inclusive a linha em USD separada, e exporte o PDF e o XLSX.
    - Teste a aprovação manual do reembolso do Pix da stg08.
    - **Revogue o papel ao final.**

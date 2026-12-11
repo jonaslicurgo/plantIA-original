@@ -1072,5 +1072,6 @@
   "notice.nota_salva": "記録を保存しました",
   "commercial.market_name.BR": "ブラジル · R$",
   "commercial.market_name.INTL": "海外 · US$",
-  "commercial.event.price.stripe_sync": "価格を Stripe と同期しました"
+  "commercial.event.price.stripe_sync": "価格を Stripe と同期しました",
+  "support.email_invalid": "有効なメールアドレスを入力してください。"
 }
