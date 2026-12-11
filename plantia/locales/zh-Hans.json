@@ -1069,5 +1069,8 @@
   "Podada el {fecha}": "{fecha}修剪",
   "Floreció el {fecha}": "{fecha}开花",
   "Cambié el sustrato el {fecha}": "{fecha}更换基质",
-  "notice.nota_salva": "记录已保存"
+  "notice.nota_salva": "记录已保存",
+  "commercial.market_name.BR": "巴西 · R$",
+  "commercial.market_name.INTL": "国际 · US$",
+  "commercial.event.price.stripe_sync": "价格已与 Stripe 同步"
 }

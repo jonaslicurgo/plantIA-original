@@ -13,7 +13,7 @@ from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import RedirectResponse
 
-from plantia import accounts, commercial as billing, refunds
+from plantia import accounts, commercial as billing, markets, refunds
 from plantia.database import get_engine
 from plantia.i18n import catalog, legal_catalog, locale_for
 from plantia.security import admin_origin, secure_cookie
@@ -65,7 +65,7 @@ def _offer_view(price, config, *, current, manageable, ready, blocked, coupon, p
         **billing.public_price(price), "tier": level, "term": term,
         "limit": config.plus_limit if level == "plus" else None,
         "premium_intro": intro,
-        "intro_amount": price["amount"] - stripe.PREMIUM_INTRO_DISCOUNT if intro else None,
+        "intro_amount": price["amount"] - stripe.intro_discount(price) if intro else None,
         "intro_cycles": stripe.PREMIUM_INTRO_CYCLES if intro else None,
         "show_intro": bool(intro and coupon and price["stripe_price"] and not blocked),
         "display_amount": current["amount"] if is_current else price["amount"],
@@ -105,8 +105,24 @@ def refund_policy(request: Request):
     return _render(request, "subscription_terms.html", {"legal": legal_catalog(locale_for(request)), "policy": "refunds"})
 
 
+@router.get("/mercado/{market}")
+def choose_market(request: Request, market: Literal["BR", "INTL"]):
+    """The customer's correction of the detected pricing market."""
+    response = RedirectResponse("/assinatura#planos" if request.state.account_id else "/inicio#planos", 303)
+    markets.remember(response, market)
+    return response
+
+
 @router.get("/assinatura/escolher")
-def choose_offer(request: Request, plano: Literal["free", "plus_monthly", "plus_annual", "monthly", "annual"]):
+def choose_offer(request: Request, plano: Literal["free", "plus_monthly", "plus_annual", "monthly", "annual"],
+                 mercado: Literal["BR", "INTL"] | None = None):
+    response = _choose_offer(request, plano)
+    if mercado:
+        markets.remember(response, mercado)
+    return response
+
+
+def _choose_offer(request, plano):
     owner = request.state.account_id
     if plano == "free":
         response = RedirectResponse("/" if owner else "/conta/cadastro", 303)
@@ -125,15 +141,16 @@ def choose_offer(request: Request, plano: Literal["free", "plus_monthly", "plus_
 
 @router.get("/assinatura")
 @router.get("/api/assinatura")
-def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}$"),
+def subscription(request: Request, market: str | None = Query(None, pattern=markets.PATTERN),
                  plano: Literal["plus_monthly", "plus_annual", "monthly", "annual"] | None = None):
     owner = request.state.account_id
+    chosen = market
     with get_engine().connect() as db:
         config = billing.rules(db)
         sub = billing.current_subscription(db, owner)
-        prices = db.execute(text("""SELECT * FROM commercial_prices
-            WHERE market=:market AND enabled=1 ORDER BY amount"""), {"market": market}).mappings().all()
-        markets = db.execute(text("SELECT DISTINCT market FROM commercial_prices WHERE enabled=1 ORDER BY market")).scalars().all()
+        market = chosen or markets.for_request(request, db, owner)
+        prices = markets.prices(db, market)
+        available = db.execute(text("SELECT DISTINCT market FROM commercial_prices WHERE enabled=1 ORDER BY market")).scalars().all()
         history = db.execute(text("""SELECT kind,status,received_at FROM billing_events
             WHERE account_id=:owner ORDER BY received_at DESC LIMIT 20"""), {"owner": owner}).mappings().all()
         ready = stripe.ready()
@@ -152,10 +169,10 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
                           and not pix_conflict)
         scheduled_pix = pix_changes.scheduled(db, owner)
         scheduled_card = _scheduled_card(owner) if self_service and not current["cancel_pending"] else None
-        offer_ready = bool(stripe.premium_intro_coupon())
+        offer_ready = bool(stripe.premium_intro_coupon(market))
         pending = stripe.card_attempt(db, owner, int(time()))
         staff = billing.role(db, owner) in {"admin", "auditor"}
-        data = {"usage": billing.allowance(db, owner), "market": market, "markets": markets,
+        data = {"usage": billing.allowance(db, owner), "market": market, "markets": available,
                 "prices": [_offer_view(p, config, current=current, manageable=manageable, ready=ready,
                                       blocked=blocked, coupon=offer_ready, pix_ready=pix_ready, pix_pending=pix_pending,
                                       pix_renewal=renewable["plan"] if renewable else None,
@@ -205,7 +222,10 @@ def subscription(request: Request, market: str = Query("BR", pattern=r"^[A-Z]{2}
             })}
     if plano:
         data["prices"] = [price for price in data["prices"] if price["plan"] == plano]
-    return _render(request, "subscription.html", {**data, "selected_plan": plano})
+    response = _render(request, "subscription.html", {**data, "selected_plan": plano})
+    if chosen and hasattr(response, "set_cookie"):
+        markets.remember(response, chosen)
+    return response
 
 
 def _scheduled_card(owner):
@@ -455,7 +475,7 @@ async def edit_rules(request: Request):
 
 
 @router.post("/admin/comercial/preco")
-def edit_price(request: Request, market: str = Form(..., pattern=r"^[A-Z]{2}$"),
+def edit_price(request: Request, market: str = Form(..., pattern=markets.PATTERN),
                plan: Literal["monthly", "annual", "plus_monthly", "plus_annual"] = Form(...), currency: str = Form(...),
                amount: int = Form(..., ge=1, le=99_999_999), stripe_price: str = Form("", max_length=100),
                enabled: bool = Form(False)):
@@ -463,10 +483,22 @@ def edit_price(request: Request, market: str = Form(..., pattern=r"^[A-Z]{2}$"),
         raise HTTPException(400, "Invalid request")
     with billing.transaction() as db:
         actor, _ = _require(db, request, write=True)
+        if market in markets.MARKETS and currency != markets.MARKETS[market]:
+            raise HTTPException(400, "Invalid request")
         try:
             billing.put_price(db, actor, market, plan, currency, amount, stripe_price or None, enabled)
         except ValueError:
             raise HTTPException(409, "commercial.immutable_price") from None
+    if enabled and not stripe_price:
+        # Without a Price ID, create the matching Stripe price and map it.
+        with get_engine().connect() as db:
+            row = db.execute(text("""SELECT id FROM commercial_prices WHERE market=:market AND plan=:plan
+                AND enabled=1 AND stripe_price IS NULL"""), {"market": market, "plan": plan}).scalar()
+        try:
+            if row:
+                stripe.sync_catalog(only=row)
+        except stripe.BillingError:
+            _operational("stripe_catalog_sync_unavailable")
     return RedirectResponse("/admin/comercial", 303)
 
 

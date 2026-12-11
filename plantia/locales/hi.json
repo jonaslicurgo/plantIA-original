@@ -1069,5 +1069,8 @@
   "Podada el {fecha}": "{fecha} को छँटाई की",
   "Floreció el {fecha}": "{fecha} को फूल आए",
   "Cambié el sustrato el {fecha}": "{fecha} को मिट्टी बदली",
-  "notice.nota_salva": "नोट सहेजा गया"
+  "notice.nota_salva": "नोट सहेजा गया",
+  "commercial.market_name.BR": "ब्राज़ील · R$",
+  "commercial.market_name.INTL": "अंतरराष्ट्रीय · US$",
+  "commercial.event.price.stripe_sync": "कीमत Stripe के साथ सिंक की गई"
 }

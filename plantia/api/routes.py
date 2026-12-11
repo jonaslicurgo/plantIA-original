@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import text
 
-from plantia import accounts, commercial, refunds, support
+from plantia import accounts, commercial, markets, refunds, support
 from plantia.admin_auth import router as admin_router
 from plantia.api.owner import router as owner_router
 from plantia.api.auth import router as auth_router
@@ -205,9 +205,10 @@ def _introduction_video():
         return commercial.introduction_video(db)
 
 
-def _public_home(owner=None):
+def _public_home(owner=None, request=None):
     with get_engine().connect() as db:
         config = commercial.rules(db)
+        market = markets.for_request(request, db, owner) if request is not None else markets.DEFAULT
         sub = commercial.current_subscription(db, owner) if owner else None
         paid_subscription = commercial.entitled(sub)
         current_plan = sub["plan"] if paid_subscription else ("free" if owner else None)
@@ -217,11 +218,10 @@ def _public_home(owner=None):
         can_see_intro = bool(
             (owner is None or not (paid_subscription or stripe_billing.blocks_checkout(sub) or pix.pending(db, owner)))
             and ready
-            and stripe_billing.premium_intro_coupon()
+            and stripe_billing.premium_intro_coupon(market)
         )
         pix_ready = pix.enabled()
-        prices = db.execute(text("""SELECT * FROM commercial_prices
-            WHERE market='BR' AND currency='BRL' AND enabled=1 ORDER BY amount""")).mappings()
+        prices = markets.prices(db, market)
         offers = {"plus": [], "premium": []}
         for price in prices:
             plan = price["plan"]
@@ -231,11 +231,12 @@ def _public_home(owner=None):
             offers[commercial.tier(plan)].append({
                 **commercial.public_price(price),
                 "term": "annual" if plan.endswith("annual") else "monthly",
-                "intro_amount": price["amount"] - stripe_billing.PREMIUM_INTRO_DISCOUNT if intro else None,
+                "intro_amount": price["amount"] - stripe_billing.intro_discount(price) if intro else None,
                 "methods": (["card"] if ready and price["stripe_price"] else [])
                            + (["pix"] if pix_ready and pix.offer(price) else []),
             })
         return {
+            "market": market, "markets": list(markets.MARKETS),
             "current_plan": current_plan, "current_tier": commercial.tier(current_plan) if current_plan else None,
             "paid_subscription": paid_subscription, "offers": offers, "free_limit": config.free_limit, "plus_limit": config.plus_limit,
             "benefits": {tier: commercial.benefits(config, tier) for tier in ("free", "plus", "premium")},
@@ -246,7 +247,7 @@ def _public_home(owner=None):
 @router.get("/inicio", response_class=HTMLResponse)
 async def pagina_publica(request: Request):
     return templates.TemplateResponse(
-        request, "public_home.html", await run_in_threadpool(_public_home, request.state.account_id),
+        request, "public_home.html", await run_in_threadpool(_public_home, request.state.account_id, request),
         headers={"Cache-Control": "private, no-store"},
     )
 
@@ -467,7 +468,8 @@ def create_app():
     async def retry_card():
         while True:
             await asyncio.sleep(20)
-            for operation in (stripe_billing.refresh_card, stripe_billing.refresh_subscription):
+            for operation in (stripe_billing.refresh_card, stripe_billing.refresh_subscription,
+                              stripe_billing.sync_catalog_tick):
                 try:
                     await run_in_threadpool(operation)
                 except Exception:

@@ -223,7 +223,7 @@ class PixCheckout(unittest.TestCase):
         with patch.dict("os.environ", {"PLANET_STRIPE_MODE": "live"}):
             self.assertEqual(self.start().status_code, 503)
         for locale in fixture.LANGUAGES:
-            page = self.api.get("/assinatura", headers={**self.headers, "Accept-Language": locale})
+            page = self.api.get("/assinatura?market=BR", headers={**self.headers, "Accept-Language": locale})
             self.assertIn(fixture.catalog(locale)["pix.pay"], page.text)
             self.assertIn('action="/assinatura/pix"', page.text)
 

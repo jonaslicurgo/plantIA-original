@@ -29,6 +29,16 @@ MAX_PAGES = 20
 PREMIUM_INTRO_BASE_AMOUNT = 3990
 PREMIUM_INTRO_DISCOUNT = 1000
 PREMIUM_INTRO_CYCLES = 3
+# Premium Monthly launch offer per market: first three cycles discounted, then the
+# regular price. Brazil keeps its original coupon setting; other markets use a
+# coupon the catalog synchronisation creates under a fixed identifier.
+INTRO = {
+    "BR": {"currency": "BRL", "base": PREMIUM_INTRO_BASE_AMOUNT, "discount": PREMIUM_INTRO_DISCOUNT,
+           "offer": "br-premium-monthly-2990x3-3990-v1", "setting": "PREMIUM_INTRO_COUPON"},
+    "INTL": {"currency": "USD", "base": 999, "discount": 200,
+             "offer": "intl-premium-monthly-799x3-999-v1", "setting": "PREMIUM_INTRO_COUPON_INTL",
+             "coupon": "planet-intl-premium-intro-v1"},
+}
 
 
 class BillingError(Exception):
@@ -211,14 +221,18 @@ def _same_price(provider_price, local_price):
 
 
 def premium_intro(price):
-    return (price["market"], price["plan"], price["currency"], price["amount"]) == (
-        "BR", "monthly", "BRL", PREMIUM_INTRO_BASE_AMOUNT,
-    )
+    offer = INTRO.get(price["market"])
+    return bool(offer and (price["plan"], price["currency"], price["amount"]) == (
+        "monthly", offer["currency"], offer["base"]))
+
+
+def intro_discount(price):
+    return INTRO[price["market"]]["discount"] if premium_intro(price) else 0
 
 
 def new_checkout_price(price):
     # Legacy Premium prices remain valid for webhook reconciliation only.
-    return (price["market"], price["plan"]) != ("BR", "monthly") or premium_intro(price)
+    return price["plan"] != "monthly" or price["market"] not in INTRO or premium_intro(price)
 
 
 def portal_configuration():
@@ -226,16 +240,25 @@ def portal_configuration():
     return value if re.fullmatch(r"bpc_[A-Za-z0-9]+", value) else None
 
 
-def premium_intro_coupon():
-    coupon_id = _setting("PREMIUM_INTRO_COUPON")
+def premium_intro_coupon(market="BR"):
+    offer = INTRO.get(market)
+    if not offer:
+        return None
+    coupon_id = _setting(offer["setting"])
+    if not coupon_id and offer.get("coupon"):
+        # Created by sync_catalog; only offered once it was created and verified.
+        with get_engine().connect() as db:
+            coupon_id = db.execute(text("""SELECT value FROM stripe_catalog WHERE key=:key"""),
+                                   {"key": "coupon:" + market}).scalar() or ""
     return coupon_id if re.fullmatch(r"[A-Za-z0-9_-]{1,80}", coupon_id) else None
 
 
-def _check_intro_coupon(coupon_id, product):
+def _check_intro_coupon(coupon_id, product, market="BR"):
+    offer = INTRO[market]
     coupon = send("/coupons/" + coupon_id + "?expand%5B%5D=applies_to")
     required = {
         "id": coupon_id, "livemode": mode() == "live", "valid": True,
-        "amount_off": PREMIUM_INTRO_DISCOUNT, "currency": "brl", "duration": "repeating",
+        "amount_off": offer["discount"], "currency": offer["currency"].lower(), "duration": "repeating",
         "duration_in_months": PREMIUM_INTRO_CYCLES, "max_redemptions": None, "redeem_by": None,
     }
     invalid = [field for field, expected in required.items() if coupon.get(field) != expected]
@@ -479,7 +502,7 @@ def checkout(owner, price_id, accept_intro=False):
             if not new_checkout_price(price):
                 raise BillingConflict("legacy_price")
             intro = premium_intro(price)
-            coupon_id = premium_intro_coupon() if intro else None
+            coupon_id = premium_intro_coupon(price["market"]) if intro else None
             if intro and not accept_intro:
                 raise BillingConflict("intro_consent_required")
             if intro and not coupon_id:
@@ -516,7 +539,7 @@ def checkout(owner, price_id, accept_intro=False):
                 logging.getLogger(__name__).warning("PLANET-IA Stripe price validation failed plan=%s", price["plan"])
                 raise BillingError
             if intro:
-                _check_intro_coupon(coupon_id, configured.get("product"))
+                _check_intro_coupon(coupon_id, configured.get("product"), price["market"])
         except BillingError:
             # Only a reservation created by this attempt is eligible for release.
             if not pending:
@@ -557,7 +580,11 @@ def checkout(owner, price_id, accept_intro=False):
         params["payment_method_types[0]"] = "card"
         if intro:
             params["discounts[0][coupon]"] = coupon_id
-            params["subscription_data[metadata][planet_offer]"] = "br-premium-monthly-2990x3-3990-v1"
+            params["subscription_data[metadata][planet_offer]"] = INTRO[price["market"]]["offer"]
+        if price["market"] == "INTL":
+            # USD prices; Stripe may present the customer's local currency.
+            params["adaptive_pricing[enabled]"] = "true"
+        params["metadata[planet_market]"] = price["market"]
         params["wallet_options[link][display]"] = "never"
         params["metadata[planet_link_display]"] = "never"
         # The first Basil version does not expose the Checkout wallet option.
@@ -844,3 +871,113 @@ def recover_unmapped(actor, identifier):
 def _seen(db, event_id):
     return db.execute(text("SELECT 1 FROM billing_events WHERE provider='stripe' AND event_id=:event"),
                       {"event": event_id}).scalar()
+
+
+PRODUCT_NAMES = {"plus_monthly": "PLANET-IA Plus Monthly", "plus_annual": "PLANET-IA Plus Annual",
+                 "monthly": "PLANET-IA Premium Monthly", "annual": "PLANET-IA Premium Annual"}
+_next_sync = 0
+
+
+def catalog_sync_enabled():
+    return os.getenv("PLANET_STRIPE_CATALOG_SYNC") == "1"
+
+
+def _product_for(db, row):
+    """Keep every price of a market and plan on one product, so the promotion coupon
+    (restricted to that product) keeps applying after an admin price change."""
+    previous = db.execute(text("""SELECT stripe_price FROM commercial_prices
+        WHERE market=:market AND plan=:plan AND currency=:currency AND stripe_price IS NOT NULL
+        ORDER BY id DESC LIMIT 1"""), dict(row)).scalar()
+    if not previous:
+        return None
+    product = send("/prices/" + previous).get("product")
+    return product if isinstance(product, str) and re.fullmatch(r"prod_[A-Za-z0-9]+", product) else None
+
+
+def _create_price(db, namespace, row):
+    params = {
+        "currency": row["currency"].lower(), "unit_amount": row["amount"],
+        "recurring[interval]": "year" if row["plan"] in {"annual", "plus_annual"} else "month",
+        "recurring[interval_count]": 1, "nickname": f"{row['market']} {row['plan']} {row['currency']}",
+        "metadata[planet_market]": row["market"], "metadata[planet_plan]": row["plan"],
+    }
+    product = _product_for(db, row)
+    if product:
+        params["product"] = product
+    else:
+        params["product_data[name]"] = PRODUCT_NAMES[row["plan"]] + (" (Brasil)" if row["market"] == "BR" else " (International)")
+    price = send("/prices", params, f"planet-{mode()}-catalog-{namespace}-{row['id']}")
+    if (not re.fullmatch(r"price_[A-Za-z0-9]+", price.get("id") or "") or price.get("active") is not True
+            or not _same_price(price, row)):
+        raise BillingError
+    return price["id"]
+
+
+def _ensure_intro_coupon(market):
+    offer = INTRO.get(market) or {}
+    if not offer.get("coupon") or _setting(offer["setting"]):
+        return
+    with get_engine().connect() as db:
+        row = next((r for r in db.execute(text("""SELECT * FROM commercial_prices WHERE market=:market
+            AND plan='monthly' AND enabled=1 AND stripe_price IS NOT NULL"""), {"market": market}).mappings()
+                    if premium_intro(r)), None)
+        namespace = db.execute(text("SELECT namespace FROM commercial_installation WHERE id=1")).scalar_one()
+    if not row:
+        return
+    product = send("/prices/" + row["stripe_price"]).get("product")
+    try:
+        _check_intro_coupon(offer["coupon"], product, market)
+    except StripeAPIError as error:
+        if error.status != 404:
+            raise
+        send("/coupons", {
+            "id": offer["coupon"], "name": "PLANET-IA Premium launch offer", "duration": "repeating",
+            "duration_in_months": PREMIUM_INTRO_CYCLES, "amount_off": offer["discount"],
+            "currency": offer["currency"].lower(), "applies_to[products][0]": product,
+        }, f"planet-{mode()}-coupon-{namespace}-{offer['coupon']}")
+        _check_intro_coupon(offer["coupon"], product, market)
+    with transaction() as db:
+        db.execute(text("""INSERT INTO stripe_catalog VALUES (:key,:value)
+            ON CONFLICT(key) DO UPDATE SET value=excluded.value"""),
+                   {"key": "coupon:" + market, "value": offer["coupon"]})
+
+
+def sync_catalog(only=None, market=None):
+    """Create, verify and map the Stripe price of each enabled catalog row that has none
+    (a new market or a price edited in the admin panel), then the market's promotion
+    coupon. Idempotent: mapped rows and existing subscriptions are never touched."""
+    if not ready():
+        return []
+    from plantia.commercial import audit
+    with get_engine().connect() as db:
+        namespace = db.execute(text("SELECT namespace FROM commercial_installation WHERE id=1")).scalar_one()
+        rows = db.execute(text("""SELECT * FROM commercial_prices WHERE enabled=1 AND stripe_price IS NULL
+            AND (:only IS NULL OR id=:only) AND (:market IS NULL OR market=:market) ORDER BY id"""),
+            {"only": only, "market": market}).mappings().all()
+        mapped = []
+        for row in rows:
+            if row["plan"] not in PRODUCT_NAMES:
+                continue
+            price_id = _create_price(db, namespace, row)
+            mapped.append((row, price_id))
+    for row, price_id in mapped:
+        with transaction() as db:
+            db.execute(text("UPDATE commercial_prices SET stripe_price=:price WHERE id=:id AND stripe_price IS NULL"),
+                       {"price": price_id, "id": row["id"]})
+            audit(db, 0, "price.stripe_sync", f"{row['market']}:{row['plan']}",
+                  {"currency": row["currency"], "amount": row["amount"], "stripe_price": price_id})
+        logging.getLogger(__name__).info("PLANET-IA Stripe catalog price mapped market=%s plan=%s currency=%s amount=%s",
+                                         row["market"], row["plan"], row["currency"], row["amount"])
+    for market in INTRO:
+        _ensure_intro_coupon(market)
+    return [price_id for _, price_id in mapped]
+
+
+def sync_catalog_tick():
+    global _next_sync
+    if not catalog_sync_enabled() or not ready() or time() < _next_sync:
+        return
+    _next_sync = time() + 300
+    # Automatic only for the international market; other rows are synced on an admin edit.
+    sync_catalog(market="INTL")
+    _next_sync = time() + 3600

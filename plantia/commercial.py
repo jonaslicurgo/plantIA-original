@@ -94,6 +94,7 @@ def init():
             """CREATE TABLE IF NOT EXISTS commercial_change_lock (
                 owner INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
                 key TEXT NOT NULL, expires INTEGER NOT NULL)""",
+            """CREATE TABLE IF NOT EXISTS stripe_catalog (key TEXT PRIMARY KEY, value TEXT NOT NULL)""",
             """CREATE TABLE IF NOT EXISTS site_media (
                 key TEXT PRIMARY KEY, url TEXT NOT NULL)""",
             """CREATE TABLE IF NOT EXISTS commercial_audit (
@@ -150,6 +151,13 @@ def init():
             db.execute(text("""INSERT INTO commercial_prices(market,plan,currency,amount,stripe_price,enabled)
               SELECT 'BR',:plan,'BRL',:amount,NULL,1
               WHERE NOT EXISTS (SELECT 1 FROM commercial_prices WHERE market='BR' AND plan=:plan)"""),
+                       {"plan": plan, "amount": amount})
+        # International market in USD (card only), created unmapped: the Stripe catalog
+        # synchronisation creates and maps its prices. Never replaces an existing row.
+        for plan, amount in {"plus_monthly": 499, "plus_annual": 3999, "monthly": 999, "annual": 7999}.items():
+            db.execute(text("""INSERT INTO commercial_prices(market,plan,currency,amount,stripe_price,enabled)
+              SELECT 'INTL',:plan,'USD',:amount,NULL,1
+              WHERE NOT EXISTS (SELECT 1 FROM commercial_prices WHERE market='INTL' AND plan=:plan)"""),
                        {"plan": plan, "amount": amount})
         if "session_id" not in {row[1] for row in db.exec_driver_sql("PRAGMA table_info(checkout_pending)")}:
             db.exec_driver_sql("ALTER TABLE checkout_pending ADD COLUMN session_id TEXT")

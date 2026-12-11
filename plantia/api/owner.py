@@ -127,12 +127,14 @@ def expenses(db, start=None, end=None):
 
 def finance(db, start, end):
     received = payments(db, start, end)
-    refunds_card = db.execute(text("""SELECT coalesce(sum(amount),0) FROM refund_cases
+    refund_rows = db.execute(text("""SELECT upper(coalesce(currency,'BRL')) currency, sum(amount) amount FROM refund_cases
         WHERE status='resolved' AND refund IS NOT NULL AND coalesce(approved_at,requested)>=:s
-        AND coalesce(approved_at,requested)<:e"""), {"s": start, "e": end}).scalar()
+        AND coalesce(approved_at,requested)<:e GROUP BY 1"""), {"s": start, "e": end}).mappings().all()
+    refunds_card = sum(r["amount"] for r in refund_rows if r["currency"] == "BRL")
     refunds_pix = sum(r["amount"] for r in received if r["method"] == "Pix" and r["state"] == "refunded")
-    disputes = db.execute(text("""SELECT coalesce(sum(amount),0) FROM payment_disputes
-        WHERE status='lost' AND updated>=:s AND updated<:e"""), {"s": start, "e": end}).scalar()
+    dispute_rows = db.execute(text("""SELECT upper(currency) currency, sum(amount) amount FROM payment_disputes
+        WHERE status='lost' AND updated>=:s AND updated<:e GROUP BY 1"""), {"s": start, "e": end}).mappings().all()
+    disputes = sum(r["amount"] for r in dispute_rows if r["currency"] == "BRL")
     costs = expenses(db, start, end)
     by_cat = {}
     for row in costs:
@@ -147,6 +149,9 @@ def finance(db, start, end):
     return {
         "payments": received, "gross": gross, "gross_real": real, "gross_estimated": estimated,
         "foreign": foreign_totals(received),
+        # Other currencies are listed apart and never subtracted from R$ totals.
+        "foreign_refunds": sorted((r["currency"], r["amount"]) for r in refund_rows if r["currency"] != "BRL"),
+        "foreign_disputes": sorted((r["currency"], r["amount"]) for r in dispute_rows if r["currency"] != "BRL"),
         "refunds": refunds_card + refunds_pix, "disputes": disputes, "fees": by_cat.get("stripe", 0),
         "taxes": by_cat.get("impostos", 0), "net": net, "operating": operating, "result": net - operating,
         "expenses": costs, "by_category": by_cat,
@@ -221,7 +226,11 @@ def overview(db):
         "churn": cancellations / (paying + cancellations) if paying + cancellations else None,
         "cancellations": cancellations, "revenue12": revenue12, "paying12": paying12,
         "forecast": sum(r["amount"] for r in active if r["provider"] == "stripe" and not r["cancel_pending"]
-                        and r["period_end"] <= now + 30 * 86400),
+                        and r["period_end"] <= now + 30 * 86400 and r["currency"] == "BRL"),
+        "forecast_foreign": foreign_totals([r for r in active if r["provider"] == "stripe" and not r["cancel_pending"]
+                                            and r["period_end"] <= now + 30 * 86400]),
+        "mrr_foreign": [(code, round(value)) for code, value in foreign_totals(
+            [dict(r, amount=_monthly(r)) for r in active])],
     }
 
 
@@ -267,6 +276,7 @@ def commercial_view(db, start, end):
         "prices": db.execute(text("""SELECT market,plan,currency,amount,stripe_price IS NOT NULL mapped
             FROM commercial_prices WHERE enabled=1 ORDER BY market,amount""")).mappings().all(),
         "coupon": bool(stripe.premium_intro_coupon()),
+        "coupon_intl": bool(stripe.premium_intro_coupon("INTL")),
         "history": db.execute(text("""SELECT account_id,kind,status,received_at FROM billing_events
             ORDER BY received_at DESC LIMIT 40""")).mappings().all(),
     }
