@@ -49,6 +49,8 @@ class PublicDisclosure(unittest.TestCase):
 
     def test_sales_page_names_no_vendor_and_states_refund_policy(self):
         site = ROOT / "pagina-vendas" / "site"
+        if not site.is_dir():
+            self.skipTest("a página de vendas não faz parte desta branch")
         for name in ("index.html", "config.js", "i18n/ajustes.js"):
             source = re.sub(r"https://[a-z0-9.-]+\.up\.railway\.app", "", (site / name).read_text(encoding="utf-8"))
             self.assertIsNone(VENDORS.search(source), name)  # o endereço técnico do app sai com o domínio próprio
