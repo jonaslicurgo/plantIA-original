@@ -6,6 +6,7 @@
     <p>{{ paragraph }}</p>
 </section>
 {% endfor %}
+{% if policy != "privacy" %}{% set contact = official_contact() %}<p>{{ tr("support.email") }}: <a href="mailto:{{ contact }}">{{ contact }}</a></p>{% endif %}
 <ul class="commercial-list">
     {% for key, url in (("terms", "/termos"), ("privacy", "/privacidade"), ("refunds", "/cancelamento-e-reembolso")) %}
     {% if key != policy %}<li><a href="{{ url }}">{{ legal[key].title }}</a></li>{% endif %}
