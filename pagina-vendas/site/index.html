@@ -1044,7 +1044,7 @@ function setVideo(code, edition) {
   const vertical = !!(videoCfg.src && videoCfg.vertical);
   film.classList.toggle("vertical", vertical); film.closest(".video-band").classList.toggle("is-vertical", vertical);
   const v = film.querySelector("video");
-  if (v && v.dataset.src !== videoCfg.src) { v.pause(); v.remove(); film.querySelector(".overlay").hidden = false; }
+  if (v && (v.dataset.src !== videoCfg.src || v.dataset.cap !== (videoCfg.captions || ""))) { v.pause(); v.remove(); film.querySelector(".overlay").hidden = false; }
   document.getElementById("film-soon").textContent = "";
 }
 document.getElementById("play").addEventListener("click", () => {
@@ -1053,7 +1053,7 @@ document.getElementById("play").addEventListener("click", () => {
   // Celular, tela estreita ou economia de dados: versão leve (720p); demais: 1080p.
   const c = navigator.connection || {};
   const light = videoCfg.srcMobile && (matchMedia("(max-width: 700px)").matches || c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ""));
-  v.dataset.src = videoCfg.src; v.src = light ? videoCfg.srcMobile : videoCfg.src; v.controls = true; v.playsInline = true; v.preload = "metadata";
+  v.dataset.src = videoCfg.src; v.dataset.cap = videoCfg.captions || ""; v.src = light ? videoCfg.srcMobile : videoCfg.src; v.controls = true; v.playsInline = true; v.preload = "metadata";
   v.setAttribute("aria-label", t("video.title"));
   if (videoCfg.poster) v.poster = videoCfg.poster;
   if (videoCfg.captions) { const tr = document.createElement("track"); tr.kind = "captions"; tr.src = videoCfg.captions; tr.srclang = videoCfg.captionsLang || lang; tr.label = videoCfg.captionsLang || lang; tr.default = true; v.appendChild(tr); }

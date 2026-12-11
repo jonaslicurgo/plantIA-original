@@ -43,8 +43,14 @@ window.PLANET_CONFIG = {
             srcMobile: "videos/planet-ia-br-720.mp4", // celulares e conexões lentas, 720×1280
             poster: "videos/planet-ia-br-capa.webp",
             vertical: true, captions: "videos/planet-ia-br.vtt", captionsLang: "pt-BR", narrated: true },
-    intl: { src: null, poster: null, captions: null, narrated: false },
-    byLang: {}
+    // Edição internacional: o mesmo filme, narrado em português, com legendas no idioma do visitante.
+    intl: { src: "videos/planet-ia-br-1080.mp4", srcMobile: "videos/planet-ia-br-720.mp4",
+            poster: "videos/planet-ia-br-capa.webp", vertical: true,
+            captions: "videos/planet-ia-en.vtt", captionsLang: "en", narrated: true },
+    byLang: Object.fromEntries(["en", "es", "fr", "de", "it", "ja", "ko", "zh-Hans", "hi", "id", "ar"].map(l => [l,
+      { src: "videos/planet-ia-br-1080.mp4", srcMobile: "videos/planet-ia-br-720.mp4",
+        poster: "videos/planet-ia-br-capa.webp", vertical: true,
+        captions: "videos/planet-ia-" + l + ".vtt", captionsLang: l, narrated: true }]))
   },
 
   /* Fotografias com texto em português gravado na imagem.
