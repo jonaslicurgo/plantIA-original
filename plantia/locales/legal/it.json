@@ -5,11 +5,11 @@
     "sections": [
       [
         "Servizio e intelligenza artificiale",
-        "PLANET-IA offre identificazione di piante, informazioni botaniche e strumenti di cura. Gemini analizza foto e contesto inviati. I risultati possono essere incompleti o errati. Non usare una foto per decidere se una pianta è commestibile, sicura o adatta a un trattamento. In caso di sospetta intossicazione rivolgiti subito a un professionista. Condividi solo contenuti autorizzati ed evita dati personali altrui."
+        "PLANET-IA offre identificazione delle piante, informazioni botaniche e strumenti di cura. Le foto e il contesto inviati sono analizzati da sistemi automatizzati di intelligenza artificiale. I risultati possono essere incompleti o errati. Non usare un’identificazione da foto per decidere se una pianta è commestibile, sicura o adatta a un trattamento. In caso di sospetta intossicazione, rivolgiti subito a un professionista. Invia solo contenuti che hai il diritto di condividere ed evita dati personali di terzi."
       ],
       [
         "Abbonamenti, prezzi e offerte",
-        "I piani mensili e annuali si rinnovano automaticamente alla frequenza indicata fino alla disdetta. Verifica su Stripe Checkout durata, importo, valuta, imposte mostrate e prezzo dopo la promozione. Offerte, valute e metodi dipendono dal mercato. Per acquisti internazionali l’emittente può applicare conversioni o commissioni."
+        "I piani mensili e annuali pagati con carta si rinnovano automaticamente a ogni ciclo indicato fino alla disdetta. Prima di confermare il pagamento, la schermata di pagamento mostra periodo, importo, valuta, imposte indicate e il prezzo dopo la fine di una promozione. Offerte, metodi di pagamento e valute dipendono dal mercato. Per gli acquisti internazionali, l’emittente della carta può applicare conversione valutaria o commissioni proprie."
       ],
       [
         "Cambi di piano e diritti",
@@ -26,7 +26,7 @@
       ],
       [
         "Fornitori, conservazione e trasferimenti",
-        "Railway ospita l’applicazione. Gemini riceve immagini e contesto per l’analisi. Stripe elabora i pagamenti e Resend invia messaggi operativi. Se usi l’accesso Google, riceviamo dati di identità verificata. Usiamo cookie di sessione e lingua. Il trattamento può avvenire in altri paesi con le garanzie richieste dalla legge."
+        "Ci avvaliamo di fornitori di servizi specializzati, vincolati a obblighi di riservatezza e sicurezza, per hosting e archiviazione, analisi automatizzata delle immagini tramite intelligenza artificiale, elaborazione dei pagamenti e invio di messaggi operativi. Ogni fornitore riceve solo i dati necessari alla propria finalità. I dati completi della carta sono trattati direttamente dal fornitore dei pagamenti e non vengono conservati da PLANET-IA. Se scegli di accedere con un account Google, riceviamo da esso dati di identità verificati. L’app usa cookie essenziali per sessione e lingua. Il trattamento può coinvolgere altri paesi, con le garanzie richieste dalla legge applicabile. L’elenco aggiornato dei fornitori può essere richiesto tramite il contatto dell’assistenza."
       ],
       [
         "Conservazione, cancellazione e diritti",
@@ -38,16 +38,16 @@
     "title": "Politica di Cancellazione e Rimborso",
     "sections": [
       [
-        "Disdetta del rinnovo",
-        "Usa la sezione Abbonamento o il portale di pagamento disponibile. L’accesso normalmente prosegue fino alla fine del periodo pagato, senza ulteriori rinnovi. La disdetta non genera automaticamente un rimborso proporzionale."
+        "Disdetta",
+        "Puoi disdire il rinnovo in qualsiasi momento nell’area Abbonamento. L’accesso alle funzioni acquistate continua fino alla fine del periodo già pagato e non ci saranno nuovi addebiti. La disdetta non comporta alcun rimborso automatico, totale o proporzionale. I pagamenti Pix sono prepagati e non si rinnovano da soli."
       ],
       [
-        "Recesso e rimborsi",
-        "In Brasile, quando si applica l’articolo 49 del Codice di difesa del consumatore, il termine è di sette giorni dalla sottoscrizione o ricezione, secondo il caso. Nell’UE gli acquisti a distanza hanno generalmente un termine di 14 giorni, con regole ed eccezioni per servizi e contenuti digitali. Negli altri mercati valgono i diritti locali inderogabili. Addebiti errati, difetti del servizio e altri casi previsti dalla legge sono valutati singolarmente."
+        "Rimborsi e diritti del consumatore",
+        "Ogni richiesta di rimborso viene esaminata singolarmente dall’amministrazione di PLANET-IA. I diritti garantiti dalla legge sono sempre tutelati. In Brasile, quando si applica l’art. 49 del Codice di difesa del consumatore, puoi recedere entro sette giorni dalla sottoscrizione con restituzione degli importi pagati. Nell’Unione europea gli acquisti a distanza prevedono di norma un termine di 14 giorni, nel rispetto delle regole e delle eccezioni per servizi e contenuti digitali. Negli altri mercati si applicano i diritti locali inderogabili. Anche gli addebiti non dovuti e i disservizi vengono rimborsati secondo la legge."
       ],
       [
-        "Richiesta",
-        "Usa il canale indicato nella ricevuta o il contatto Privacy, se disponibile. Indica e-mail dell’account, riferimento e motivo. Non inviare il numero completo della carta o la password. Il rimborso approvato o dovuto segue modalità e termini applicabili e passa da Stripe per i pagamenti gestiti da Stripe."
+        "Come richiederlo",
+        "Apri una richiesta nella pagina Assistenza, categoria Annullamento o rimborso, oppure scrivi all’e-mail dell’assistenza indicata in fondo a questa pagina. Indica l’e-mail dell’account, il riferimento dell’addebito riportato sulla ricevuta e il motivo. Non inviare mai il numero completo della carta o password. Riceverai una risposta con la decisione. Il rimborso approvato o dovuto per legge viene effettuato sullo stesso metodo di pagamento, entro il termine applicabile. Un rimborso per diritto di recesso chiude l’abbonamento corrispondente."
       ]
     ]
   }

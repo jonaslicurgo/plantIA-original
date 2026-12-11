@@ -80,7 +80,22 @@ O Railway valida e emite o certificado HTTPS sozinho, em minutos ou até algumas
 - **Stripe:** Settings → Team and security → Notifications: pagamentos com falha, disputas e webhooks com erro.
 - **Monitor do repositório:** a cada 30 minutos, o workflow "Monitor PLANET-IA" do GitHub Actions verifica o app, o painel e a página de vendas. Se algo falhar, o GitHub envia um e-mail ao dono do repositório. Para ver o histórico, abra a aba Actions do repositório.
 
-## 5. Documentos de referência
+## 5. Rotina oficial de manutenção (proposta)
+
+- **Janela semanal:** segundas-feiras, das 22h às 23h (horário de Brasília), a partir de **14/12/2026**.
+- **Durante a semana:** as solicitações são acumuladas e organizadas numa lista única.
+- **Na janela, a execução é consolidada:**
+  1. registrar o commit em produção;
+  2. fazer backup do volume de produção;
+  3. aplicar as alterações na branch de desenvolvimento e rodar todos os testes;
+  4. publicar no staging e validar;
+  5. avançar a `main`;
+  6. validar a produção: saúde, logs, login, preços e páginas afetadas;
+  7. se houver falha, fazer o rollback (seção 4).
+- **Sem indisponibilidade programada:** o aplicativo continua no ar durante a janela. O Railway troca a versão sem interromper o serviço.
+- **Emergências fora da janela:** só para falha crítica de segurança, problema em pagamentos, indisponibilidade, risco de perda de dados, impedimento de uso dos serviços contratados ou obrigação legal urgente. Mesmo nesses casos, valem o backup, o staging (quando o tempo permitir) e a validação depois da publicação.
+
+## 6. Documentos de referência
 
 - `docs/PLANOS-E-USO-JUSTO.md`: planos, limites e uso justo.
 - `docs/PREMIUM-PROMO-STRIPE.md`: promoção do Premium mensal.

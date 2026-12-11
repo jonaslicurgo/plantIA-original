@@ -16,7 +16,7 @@ window.PLANET_CONFIG = {
   /* Mercados. O mercado vem do país do visitante (fuso horário do aparelho), não do idioma,
      e o visitante pode corrigir no seletor "Preços para" (ou com ?mercado=BR|INTL).
      BR   — reais; cartão de crédito e Pix (Pix pré-pago, sem a promoção).
-     INTL — dólares americanos; só cartão de crédito. A Stripe (Adaptive Pricing) pode mostrar
+     INTL — dólares americanos; só cartão de crédito. A tela de pagamento pode mostrar
             o valor equivalente na moeda local do comprador no checkout. */
   markets: {
     BR:   { currency: "BRL", payment: ["card", "pix"],

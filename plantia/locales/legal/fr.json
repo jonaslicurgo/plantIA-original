@@ -5,11 +5,11 @@
     "sections": [
       [
         "Service et intelligence artificielle",
-        "PLANET-IA propose l’identification des plantes, des informations botaniques et des outils d’entretien. Gemini analyse les photos et le contexte transmis. Les résultats peuvent être incomplets ou erronés. Ne vous fiez pas à une photo pour décider si une plante est comestible, sans danger ou adaptée à un traitement. En cas de suspicion d’intoxication, demandez une aide professionnelle urgente. Partagez uniquement des contenus autorisés et évitez les données personnelles de tiers."
+        "PLANET-IA propose l’identification de plantes, des informations botaniques et des outils d’entretien. Les photos et le contexte envoyés sont analysés par des systèmes automatisés d’intelligence artificielle. Les résultats peuvent être incomplets ou inexacts. N’utilisez pas une identification par photo pour décider si une plante est comestible, sûre ou adaptée à un traitement. En cas de suspicion d’intoxication, demandez d’urgence un avis professionnel. N’envoyez que des contenus que vous avez le droit de partager et évitez les données personnelles de tiers."
       ],
       [
         "Abonnements, tarifs et promotions",
-        "Les offres mensuelles et annuelles sont renouvelées automatiquement au rythme annoncé jusqu’à résiliation. Vérifiez la durée, le montant, la devise, les taxes affichées et le prix après promotion sur Stripe Checkout. Les offres, devises et moyens de paiement dépendent du marché. L’émetteur de la carte peut appliquer des frais ou une conversion de devise à l’international."
+        "Les formules mensuelles et annuelles payées par carte se renouvellent automatiquement à chaque cycle indiqué jusqu’à la résiliation. Avant de confirmer le paiement, l’écran de paiement affiche la période, le montant, la devise, les taxes indiquées et le prix applicable après la fin d’une promotion. Les offres, moyens de paiement et devises dépendent du marché. Pour les achats internationaux, l’émetteur de votre carte peut appliquer une conversion de devises ou ses propres frais."
       ],
       [
         "Changements et droits",
@@ -26,7 +26,7 @@
       ],
       [
         "Prestataires, stockage et transferts",
-        "Railway héberge l’application. Gemini reçoit les photos et le contexte à analyser. Stripe traite les paiements et Resend envoie les e-mails opérationnels. Google fournit des données d’identité vérifiée si vous utilisez sa connexion. L’application utilise des cookies de session et de langue. Des traitements peuvent avoir lieu à l’étranger, selon les prestataires et sous réserve des garanties légales applicables."
+        "Nous faisons appel à des prestataires spécialisés, soumis à des obligations de confidentialité et de sécurité, pour l’hébergement et le stockage, l’analyse automatisée d’images par intelligence artificielle, le traitement des paiements et l’envoi de messages opérationnels. Chaque prestataire ne reçoit que les données nécessaires à sa finalité. Les données complètes de carte sont traitées directement par le prestataire de paiement et ne sont pas conservées par PLANET-IA. Si vous choisissez de vous connecter avec un compte Google, nous recevons de celui-ci des données d’identité vérifiées. L’application utilise des cookies essentiels pour la session et la langue. Le traitement peut impliquer d’autres pays, avec les garanties exigées par la loi applicable. La liste à jour des prestataires peut être demandée via le contact du support."
       ],
       [
         "Conservation, suppression et droits",
@@ -38,16 +38,16 @@
     "title": "Politique d’annulation et de remboursement",
     "sections": [
       [
-        "Arrêt du renouvellement",
-        "Résiliez depuis Abonnement ou le portail de paiement disponible. L’accès se poursuit normalement jusqu’à la fin de la période payée, puis les renouvellements cessent. Aucun remboursement au prorata n’est automatique."
+        "Résiliation",
+        "Vous pouvez résilier le renouvellement à tout moment dans l’espace Abonnement. L’accès aux fonctionnalités souscrites continue jusqu’à la fin de la période déjà payée, sans nouveau prélèvement. La résiliation n’entraîne aucun remboursement automatique, total ou au prorata. Les paiements Pix sont prépayés et ne se renouvellent pas d’eux-mêmes."
       ],
       [
-        "Rétractation et remboursements admissibles",
-        "Au Brésil, lorsque l’article 49 du Code de défense du consommateur s’applique, le délai est de sept jours après la conclusion ou la réception, selon le cas. Dans l’UE, les achats à distance ouvrent généralement un délai de 14 jours, sous réserve des règles et exceptions pour les services et contenus numériques. Ailleurs, les droits locaux impératifs s’appliquent. Les erreurs de facturation, défauts du service et autres motifs légaux sont examinés au cas par cas."
+        "Remboursements et droits du consommateur",
+        "Chaque demande de remboursement est examinée individuellement par l’administration de PLANET-IA. Les droits garantis par la loi sont toujours préservés. Au Brésil, lorsque l’article 49 du Code de défense du consommateur s’applique, vous pouvez vous rétracter dans les sept jours suivant la souscription et être remboursé des sommes versées. Dans l’Union européenne, les achats à distance bénéficient en général d’un délai de 14 jours, sous réserve des règles et exceptions applicables aux services et contenus numériques. Sur les autres marchés, les droits locaux impératifs s’appliquent. Les prélèvements indus et les défaillances du service sont également remboursés conformément à la loi."
       ],
       [
-        "Demande",
-        "Utilisez le canal figurant sur le reçu ou, si disponible, le contact de la page Confidentialité. Indiquez l’e-mail du compte, la référence du débit et le motif. N’envoyez jamais le numéro complet de carte ni votre mot de passe. Les remboursements approuvés ou légalement dus suivent le mode et le délai applicables, via Stripe si le paiement y a été traité."
+        "Comment faire une demande",
+        "Ouvrez une demande sur la page Support, dans la catégorie Annulation ou remboursement, ou écrivez à l’adresse e-mail du support indiquée en bas de cette page. Indiquez l’e-mail du compte, la référence du paiement figurant sur le reçu et le motif. N’envoyez jamais un numéro de carte complet ni un mot de passe. Vous recevrez une réponse avec la décision. Le remboursement accordé ou dû selon la loi est effectué sur le même moyen de paiement, dans le délai applicable. Un remboursement au titre du droit de rétractation met fin à l’abonnement concerné."
       ]
     ]
   }

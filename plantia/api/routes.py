@@ -512,7 +512,7 @@ def create_app():
         lifespan=lifespan,
         docs_url=None, redoc_url=None, openapi_url=None,
         title="PLANET-IA",
-        description="Identificación de plantas con Gemini",
+        description="PLANET-IA",
         version="0.1.0",
     )
     from fastapi.exceptions import RequestValidationError

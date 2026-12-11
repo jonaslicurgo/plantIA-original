@@ -102,7 +102,7 @@ Use o vídeo sem legenda gravada (`../pagina-vendas/site/videos/planet-ia-br-108
 | Plus anual | R$ 149,90/ano | US$ 39.99/ano |
 | Premium mensal | R$ 29,90/mês nos 3 primeiros meses, depois R$ 39,90 (promoção só no cartão) | US$ 7.99/mês nos 3 primeiros meses, depois US$ 9.99 |
 | Premium anual | R$ 199,90/ano | US$ 79.99/ano |
-| Pagamento | Cartão de crédito ou Pix (Pix pré-pago, sem a promoção) | Cartão de crédito; a Stripe pode exibir o valor na moeda local |
+| Pagamento | Cartão de crédito ou Pix (Pix pré-pago, sem a promoção) | Cartão de crédito; a tela de pagamento pode exibir o valor na moeda local |
 
 O Premium tem consultas ilimitadas, conforme a política de uso justo. Todas as assinaturas por cartão renovam automaticamente até o cancelamento.
 

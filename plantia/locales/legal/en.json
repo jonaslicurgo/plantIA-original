@@ -5,11 +5,11 @@
     "sections": [
       [
         "Service and AI",
-        "PLANET-IA offers plant identification, botanical information and care tools. Gemini processes the photos and context you submit. Results can be incomplete or wrong. Do not rely on photo identification to decide whether a plant is edible, safe or suitable for treatment. Seek urgent professional advice if poisoning is suspected. Share only content you are entitled to share and avoid other people's personal data."
+        "PLANET-IA provides plant identification, botanical information and care tools. Submitted photos and context are analyzed by automated artificial intelligence systems. Results may be incomplete or incorrect. Do not rely on a photo identification to decide whether a plant is edible, safe or suitable for treatment. If you suspect poisoning, seek urgent professional advice. Submit only content you have the right to share and avoid other people's personal data."
       ],
       [
         "Subscriptions, prices and offers",
-        "Monthly and annual plans renew automatically at the stated interval until canceled. Check the term, amount, currency, displayed taxes and post-promotion price in Stripe Checkout. Offers, currencies and payment methods vary by market. Your card issuer may apply exchange rates or fees to international purchases."
+        "Monthly and annual plans paid by card renew automatically each stated cycle until cancelled. Before you confirm payment, the payment screen shows the period, the amount, the currency, any taxes displayed and the price after a promotion ends. Offers, payment methods and currencies depend on the market. For international purchases, your card issuer may apply currency conversion or its own fees."
       ],
       [
         "Plan changes and rights",
@@ -26,7 +26,7 @@
       ],
       [
         "Providers, storage and transfers",
-        "Railway hosts the application. Gemini receives submitted photos and context for analysis. Stripe processes payments and Resend sends operational emails. If you choose Google sign-in, Google provides verified identity details. The app uses cookies for sessions and language. Processing may involve other countries depending on providers and infrastructure, subject to safeguards required by applicable law."
+        "We engage specialized service providers, bound by confidentiality and security obligations, for hosting and storage, automated image analysis by artificial intelligence, payment processing and operational messages. Each provider receives only the data needed for its purpose. Full card details are handled directly by the payment processor and are not stored by PLANET-IA. If you choose to sign in with a Google account, we receive verified identity data from it. The app uses essential cookies for session and language. Processing may involve other countries, with the safeguards required by applicable law. The current list of providers is available on request through the support contact."
       ],
       [
         "Retention, deletion and rights",
@@ -38,16 +38,16 @@
     "title": "Cancellation and Refund Policy",
     "sections": [
       [
-        "Cancel renewal",
-        "Use the Subscription page or the payment portal when available. Access generally continues to the end of the paid period and renewal stops. Canceling renewal does not trigger an automatic prorated refund."
+        "Cancellation",
+        "You can cancel renewal at any time in the Subscription area. Access to the features you paid for continues until the end of the paid period, and no further charges are made. Cancellation does not trigger an automatic refund, full or prorated. Pix payments are prepaid and do not renew on their own."
       ],
       [
-        "Withdrawal and eligible refunds",
-        "In Brazil, where Article 49 of the Consumer Defense Code applies, withdrawal is available within seven days from signing or receipt, as applicable. In the EU, distance purchases generally have a 14-day withdrawal period, subject to applicable rules and exceptions for services and digital content. Other markets are subject to mandatory local rights. Incorrect charges, service failures and other legally eligible grounds are assessed case by case."
+        "Refunds and consumer rights",
+        "Every refund request is reviewed individually by the PLANET-IA administration. Rights guaranteed by law are always preserved. In Brazil, where Article 49 of the Consumer Defense Code applies, you may withdraw within seven days of subscribing and receive the amounts paid. In the European Union, distance purchases generally have a 14-day period, subject to the rules and exceptions for digital services and content. In other markets, mandatory local rights apply. Undue charges and service failures are also refunded as required by law."
       ],
       [
         "How to request",
-        "Use the support channel on your receipt or, when available, the contact on the Privacy page. Include your account email, charge reference and reason. Never send a full card number or password. Approved or legally required refunds follow the applicable method and time frame, with Stripe processing for payments it handled."
+        "Open a request on the Support page under Cancellation or refund, or write to the support email shown at the end of this page. Include the account email, the charge reference from your receipt and the reason. Never send a full card number or password. You will receive a reply with the decision. An approved or legally required refund is made to the original payment method within the applicable period. A refund under the right of withdrawal ends the related subscription."
       ]
     ]
   }
