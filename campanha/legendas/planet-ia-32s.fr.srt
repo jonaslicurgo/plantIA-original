@@ -1,0 +1,48 @@
+1
+00:00:04,500 --> 00:00:06,350
+Vous voulez connaître le nom d’une plante ?
+
+2
+00:00:06,400 --> 00:00:09,500
+Avec PLANET-IA, il suffit de prendre une photo
+pour le découvrir.
+
+3
+00:00:09,550 --> 00:00:11,050
+Découvrez cette nouveauté.
+
+4
+00:00:11,100 --> 00:00:13,000
+En plus d’identifier les plantes,
+
+5
+00:00:13,000 --> 00:00:15,600
+vous pourrez découvrir
+leurs propriétés,
+
+6
+00:00:15,600 --> 00:00:19,400
+apprendre des curiosités et savoir
+comment en prendre soin.
+
+7
+00:00:19,550 --> 00:00:22,150
+Le tout dans une seule application.
+
+8
+00:00:22,700 --> 00:00:23,950
+PLANET-IA.
+
+9
+00:00:24,000 --> 00:00:26,900
+Tout ce que vous aimeriez savoir
+sur les plantes
+
+10
+00:00:26,950 --> 00:00:28,600
+dans le creux de votre main.
+
+11
+00:00:29,000 --> 00:00:31,500
+Touchez « En savoir plus » et découvrez.
+
