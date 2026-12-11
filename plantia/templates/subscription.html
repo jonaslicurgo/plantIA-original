@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/static/css/subscription.css">
 {% endblock %}
 {% block content %}
+{% macro shown(currency, value) %}{{ "R$ " ~ ("%.2f"|format(value))|replace(".", ",") if currency == "BRL" else ("US$ " if currency == "USD" else currency ~ " ") ~ "%.2f"|format(value) }}{% endmacro %}
 <div class="subscription-page">
 <header class="page-header">
     <h1>{{ tr("commercial.title") }}</h1>
@@ -95,9 +96,9 @@
 {% if selected_plan %}
 <p><a href="/assinatura#planos">{{ tr("quota.plans") }}</a></p>
 {% else %}
-<form class="plant-garden-filter" method="get" action="/assinatura">
+<form class="plant-garden-filter" method="get" action="/assinatura"{% if not request.cookies.get("planet_market") %} data-market-auto="{{ market }}"{% endif %}>
     <label>{{ tr("commercial.market") }}
-        <select name="market">{% for item in markets %}<option value="{{ item }}"{% if item == market %} selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+        <select name="market">{% for item in markets %}<option value="{{ item }}"{% if item == market %} selected{% endif %}>{{ tr("commercial.market_name." ~ item) if item in ("BR", "INTL") else item }}</option>{% endfor %}</select>
     </label>
     <button class="btn btn-outline">{{ tr("commercial.show_prices") }}</button>
 </form>
@@ -162,11 +163,11 @@
                 {% if price.show_intro %}
                 <div id="premium-offer-{{ price.id }}">
                     <p class="plan-card-price">
-                        <span data-currency="{{ price.currency }}" data-money="{{ price.intro_amount / 100 }}">R$ {{ "%.2f"|format(price.intro_amount / 100)|replace(".", ",") }}</span>
+                        <span data-currency="{{ price.currency }}" data-money="{{ price.intro_amount / 100 }}">{{ shown(price.currency, price.intro_amount / 100) }}</span>
                         <span class="commercial-intro-period">{{ tr("commercial.pay_card") }} · {{ tr("commercial.intro_period") }}</span>
                     </p>
                     <p class="commercial-intro-renewal">
-                        <strong data-currency="{{ price.currency }}" data-money="{{ amount }}">R$ {{ "%.2f"|format(amount)|replace(".", ",") }}</strong>
+                        <strong data-currency="{{ price.currency }}" data-money="{{ amount }}">{{ shown(price.currency, amount) }}</strong>
                         <span>{{ tr("commercial.intro_renewal") }}</span>
                     </p>
                 </div>

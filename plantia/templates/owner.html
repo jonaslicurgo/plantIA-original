@@ -46,13 +46,13 @@
     <article><h2>Usuários</h2><strong>{{ o.users }}</strong><p>{{ o.verified }} com e-mail confirmado</p></article>
     <article><h2>Gratuitos</h2><strong>{{ o.free }}</strong></article>
     <article><h2>Pagantes ativos</h2><strong>{{ o.paying }}</strong><p>{% for plan, n in o.plans.items() %}{{ tr("commercial.plan." ~ plan) }}: {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</p></article>
-    <article><h2>Receita recorrente mensal</h2><strong>{{ brl(o.mrr) }}</strong><p>{{ tag("estimado") }} anuais divididos por 12</p></article>
+    <article><h2>Receita recorrente mensal</h2><strong>{{ brl(o.mrr) }}</strong><p>{{ tag("estimado") }} anuais divididos por 12{% for code, value in o.mrr_foreign %} · {{ code }} {{ "%.2f"|format(value / 100) }} fora do total{% endfor %}</p></article>
     <article><h2>Vendas no mês</h2><strong>{{ o.sales_count }}</strong></article>
     <article><h2>Faturamento bruto no mês</h2><strong>{{ brl(o.month.gross) }}</strong><p>{{ tag("real") }} {{ brl(o.month.gross_real) }}{% if o.month.gross_estimated %} · {{ tag("estimado") }} {{ brl(o.month.gross_estimated) }}{% endif %}{% for code, value in o.month.foreign %} · {{ code }} {{ "%.2f"|format(value / 100) }} fora do total{% endfor %}</p></article>
     <article><h2>Faturamento líquido no mês</h2><strong>{{ brl(o.month.net) }}</strong><p>Bruto menos reembolsos, contestações, taxas e impostos registrados</p></article>
     <article><h2>Despesas no mês</h2><strong>{{ brl(o.month.operating) }}</strong><p>{{ tag("manual") }} sem taxas e impostos</p></article>
     <article class="{{ 'owner-negative' if o.month.result < 0 else 'owner-positive' }}"><h2>Resultado no mês</h2><strong>{{ brl(o.month.result) }}</strong><p>Líquido menos despesas. Não é lucro contábil.</p></article>
-    <article><h2>Renovações previstas (30 dias)</h2><strong>{{ brl(o.forecast) }}</strong><p>{{ tag("projetado") }} assinaturas por cartão sem cancelamento</p></article>
+    <article><h2>Renovações previstas (30 dias)</h2><strong>{{ brl(o.forecast) }}</strong><p>{{ tag("projetado") }} assinaturas por cartão sem cancelamento{% for code, value in o.forecast_foreign %} · {{ code }} {{ "%.2f"|format(value / 100) }} fora do total{% endfor %}</p></article>
     <article><h2>Conversão</h2><strong>{{ pct(o.conversion) }}</strong><p>Pagantes ÷ usuários</p></article>
     <article><h2>Cancelamento (30 dias)</h2><strong>{{ pct(o.churn) }}</strong><p>{{ o.cancellations }} cancelamento(s)</p></article>
     <article><h2>Novos clientes (30 dias)</h2><strong>{{ o.new_users }}</strong><p>{% if o.dated_users < o.users %}{{ o.users - o.dated_users }} conta(s) anteriores sem data de cadastro{% endif %}</p></article>
@@ -73,8 +73,8 @@
 </p>
 <section class="owner-cards">
     <article><h2>Faturamento bruto</h2><strong>{{ brl(f.gross) }}</strong><p>{{ tag("real") }} {{ brl(f.gross_real) }}{% if f.gross_estimated %} · {{ tag("estimado") }} {{ brl(f.gross_estimated) }}{% endif %}{% for code, value in f.foreign %} · {{ code }} {{ "%.2f"|format(value / 100) }} fora do total{% endfor %}</p></article>
-    <article><h2>Reembolsos</h2><strong>{{ brl(f.refunds) }}</strong>{{ tag("real") }}</article>
-    <article><h2>Contestações perdidas</h2><strong>{{ brl(f.disputes) }}</strong>{{ tag("real") }}</article>
+    <article><h2>Reembolsos</h2><strong>{{ brl(f.refunds) }}</strong>{{ tag("real") }}{% if f.foreign_refunds %}<p>{% for code, value in f.foreign_refunds %}{{ code }} {{ "%.2f"|format(value / 100) }} fora do total{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}</article>
+    <article><h2>Contestações perdidas</h2><strong>{{ brl(f.disputes) }}</strong>{{ tag("real") }}{% if f.foreign_disputes %}<p>{% for code, value in f.foreign_disputes %}{{ code }} {{ "%.2f"|format(value / 100) }} fora do total{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}</article>
     <article><h2>Taxas Stripe</h2><strong>{{ brl(f.fees) }}</strong>{{ tag("manual") }}</article>
     <article><h2>Impostos</h2><strong>{{ brl(f.taxes) }}</strong>{{ tag("manual") }}</article>
     <article><h2>Faturamento líquido</h2><strong>{{ brl(f.net) }}</strong></article>
@@ -152,7 +152,7 @@
     <article><h2>Cancelamentos</h2><strong>{{ c.cancellations }}</strong><p>{{ c.cancel_pending }} com cancelamento agendado</p></article>
     <article><h2>Pagamentos recusados</h2><strong>{{ c.failed }}</strong></article>
     <article><h2>Assinaturas vencidas ou em atraso</h2><strong>{{ c.overdue }}</strong><p>{{ c.pix_expired }} Pix expirado(s) no período</p></article>
-    <article><h2>Promoção Premium Mensal</h2><strong>{{ "ativa" if c.coupon else "sem cupom" }}</strong><p>R$ 29,90 nos 3 primeiros meses, depois R$ 39,90</p></article>
+    <article><h2>Promoção Premium Mensal</h2><strong>{{ "ativa" if c.coupon else "sem cupom" }}</strong><p>Brasil: R$ 29,90 nos 3 primeiros meses, depois R$ 39,90</p><p>Internacional ({{ "ativa" if c.coupon_intl else "sem cupom" }}): US$ 7.99 nos 3 primeiros meses, depois US$ 9.99</p></article>
 </section>
 <section class="owner-panel"><h2>Preços em vigor</h2><div class="owner-table"><table>
     <thead><tr><th>Mercado</th><th>Plano</th><th>Valor</th><th>Vinculado à Stripe</th></tr></thead>

@@ -1069,5 +1069,8 @@
   "Podada el {fecha}": "{fecha} 가지치기",
   "Floreció el {fecha}": "{fecha} 개화",
   "Cambié el sustrato el {fecha}": "{fecha} 배양토 교체",
-  "notice.nota_salva": "기록을 저장했습니다"
+  "notice.nota_salva": "기록을 저장했습니다",
+  "commercial.market_name.BR": "브라질 · R$",
+  "commercial.market_name.INTL": "해외 · US$",
+  "commercial.event.price.stripe_sync": "가격이 Stripe와 동기화되었습니다."
 }

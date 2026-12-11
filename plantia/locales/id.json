@@ -1069,5 +1069,8 @@
   "Podada el {fecha}": "Dipangkas pada {fecha}",
   "Floreció el {fecha}": "Berbunga pada {fecha}",
   "Cambié el sustrato el {fecha}": "Media tanam diganti pada {fecha}",
-  "notice.nota_salva": "Catatan disimpan"
+  "notice.nota_salva": "Catatan disimpan",
+  "commercial.market_name.BR": "Brasil · R$",
+  "commercial.market_name.INTL": "Internasional · US$",
+  "commercial.event.price.stripe_sync": "Harga disinkronkan dengan Stripe"
 }

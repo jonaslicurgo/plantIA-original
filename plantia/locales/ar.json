@@ -1069,5 +1069,8 @@
   "Podada el {fecha}": "قُلّمت في {fecha}",
   "Floreció el {fecha}": "أزهرت في {fecha}",
   "Cambié el sustrato el {fecha}": "غيّرت التربة في {fecha}",
-  "notice.nota_salva": "تم حفظ الملاحظة"
+  "notice.nota_salva": "تم حفظ الملاحظة",
+  "commercial.market_name.BR": "البرازيل · R$",
+  "commercial.market_name.INTL": "دولي · US$",
+  "commercial.event.price.stripe_sync": "تمت مزامنة السعر مع Stripe"
 }

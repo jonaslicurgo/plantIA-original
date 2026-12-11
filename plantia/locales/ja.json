@@ -1069,5 +1069,8 @@
   "Podada el {fecha}": "{fecha}に剪定",
   "Floreció el {fecha}": "{fecha}に開花",
   "Cambié el sustrato el {fecha}": "{fecha}に用土を交換",
-  "notice.nota_salva": "記録を保存しました"
+  "notice.nota_salva": "記録を保存しました",
+  "commercial.market_name.BR": "ブラジル · R$",
+  "commercial.market_name.INTL": "海外 · US$",
+  "commercial.event.price.stripe_sync": "価格を Stripe と同期しました"
 }

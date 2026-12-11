@@ -95,7 +95,7 @@ class CheckoutAvailability(unittest.TestCase):
         with patch.dict(os.environ, config), patch.object(stripe_billing, "send", side_effect=send):
             page = api.get("/assinatura", headers=headers)
             for locale in fixture.LANGUAGES:
-                localized = api.get("/assinatura", headers={**headers, "Accept-Language": locale}).text
+                localized = api.get("/assinatura?market=BR", headers={**headers, "Accept-Language": locale}).text
                 messages = fixture.catalog(locale)
                 self.assertEqual(localized.count(messages["commercial.pay_card"] + "</button>"), 4)
                 self.assertIn(messages["commercial.cycle.monthly"], localized)

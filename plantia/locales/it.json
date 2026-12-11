@@ -1069,5 +1069,8 @@
   "Podada el {fecha}": "Potata il {fecha}",
   "Floreció el {fecha}": "Fiorita il {fecha}",
   "Cambié el sustrato el {fecha}": "Terriccio cambiato il {fecha}",
-  "notice.nota_salva": "Nota salvata"
+  "notice.nota_salva": "Nota salvata",
+  "commercial.market_name.BR": "Brasile · R$",
+  "commercial.market_name.INTL": "Internazionale · US$",
+  "commercial.event.price.stripe_sync": "Prezzo sincronizzato con Stripe"
 }

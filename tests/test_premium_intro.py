@@ -74,7 +74,7 @@ class PremiumIntroduction(unittest.TestCase):
         with patch.dict("os.environ", {"PLANET_STRIPE_PREMIUM_INTRO_COUPON": "introFixture"}), \
              patch.object(stripe_billing, "send", side_effect=send), patch.object(stripe_billing, "ready", return_value=True):
             for locale in fixture.LANGUAGES:
-                page = api.get("/assinatura", headers={**headers, "Accept-Language": locale})
+                page = api.get("/assinatura?market=BR", headers={**headers, "Accept-Language": locale})
                 self.assertIn("R$ 29,90", page.text)
                 self.assertIn("R$ 39,90", page.text)
                 self.assertIn(f'id="premium-offer-{mapping}"', page.text)

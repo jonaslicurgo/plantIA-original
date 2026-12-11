@@ -79,8 +79,11 @@
     <section class="landing-section" id="planos" aria-labelledby="landing-plans">
         <h2 id="landing-plans">{{ tr("quota.plans") }}</h2>
         <p class="landing-plan-terms">{{ tr("commercial.terms_auto_renewal") }} <a href="/termos">{{ tr("commercial.terms") }}</a></p>
+        <p class="landing-plan-terms"{% if not request.cookies.get("planet_market") %} data-market-auto="{{ market }}"{% endif %}>{{ tr("commercial.market") }}:
+            {% for item in markets %}{% if item == market %}<strong>{{ tr("commercial.market_name." ~ item) }}</strong>{% else %}<a href="/mercado/{{ item }}">{{ tr("commercial.market_name." ~ item) }}</a>{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
         {% macro money(amount) -%}
-            <span data-money="{{ amount / 100 }}" data-currency="BRL">R$ {{ "%.2f"|format(amount / 100)|replace(".", ",") }}</span>
+            {%- set currency = "USD" if market == "INTL" else "BRL" -%}
+            <span data-money="{{ amount / 100 }}" data-currency="{{ currency }}">{{ "US$ " ~ "%.2f"|format(amount / 100) if currency == "USD" else "R$ " ~ ("%.2f"|format(amount / 100))|replace(".", ",") }}</span>
         {%- endmacro %}
         {% set annual_default = current_plan and current_plan.endswith("annual") %}
         <fieldset class="landing-billing">

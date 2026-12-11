@@ -168,7 +168,7 @@
     {{ price.market }} · {{ tr("commercial.plan." ~ price.plan) }} · {{ price.currency }} {{ price.amount }} · {{ price.stripe_price or "—" }}
 </li>{% endfor %}</ul>
 <form class="commercial-controls commercial-settings" method="post" action="/admin/comercial/preco">
-    <label>{{ tr("commercial.market") }} <input required name="market" maxlength="2" pattern="[A-Z]{2}" value="BR"></label>
+    <label>{{ tr("commercial.market") }} <input required name="market" maxlength="4" pattern="[A-Z]{2}|INTL" value="BR"></label>
     <label>{{ tr("commercial.plan") }}
         <select name="plan"><option value="monthly">{{ tr("commercial.plan.monthly") }}</option><option value="annual">{{ tr("commercial.plan.annual") }}</option><option value="plus_monthly">{{ tr("commercial.plan.plus_monthly") }}</option><option value="plus_annual">{{ tr("commercial.plan.plus_annual") }}</option></select>
     </label>
