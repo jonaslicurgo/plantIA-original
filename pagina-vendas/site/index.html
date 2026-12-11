@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLANET-IA — Onde a natureza encontra a inteligência (V4)</title>
+<meta name="claude:search" content="Página de vendas do PLANET-IA, aplicativo que identifica plantas por foto com inteligência artificial e mostra o nível de confiança de cada resposta. Tem demonstração interativa de escaneamento de folhas, recursos, capturas reais, vídeo de apresentação com a apresentadora, comparação de planos Gratuito, Plus e Premium com botões para escolher preços em reais (Brasil) ou em dólares (internacional), e perguntas frequentes em 12 idiomas. Visual cinematográfico em preto profundo e verde-esmeralda, com partículas luminosas e uma folha cujas nervuras viram uma rede neural.">
+<meta name="description" content="Fotografe uma planta e receba nome, cuidados, diagnóstico orientativo e toxicidade para pets quando documentada, com o nível de confiança à vista. 3 consultas grátis por mês, sem cartão.">
+<meta name="theme-color" content="#030806">
+<meta name="color-scheme" content="dark">
+<link rel="preload" href="assets/fontes/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/canopy-hero.webp" as="image" fetchpriority="high">
+<link rel="icon" href="assets/marca/favicon-64.png" type="image/png">
+<style>
+/*
+VOICE: cinematográfica e precisa; poucas palavras, muito ar, confiança calma.
+IDEA: a folha é um circuito — nervuras viram rede neural; o celular é o instrumento que lê a natureza.
+PICTURE: dossel real em profundidade, folha vetorial com nervuras-sinapse, feixe de escaneamento, celular com a demonstração.
+COLOUR and TYPE: preto-vazio #030806, esmeralda #10C47A, clorofila do app #3DDC84, menta-luz #9CFFD2, ouro só na oferta #E8C76A; Geist 300–700.
+LAYOUT: palco em tela cheia; faixas largas alternando escuro absoluto e vidro; conteúdo até 1240px; celular empilha abaixo do título no mobile.
+*/
+@font-face { font-family: "Geist"; src: url("assets/fontes/Geist-latin.woff2") format("woff2"); font-weight: 300 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist"; src: url("assets/fontes/Geist-latin-ext.woff2") format("woff2"); font-weight: 300 700; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  color-scheme: dark;
+  --void: #030806; --night: #061310; --deep: #0A1F18; --glass: rgba(156, 255, 210, .045);
+  --line: rgba(156, 255, 210, .14); --line-2: rgba(156, 255, 210, .26);
+  --emerald: #10C47A; --chloro: #3DDC84; --mint: #9CFFD2; --gold: #E8C76A;
+  --ink: #ECF5EF; --muted: #9AB0A3; --dim: #6E8579;
+  --sans: "Geist", "SF Pro Display", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
+  --wrap: 1240px; --r: 22px;
+}
+:root[lang="ja"] { --sans: "Geist", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; }
+:root[lang="ko"] { --sans: "Geist", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+:root[lang="zh-Hans"] { --sans: "Geist", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+:root[lang="hi"] { --sans: "Geist", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif; }
+:root[lang="ar"] { --sans: "Geist", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; background: var(--void); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, svg, video, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(var(--wrap), 100% - 40px); margin-inline: auto; }
+.skip { position: absolute; inset-inline-start: -9999px; }
+.skip:focus { inset-inline-start: 16px; top: 12px; z-index: 50; background: var(--ink); color: var(--void); padding: 8px 14px; border-radius: 8px; }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.03em; line-height: 1.04; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 4.6vw, 3.6rem); max-width: 18ch; }
+h3 { font-size: 1.3rem; letter-spacing: -0.015em; line-height: 1.2; }
+p { margin: 0; }
+.lede { color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.25rem); max-width: 58ch; margin-top: 18px; }
+.band { padding: clamp(80px, 11vw, 150px) 0; position: relative; }
+.note { color: var(--dim); font-size: .85rem; }
+
+/* Botões */
+.btn { --h: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--h); padding: 0 26px; border-radius: 999px; font-weight: 600; font-size: 1rem; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; white-space: nowrap; }
+.btn:active { transform: scale(.98); }
+.btn-glow { background: linear-gradient(180deg, #4BE89A, #12B26E); color: #02130B; box-shadow: 0 0 0 1px rgba(156,255,210,.35) inset, 0 10px 40px -8px rgba(61,220,132,.55); }
+.btn-glow:hover { box-shadow: 0 0 0 1px rgba(156,255,210,.55) inset, 0 14px 56px -6px rgba(61,220,132,.75); }
+.btn-glass { background: rgba(236,245,239,.06); border-color: var(--line-2); color: var(--ink); backdrop-filter: blur(8px); }
+.btn-glass:hover { background: rgba(236,245,239,.12); }
+.btn svg { width: 18px; height: 18px; }
+
+/* Navegação */
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 30; transition: background-color .3s ease, border-color .3s ease; border-bottom: 1px solid transparent; }
+.nav.solid { background: rgba(3,8,6,.78); backdrop-filter: blur(16px) saturate(140%); border-color: var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
+.brand { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.12rem; letter-spacing: -0.01em; text-decoration: none; }
+.brand img { width: auto; height: 32px; }
+.nav-links { display: flex; align-items: center; gap: 26px; font-size: .95rem; }
+.nav-links a { text-decoration: none; color: var(--muted); }
+.nav-links a:hover { color: var(--ink); }
+.nav-end { display: flex; align-items: center; gap: 10px; }
+.lang { position: relative; }
+.lang select { appearance: none; background: rgba(236,245,239,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239AB0A3' stroke-width='1.6'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18'/%3E%3C/svg%3E") no-repeat 12px 50% / 16px; border: 1px solid var(--line-2); color: var(--ink); border-radius: 999px; height: 42px; padding: 0 14px 0 36px; font: 500 .9rem var(--sans); cursor: pointer; max-width: 168px; }
+.lang select option { background: #0A1F18; color: var(--ink); }
+.nav .btn { --h: 42px; padding: 0 18px; font-size: .92rem; }
+@media (max-width: 980px) { .nav-links { display: none; } }
+@media (max-width: 560px) { .nav .btn-glow { display: none; } }
+@media (max-width: 420px) { .nav .btn-glass { display: none; } }
+
+/* Palco de abertura */
+.hero { position: relative; min-height: 100svh; display: grid; align-items: center; padding: 110px 0 70px; overflow: hidden; isolation: isolate; }
+.hero-bg { position: absolute; inset: -8% -2% -8% -2%; z-index: -3; background: url("assets/canopy-hero.webp") center 30% / cover no-repeat; filter: saturate(1.15) contrast(1.1) brightness(.5); transform: translate3d(0, var(--py, 0px), 0) scale(1.08); will-change: transform; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background:
+  radial-gradient(60% 55% at 72% 45%, rgba(16,196,122,.22), transparent 70%),
+  linear-gradient(90deg, rgba(3,8,6,.96) 0%, rgba(3,8,6,.78) 38%, rgba(3,8,6,.35) 70%, rgba(3,8,6,.6) 100%),
+  linear-gradient(180deg, rgba(3,8,6,.4) 0%, transparent 25%, transparent 70%, var(--void) 100%); }
+#spores { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+.hero h1 { font-size: clamp(2.7rem, 6.6vw, 5.9rem); letter-spacing: -0.045em; line-height: .98; background: linear-gradient(180deg, #FFFFFF 30%, #B9F5D7 100%); -webkit-background-clip: text; background-clip: text; color: transparent; max-width: 12ch; }
+.slogan { font-size: clamp(1.15rem, 1.9vw, 1.45rem); color: #CFE3D8; margin-top: 26px; max-width: 30ch; font-weight: 300; line-height: 1.45; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 38px; }
+.hero .fine { margin-top: 16px; color: var(--muted); font-size: .93rem; display: flex; align-items: center; gap: 8px; }
+.hero .fine::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--chloro); box-shadow: 0 0 12px var(--chloro); flex: none; }
+
+/* Folha neural + celular */
+.stage { position: relative; height: min(640px, 78vh); min-height: 520px; display: grid; place-items: center; transform: translate3d(0, var(--sy, 0px), 0); }
+.leaf { position: absolute; width: 112%; height: 112%; inset-inline-start: -34%; top: -6%; opacity: .95; transform: rotate(-24deg); }
+.stage .phone { translate: 22% 0; }
+.leaf .vein { fill: none; stroke: rgba(156,255,210,.55); stroke-linecap: round; stroke-dasharray: var(--len, 600); stroke-dashoffset: var(--len, 600); animation: draw 2.6s cubic-bezier(.6,.1,.2,1) forwards; }
+.leaf .rib { stroke-width: 2.2; }
+.leaf .sec { stroke-width: 1.2; animation-delay: .5s; }
+.leaf .ter { stroke-width: .7; stroke: rgba(156,255,210,.32); animation-delay: 1s; }
+.leaf .edge { fill: url(#leafFill); stroke: rgba(156,255,210,.45); stroke-width: 1.4; }
+.leaf .node { fill: var(--mint); opacity: 0; animation: blink 3.2s ease-in-out infinite; filter: url(#glow); }
+.leaf .pulse { fill: none; stroke: #DFFFF0; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 10 600; stroke-dashoffset: 610; animation: travel 3.6s linear infinite; filter: url(#glow); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes blink { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+@keyframes travel { to { stroke-dashoffset: 0; } }
+.beam { position: absolute; inset-inline: 2% 4%; height: 2px; top: 12%; background: linear-gradient(90deg, transparent, var(--mint), transparent); box-shadow: 0 0 24px 6px rgba(156,255,210,.45); animation: sweep 4.5s ease-in-out infinite; opacity: .8; }
+@keyframes sweep { 0% { top: 12%; opacity: 0; } 10% { opacity: .9; } 50% { top: 84%; opacity: .9; } 60%, 100% { top: 84%; opacity: 0; } }
+
+.phone { position: relative; width: clamp(230px, 22vw, 290px); aspect-ratio: 9 / 19.3; border-radius: 46px; padding: 11px; background: linear-gradient(145deg, #2A3A33, #0B1411 40%, #1C2A24); box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 50px 100px -30px rgba(0,0,0,.9), 0 0 80px -10px rgba(61,220,132,.35); transform: rotateY(-14deg) rotateX(6deg) rotateZ(1deg); transform-style: preserve-3d; transition: transform .6s ease; }
+.stage:hover .phone { transform: rotateY(-6deg) rotateX(3deg); }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #0F1613; font-size: 12px; }
+.island { position: absolute; top: 10px; left: 50%; translate: -50% 0; width: 32%; height: 22px; background: #000; border-radius: 20px; z-index: 5; }
+.cam { position: absolute; inset: 0; background: #0F1613 center / cover no-repeat; transition: filter .6s ease; }
+.cam::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), transparent 30%, transparent 55%, rgba(15,22,19,.95) 78%); }
+.reticle { position: absolute; inset: 22% 14% 36%; border-radius: 18px; }
+.reticle i { position: absolute; width: 26px; height: 26px; border: 2.5px solid var(--mint); filter: drop-shadow(0 0 6px var(--mint)); }
+.reticle i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+.reticle i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
+.reticle i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 10px; }
+.reticle i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
+.scanline { position: absolute; left: 6%; right: 6%; height: 2px; top: 0; background: var(--mint); box-shadow: 0 0 16px 4px rgba(156,255,210,.7); opacity: 0; }
+.screen[data-state="scan"] .scanline { animation: scan 1.6s ease-in-out infinite; }
+@keyframes scan { 0% { top: 2%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 96%; opacity: 0; } }
+.dots { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; }
+.screen[data-state="scan"] .dots { opacity: 1; }
+.dots circle { fill: var(--mint); animation: blink 1.2s ease-in-out infinite; }
+.status { position: absolute; left: 50%; bottom: 40%; translate: -50% 0; padding: 7px 12px; border-radius: 999px; background: rgba(3,8,6,.7); border: 1px solid var(--line-2); color: var(--mint); font-weight: 500; white-space: nowrap; opacity: 0; transition: opacity .3s; backdrop-filter: blur(6px); }
+.screen[data-state="scan"] .status { opacity: 1; }
+.sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 14px 14px 12px; border-radius: 22px; background: rgba(24,33,29,.92); border: 1px solid #2C3A33; backdrop-filter: blur(10px); transform: translateY(110%); transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+.screen[data-state="result"] .sheet { transform: none; }
+.screen[data-state="result"] .cam { filter: brightness(.75); }
+.sheet .common { font-size: 15px; font-weight: 600; color: #EAF2EC; }
+.sheet .sci { font-style: italic; color: #A7B4AC; margin: 1px 0 10px; }
+.sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; margin: 0; }
+.sheet dt { color: #A7B4AC; }
+.sheet dd { margin: 0; text-align: end; color: #EAF2EC; }
+.meter { display: inline-flex; gap: 3px; vertical-align: -1px; margin-inline-end: 5px; }
+.meter i { width: 8px; height: 8px; border-radius: 50%; border: 1.4px solid #6EE7A8; }
+.meter i.on { background: var(--chloro); border-color: var(--chloro); box-shadow: 0 0 8px var(--chloro); }
+.tag-demo { position: absolute; bottom: -34px; left: 50%; translate: -50% 0; font-size: .78rem; color: var(--dim); white-space: nowrap; }
+@media (max-width: 900px) {
+  .hero { padding-top: 96px; }
+  .hero .wrap { grid-template-columns: 1fr; }
+  .stage { height: 560px; min-height: 0; margin-top: 8px; }
+  .leaf { width: 120%; height: 120%; inset-inline-start: -46%; top: -10%; }
+  .phone { transform: none; width: 240px; }
+  .stage .phone { translate: 14% 0; }
+  .stage:hover .phone { transform: none; }
+}
+
+/* Números */
+.facts { border-block: 1px solid var(--line); background: linear-gradient(180deg, rgba(16,196,122,.05), transparent); }
+.facts .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fact { padding: 34px 24px; }
+.fact + .fact { border-inline-start: 1px solid var(--line); }
+.fact strong { display: block; font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.fact span { color: var(--muted); }
+@media (max-width: 700px) { .facts .wrap { grid-template-columns: 1fr; } .fact + .fact { border-inline-start: 0; border-top: 1px solid var(--line); } .fact { padding: 24px 4px; } }
+
+/* Laboratório de escaneamento */
+.lab .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+.chip { border: 1px solid var(--line-2); background: var(--glass); border-radius: 999px; padding: 10px 16px; min-height: 44px; cursor: pointer; font-weight: 500; font-size: .95rem; transition: background-color .2s, border-color .2s; }
+.chip[aria-pressed="true"] { background: rgba(61,220,132,.16); border-color: var(--chloro); color: #fff; }
+.specimen { position: relative; border-radius: var(--r); overflow: hidden; aspect-ratio: 4 / 3.3; background: #0A1712 center / cover no-repeat; box-shadow: 0 40px 80px -40px rgba(0,0,0,.9), 0 0 0 1px var(--line); }
+.specimen::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 70% at 50% 45%, transparent 40%, rgba(3,8,6,.75)); }
+.specimen .grid { position: absolute; inset: 0; z-index: 1; background-image: linear-gradient(rgba(156,255,210,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(156,255,210,.08) 1px, transparent 1px); background-size: 40px 40px; opacity: 0; transition: opacity .4s; }
+.specimen.scanning .grid { opacity: 1; }
+.specimen .bar { position: absolute; z-index: 2; left: 0; right: 0; height: 2px; top: 0; background: var(--mint); box-shadow: 0 0 22px 6px rgba(156,255,210,.6); opacity: 0; }
+.specimen.scanning .bar { animation: scan 1.4s ease-in-out 2; }
+.readout { margin-top: 0; border: 1px solid var(--line-2); border-radius: var(--r); padding: 26px 26px 20px; background: linear-gradient(180deg, rgba(16,196,122,.08), rgba(3,8,6,.2)); }
+.readout .common { font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+.readout .sci { font-style: italic; color: var(--muted); margin-top: 2px; }
+.readout dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; margin: 20px 0 0; }
+.readout dt, .readout dd { padding: 11px 0; border-top: 1px solid var(--line); margin: 0; }
+.readout dt { color: var(--muted); }
+.readout dd { padding-inline-start: 16px; text-align: end; color: var(--ink); font-weight: 500; }
+.readout .v { transition: opacity .35s ease, filter .35s ease; }
+.readout.loading .v { opacity: 0; filter: blur(6px); }
+.lab .note { margin-top: 14px; }
+@media (max-width: 900px) { .lab .wrap { grid-template-columns: 1fr; } }
+
+/* Como funciona */
+.how ol { list-style: none; padding: 0; margin: 56px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; position: relative; counter-reset: s; }
+.how ol::before { content: ""; position: absolute; top: 26px; inset-inline: 26px; height: 1px; background: var(--line-2); }
+.how ol::after { content: ""; position: absolute; top: 26px; inset-inline-start: 26px; height: 1px; width: calc((100% - 52px) * var(--p, 0)); background: linear-gradient(90deg, var(--chloro), var(--mint)); box-shadow: 0 0 12px var(--chloro); transition: width 1.6s cubic-bezier(.6,.1,.2,1); }
+.how li { counter-increment: s; padding-inline-end: 28px; position: relative; }
+.how li::before { content: counter(s); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--void); border: 1px solid var(--line-2); font-weight: 600; color: var(--mint); margin-bottom: 22px; position: relative; z-index: 1; }
+.how li p { color: var(--muted); margin-top: 8px; max-width: 32ch; }
+@media (max-width: 760px) { .how ol { grid-template-columns: 1fr; gap: 28px; } .how ol::before, .how ol::after { display: none; } }
+
+/* Recursos */
+.bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-top: 56px; }
+.tile { grid-column: span 2; position: relative; border-radius: var(--r); padding: 26px; background: linear-gradient(180deg, rgba(236,245,239,.045), rgba(236,245,239,.015)); border: 1px solid var(--line); overflow: hidden; }
+.tile.wide { grid-column: span 3; }
+.tile.hero-tile { grid-column: span 4; grid-row: span 2; display: flex; flex-direction: column; justify-content: flex-end; min-height: 420px; padding: 32px; }
+.tile.hero-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.tile.hero-tile::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(3,8,6,.1), rgba(3,8,6,.92) 75%); }
+.tile.hero-tile > *:not(img) { position: relative; z-index: 2; }
+.tile .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(61,220,132,.12); border: 1px solid rgba(61,220,132,.3); margin-bottom: 18px; color: var(--mint); }
+.tile .ico svg { width: 22px; height: 22px; }
+.tile p { color: var(--muted); margin-top: 8px; font-size: .98rem; }
+.tile .plan-tag { display: inline-block; margin-top: 14px; font-size: .78rem; font-weight: 600; color: var(--mint); border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 10px; }
+.uses { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.uses span { font-size: .82rem; padding: 5px 11px; border-radius: 999px; background: rgba(236,245,239,.06); border: 1px solid var(--line); color: #D5E6DC; }
+@media (max-width: 1000px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile, .tile.wide { grid-column: span 1; } .tile.hero-tile { grid-column: span 2; grid-row: auto; min-height: 360px; } }
+@media (max-width: 600px) { .bento { grid-template-columns: 1fr; } .tile.hero-tile { grid-column: auto; } }
+
+/* Honestidade */
+.honest { background: radial-gradient(60% 80% at 50% 0%, rgba(16,196,122,.14), transparent 70%), var(--night); border-block: 1px solid var(--line); }
+.states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 52px; }
+.state { padding: 28px; border-radius: var(--r); border: 1px solid var(--line); background: rgba(3,8,6,.5); }
+.state .meter { margin-bottom: 18px; }
+.state .meter i { width: 14px; height: 14px; }
+.state p { color: var(--muted); margin-top: 8px; }
+@media (max-width: 800px) { .states { grid-template-columns: 1fr; } }
+
+/* Vídeo */
+.film { position: relative; margin-top: 48px; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 9; background: #000 url("assets/landing-diagnosis.webp") center / cover; box-shadow: 0 0 0 1px var(--line-2), 0 60px 120px -50px rgba(16,196,122,.45); }
+@media (max-width: 600px) { .film { aspect-ratio: auto; height: 320px; } }
+.film::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3,8,6,.35), rgba(3,8,6,.85)); }
+.film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film .overlay { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; }
+.play { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: rgba(236,245,239,.12); border: 1px solid rgba(236,245,239,.4); backdrop-filter: blur(10px); cursor: pointer; margin: 0 auto 18px; transition: transform .2s; }
+.play:hover { transform: scale(1.06); }
+.play svg { width: 30px; height: 30px; margin-inline-start: 4px; }
+.film .overlay p { color: #D5E6DC; }
+[hidden] { display: none !important; }
+.foot-brand { justify-self: start; color: var(--ink); }
+.film .overlay .film-kind { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+/* Vídeo vertical (9:16): formato original preservado */
+.video-band .film.vertical { aspect-ratio: 9 / 16; height: auto; width: min(100%, 420px, calc((100svh - 140px) * 9 / 16)); margin-inline: auto; background-position: center; }
+.film.vertical::before { background: linear-gradient(180deg, rgba(3,8,6,.05) 40%, rgba(3,8,6,.78)); }
+.film.vertical .overlay { align-content: end; padding-bottom: 36px; }
+.film.vertical video { object-fit: contain; background: #000; }
+/* Seção do vídeo: título centralizado, vídeo protagonista logo abaixo, slogan e chamada */
+.video-band .wrap { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.video-band h2 { margin-inline: auto; max-width: 22ch; }
+.video-band .film { width: 100%; margin-top: clamp(20px, 3vw, 32px); }
+.video-band .film.vertical { width: min(100%, 640px, calc((100svh - 72px) * 9 / 16)); }
+.film-slogan { margin: clamp(22px, 3vw, 32px) auto 0; max-width: 34ch; font-size: clamp(1.15rem, 1rem + .8vw, 1.5rem); line-height: 1.35; font-weight: 600; color: var(--ink); text-wrap: balance; }
+.film-cta { margin-top: 20px; }
+.film .overlay .soon { color: var(--mint); font-weight: 500; margin-top: 6px; min-height: 1.6em; }
+
+/* Capturas reais */
+.real .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.devices { position: relative; display: flex; justify-content: center; gap: 18px; }
+.device { width: min(240px, 44%); border-radius: 38px; padding: 9px; background: linear-gradient(145deg, #2A3A33, #0B1411 40%, #1C2A24); box-shadow: 0 40px 80px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.07); }
+.device img { border-radius: 30px; width: 100%; height: auto; aspect-ratio: 585 / 1266; object-fit: cover; object-position: top; }
+.device:nth-child(2) { transform: translateY(40px); }
+.real ul { list-style: none; padding: 0; margin: 28px 0 0; }
+.real li { padding: 14px 0; border-top: 1px solid var(--line); display: flex; gap: 12px; color: #D5E6DC; }
+.real li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 9px; border-radius: 50%; background: var(--chloro); box-shadow: 0 0 10px var(--chloro); }
+@media (max-width: 900px) { .real .wrap { grid-template-columns: 1fr; } .device:nth-child(2) { transform: translateY(24px); } }
+
+/* Planos */
+.plans { background: linear-gradient(180deg, var(--void), var(--night)); }
+.plans-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; }
+.cycle { display: inline-flex; padding: 5px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); }
+.cycle button { border: 0; background: none; cursor: pointer; padding: 0 22px; min-height: 44px; border-radius: 999px; font-weight: 600; color: var(--muted); }
+.cycle button[aria-pressed="true"] { background: var(--ink); color: var(--void); }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 44px; align-items: stretch; }
+.card { position: relative; border-radius: 26px; padding: 30px 28px; border: 1px solid var(--line); background: rgba(236,245,239,.03); display: flex; flex-direction: column; transition: border-color .2s, transform .2s; cursor: pointer; }
+.card.is-focus { border-color: var(--line-2); }
+.card h3 { font-size: 1.5rem; }
+.card .price { margin-top: 18px; font-size: clamp(2.4rem, 4vw, 3.1rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; color: #fff; white-space: nowrap; }
+.card .price small { font-size: 1rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.card .terms { color: var(--muted); font-size: .92rem; margin-top: 10px; min-height: 4.6em; }
+.card ul { list-style: none; padding: 0; margin: 20px 0 26px; flex: 1; }
+.card li { padding: 9px 0; border-top: 1px solid var(--line); display: flex; gap: 10px; font-size: .97rem; }
+.card li svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: var(--chloro); }
+.card .btn { width: 100%; }
+.card-premium { background: linear-gradient(180deg, rgba(16,196,122,.16), rgba(3,8,6,.4) 60%); border: 1px solid transparent; box-shadow: 0 0 0 1px rgba(61,220,132,.6), 0 30px 90px -30px rgba(61,220,132,.55); }
+.card-premium::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--a, 0deg), transparent 0 60%, var(--mint) 75%, transparent 90%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 6s linear infinite; pointer-events: none; }
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spin { to { --a: 360deg; } }
+.badge { position: absolute; top: -13px; inset-inline-start: 26px; background: var(--gold); color: #1B1405; font-weight: 600; font-size: .8rem; padding: 5px 12px; border-radius: 999px; box-shadow: 0 6px 24px -6px rgba(232,199,106,.6); }
+.intro-old { color: var(--dim); text-decoration: line-through; font-size: 1.1rem; margin-inline-start: 8px; font-weight: 400; letter-spacing: 0; }
+[data-cycle="annual"] { display: none !important; }
+.is-annual [data-cycle="annual"] { display: revert !important; }
+.is-annual [data-cycle="monthly"] { display: none !important; }
+@media (max-width: 980px) { .cards { grid-template-columns: 1fr; max-width: 560px; } }
+
+/* Comparação */
+.compare { margin-top: 64px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; }
+.compare table { width: 100%; border-collapse: collapse; font-size: .97rem; }
+.compare caption { text-align: start; padding: 22px 24px 4px; font-weight: 600; font-size: 1.15rem; }
+.compare th, .compare td { padding: 14px 16px; border-top: 1px solid var(--line); text-align: center; }
+.compare th[scope="row"] { text-align: start; font-weight: 400; color: #D5E6DC; }
+.compare thead th { border-top: 0; color: var(--muted); font-weight: 600; }
+.compare .col-on { background: rgba(61,220,132,.09); color: #fff; }
+.compare thead .col-on { color: var(--mint); }
+.yes { color: var(--chloro); font-weight: 700; }
+.no { color: var(--dim); }
+.compare tfoot td { text-align: start; color: var(--dim); font-size: .85rem; }
+@media (max-width: 600px) { .compare th, .compare td { padding: 12px 8px; font-size: .85rem; } .compare caption { padding: 18px 12px 4px; } }
+.legal { color: var(--dim); font-size: .86rem; margin-top: 26px; max-width: 92ch; }
+.legal a { color: var(--muted); }
+/* Mercado comercial (independente do idioma): Brasil em verde, Internacional em azul */
+.market-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 4px 0 28px; }
+.market-label { color: var(--muted); font-weight: 500; margin-inline-end: 4px; }
+.mk { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid transparent; color: #fff; font: 600 1rem/1 var(--sans); cursor: pointer; white-space: nowrap; transition: background-color .2s, box-shadow .2s, transform .2s; }
+.mk-br { background: #15803D; }
+.mk-br:hover { background: #116B33; color: #fff; }
+.mk-intl { background: #1D4ED8; }
+.mk-intl:hover { background: #1A40B8; color: #fff; }
+.mk[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.22), 0 12px 30px -12px rgba(0,0,0,.7); transform: translateY(-1px); }
+.mk[aria-pressed="true"]::after { content: "✓"; font-weight: 700; }
+.market-pay { flex-basis: 100%; margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+@media (max-width: 480px) { .mk { flex: 1 1 100%; justify-content: center; } }
+
+/* Perguntas */
+.faq .wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(32px, 5vw, 72px); }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; padding: 22px 0; display: flex; justify-content: space-between; gap: 18px; font-size: 1.12rem; font-weight: 500; min-height: 44px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 12px; height: 12px; margin-top: 7px; border-inline-end: 2px solid var(--mint); border-bottom: 2px solid var(--mint); transform: rotate(45deg); transition: transform .25s; }
+.faq details[open] summary::after { transform: rotate(-135deg); }
+.faq details p { color: var(--muted); padding: 0 0 22px; max-width: 64ch; }
+@media (max-width: 900px) { .faq .wrap { grid-template-columns: 1fr; } }
+
+/* Encerramento */
+.final { text-align: center; overflow: hidden; isolation: isolate; }
+.final::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(50% 60% at 50% 100%, rgba(16,196,122,.35), transparent 70%), url("assets/landing-canopy.webp") center / cover; opacity: .9; filter: saturate(.8); }
+.final::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--night), rgba(3,8,6,.75) 40%, rgba(3,8,6,.9)); }
+.final h2 { margin-inline: auto; max-width: 16ch; font-size: clamp(2.4rem, 5.6vw, 4.6rem); }
+.final .lede { margin-inline: auto; }
+.final .btn { margin-top: 36px; }
+
+footer { border-top: 1px solid var(--line); padding: 48px 0 56px; color: var(--dim); font-size: .88rem; }
+footer .wrap { display: grid; gap: 22px; }
+.foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: center; }
+footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+footer nav a { color: var(--muted); text-decoration: none; }
+footer nav a:hover { color: var(--ink); text-decoration: underline; }
+footer p { max-width: 110ch; }
+
+
+/* ===== V3: presença humana ===== */
+.photo { position: relative; overflow: hidden; border-radius: 28px; background: #0A1712; box-shadow: 0 0 0 1px var(--line-2), 0 50px 110px -50px rgba(16,196,122,.5), 0 30px 60px -30px rgba(0,0,0,.9); isolation: isolate; }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, center); }
+.photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(156,255,210,.12); background: linear-gradient(180deg, transparent 60%, rgba(3,8,6,.35)); }
+.kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--mint); font-weight: 600; font-size: .9rem; letter-spacing: .02em; }
+.kicker::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--chloro); box-shadow: 0 0 12px var(--chloro); }
+.kicker + h2 { margin-top: 16px; }
+
+/* Encontro: a influenciadora oficial (sem nome) */
+.meet { overflow: hidden; }
+.meet::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(45% 60% at 72% 50%, rgba(16,196,122,.16), transparent 70%); }
+.meet .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+.meet .photo { aspect-ratio: 5 / 4; justify-self: end; width: min(100%, 700px); }
+.meet .hud { width: 24%; }
+.meet ul { list-style: none; padding: 0; margin: 28px 0 0; }
+.meet li { padding: 12px 0; border-top: 1px solid var(--line); display: flex; gap: 12px; color: #D5E6DC; }
+.meet li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 9px; border-radius: 50%; background: var(--chloro); box-shadow: 0 0 10px var(--chloro); }
+.hud { position: absolute; z-index: 2; left: var(--fx); top: var(--fy); width: 30%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+.hud i { position: absolute; width: 26%; height: 26%; border: 2px solid var(--mint); filter: drop-shadow(0 0 6px var(--mint)); }
+.hud i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 12px 0 0 0; }
+.hud i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 12px 0 0; }
+.hud i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 12px; }
+.hud i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 12px 0; }
+.hud .scanline { opacity: 1; animation: scan 2.4s ease-in-out infinite; }
+.hud-chip { position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; white-space: nowrap; padding: 7px 12px; border-radius: 999px; background: rgba(3,8,6,.72); border: 1px solid var(--line-2); color: var(--mint); font-size: .8rem; font-weight: 500; backdrop-filter: blur(8px); }
+@media (max-width: 900px) { .meet .wrap { grid-template-columns: 1fr; } .meet .photo { justify-self: stretch; width: 100%; max-height: none; } }
+
+/* Momentos: mosaico */
+.mosaic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); gap: 14px; margin-top: 52px; }
+.moment { position: relative; border-radius: var(--r); overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 40px 80px -40px rgba(0,0,0,.9); isolation: isolate; }
+.moment.wide { grid-column: span 2; aspect-ratio: 16 / 9; }
+.moment.tall { grid-column: 3; grid-row: 1 / span 2; }
+.moment img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, center); z-index: -2; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.moment:hover img { transform: scale(1.04); }
+.moment::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(3,8,6,0) 52%, rgba(3,8,6,.9) 92%); pointer-events: none; }
+.moment::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; top: -4px; background: var(--mint); box-shadow: 0 0 18px 5px rgba(156,255,210,.55); opacity: 0; pointer-events: none; }
+.moment:hover::after { animation: scan 1.3s ease-in-out 1; }
+.chip-ai { position: absolute; top: 14px; inset-inline-start: 14px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; background: rgba(3,8,6,.66); border: 1px solid var(--line-2); color: var(--mint); font-size: .78rem; font-weight: 500; backdrop-filter: blur(8px); }
+.chip-ai::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--chloro); box-shadow: 0 0 10px var(--chloro); }
+.moment .body { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 24px; max-width: 36rem; }
+.moment h3 { font-size: 1.25rem; margin-top: 8px; }
+@media (max-width: 900px) {
+  .mosaic { grid-template-columns: 1fr; }
+  .moment, .moment.wide, .moment.tall { grid-column: auto; grid-row: auto; aspect-ratio: auto; display: flex; flex-direction: column; background: rgba(236,245,239,.03); }
+  .moment img { position: relative; inset: auto; height: auto; aspect-ratio: var(--ar, 16 / 9); }
+  .moment.tall img { aspect-ratio: 4 / 4.2; }
+  .moment::before { display: none; }
+  .moment .body { position: static; padding: 18px 20px 22px; }
+}
+
+/* Para todos */
+.allin .photo { margin-top: 44px; aspect-ratio: 1670 / 942; }
+.allin .lede { max-width: 48ch; }
+
+/* Encerramento */
+.final .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(32px, 5vw, 72px); align-items: center; text-align: start; }
+.final .photo { aspect-ratio: 1536 / 1024; }
+.final h2, .final .lede { margin-inline: 0; }
+.final h2 { font-size: clamp(2.2rem, 4.4vw, 3.8rem); }
+@media (max-width: 900px) { .final .wrap { grid-template-columns: 1fr; text-align: center; } .final h2, .final .lede { margin-inline: auto; } }
+@media (prefers-reduced-motion: reduce) { .moment:hover img { transform: none; } .hud .scanline { display: none; } }
+
+/* Revelação na rolagem */
+.rv { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+.rv.in { opacity: 1; transform: none; }
+html.no-js .rv { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+  .rv { opacity: 1; transform: none; }
+  .beam, .leaf .pulse { display: none; }
+  .hero-bg, .stage { transform: none !important; }
+}
+[dir="rtl"] .phone { transform: rotateY(14deg) rotateX(6deg) rotateZ(-1deg); }
+[dir="rtl"] .leaf { transform: scaleX(-1) rotate(-24deg); }
+[dir="rtl"] .stage .phone { translate: -22% 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#topo" aria-label="PLANET-IA">
+      <img src="assets/marca/simbolo-oficial-96.webp" alt="" width="46" height="32" decoding="async">
+      PLANET-IA
+    </a>
+    <nav class="nav-links" aria-label="Principal">
+      <a href="#como" data-i18n="nav.how">Como funciona</a>
+      <a href="#recursos" data-i18n="nav.features">Recursos</a>
+      <a href="#planos" data-i18n="nav.plans">Planos</a>
+      <a href="#perguntas" data-i18n="nav.faq">Perguntas</a>
+    </nav>
+    <div class="nav-end">
+      <label class="lang"><span class="skip" data-i18n="foot.lang">Idioma</span><select class="lang-select" aria-label="Idioma"></select></label>
+      <a class="btn btn-glass" href="/conta/entrar" data-i18n="nav.login">Entrar</a>
+      <a class="btn btn-glow" href="/assinatura/escolher?plano=free" data-track="nav_free" data-i18n="cta.start">Começar grátis</a>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+  <section class="hero" id="topo" aria-labelledby="t-hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <canvas id="spores" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div>
+        <h1 id="t-hero" data-i18n="hero.title">Onde a natureza encontra a inteligência.</h1>
+        <p class="slogan" data-i18n="hero.slogan">Tudo o que você gostaria de saber sobre as plantas na palma da sua mão.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-glow" href="/assinatura/escolher?plano=free" data-track="hero_free"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="hero.cta">Identificar minha planta grátis</span></a>
+          <a class="btn btn-glass" href="#planos" data-i18n="hero.plans">Ver planos</a>
+        </div>
+        <p class="fine" data-i18n="hero.free">3 consultas grátis por mês, sem cartão de crédito.</p>
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <svg class="leaf" viewBox="0 0 600 600" focusable="false">
+          <defs>
+            <linearGradient id="leafFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(16,196,122,.18)"/><stop offset="1" stop-color="rgba(3,8,6,.05)"/></linearGradient>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <path class="edge" d="M300 40 C 430 90, 540 230, 500 380 C 470 490, 380 560, 300 570 C 220 560, 130 490, 100 380 C 60 230, 170 90, 300 40 Z"/>
+          <g id="veins"></g>
+        </svg>
+        <div class="beam"></div>
+        <div class="phone">
+          <div class="screen" id="demo" data-state="view">
+            <div class="island"></div>
+            <div class="cam" id="demo-cam"></div>
+            <div class="reticle"><i></i><i></i><i></i><i></i><div class="scanline"></div></div>
+            <svg class="dots" viewBox="0 0 100 200" preserveAspectRatio="none"><circle cx="38" cy="70" r="1.1"/><circle cx="52" cy="82" r="1.1" style="animation-delay:.2s"/><circle cx="64" cy="66" r="1.1" style="animation-delay:.4s"/><circle cx="45" cy="98" r="1.1" style="animation-delay:.6s"/><circle cx="60" cy="104" r="1.1" style="animation-delay:.8s"/></svg>
+            <div class="status" data-i18n="demo.scanning">Analisando a folha…</div>
+            <div class="sheet">
+              <div class="common" id="demo-common">Jiboia</div>
+              <div class="sci" id="demo-sci">Epipremnum aureum</div>
+              <dl>
+                <dt data-i18n="f.family">Família</dt><dd id="demo-family">Araceae</dd>
+                <dt data-i18n="f.conf">Confiança</dt><dd><span class="meter" id="demo-meter"><i class="on"></i><i class="on"></i><i class="on"></i></span><span id="demo-conf" data-i18n="conf.high">alta</span></dd>
+                <dt data-i18n="f.pets">Cães e gatos</dt><dd id="demo-pets" data-i18n="pets.toxic">Tóxica</dd>
+              </dl>
+            </div>
+          </div>
+          <span class="tag-demo" data-i18n="hero.demo">Demonstração conceitual da identificação</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="facts">
+    <div class="wrap">
+      <div class="fact rv"><strong data-count="444000" data-suffix="+">444.000+</strong><span data-i18n="facts.species">espécies no catálogo botânico</span></div>
+      <div class="fact rv" style="--d:.1s"><strong data-count="12">12</strong><span data-i18n="facts.languages">idiomas, do português ao japonês</span></div>
+      <div class="fact rv" style="--d:.2s"><strong data-count="3">3</strong><span data-i18n="facts.free">consultas grátis todo mês, sem cartão</span></div>
+    </div>
+  </div>
+
+
+  <section class="band meet" aria-labelledby="t-scene">
+    <div class="wrap">
+      <div class="rv">
+        <span class="kicker" data-i18n="scene.kicker">Descoberta</span>
+        <h2 id="t-scene" data-i18n="scene.title">Todo jardim fica diferente quando cada flor tem um nome.</h2>
+        <p class="lede" data-i18n="scene.lede">Aponte a câmera, deixe a curiosidade guiar e descubra o que cresce ao seu redor.</p>
+        <ul>
+          <li data-i18n="meet.c1">Nome popular e científico, com o grau de certeza à vista.</li>
+          <li data-i18n="meet.c2">Cuidados, manutenção e toxicidade para cães e gatos quando documentada.</li>
+          <li data-i18n="meet.c3">Cada planta salva no seu jardim virtual.</li>
+        </ul>
+      </div>
+      <figure class="photo rv" style="--d:.1s; --fx:79%; --fy:70%; margin:0">
+        <picture><source media="(max-width: 700px)" srcset="assets/cenas/cena-apresentadora-m.webp"><img src="assets/cenas/cena-apresentadora.webp" alt="" data-i18n-alt="alt.s5" loading="lazy" decoding="async" width="1671" height="941" style="--pos:81% center"></picture>
+        <div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i><div class="scanline"></div><span class="hud-chip" data-i18n="scene.chip">Identificando…</span></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band lab" aria-labelledby="t-lab">
+    <div class="wrap">
+      <div class="rv">
+        <div class="specimen" id="lab-img" role="img" aria-label="">
+          <div class="grid"></div><div class="bar"></div>
+        </div>
+      </div>
+      <div class="rv" style="--d:.1s">
+        <h2 id="t-lab" data-i18n="lab.title">Aponte. Fotografe. Entenda.</h2>
+        <p class="lede" data-i18n="lab.lede">Escolha uma planta e veja como uma foto vira uma ficha botânica, com o grau de certeza à vista.</p>
+        <div class="chips" role="group" aria-label="Plantas de exemplo">
+          <button class="chip" type="button" data-plant="pothos" aria-pressed="true">Epipremnum aureum</button>
+          <button class="chip" type="button" data-plant="aloe" aria-pressed="false">Aloe vera</button>
+          <button class="chip" type="button" data-plant="basil" aria-pressed="false">Ocimum basilicum</button>
+        </div>
+        <div class="readout" id="lab-out" aria-live="polite" style="margin-top:22px">
+          <div class="common v" id="lab-common">Jiboia</div>
+          <div class="sci v" id="lab-sci">Epipremnum aureum</div>
+          <dl>
+            <dt data-i18n="f.family">Família</dt><dd class="v" id="lab-family">Araceae</dd>
+            <dt data-i18n="f.conf">Confiança</dt><dd class="v"><span class="meter" id="lab-meter"><i class="on"></i><i class="on"></i><i class="on"></i></span><span id="lab-conf" data-i18n="conf.high">alta</span></dd>
+            <dt data-i18n="f.pets">Cães e gatos</dt><dd class="v" id="lab-pets" data-i18n="pets.toxic">Tóxica</dd>
+            <dt data-i18n="f.more">Na ficha completa</dt><dd class="v" data-i18n="f.more.v">Cuidados, manutenção e primeiros passos</dd>
+          </dl>
+        </div>
+        <p class="note" data-i18n="lab.note">Exemplo ilustrativo. Toxicidade conforme a ASPCA. Fotos do catálogo do app (Wikimedia Commons).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band how" id="como" aria-labelledby="t-how" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="t-how" class="rv" data-i18n="how.title">Da curiosidade à resposta, em três passos.</h2>
+      <ol id="how-steps">
+        <li class="rv"><h3 data-i18n="how.s1.t">Fotografe</h3><p data-i18n="how.s1.d">Uma folha, uma flor ou a planta inteira, com a câmera ou da galeria.</p></li>
+        <li class="rv" style="--d:.15s"><h3 data-i18n="how.s2.t">A inteligência artificial analisa</h3><p data-i18n="how.s2.d">Os traços visíveis são comparados e cada resposta recebe um nível de confiança.</p></li>
+        <li class="rv" style="--d:.3s"><h3 data-i18n="how.s3.t">Receba a ficha completa</h3><p data-i18n="how.s3.d">Nome, família, cuidados, manutenção e, quando documentada, a toxicidade para pets, salvos no seu jardim.</p></li>
+      </ol>
+    </div>
+  </section>
+
+
+  <section class="band moments" aria-labelledby="t-mom" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="t-mom" class="rv" data-i18n="mom.title">Para cada pessoa, um jeito de se encantar.</h2>
+      <p class="lede rv" data-i18n="mom.lede">Do quintal à floresta, o PLANET-IA acompanha quem cuida, quem explora e quem está só começando.</p>
+      <div class="mosaic">
+        <article class="moment wide rv" style="--ar: 1670 / 941">
+          <picture><source media="(max-width: 700px)" srcset="assets/cenas/cena-familia-m.webp"><img src="assets/cenas/cena-familia.webp" alt="" data-i18n-alt="alt.s3" loading="lazy" decoding="async" width="1670" height="941" style="--pos:center 35%"></picture>
+          <span class="chip-ai" data-i18n="mom.3.chip">Identificação por foto</span>
+          <div class="body"><span class="kicker" data-i18n="mom.3.k">Descoberta</span><h3 data-i18n="mom.3.t">Um passeio vira aula de botânica para a família inteira.</h3></div>
+        </article>
+        <article class="moment tall rv" style="--d:.1s">
+          <picture><source media="(max-width: 700px)" srcset="assets/cenas/cena-cuidado-m.webp"><img src="assets/cenas/cena-cuidado.webp" alt="" data-i18n-alt="alt.s2" loading="lazy" decoding="async" width="1199" height="1312" style="--pos:35% 25%"></picture>
+          <span class="chip-ai" data-i18n="mom.2.chip">Jardim virtual e agenda</span>
+          <div class="body"><span class="kicker" data-i18n="mom.2.k">Cuidado</span><h3 data-i18n="mom.2.t">As plantas de sempre, com a agenda de cuidados à mão.</h3></div>
+        </article>
+        <article class="moment wide rv" style="--d:.05s; --ar: 1122 / 1402">
+          <picture><source media="(max-width: 700px)" srcset="assets/cenas/cena-retrato-m.webp"><img src="assets/cenas/cena-retrato.webp" alt="" data-i18n-alt="alt.s1" loading="lazy" decoding="async" width="1122" height="1402" style="--pos:center 38%"></picture>
+          <span class="chip-ai" data-i18n="mom.5.chip">Diagnóstico orientativo</span>
+          <div class="body"><span class="kicker" data-i18n="mom.5.k">Alegria</span><h3 data-i18n="mom.5.t">Folha diferente? Um diagnóstico orientativo para cuidar melhor.</h3></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="recursos" aria-labelledby="t-feat" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="t-feat" class="rv" data-i18n="feat.title">Identificação, cuidados e uma enciclopédia inteira. No seu bolso.</h2>
+      <div class="bento">
+        <article class="tile hero-tile rv">
+          <img src="assets/landing-library.webp" alt="" loading="lazy" width="600" height="370">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></div>
+          <h3 data-i18n="feat.enc.t">Enciclopédia botânica com fontes</h3>
+          <p data-i18n="feat.enc.d">Mais de 444 mil espécies no catálogo botânico pesquisável, por nome popular ou científico. As fichas revisadas trazem cuidados e referências citadas.</p>
+          <div class="uses" aria-label="Filtros por uso">
+            <span data-i18n="use.ornamental">Ornamentais</span><span data-i18n="use.medicinal">Medicinais</span><span data-i18n="use.edible">Comestíveis</span><span data-i18n="use.panc">PANCs</span><span data-i18n="use.toxic">Tóxicas</span><span data-i18n="use.aromatic">Aromáticas</span><span data-i18n="use.cosmetics">Cosméticas</span><span data-i18n="use.seasoning">Temperos</span><span data-i18n="use.pollinators">Polinizadores</span><span data-i18n="use.repellent">Repelentes</span>
+          </div>
+          <p class="note" style="margin-top:12px" data-i18n="feat.uses.note">Filtros por uso documentado. Quando não há evidência, a ficha informa.</p>
+        </article>
+        <article class="tile rv" style="--d:.05s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 15c0-4 3-7 8-7-1 5-4 8-8 7z"/></svg></div><h3 data-i18n="feat.id.t">Identificação por foto</h3><p data-i18n="feat.id.d">Nome popular e científico, família e até 3 candidatos quando há dúvida.</p></article>
+        <article class="tile rv" style="--d:.1s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M8 12h2l1.2-2 1.6 4 1.2-2h2"/></svg></div><h3 data-i18n="feat.diag.t">Diagnóstico orientativo</h3><p data-i18n="feat.diag.d">Sinais de doenças, pragas e problemas do ambiente, com plano de recuperação conservador.</p><span class="plan-tag" data-i18n="tag.plus">Plus e Premium</span></article>
+        <article class="tile rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-5a5 5 0 0 1 10 0v5"/><path d="M12 10V4M12 4c-2 0-3 1-3 3M12 4c2 0 3 1 3 3"/></svg></div><h3 data-i18n="feat.garden.t">Jardim virtual</h3><p data-i18n="feat.garden.d">Apelidos, cômodos e agenda de rega, adubação, poda, transplante e reavaliações.</p></article>
+        <article class="tile rv" style="--d:.05s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><h3 data-i18n="feat.assist.t">Assistente inteligente</h3><p data-i18n="feat.assist.d">Pergunte sobre cada planta sua e receba respostas dentro do escopo de cuidados.</p><span class="plan-tag" data-i18n="tag.premium">Premium</span></article>
+        <article class="tile rv" style="--d:.1s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><h3 data-i18n="feat.hist.t">Histórico e acompanhamento</h3><p data-i18n="feat.hist.d">Linha do tempo por planta, anotações e comparação das duas últimas fotos.</p></article>
+        <article class="tile wide rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v18M12 7c-3-3-6-2-7 0 2 3 5 3 7 0zM12 12c3-3 6-2 7 0-2 3-5 3-7 0z"/></svg></div><h3 data-i18n="feat.care.t">Cultivo e manutenção</h3><p data-i18n="feat.care.d">Rega, luz, temperatura, umidade, solo, adubação, poda, transplante e os erros mais comuns de quem está começando.</p></article>
+        <article class="tile wide rv" style="--d:.1s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6.5" cy="10" r="2"/><circle cx="17.5" cy="10" r="2"/><circle cx="9.5" cy="5.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><path d="M12 12c-3 0-5.5 3-5.5 5.5 0 2 2 2.5 5.5 1.5 3.5 1 5.5.5 5.5-1.5C17.5 15 15 12 12 12z"/></svg></div><h3 data-i18n="feat.pets.t">Toxicidade para cães e gatos</h3><p data-i18n="feat.pets.d">Nas espécies com fonte documentada: nível de toxicidade e sintomas possíveis, com a referência. Sem fonte, a ficha avisa.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band honest" aria-labelledby="t-honest">
+    <div class="wrap">
+      <h2 id="t-honest" class="rv" data-i18n="honest.title">Inteligência de verdade sabe dizer quando não tem certeza.</h2>
+      <p class="lede rv" data-i18n="honest.lede">Plantas parecidas confundem qualquer especialista. Por isso cada resposta do PLANET-IA mostra o quanto é segura.</p>
+      <div class="states">
+        <article class="state rv"><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span><h3 data-i18n="honest.high.t">Confiança alta</h3><p data-i18n="honest.high.d">A ficha completa, com os traços observados que sustentam a resposta.</p></article>
+        <article class="state rv" style="--d:.12s"><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span><h3 data-i18n="honest.mid.t">Confiança média ou baixa</h3><p data-i18n="honest.mid.d">Até 3 candidatos com imagem e perguntas para afinar o resultado.</p></article>
+        <article class="state rv" style="--d:.24s"><span class="meter" aria-hidden="true"><i></i><i></i><i></i></span><h3 data-i18n="honest.inc.t">Inconclusivo</h3><p data-i18n="honest.inc.d">Se a foto não basta, o app pede outra imagem em vez de inventar um nome.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band allin" aria-labelledby="t-allin">
+    <div class="wrap">
+      <span class="kicker rv" data-i18n="incl.kicker">Para todos</span>
+      <h2 id="t-allin" class="rv" data-i18n="incl.title">A natureza é de todo mundo. A curiosidade também.</h2>
+      <p class="lede rv" data-i18n="incl.lede">Na trilha, no quintal ou na varanda: basta um celular e vontade de descobrir.</p>
+      <figure class="photo rv" style="margin-top:44px; margin-inline:0">
+        <picture><source media="(max-width: 700px)" srcset="assets/cenas/cena-trilha-m.webp"><img data-scene="trilha" src="assets/cenas/cena-trilha.webp" alt="" data-i18n-alt="alt.s7" loading="lazy" decoding="async" width="1670" height="942" style="--pos:center"></picture>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band video-band" aria-labelledby="t-video">
+    <div class="wrap">
+      <h2 id="t-video" class="rv" data-i18n="video.title">Veja o PLANET-IA em movimento.</h2>
+      <div class="film rv" id="film" data-src="">
+        <div class="overlay">
+          <div>
+            <button class="play" type="button" id="play" aria-describedby="film-soon"><svg viewBox="0 0 24 24" fill="#ECF5EF" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span class="skip" data-i18n="video.play">Assistir ao vídeo</span></button>
+            <p data-i18n="video.lede">Filme de lançamento: da folha ao diagnóstico.</p>
+            <p class="soon" id="film-soon" aria-live="polite"></p>
+            <p class="film-kind" id="film-kind" data-i18n="video.kind.narrated">Narrado em português, com legendas.</p>
+          </div>
+        </div>
+      </div>
+      <p class="film-slogan rv" data-i18n="video.slogan">PLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.</p>
+      <a class="btn btn-glow rv film-cta" href="/assinatura/escolher?plano=free" data-track="video_free" data-i18n="video.cta">Experimente gratuitamente</a>
+    </div>
+  </section>
+
+  <section class="band real" aria-labelledby="t-real" style="padding-top:0">
+    <div class="wrap">
+      <div class="devices rv">
+        <div class="device"><img src="assets/capturas/prod-inicio-mobile.webp" alt="Tela inicial do PLANET-IA em produção, no celular" width="585" height="1266" loading="lazy"></div>
+        <div class="device"><img src="assets/capturas/prod-planos-mobile.webp" alt="Tela de planos do PLANET-IA em produção, no celular" width="585" height="1266" loading="lazy"></div>
+      </div>
+      <div class="rv" style="--d:.1s">
+        <h2 id="t-real" data-i18n="real.title">Já disponível. Direto do navegador.</h2>
+        <p class="lede" data-i18n="real.lede">Sem download obrigatório: abra no celular ou no computador e, se quiser, adicione à tela inicial como um aplicativo.</p>
+        <ul>
+          <li data-i18n="real.c1">Funciona no Chrome, Safari e demais navegadores modernos.</li>
+          <li data-i18n="real.c2">Entre com e-mail ou com sua conta Google.</li>
+          <li data-i18n="real.c3">Fotos, anotações e conversas privadas da sua conta.</li>
+        </ul>
+        <p class="note" style="margin-top:18px" data-i18n="real.note">Capturas reais da versão em produção, dezembro de 2026.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band plans" id="planos" aria-labelledby="t-plans">
+    <div class="wrap" id="plans-root">
+      <div class="plans-head">
+        <div>
+          <h2 id="t-plans" class="rv" data-i18n="plans.title">Comece grátis. Evolua quando suas plantas pedirem mais.</h2>
+          <p class="lede rv" data-i18n="plans.lede">Biblioteca, jardim, histórico e acompanhamento manual estão disponíveis em todos os planos.</p>
+        </div>
+        <div class="cycle" role="group" aria-label="Ciclo de cobrança">
+          <button type="button" aria-pressed="true" data-set="monthly" data-i18n="plans.monthly">Mensal</button>
+          <button type="button" aria-pressed="false" data-set="annual" data-i18n="plans.annual">Anual</button>
+        </div>
+      </div>
+
+      <div class="market-switch" role="group" aria-labelledby="market-label">
+        <span class="market-label" id="market-label" data-i18n="market.label">Preços para</span>
+        <button type="button" class="mk mk-br" data-market="BR" aria-pressed="true"><span aria-hidden="true">🇧🇷</span><span data-i18n="market.BR">Brasil — R$</span></button>
+        <button type="button" class="mk mk-intl" data-market="INTL" aria-pressed="false"><span aria-hidden="true">🌎</span><span data-i18n="market.INTL">Internacional — US$</span></button>
+        <p class="market-pay" id="market-pay" aria-live="polite">Pagamento com cartão de crédito ou Pix.</p>
+      </div>
+
+      <div class="cards">
+        <article class="card" data-col="1">
+          <h3 data-i18n="plan.free">Gratuito</h3>
+          <p class="price"><span data-price="free"></span></p>
+          <p class="terms" data-i18n="plans.free.terms">Sem cartão de crédito.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-i18n="plans.free.q">3 consultas de IA por mês</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-i18n="cmp.identify">Identificação por foto</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-i18n="plans.base">Jardim, enciclopédia e histórico</span></li>
+          </ul>
+          <a class="btn btn-glass" href="/assinatura/escolher?plano=free" data-track="plan_free" data-i18n="cta.free">Começar grátis</a>
+        </article>
+
+        <article class="card" data-col="2">
+          <h3 data-i18n="plan.plus">Plus</h3>
+          <p class="price" data-cycle="monthly"><span data-price="plus_m"></span> <small data-i18n="price.month">/mês</small></p>
+          <p class="price" data-cycle="annual"><span data-price="plus_a"></span> <small data-i18n="price.year">/ano</small></p>
+          <p class="terms" data-cycle="monthly" data-i18n="plans.renew">Renovação automática até o cancelamento.</p>
+          <p class="terms" data-cycle="annual" data-i18n-tpl="plans.equiv" data-equiv="plus_a">Equivale a cerca de R$ 12,49 por mês.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-i18n="plans.plus.q">50 consultas de IA por mês</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-i18n="plans.plus.f">Identificação e diagnóstico</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-i18n="plans.base">Jardim, enciclopédia e histórico</span></li>
+          </ul>
+          <a class="btn btn-glass" data-cycle="monthly" href="/assinatura/escolher?plano=plus_monthly" data-track="plan_plus_monthly" data-i18n="cta.plus.m">Assinar Plus Mensal</a>
+          <a class="btn btn-glass" data-cycle="annual" href="/assinatura/escolher?plano=plus_annual" data-track="plan_plus_annual" data-i18n="cta.plus.a">Assinar Plus Anual</a>
+        </article>
+
+        <article class="card card-premium is-focus" data-col="3">
+          <span class="badge" data-cycle="monthly" data-i18n="plans.badge">Oferta de lançamento</span>
+          <span class="badge" data-cycle="annual" data-i18n="plans.badge.annual">Melhor valor</span>
+          <h3 data-i18n="plan.premium">Premium</h3>
+          <p class="price" data-cycle="monthly"><span data-price="prem_intro"></span> <small data-i18n="price.month">/mês</small><span class="intro-old" data-price="prem_m"></span></p>
+          <p class="price" data-cycle="annual"><span data-price="prem_a"></span> <small data-i18n="price.year">/ano</small></p>
+          <p class="terms" data-cycle="monthly" data-i18n-tpl="plans.prem.m.terms">Nos 3 primeiros meses. A partir do 4º mês, R$ 39,90/mês, com renovação automática até o cancelamento.</p>
+          <p class="terms" data-cycle="annual" data-i18n-tpl="plans.equiv" data-equiv="prem_a">Equivale a cerca de R$ 16,66 por mês.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-i18n="plans.prem.q">Consultas ilimitadas, conforme a política de uso justo</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-i18n="plans.prem.f">Identificação, diagnóstico e assistente</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span data-i18n="plans.base">Jardim, enciclopédia e histórico</span></li>
+          </ul>
+          <a class="btn btn-glow" data-cycle="monthly" href="/assinatura/escolher?plano=monthly" data-track="plan_premium_monthly" data-i18n="cta.prem.m">Assinar Premium Mensal</a>
+          <a class="btn btn-glow" data-cycle="annual" href="/assinatura/escolher?plano=annual" data-track="plan_premium_annual" data-i18n="cta.prem.a">Assinar Premium Anual</a>
+        </article>
+      </div>
+
+      <div class="compare rv">
+        <table id="cmp">
+          <caption data-i18n="cmp.title">Compare os benefícios</caption>
+          <thead><tr><th scope="col"><span class="skip" data-i18n="cmp.feature">Recurso</span></th><th scope="col" data-col="1" data-i18n="plan.free">Gratuito</th><th scope="col" data-col="2" data-i18n="plan.plus">Plus</th><th scope="col" data-col="3" data-i18n="plan.premium">Premium</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-i18n="cmp.queries">Consultas de IA por mês</th><td data-col="1">3</td><td data-col="2">50</td><td data-col="3" data-i18n="cmp.unlimited">Ilimitadas*</td></tr>
+            <tr><th scope="row" data-i18n="cmp.identify">Identificação por foto</th><td data-col="1" class="yes">✓</td><td data-col="2" class="yes">✓</td><td data-col="3" class="yes">✓</td></tr>
+            <tr><th scope="row" data-i18n="cmp.diagnosis">Diagnóstico orientativo</th><td data-col="1" class="no">—</td><td data-col="2" class="yes">✓</td><td data-col="3" class="yes">✓</td></tr>
+            <tr><th scope="row" data-i18n="cmp.assistant">Assistente inteligente</th><td data-col="1" class="no">—</td><td data-col="2" class="no">—</td><td data-col="3" class="yes">✓</td></tr>
+            <tr><th scope="row" data-i18n="cmp.garden">Jardim virtual e agenda</th><td data-col="1" class="yes">✓</td><td data-col="2" class="yes">✓</td><td data-col="3" class="yes">✓</td></tr>
+            <tr><th scope="row" data-i18n="cmp.encyclopedia">Enciclopédia botânica</th><td data-col="1" class="yes">✓</td><td data-col="2" class="yes">✓</td><td data-col="3" class="yes">✓</td></tr>
+            <tr><th scope="row" data-i18n="cmp.history">Histórico e anotações</th><td data-col="1" class="yes">✓</td><td data-col="2" class="yes">✓</td><td data-col="3" class="yes">✓</td></tr>
+            <tr><th scope="row" data-i18n="cmp.languages">12 idiomas</th><td data-col="1" class="yes">✓</td><td data-col="2" class="yes">✓</td><td data-col="3" class="yes">✓</td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="4" data-i18n="cmp.fair">*Sem franquia mensal, conforme a política de uso justo: uso pessoal, com limites por hora contra automação.</td></tr></tfoot>
+        </table>
+      </div>
+      <p class="legal" data-i18n="plans.legal">Preços em reais (Brasil), pagos com cartão de crédito ou Pix. No cartão, as assinaturas renovam automaticamente até o cancelamento; ao cancelar, o acesso continua até o fim do período contratado. O Pix é pré-pago (30 dias ou 12 meses), não renova sozinho e não tem a promoção do Premium Mensal, que vale só no cartão. O direito de arrependimento segue a lei aplicável. A franquia mensal renova no dia 1º, às 00:00 UTC.</p>
+      <p class="legal" id="market-note" hidden data-i18n="plans.market.intl">Preços em dólares americanos. Mora no Brasil? Escolha Brasil para ver os preços em reais e pagar também com Pix.</p>
+    </div>
+  </section>
+
+  <section class="band faq" id="perguntas" aria-labelledby="t-faq">
+    <div class="wrap">
+      <h2 id="t-faq" class="rv" data-i18n="faq.title">Perguntas frequentes</h2>
+      <div class="rv">
+        <details><summary data-i18n="faq.q1">A identificação acerta sempre?</summary><p data-i18n="faq.a1">Não, e o PLANET-IA não promete isso. A identificação é orientativa: cada resposta mostra o nível de confiança, oferece até 3 candidatos quando há dúvida e pede outra foto quando a imagem não basta.</p></details>
+        <details><summary data-i18n="faq.q2">Preciso instalar alguma coisa?</summary><p data-i18n="faq.a2">Não. O PLANET-IA funciona no navegador do celular ou do computador. Se quiser, adicione-o à tela inicial para abrir como um aplicativo.</p></details>
+        <details><summary data-i18n="faq.q3">O que conta como uma consulta de IA?</summary><p data-i18n="faq.a3">Cada nova identificação, diagnóstico ou pergunta ao assistente. Consultas interrompidas por falha técnica não são descontadas.</p></details>
+        <details><summary data-i18n="faq.q4">Como funciona a oferta do Premium Mensal?</summary><p data-i18n="faq.a4">Você paga R$ 29,90 por mês nos três primeiros meses. A partir do quarto mês, o valor passa a R$ 39,90 por mês, com renovação automática até o cancelamento. Os dois valores aparecem antes da contratação.</p></details>
+        <details><summary data-i18n="faq.q5">O diagnóstico indica produtos ou remédios?</summary><p data-i18n="faq.a5">Não. O plano de recuperação traz ações conservadoras de inspeção, manejo e prevenção, sem produtos, dosagens ou receitas. Em casos graves, procure um profissional.</p></details>
+        <details><summary data-i18n="faq.q6">Como cancelo?</summary><p data-i18n="faq.a6">Pela página da sua assinatura, a qualquer momento. O acesso continua até o fim do período já pago e não há novas cobranças.</p></details>
+        <details><summary data-i18n="faq.q7">Minhas fotos ficam públicas?</summary><p data-i18n="faq.a7">Não. Fotos, anotações e conversas são privadas da sua conta e nunca entram nas respostas de outra pessoa.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band final" aria-labelledby="t-final">
+    <div class="wrap">
+      <figure class="photo rv" style="margin:0">
+        <picture><source media="(max-width: 700px)" srcset="assets/cenas/cena-dupla-m.webp"><img data-scene="dupla" src="assets/cenas/cena-dupla.webp" alt="" data-i18n-alt="alt.s6" loading="lazy" decoding="async" width="1536" height="1024" style="--pos:center"></picture>
+      </figure>
+      <div>
+      <h2 id="t-final" class="rv" data-i18n="final.title">A próxima planta que você fotografar já vai ter nome.</h2>
+      <p class="lede rv" data-i18n="final.lede">Comece com 3 consultas grátis por mês. Sem cartão, sem instalação.</p>
+      <a class="btn btn-glow rv" href="/assinatura/escolher?plano=free" data-track="final_free" data-i18n="hero.cta">Identificar minha planta grátis</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand foot-brand" href="#topo" aria-label="PLANET-IA"><img src="assets/marca/simbolo-oficial-96.webp" alt="" width="46" height="32" decoding="async">
+      PLANET-IA
+    </a>
+    <div class="foot-top">
+      <nav aria-label="Rodapé">
+        <a href="/termos" data-i18n="foot.terms">Termos de Uso</a>
+        <a href="/privacidade" data-i18n="foot.privacy">Privacidade</a>
+        <a href="/cancelamento-e-reembolso" data-i18n="foot.refund">Cancelamento e reembolso</a>
+        <a href="/suporte" data-i18n="foot.support">Suporte</a>
+      </nav>
+      <label class="lang"><span class="skip" data-i18n="foot.lang">Idioma</span><select class="lang-select" aria-label="Idioma"></select></label>
+    </div>
+    <p data-i18n="foot.disclaimer">A identificação e o diagnóstico por IA são orientativos e podem errar, especialmente com plantas parecidas ou fotos de baixa qualidade. A toxicidade exibida é informativa; em caso de ingestão por um animal, procure um veterinário.</p>
+    <p data-i18n="foot.credits">Fotos: Unsplash (licença Unsplash) e Wikimedia Commons — Epipremnum aureum por Mokkie, CC BY-SA 3.0; Aloe vera por MidgleyDJ, CC BY-SA 3.0; Ocimum basilicum por David J. Stang, CC BY-SA 4.0. PLANET-IA é software livre sob GPL v3.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="i18n/ajustes.js"></script>
+<script>
+{
+document.documentElement.classList.remove("no-js");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Mercados e preços (estrutura pronta para outras moedas) ---------- */
+// Somente o Brasil tem preços aprovados. Outros mercados entram aqui após aprovação.
+const CFG = window.PLANET_CONFIG;
+const MARKETS = CFG.markets;
+const editionFor = code => { const e = Object.entries(CFG.editions).find(([, v]) => v.langs.includes(code)); return e ? e[0] : "br"; };
+// O mercado vem do país (fuso horário do aparelho), não do idioma; o visitante pode corrigir.
+const BR_ZONES = ["America/Araguaina","America/Bahia","America/Belem","America/Boa_Vista","America/Campo_Grande","America/Cuiaba","America/Eirunepe","America/Fortaleza","America/Maceio","America/Manaus","America/Noronha","America/Porto_Velho","America/Recife","America/Rio_Branco","America/Santarem","America/Sao_Paulo","Brazil/Acre","Brazil/DeNoronha","Brazil/East","Brazil/West"];
+function detectMarket() {
+  let m = "";
+  try { m = (new URLSearchParams(location.search).get("mercado") || localStorage.getItem("planet-market") || "").toUpperCase(); } catch (e) {}
+  if (MARKETS[m]) return m;
+  let zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  if (zone) return BR_ZONES.includes(zone) && MARKETS.BR ? "BR" : (MARKETS.INTL ? "INTL" : "BR");
+  return /^pt(-BR)?$/i.test(navigator.language || "pt-BR") || !MARKETS.INTL ? "BR" : "INTL";
+}
+let marketCode = detectMarket();
+let market = MARKETS[marketCode];
+const FIX = window.PLANET_I18N_FIX || {};
+
+/* ---------- Idiomas ---------- */
+const LANGS = [["pt-BR","Português"],["en","English"],["es","Español"],["fr","Français"],["de","Deutsch"],["it","Italiano"],["ja","日本語"],["ko","한국어"],["zh-Hans","简体中文"],["hi","हिन्दी"],["id","Bahasa Indonesia"],["ar","العربية"]];
+window.PLANET_I18N = window.PLANET_I18N || {};
+const base = {};
+document.querySelectorAll("[data-i18n]").forEach(el => { base[el.dataset.i18n] = el.textContent; });
+base["plans.equiv"] = "Equivale a cerca de {x} por mês.";
+base["plans.prem.m.terms"] = "Nos 3 primeiros meses. A partir do 4º mês, {p}/mês, com renovação automática até o cancelamento.";
+base["demo.scanning"] = "Analisando a folha…";
+base["video.soon"] = "O filme de lançamento está em produção.";
+base["plant.pothos"] = "Jiboia"; base["plant.aloe"] = "Babosa"; base["plant.basil"] = "Manjericão";
+base["conf.mid"] = "média"; base["pets.safe"] = "Não tóxica";
+base["lab.alt"] = "Fotografia de {n} sendo analisada";
+base["alt.s1"] = "Mulher sorri ao fotografar uma planta com o celular no jardim";
+base["alt.s2"] = "Senhora de chapéu de palha sorri enquanto poda uma planta florida";
+base["alt.s3"] = "Família sorri ao ver junta uma planta no celular durante um passeio";
+base["alt.s5"] = "Mulher de chapéu e avental sorri ao consultar o celular entre as plantas";
+base["alt.s6"] = "Casal sorri ao ver no celular a identificação de uma helicônia";
+base["video.kind.narrated"] = "Narrado em português, com legendas.";
+base["video.kind.narrated.plain"] = "Narrado em português.";
+base["video.kind.instrumental"] = "Sem narração, com música instrumental.";
+base["alt.s7"] = "Homem em cadeira de rodas fotografa uma helicônia na trilha";
+window.PLANET_I18N["pt-BR"] = base;
+let lang = "pt-BR";
+const t = k => (FIX[lang] && FIX[lang][k]) || (window.PLANET_I18N[lang] && window.PLANET_I18N[lang][k]) || (FIX["pt-BR"] && FIX["pt-BR"][k]) || base[k] || "";
+const money = v => market.currency === "USD"
+  ? "US$\u00a0" + new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)
+  : new Intl.NumberFormat(lang, { style: "currency", currency: market.currency, currencyDisplay: "narrowSymbol" }).format(v);
+
+function applyPrices() {
+  document.querySelectorAll("[data-price]").forEach(el => { el.textContent = money(market.prices[el.dataset.price]); });
+  document.querySelectorAll('[data-i18n-tpl="plans.equiv"]').forEach(el => { el.textContent = t("plans.equiv").replace("{x}", money(Math.round(market.prices[el.dataset.equiv] / 12 * 100) / 100)); });
+  document.querySelectorAll('[data-i18n-tpl="plans.prem.m.terms"]').forEach(el => { el.textContent = t("plans.prem.m.terms").replace("{p}", money(market.prices.prem_m)); });
+  const intl = marketCode === "INTL";
+  const legal = document.querySelector('[data-i18n="plans.legal"]'); if (legal) legal.textContent = t(intl ? "plans.legal.intl" : "plans.legal");
+  document.getElementById("market-note").hidden = !intl;
+  const a4 = document.querySelector('[data-i18n="faq.a4"]'); if (a4) a4.textContent = t("faq.a4").replace("{i}", money(market.prices.prem_intro)).replace("{p}", money(market.prices.prem_m));
+  document.querySelectorAll(".mk").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.market === marketCode)));
+  const pay = document.getElementById("market-pay"); if (pay) pay.textContent = t("market.pay." + marketCode);
+  document.querySelectorAll('a[href*="/assinatura/escolher"]').forEach(a => { const h = a.getAttribute("href").replace(/[?&]mercado=[^&]*/g, ""); a.setAttribute("href", h + (h.includes("?") ? "&" : "?") + "mercado=" + marketCode); });
+}
+function setMarket(code) {
+  if (!MARKETS[code]) return;
+  marketCode = code; market = MARKETS[code];
+  try { localStorage.setItem("planet-market", code); } catch (e) {}
+  applyPrices();
+}
+document.querySelectorAll(".mk").forEach(b => b.addEventListener("click", () => setMarket(b.dataset.market)));
+function applyLang(code) {
+  lang = code;
+  const edition = editionFor(code);
+  const root = document.documentElement;
+  root.lang = code; root.dir = code === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = t(el.dataset.i18nAlt); });
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v = t(el.dataset.i18n); if (!v) return; el.textContent = v; if (/^H[1-3]$/.test(el.tagName) && v.includes("PLANET-IA")) { el.textContent = ""; v.split("PLANET-IA").forEach((part, i) => { if (i) { const b = document.createElement("span"); b.style.whiteSpace = "nowrap"; b.textContent = "PLANET-IA"; el.append(b); } el.append(part); }); } });
+  document.querySelectorAll(".lang-select").forEach(s => { s.value = code; });
+  root.dataset.edition = edition;
+  setVideo(code, edition); setScenes(edition);
+  applyPrices(); renderLab(current, false); setDemo(demoIndex);
+  try { localStorage.setItem("planet-lang", code); } catch (e) {}
+}
+function loadLang(code) {
+  if (window.PLANET_I18N[code]) return applyLang(code);
+  const s = document.createElement("script");
+  s.src = "i18n/" + code + ".js";
+  s.onload = () => applyLang(window.PLANET_I18N[code] ? code : "pt-BR");
+  s.onerror = () => applyLang("pt-BR");
+  document.head.appendChild(s);
+}
+document.querySelectorAll(".lang-select").forEach(sel => {
+  sel.innerHTML = LANGS.map(([c, n]) => `<option value="${c}" lang="${c}">${n}</option>`).join("");
+  sel.addEventListener("change", () => loadLang(sel.value));
+});
+
+/* ---------- Plantas de exemplo (ilustrativas; toxicidade conforme ASPCA) ---------- */
+const PLANTS = {
+  pothos: { sci: "Epipremnum aureum", family: "Araceae", img: "assets/planta-jiboia.webp", conf: 3, pets: "toxic", pos: "center 40%" },
+  aloe: { sci: "Aloe vera", family: "Asphodelaceae", img: "assets/planta-babosa.webp", conf: 3, pets: "toxic", pos: "center 30%" },
+  basil: { sci: "Ocimum basilicum", family: "Lamiaceae", img: "assets/planta-manjericao.webp", conf: 2, pets: "safe", pos: "center" }
+};
+const ORDER = ["pothos", "aloe", "basil"];
+function meter(el, n) { el.innerHTML = [1, 2, 3].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join(""); }
+function fill(prefix, key) {
+  const p = PLANTS[key];
+  document.getElementById(prefix + "-common").textContent = t("plant." + key);
+  document.getElementById(prefix + "-sci").textContent = p.sci;
+  document.getElementById(prefix + "-family").textContent = p.family;
+  meter(document.getElementById(prefix + "-meter"), p.conf);
+  const c = document.getElementById(prefix + "-conf"); c.dataset.i18n = p.conf === 3 ? "conf.high" : "conf.mid"; c.textContent = t(c.dataset.i18n);
+  const pe = document.getElementById(prefix + "-pets"); pe.dataset.i18n = "pets." + p.pets; pe.textContent = t(pe.dataset.i18n);
+}
+
+/* Laboratório */
+const labImg = document.getElementById("lab-img"), labOut = document.getElementById("lab-out");
+let current = "pothos", labTimer;
+function renderLab(key, animate) {
+  current = key;
+  const p = PLANTS[key];
+  labImg.style.backgroundImage = `url("${p.img}")`; labImg.style.backgroundPosition = p.pos;
+  labImg.setAttribute("aria-label", t("lab.alt").replace("{n}", p.sci));
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.plant === key)));
+  clearTimeout(labTimer);
+  if (!animate || reduce) { fill("lab", key); labOut.classList.remove("loading"); labImg.classList.remove("scanning"); return; }
+  labOut.classList.add("loading"); labImg.classList.add("scanning");
+  labTimer = setTimeout(() => { fill("lab", key); labOut.classList.remove("loading"); labImg.classList.remove("scanning"); }, 1500);
+}
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => renderLab(c.dataset.plant, true)));
+
+/* Celular da abertura */
+const demo = document.getElementById("demo"), cam = document.getElementById("demo-cam");
+let demoIndex = 0;
+function setDemo(i) { demoIndex = i; const k = ORDER[i]; cam.style.backgroundImage = `url("${PLANTS[k].img}")`; cam.style.backgroundPosition = PLANTS[k].pos; fill("demo", k); }
+setDemo(0);
+if (reduce) demo.dataset.state = "result";
+else {
+  const seq = [["view", 1200], ["scan", 2000], ["result", 3200]];
+  let step = 0;
+  const tick = () => {
+    const [state, ms] = seq[step];
+    if (state === "view" && step === 0 && demo.dataset.cycled) setDemo((demoIndex + 1) % ORDER.length);
+    demo.dataset.state = state; demo.dataset.cycled = "1";
+    step = (step + 1) % seq.length;
+    setTimeout(tick, ms);
+  };
+  tick();
+}
+
+/* ---------- Folha neural (nervuras = rede) ---------- */
+const veins = document.getElementById("veins");
+(function buildLeaf() {
+  const out = [];
+  out.push(`<path class="vein rib" style="--len:560" d="M300 60 C 302 200, 298 380, 300 560"/>`);
+  const nodes = [];
+  for (let i = 0; i < 7; i++) {
+    const y = 120 + i * 60, span = 150 - Math.abs(i - 3) * 22;
+    [-1, 1].forEach(s => {
+      const ex = 300 + s * span * 1.25, ey = y - 50 + i * 2;
+      out.push(`<path class="vein sec" style="--len:260" d="M300 ${y + 20} C ${300 + s * span * .5} ${y + 10}, ${300 + s * span} ${y - 20}, ${ex} ${ey}"/>`);
+      const mx = 300 + s * span * .62, my = y - 2;
+      out.push(`<path class="vein ter" style="--len:120" d="M${mx} ${my} C ${mx + s * 20} ${my + 30}, ${mx + s * 50} ${my + 40}, ${mx + s * 70} ${my + 52}"/>`);
+      nodes.push([mx, my], [ex, ey]);
+      if (i % 2 === 0) out.push(`<path class="pulse" style="animation-delay:${(i * .45).toFixed(2)}s" d="M300 ${y + 20} C ${300 + s * span * .5} ${y + 10}, ${300 + s * span} ${y - 20}, ${ex} ${ey}"/>`);
+    });
+    nodes.push([300, y + 20]);
+  }
+  nodes.forEach(([x, y], i) => out.push(`<circle class="node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i % 3 ? 2.6 : 3.6}" style="animation-delay:${(i * .17 % 3).toFixed(2)}s"/>`));
+  veins.innerHTML = out.join("");
+})();
+
+/* ---------- Esporos luminosos ---------- */
+const cv = document.getElementById("spores"), ctx = cv.getContext("2d");
+let W = 0, H = 0, spores = [], running = !reduce, raf;
+function size() { const d = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); const n = Math.round(Math.min(70, W / 22)); spores = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .4, v: Math.random() * .35 + .08, a: Math.random() * Math.PI * 2, o: Math.random() * .6 + .2 })); }
+function frame() { ctx.clearRect(0, 0, W, H); for (const s of spores) { s.y -= s.v; s.a += .01; s.x += Math.sin(s.a) * .25; if (s.y < -10) { s.y = H + 10; s.x = Math.random() * W; } const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 5); g.addColorStop(0, `rgba(170,255,215,${s.o})`); g.addColorStop(1, "rgba(170,255,215,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 5, 0, Math.PI * 2); ctx.fill(); } if (running) raf = requestAnimationFrame(frame); }
+size(); frame();
+const ro = new ResizeObserver(() => { size(); if (!running) frame(); }); ro.observe(cv);
+const heroIO = new IntersectionObserver(([e]) => { const want = e.isIntersecting && !reduce; if (want && !running) { running = true; frame(); } else if (!want) { running = false; cancelAnimationFrame(raf); } });
+heroIO.observe(document.querySelector(".hero"));
+
+/* ---------- Paralaxe e navegação ---------- */
+const nav = document.getElementById("nav"), heroBg = document.querySelector(".hero-bg"), stage = document.querySelector(".stage");
+let ticking = false;
+function onScroll() { const y = scrollY; nav.classList.toggle("solid", y > 40); if (!reduce && y < innerHeight * 1.2) { heroBg.style.setProperty("--py", (y * .3).toFixed(1) + "px"); stage.style.setProperty("--sy", (y * -.08).toFixed(1) + "px"); } ticking = false; }
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+onScroll();
+
+/* ---------- Revelação, contadores e linha do passo a passo ---------- */
+const fmt = n => new Intl.NumberFormat(lang).format(n);
+function count(el) { const end = +el.dataset.count, suf = el.dataset.suffix || ""; if (reduce) { el.textContent = fmt(end) + suf; return; } const t0 = performance.now(), dur = 1600; const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(end * e)) + suf; if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+const revealIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add("in"); const c = e.target.querySelector("[data-count]"); if (c) count(c); revealIO.unobserve(e.target); }), { threshold: .15, rootMargin: "0px 0px -8% 0px" });
+document.querySelectorAll(".rv").forEach(el => revealIO.observe(el));
+const steps = document.getElementById("how-steps");
+const stepIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { steps.style.setProperty("--p", 1); stepIO.disconnect(); } }, { threshold: .4 });
+stepIO.observe(steps);
+
+/* ---------- Planos: ciclo e destaque da coluna ---------- */
+const root = document.getElementById("plans-root");
+root.querySelectorAll(".cycle button").forEach(b => b.addEventListener("click", () => { root.classList.toggle("is-annual", b.dataset.set === "annual"); root.querySelectorAll(".cycle button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); }));
+function focusCol(n) { document.querySelectorAll("#cmp [data-col]").forEach(c => c.classList.toggle("col-on", c.dataset.col === n)); document.querySelectorAll(".card").forEach(c => c.classList.toggle("is-focus", c.dataset.col === n)); }
+document.querySelectorAll(".card").forEach(c => { c.addEventListener("mouseenter", () => focusCol(c.dataset.col)); c.addEventListener("focusin", () => focusCol(c.dataset.col)); });
+document.querySelectorAll("#cmp thead [data-col], #cmp td").forEach(c => c.addEventListener("click", () => focusCol(c.dataset.col)));
+focusCol("3");
+
+/* ---------- Vídeo por idioma: narrado (pt-BR) ou instrumental; carregado só no clique ---------- */
+const film = document.getElementById("film");
+let videoCfg = CFG.videos.br;
+function videoFor(code, edition) { return CFG.videos.byLang[code] || CFG.videos[CFG.editions[edition].video] || CFG.videos.br; }
+function setVideo(code, edition) {
+  videoCfg = videoFor(code, edition);
+  const kind = document.getElementById("film-kind");
+  kind.dataset.i18n = videoCfg.narrated ? "video.kind.narrated" : "video.kind.instrumental";
+  kind.textContent = t(kind.dataset.i18n);
+  if (videoCfg.narrated && !videoCfg.captions) { kind.dataset.i18n = "video.kind.narrated.plain"; kind.textContent = t(kind.dataset.i18n); }
+  kind.hidden = !videoCfg.src;
+  film.style.backgroundImage = videoCfg.poster ? `url("${videoCfg.poster}")` : "";
+  const vertical = !!(videoCfg.src && videoCfg.vertical);
+  film.classList.toggle("vertical", vertical); film.closest(".video-band").classList.toggle("is-vertical", vertical);
+  const v = film.querySelector("video");
+  if (v && v.dataset.src !== videoCfg.src) { v.pause(); v.remove(); film.querySelector(".overlay").hidden = false; }
+  document.getElementById("film-soon").textContent = "";
+}
+document.getElementById("play").addEventListener("click", () => {
+  if (!videoCfg.src) { document.getElementById("film-soon").textContent = t("video.soon"); return; }
+  const v = document.createElement("video");
+  // Celular, tela estreita ou economia de dados: versão leve (720p); demais: 1080p.
+  const c = navigator.connection || {};
+  const light = videoCfg.srcMobile && (matchMedia("(max-width: 700px)").matches || c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ""));
+  v.dataset.src = videoCfg.src; v.src = light ? videoCfg.srcMobile : videoCfg.src; v.controls = true; v.playsInline = true; v.preload = "metadata";
+  v.setAttribute("aria-label", t("video.title"));
+  if (videoCfg.poster) v.poster = videoCfg.poster;
+  if (videoCfg.captions) { const tr = document.createElement("track"); tr.kind = "captions"; tr.src = videoCfg.captions; tr.srclang = videoCfg.captionsLang || lang; tr.label = videoCfg.captionsLang || lang; tr.default = true; v.appendChild(tr); }
+  film.querySelector(".overlay").hidden = true; film.appendChild(v); v.play().catch(() => {}); v.focus();
+});
+
+/* ---------- Fotografias com texto em português gravado: versão sem texto na edição internacional ---------- */
+function setScenes(edition) {
+  document.querySelectorAll("img[data-scene]").forEach(img => {
+    const sc = CFG.scenes[img.dataset.scene]; if (!sc) return;
+    const stem = edition !== "br" && CFG.editions[edition].active && sc.intl ? sc.intl : sc.src;
+    if (img.getAttribute("src") !== stem + ".webp") { img.src = stem + ".webp"; const so = img.parentElement.querySelector("source"); if (so) so.srcset = stem + "-m.webp"; }
+  });
+}
+
+/* ---------- Links do app: relativos no domínio oficial, absolutos fora dele (prévia, arquivo local) ---------- */
+const APP = CFG.appUrl;
+if (location.origin !== APP) document.querySelectorAll('a[href^="/"]').forEach(a => { a.href = APP + a.getAttribute("href"); a.target = "_blank"; a.rel = "noopener"; });
+
+/* ---------- Domínio próprio (quando configurado): endereço canônico e versões por idioma ---------- */
+if (CFG.siteUrl) {
+  const add = (rel, href, hl) => { const l = document.createElement("link"); l.rel = rel; l.href = href; if (hl) l.hreflang = hl; document.head.appendChild(l); };
+  add("canonical", CFG.siteUrl + "/");
+  LANGS.forEach(([c]) => add("alternate", CFG.siteUrl + "/?lang=" + c, c));
+  add("alternate", CFG.siteUrl + "/", "x-default");
+}
+
+/* ---------- UTMs e eventos ---------- */
+const keep = [...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("utm_") || k === "ref");
+if (keep.length) document.querySelectorAll('a[href*="/assinatura"]').forEach(a => { const u = new URL(a.href); keep.forEach(([k, v]) => u.searchParams.set(k, v)); a.href = u.href; });
+document.addEventListener("click", e => { const el = e.target.closest("[data-track]"); if (el && window.dataLayer) window.dataLayer.push({ event: "planet_cta", cta: el.dataset.track, lang, edition: document.documentElement.dataset.edition }); });
+
+/* ---------- Idioma inicial ---------- */
+let start = "pt-BR";
+try { start = new URLSearchParams(location.search).get("lang") || localStorage.getItem("planet-lang") || ""; } catch (e) {}
+if (!start) { const nav0 = (navigator.language || "pt-BR"); const m = LANGS.find(([c]) => c.toLowerCase() === nav0.toLowerCase()) || LANGS.find(([c]) => c.split("-")[0] === nav0.split("-")[0]); start = m ? m[0] : "pt-BR"; }
+if (start === "zh" || start.startsWith("zh")) start = "zh-Hans";
+if (!LANGS.some(([c]) => c === start)) start = "pt-BR";
+renderLab("pothos", false);
+loadLang(start);
+}
+</script>
+</body>
+</html>
