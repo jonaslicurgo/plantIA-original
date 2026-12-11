@@ -879,7 +879,8 @@ _next_sync = 0
 
 
 def catalog_sync_enabled():
-    return os.getenv("PLANET_STRIPE_CATALOG_SYNC") == "1"
+    # Always on in the staging Sandbox; production needs the explicit switch.
+    return os.getenv("PLANET_STRIPE_CATALOG_SYNC") == "1" or staging_card_only()
 
 
 def _product_for(db, row):
