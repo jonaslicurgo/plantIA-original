@@ -5,11 +5,11 @@
     "sections": [
       [
         "Layanan dan AI",
-        "PLANET-IA menyediakan identifikasi tanaman, informasi botani, dan alat perawatan. Gemini menganalisis foto dan konteks yang dikirim. Hasil dapat keliru atau tidak lengkap. Jangan mengandalkan foto untuk menentukan apakah tanaman aman, dapat dimakan, atau cocok untuk pengobatan. Segera cari bantuan profesional jika dicurigai keracunan. Bagikan hanya konten yang diizinkan dan hindari data pribadi pihak lain."
+        "PLANET-IA menyediakan identifikasi tanaman, informasi botani, dan alat perawatan. Foto dan konteks yang dikirim dianalisis oleh sistem kecerdasan buatan otomatis. Hasilnya bisa tidak lengkap atau keliru. Jangan mengandalkan identifikasi foto untuk memutuskan apakah tanaman dapat dimakan, aman, atau cocok untuk pengobatan. Jika menduga keracunan, segera cari bantuan profesional. Kirim hanya konten yang berhak Anda bagikan dan hindari data pribadi orang lain."
       ],
       [
         "Langganan, harga, dan penawaran",
-        "Paket bulanan dan tahunan diperpanjang otomatis sesuai siklus hingga dibatalkan. Periksa durasi, jumlah, mata uang, pajak yang ditampilkan, dan harga setelah promosi di Stripe Checkout. Penawaran, mata uang, dan metode pembayaran bergantung pada pasar. Penerbit kartu dapat menerapkan konversi atau biaya untuk pembelian internasional."
+        "Paket bulanan dan tahunan yang dibayar dengan kartu diperpanjang otomatis setiap siklus yang tertera sampai dibatalkan. Sebelum Anda mengonfirmasi pembayaran, layar pembayaran menampilkan periode, jumlah, mata uang, pajak yang ditampilkan, dan harga setelah promosi berakhir. Penawaran, metode pembayaran, dan mata uang bergantung pada pasar. Untuk pembelian internasional, penerbit kartu dapat menerapkan konversi mata uang atau biaya sendiri."
       ],
       [
         "Perubahan paket dan hak",
@@ -26,7 +26,7 @@
       ],
       [
         "Penyedia, penyimpanan, dan transfer",
-        "Railway menyediakan hosting. Gemini menerima foto dan konteks untuk analisis. Stripe memproses pembayaran dan Resend mengirim email operasional. Jika masuk dengan Google, kami menerima identitas terverifikasi. Cookie digunakan untuk sesi dan bahasa. Pemrosesan dapat terjadi di negara lain sesuai penyedia dan infrastruktur, dengan perlindungan yang diwajibkan hukum."
+        "Kami menggunakan penyedia layanan khusus yang terikat kewajiban kerahasiaan dan keamanan untuk hosting dan penyimpanan, analisis gambar otomatis dengan kecerdasan buatan, pemrosesan pembayaran, serta pengiriman pesan operasional. Setiap penyedia hanya menerima data yang diperlukan untuk tujuannya. Data kartu lengkap ditangani langsung oleh pemroses pembayaran dan tidak disimpan oleh PLANET-IA. Jika Anda memilih masuk dengan akun Google, kami menerima data identitas terverifikasi darinya. Aplikasi memakai cookie esensial untuk sesi dan bahasa. Pemrosesan dapat melibatkan negara lain, dengan perlindungan yang diwajibkan hukum yang berlaku. Daftar penyedia terbaru dapat diminta melalui kontak dukungan."
       ],
       [
         "Retensi, penghapusan, dan hak",
@@ -38,16 +38,16 @@
     "title": "Kebijakan Pembatalan dan Pengembalian Dana",
     "sections": [
       [
-        "Membatalkan perpanjangan",
-        "Gunakan halaman Langganan atau portal pembayaran yang tersedia. Akses biasanya berlaku hingga periode berbayar berakhir. Perpanjangan berhenti dan pembatalan tidak memicu pengembalian dana prorata secara otomatis."
+        "Pembatalan",
+        "Anda dapat membatalkan perpanjangan kapan saja di area Langganan. Akses ke fitur yang dibeli tetap berlaku hingga akhir periode yang sudah dibayar, dan tidak ada tagihan baru. Pembatalan tidak menimbulkan pengembalian dana otomatis, baik penuh maupun prorata. Pembayaran Pix bersifat prabayar dan tidak diperpanjang sendiri."
       ],
       [
-        "Hak membatalkan pembelian dan pengembalian dana",
-        "Di Brasil, jika Pasal 49 Kode Perlindungan Konsumen berlaku, batasnya tujuh hari sejak penandatanganan atau penerimaan. Di UE, pembelian jarak jauh biasanya memiliki batas 14 hari, dengan aturan dan pengecualian bagi layanan dan konten digital. Di pasar lain, hak lokal wajib berlaku. Tagihan salah, kegagalan layanan, dan dasar hukum lain dinilai per kasus."
+        "Pengembalian dana dan hak konsumen",
+        "Setiap permintaan pengembalian dana ditinjau satu per satu oleh administrasi PLANET-IA. Hak yang dijamin hukum selalu dihormati. Di Brasil, bila Pasal 49 Kode Perlindungan Konsumen berlaku, Anda dapat membatalkan kontrak dalam tujuh hari sejak berlangganan dan menerima kembali jumlah yang dibayar. Di Uni Eropa, pembelian jarak jauh umumnya memiliki tenggat 14 hari, dengan aturan dan pengecualian untuk layanan dan konten digital. Di pasar lain berlaku hak lokal yang wajib. Tagihan yang tidak semestinya dan kegagalan layanan juga dikembalikan sesuai hukum."
       ],
       [
         "Cara mengajukan",
-        "Gunakan kanal pada bukti pembayaran atau kontak Privasi jika tersedia. Sertakan email akun, referensi pembayaran, dan alasan. Jangan kirim nomor kartu lengkap atau kata sandi. Pengembalian dana yang disetujui atau diwajibkan hukum mengikuti metode dan waktu yang berlaku dan diproses melalui Stripe apabila pembayarannya ditangani Stripe."
+        "Buka permintaan di halaman Dukungan dengan kategori Pembatalan atau pengembalian dana, atau kirim email ke alamat dukungan yang tertera di akhir halaman ini. Sertakan email akun, referensi tagihan dari tanda terima, dan alasannya. Jangan pernah mengirim nomor kartu lengkap atau kata sandi. Anda akan menerima jawaban berisi keputusan. Pengembalian dana yang disetujui atau diwajibkan hukum dilakukan ke metode pembayaran yang sama dalam jangka waktu yang berlaku. Pengembalian dana atas hak pembatalan mengakhiri langganan terkait."
       ]
     ]
   }

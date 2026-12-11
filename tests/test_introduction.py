@@ -71,7 +71,7 @@ class IntroductionVideo(unittest.TestCase):
             self.assertIn('preload="none"', video)
             self.assertNotIn("autoplay", video)
             for key, value in fixture.catalog(locale).items():
-                for brand in ("Gemini", "PLANET-IA", "Stripe", "GBIF"):
+                for brand in ("PLANET-IA", "Stripe", "GBIF"):  # o fornecedor de IA não é citado ao cliente
                     if brand in key:
                         self.assertIn(brand, value)
         home = client.get("/", headers={"Accept-Language": "pt-BR"}).text

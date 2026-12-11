@@ -5,11 +5,11 @@
     "sections": [
       [
         "Serviço e inteligência artificial",
-        "O PLANET-IA oferece identificação de plantas, informações botânicas e ferramentas de cuidado. O Gemini analisa as fotos e o contexto enviados. Os resultados podem ser incompletos ou incorretos. Não use uma identificação por foto para decidir se uma planta é comestível, segura ou adequada para tratamento. Em caso de suspeita de intoxicação, procure orientação profissional urgente. Envie apenas conteúdo que você tem direito de compartilhar e evite dados pessoais de terceiros."
+        "O PLANET-IA oferece identificação de plantas, informações botânicas e ferramentas de cuidado. As fotos e o contexto enviados são analisados por sistemas automatizados de inteligência artificial. Os resultados podem ser incompletos ou incorretos. Não use uma identificação por foto para decidir se uma planta é comestível, segura ou adequada para tratamento. Em caso de suspeita de intoxicação, procure orientação profissional urgente. Envie apenas conteúdo que você tem direito de compartilhar e evite dados pessoais de terceiros."
       ],
       [
         "Assinaturas, preços e promoções",
-        "Planos mensais e anuais renovam automaticamente no ciclo informado até o cancelamento. Confira no Checkout da Stripe o período, o valor, a moeda, os tributos exibidos e o preço após o término de uma promoção. Ofertas, meios de pagamento e moedas dependem do mercado. Em compras internacionais, o emissor do cartão pode aplicar conversão cambial ou tarifas próprias."
+        "Planos mensais e anuais pagos com cartão renovam automaticamente no ciclo informado até o cancelamento. Antes de confirmar o pagamento, a tela de pagamento mostra o período, o valor, a moeda, os tributos exibidos e o preço após o término de uma promoção. Ofertas, meios de pagamento e moedas dependem do mercado. Em compras internacionais, o emissor do cartão pode aplicar conversão cambial ou tarifas próprias."
       ],
       [
         "Trocas de plano e direitos",
@@ -26,7 +26,7 @@
       ],
       [
         "Prestadores, armazenamento e transferências",
-        "Railway hospeda a aplicação. Gemini recebe as imagens e o contexto enviados para análise. Stripe processa pagamentos e Resend envia mensagens operacionais. Se você usar o login Google, o Google fornece dados de identidade verificada. O aplicativo usa cookies para sessão e idioma. O tratamento pode envolver outros países, conforme os prestadores e a infraestrutura adotados. As transferências ficam sujeitas às salvaguardas exigidas pela lei aplicável."
+        "Contratamos prestadores de serviço especializados, sob obrigações de confidencialidade e segurança, para hospedagem e armazenamento, análise automatizada de imagens por inteligência artificial, processamento de pagamentos e envio de mensagens operacionais. Cada prestador recebe somente os dados necessários à sua finalidade. Os dados completos do cartão são tratados diretamente pelo processador de pagamentos e não ficam armazenados no PLANET-IA. Se você optar por entrar com uma conta Google, recebemos dela os dados de identidade verificados. O aplicativo usa cookies essenciais para sessão e idioma. O tratamento pode envolver outros países, com as salvaguardas exigidas pela lei aplicável. A relação atualizada de prestadores pode ser solicitada pelo contato de atendimento."
       ],
       [
         "Retenção, exclusão e direitos",
@@ -38,16 +38,16 @@
     "title": "Política de Cancelamento e Reembolso",
     "sections": [
       [
-        "Cancelar a renovação",
-        "Use a área Assinatura ou o portal de pagamento disponibilizado para cancelar a renovação. Normalmente o acesso continua até o fim do período pago e a assinatura deixa de gerar renovações. O cancelamento da renovação não gera reembolso proporcional automático."
+        "Cancelamento",
+        "Você pode cancelar a renovação a qualquer momento na área Assinatura. O acesso aos recursos contratados continua até o fim do período já pago, e não haverá novas cobranças. O cancelamento não gera reembolso automático, integral ou proporcional. Pagamentos por Pix são pré-pagos e não se renovam sozinhos."
       ],
       [
-        "Arrependimento e reembolsos elegíveis",
-        "No Brasil, quando o art. 49 do Código de Defesa do Consumidor se aplicar, o prazo de arrependimento é de sete dias a contar da assinatura ou do recebimento, conforme o caso. Na União Europeia, compras à distância em geral têm prazo de 14 dias, sujeito às regras e exceções aplicáveis a serviços e conteúdo digital. Em outros mercados, aplicam-se os direitos locais obrigatórios. Cobranças indevidas, falhas na prestação e outras hipóteses legais serão avaliadas conforme o caso."
+        "Reembolsos e direitos do consumidor",
+        "Toda solicitação de reembolso é analisada individualmente pela administração do PLANET-IA. Os direitos assegurados por lei são sempre preservados. No Brasil, quando o art. 49 do Código de Defesa do Consumidor se aplicar, você pode desistir da contratação em até sete dias a contar da assinatura, com devolução dos valores pagos. Na União Europeia, compras à distância em geral têm prazo de 14 dias, sujeito às regras e exceções aplicáveis a serviços e conteúdo digital. Em outros mercados, aplicam-se os direitos locais obrigatórios. Cobranças indevidas e falhas na prestação do serviço também são reembolsadas conforme a lei."
       ],
       [
         "Como solicitar",
-        "Use o canal de atendimento indicado no recibo ou, quando disponível, o contato exibido na página de Privacidade. Informe o e-mail da conta, a referência da cobrança e o motivo. Nunca envie número completo de cartão ou senha. Quando aprovado ou devido por lei, o reembolso seguirá o meio e o prazo aplicáveis, com processamento pela Stripe nos pagamentos feitos por ela."
+        "Abra um pedido na página Suporte, na categoria Cancelamento ou reembolso, ou escreva para o e-mail de atendimento indicado no fim desta página. Informe o e-mail da conta, a referência da cobrança que consta no recibo e o motivo. Nunca envie número completo de cartão ou senha. Você receberá uma resposta com a decisão. O reembolso aprovado ou devido por lei é feito pelo mesmo meio de pagamento, no prazo aplicável. Um reembolso por direito de arrependimento encerra a assinatura correspondente."
       ]
     ]
   }

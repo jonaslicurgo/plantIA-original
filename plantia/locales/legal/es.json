@@ -5,11 +5,11 @@
     "sections": [
       [
         "Servicio e inteligencia artificial",
-        "PLANET-IA ofrece identificación de plantas, información botánica y herramientas de cuidado. Gemini analiza las fotos y el contexto enviados. Los resultados pueden ser erróneos o incompletos. No utilices una identificación fotográfica para decidir si una planta es comestible, segura o apta para tratamientos. Ante una posible intoxicación, busca ayuda profesional urgente. Comparte solo contenido autorizado y evita datos personales ajenos."
+        "PLANET-IA ofrece identificación de plantas, información botánica y herramientas de cuidado. Las fotos y el contexto enviados son analizados por sistemas automatizados de inteligencia artificial. Los resultados pueden ser incompletos o incorrectos. No uses una identificación por foto para decidir si una planta es comestible, segura o adecuada para un tratamiento. Si sospechas una intoxicación, busca orientación profesional urgente. Envía solo contenido que tengas derecho a compartir y evita datos personales de terceros."
       ],
       [
         "Suscripciones, precios y ofertas",
-        "Los planes mensuales y anuales se renuevan automáticamente en el ciclo indicado hasta su cancelación. Comprueba el período, importe, moneda, tributos mostrados y precio posterior a la promoción en Stripe Checkout. Las ofertas, monedas y medios de pago dependen del mercado. En compras internacionales, el emisor puede aplicar conversión o comisiones."
+        "Los planes mensuales y anuales pagados con tarjeta se renuevan automáticamente en el ciclo indicado hasta la cancelación. Antes de confirmar el pago, la pantalla de pago muestra el período, el importe, la moneda, los impuestos indicados y el precio al terminar una promoción. Las ofertas, los medios de pago y las monedas dependen del mercado. En compras internacionales, el emisor de la tarjeta puede aplicar conversión de divisas o comisiones propias."
       ],
       [
         "Cambios de plan y derechos",
@@ -26,7 +26,7 @@
       ],
       [
         "Proveedores, almacenamiento y transferencias",
-        "Railway aloja la aplicación. Gemini recibe fotos y contexto para el análisis. Stripe procesa pagos y Resend envía correos operativos. Con el acceso mediante Google, recibimos datos de identidad verificada. Usamos cookies de sesión e idioma. El tratamiento puede realizarse en otros países, sujeto a las garantías exigidas por la normativa aplicable."
+        "Contratamos proveedores de servicios especializados, sujetos a obligaciones de confidencialidad y seguridad, para alojamiento y almacenamiento, análisis automatizado de imágenes mediante inteligencia artificial, procesamiento de pagos y envío de mensajes operativos. Cada proveedor recibe solo los datos necesarios para su finalidad. Los datos completos de la tarjeta los trata directamente el procesador de pagos y no se almacenan en PLANET-IA. Si eliges iniciar sesión con una cuenta de Google, recibimos de ella los datos de identidad verificados. La aplicación usa cookies esenciales para la sesión y el idioma. El tratamiento puede involucrar otros países, con las garantías que exige la ley aplicable. Puedes solicitar la lista actualizada de proveedores a través del contacto de atención."
       ],
       [
         "Retención, eliminación y derechos",
@@ -38,16 +38,16 @@
     "title": "Política de Cancelación y Reembolso",
     "sections": [
       [
-        "Cancelar la renovación",
-        "Cancela en Suscripción o en el portal de pago disponible. Normalmente el acceso continúa hasta el final del período pagado y cesan las renovaciones. Cancelar la renovación no genera un reembolso proporcional automático."
+        "Cancelación",
+        "Puedes cancelar la renovación en cualquier momento en el área Suscripción. El acceso a los recursos contratados continúa hasta el final del período ya pagado y no habrá nuevos cobros. La cancelación no genera un reembolso automático, total ni proporcional. Los pagos con Pix son prepagos y no se renuevan solos."
       ],
       [
-        "Desistimiento y reembolsos elegibles",
-        "En Brasil, si se aplica el artículo 49 del Código de Defensa del Consumidor, el plazo es de siete días desde la firma o la recepción, según corresponda. En la UE, las compras a distancia suelen tener un plazo de 14 días, sujeto a reglas y excepciones para servicios y contenido digital. En otros mercados se aplican los derechos locales obligatorios. Los cobros indebidos, fallos del servicio y otros supuestos legales se evalúan caso por caso."
+        "Reembolsos y derechos del consumidor",
+        "Cada solicitud de reembolso es analizada individualmente por la administración de PLANET-IA. Los derechos garantizados por ley se preservan siempre. En Brasil, cuando se aplique el art. 49 del Código de Defensa del Consumidor, puedes desistir de la contratación dentro de los siete días siguientes a la suscripción, con devolución de lo pagado. En la Unión Europea, las compras a distancia suelen tener un plazo de 14 días, sujeto a las reglas y excepciones aplicables a servicios y contenidos digitales. En otros mercados se aplican los derechos locales obligatorios. Los cobros indebidos y las fallas en la prestación del servicio también se reembolsan conforme a la ley."
       ],
       [
         "Cómo solicitarlo",
-        "Usa el canal del recibo o el contacto de Privacidad cuando esté disponible. Indica correo de la cuenta, referencia del cobro y motivo. Nunca envíes el número completo de tarjeta ni tu contraseña. El reembolso aprobado o legalmente debido se procesa según el medio y plazo aplicables, mediante Stripe si gestionó el pago."
+        "Abre una solicitud en la página Soporte, en la categoría Cancelación o reembolso, o escribe al correo de atención indicado al final de esta página. Indica el correo de la cuenta, la referencia del cobro que figura en el recibo y el motivo. Nunca envíes el número completo de la tarjeta ni contraseñas. Recibirás una respuesta con la decisión. El reembolso aprobado o exigido por ley se realiza por el mismo medio de pago, en el plazo aplicable. Un reembolso por derecho de desistimiento termina la suscripción correspondiente."
       ]
     ]
   }
