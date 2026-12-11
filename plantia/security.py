@@ -176,14 +176,24 @@ async def enforce_security(request, call_next):
     if path in UPLOAD_ROUTES and method == "POST":
         if not await run_in_threadpool(accounts.allow_request, f"ai:{request.state.account_id}", 15, 3600):
             return _reject(request, "Too many requests", 429)
-        if not await run_in_threadpool(accounts.allow_request, "ai:global", 120, 3600):
+        if not await run_in_threadpool(accounts.allow_request, "ai:global", _ai_global_hourly(), 3600):
             return _reject(request, "Too many requests", 429)
 
     return _private_headers(await call_next(request))
 
 
+def _ai_global_hourly():
+    """Teto global de consultas de IA por hora (proteção de custo). Ajustável no Railway."""
+    try:
+        return max(1, int(os.getenv("PLANET_AI_GLOBAL_HOURLY", "120")))
+    except ValueError:
+        return 120
+
+
 def _private_headers(response):
     response.headers["Cache-Control"] = "private, no-store"
+    if secure_cookie():
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["X-Frame-Options"] = "DENY"
