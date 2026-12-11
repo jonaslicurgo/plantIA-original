@@ -7,6 +7,10 @@ Os vídeos partem do filme oficial da apresentadora, de 32 s (PLANET-IA_Publicid
 - O trecho de 20,4 s a 22,2 s foi trocado por uma tela real do aplicativo. Nele aparecia um adesivo de terceiros com o texto "AKU SIAP" e uma transição em espiral.
 - O áudio original não foi alterado.
 
+## Contato oficial
+
+planetia.contato@gmail.com: use-o no perfil das redes, no WhatsApp Business e nas respostas a clientes.
+
 ## Endereço de destino
 
 Página de vendas: **https://planet.meuqi.ia.br**

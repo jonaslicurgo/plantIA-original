@@ -813,6 +813,7 @@ html.no-js .rv { opacity: 1; transform: none; }
         <a href="/privacidade" data-i18n="foot.privacy">Privacidade</a>
         <a href="/cancelamento-e-reembolso" data-i18n="foot.refund">Cancelamento e reembolso</a>
         <a href="/suporte" data-i18n="foot.support">Suporte</a>
+        <a href="mailto:planetia.contato@gmail.com" id="foot-contact" data-i18n="foot.contact">Contato</a>
       </nav>
       <label class="lang"><span class="skip" data-i18n="foot.lang">Idioma</span><select class="lang-select" aria-label="Idioma"></select></label>
     </div>
@@ -1080,6 +1081,9 @@ if (CFG.siteUrl) {
   LANGS.forEach(([c]) => add("alternate", CFG.siteUrl + "/?lang=" + c, c));
   add("alternate", CFG.siteUrl + "/", "x-default");
 }
+
+/* ---------- Contato oficial (config.js) ---------- */
+if (CFG.contactEmail) document.getElementById("foot-contact").href = "mailto:" + CFG.contactEmail;
 
 /* ---------- UTMs e eventos ---------- */
 const keep = [...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("utm_") || k === "ref");

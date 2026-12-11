@@ -22,6 +22,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "Internacional — US$",
 "video.slogan": "PLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.",
 "video.cta": "Experimente gratuitamente",
+"foot.contact": "Contato",
 "market.pay.BR": "Pagamento com cartão de crédito ou Pix.",
 "market.pay.INTL": "Pagamento com cartão de crédito. O checkout pode mostrar o valor na sua moeda local."
 },
@@ -42,6 +43,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "International — US$",
 "video.slogan": "PLANET-IA — Everything you’d like to know about plants, in the palm of your hand.",
 "video.cta": "Try it for free",
+"foot.contact": "Contact",
 "market.pay.BR": "Pay by credit card or Pix.",
 "market.pay.INTL": "Pay by credit card. Checkout may show the amount in your local currency."
 },
@@ -62,6 +64,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "Internacional — US$",
 "video.slogan": "PLANET-IA — Todo lo que quisieras saber sobre las plantas, en la palma de tu mano.",
 "video.cta": "Pruébalo gratis",
+"foot.contact": "Contacto",
 "market.pay.BR": "Pago con tarjeta de crédito o Pix.",
 "market.pay.INTL": "Pago con tarjeta de crédito. El checkout puede mostrar el importe en tu moneda local."
 },
@@ -82,6 +85,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "International — US$",
 "video.slogan": "PLANET-IA — Tout ce que vous aimeriez savoir sur les plantes, dans le creux de votre main.",
 "video.cta": "Essayez gratuitement",
+"foot.contact": "Contact",
 "market.pay.BR": "Paiement par carte bancaire ou Pix.",
 "market.pay.INTL": "Paiement par carte bancaire. La page de paiement peut afficher le montant dans votre devise locale."
 },
@@ -102,6 +106,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "International — US$",
 "video.slogan": "PLANET-IA — Alles, was du über Pflanzen wissen möchtest, in deiner Hand.",
 "video.cta": "Kostenlos ausprobieren",
+"foot.contact": "Kontakt",
 "market.pay.BR": "Zahlung per Kreditkarte oder Pix.",
 "market.pay.INTL": "Zahlung per Kreditkarte. Beim Bezahlen kann der Betrag in deiner Landeswährung angezeigt werden."
 },
@@ -122,6 +127,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "Internazionale — US$",
 "video.slogan": "PLANET-IA — Tutto ciò che vorresti sapere sulle piante, nel palmo della tua mano.",
 "video.cta": "Prova gratis",
+"foot.contact": "Contatti",
 "market.pay.BR": "Pagamento con carta di credito o Pix.",
 "market.pay.INTL": "Pagamento con carta di credito. Il checkout può mostrare l’importo nella tua valuta locale."
 },
@@ -142,6 +148,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "海外 — US$",
 "video.slogan": "PLANET-IA — 植物について知りたいことのすべてを、手のひらに。",
 "video.cta": "無料で試す",
+"foot.contact": "お問い合わせ",
 "market.pay.BR": "クレジットカードまたは Pix で支払い。",
 "market.pay.INTL": "クレジットカードで支払い。決済画面で現地通貨の金額が表示される場合があります。"
 },
@@ -162,6 +169,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "해외 — US$",
 "video.slogan": "PLANET-IA — 식물에 대해 알고 싶은 모든 것을 손안에.",
 "video.cta": "무료로 체험하기",
+"foot.contact": "문의",
 "market.pay.BR": "신용카드 또는 Pix로 결제.",
 "market.pay.INTL": "신용카드로 결제. 결제 화면에서 현지 통화 금액이 표시될 수 있습니다."
 },
@@ -182,6 +190,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "国际 — US$",
 "video.slogan": "PLANET-IA — 关于植物你想知道的一切，尽在掌中。",
 "video.cta": "免费试用",
+"foot.contact": "联系我们",
 "market.pay.BR": "可使用信用卡或 Pix 付款。",
 "market.pay.INTL": "使用信用卡付款。结账页面可能会显示以当地货币计算的金额。"
 },
@@ -202,6 +211,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "अंतरराष्ट्रीय — US$",
 "video.slogan": "PLANET-IA — पौधों के बारे में आप जो कुछ जानना चाहते हैं, सब आपकी हथेली पर।",
 "video.cta": "मुफ़्त में आज़माएँ",
+"foot.contact": "संपर्क",
 "market.pay.BR": "क्रेडिट कार्ड या Pix से भुगतान।",
 "market.pay.INTL": "क्रेडिट कार्ड से भुगतान। चेकआउट पर राशि आपकी स्थानीय मुद्रा में दिख सकती है।"
 },
@@ -222,6 +232,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "Internasional — US$",
 "video.slogan": "PLANET-IA — Semua yang ingin Anda ketahui tentang tanaman, dalam genggaman tangan.",
 "video.cta": "Coba gratis",
+"foot.contact": "Kontak",
 "market.pay.BR": "Bayar dengan kartu kredit atau Pix.",
 "market.pay.INTL": "Bayar dengan kartu kredit. Halaman pembayaran dapat menampilkan jumlah dalam mata uang lokal Anda."
 },
@@ -242,6 +253,7 @@ window.PLANET_I18N_FIX = {
 "market.INTL": "دولي — US$",
 "video.slogan": "PLANET-IA — كل ما تودّ معرفته عن النباتات في راحة يدك.",
 "video.cta": "جرّبه مجانًا",
+"foot.contact": "اتصل بنا",
 "market.pay.BR": "الدفع بالبطاقة الائتمانية أو Pix.",
 "market.pay.INTL": "الدفع بالبطاقة الائتمانية. قد تعرض صفحة الدفع المبلغ بعملتك المحلية."
 }

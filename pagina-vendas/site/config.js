@@ -10,6 +10,8 @@ window.PLANET_CONFIG = {
        o endereço canônico e as versões por idioma (?lang=xx) para os buscadores. */
   appUrl: "https://plantia-original-production.up.railway.app",
   siteUrl: null,
+  // Contato oficial do proprietário (rodapé "Contato").
+  contactEmail: "planetia.contato@gmail.com",
 
   /* Mercados. O mercado vem do país do visitante (fuso horário do aparelho), não do idioma,
      e o visitante pode corrigir no seletor "Preços para" (ou com ?mercado=BR|INTL).
