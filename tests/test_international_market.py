@@ -217,6 +217,13 @@ class Finance(unittest.TestCase):
         self.assertEqual(before["gross_real"] % 1990, 0)
         self.assertIn(("USD", 799), before["foreign"])
         self.assertNotIn(799, (before["gross"], before["gross_real"]))
+        chart = owner_api.series([r for r in before["payments"] if r["currency"] == "BRL"], "dia")
+        self.assertEqual(sum(v for _, v in chart) % 1990, 0)
+
+    def test_finance_chart_never_adds_dollars(self):
+        import inspect
+        source = inspect.getsource(owner_api.financial)
+        self.assertIn('r["currency"] == "BRL"', source)
 
     def cleanup(self):
         with commercial.transaction() as db:

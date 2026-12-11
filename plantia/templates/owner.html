@@ -87,7 +87,7 @@
     <h2>Pagamentos recebidos</h2>
     <div class="owner-table"><table>
         <thead><tr><th>Data</th><th>Forma</th><th>Plano</th><th>Valor</th><th>Origem</th><th>Situação</th><th>Conta</th></tr></thead>
-        <tbody>{% for r in f.payments %}<tr><td>{{ day(r.at) }}</td><td>{{ r.method }}</td><td>{{ tr("commercial.plan." ~ r.plan) }}</td><td>{{ brl(r.amount) if r.currency == "BRL" else r.currency ~ " " ~ "%.2f"|format(r.amount / 100) }}</td><td>{{ tag(r.origin) }}</td><td>{{ "reembolsado" if r.state == "refunded" else "pago" }}</td><td>#{{ r.account_id }}</td></tr>
+        <tbody>{% for r in f.payments %}<tr><td>{{ day(r.at) }}</td><td>{{ r.method }}</td><td>{{ tr("commercial.plan." ~ r.plan) if r.plan else "—" }}</td><td>{{ brl(r.amount) if r.currency == "BRL" else r.currency ~ " " ~ "%.2f"|format(r.amount / 100) }}</td><td>{{ tag(r.origin) }}</td><td>{{ "reembolsado" if r.state == "refunded" else "pago" }}</td><td>{{ "#" ~ r.account_id if r.account_id else "—" }}</td></tr>
         {% else %}<tr><td colspan="7">Nenhum pagamento no período.</td></tr>{% endfor %}</tbody>
     </table></div>
 </section>
