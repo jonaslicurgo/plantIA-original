@@ -447,7 +447,7 @@ def financial(request: Request, de: str = "", ate: str = "", agrupar: str = "dia
         editing = db.execute(text("SELECT * FROM owner_expenses WHERE id=:id AND deleted=0"),
                              {"id": editar}).mappings().first() if editar else None
     return _render(request, "financeiro", {"role": role, "f": fin, "filters": filters, "editing": editing,
-                                           "chart": series(fin["payments"], filters["agrupar"])})
+                                           "chart": series([r for r in fin["payments"] if r["currency"] == "BRL"], filters["agrupar"])})
 
 
 @router.get("/admin/central/custos")
