@@ -61,3 +61,18 @@ class PublicDisclosure(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LanguageFromSalesPage(unittest.TestCase):
+    def test_lang_param_is_used_and_remembered(self):
+        client = TestClient(fixture.app, base_url="https://testserver")
+        page = client.get("/conta/entrar?lang=ja")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('lang="ja"', page.text)
+        self.assertEqual(client.cookies.get("planet_language"), "ja")
+        self.assertIn('lang="ja"', client.get("/conta/cadastro").text)
+
+    def test_unknown_lang_param_is_ignored(self):
+        client = TestClient(fixture.app, base_url="https://testserver")
+        client.get("/conta/entrar?lang=xx")
+        self.assertIsNone(client.cookies.get("planet_language"))

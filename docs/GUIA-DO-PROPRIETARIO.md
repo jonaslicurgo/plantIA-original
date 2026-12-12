@@ -95,7 +95,14 @@ O Railway valida e emite o certificado HTTPS sozinho, em minutos ou até algumas
 - **Sem indisponibilidade programada:** o aplicativo continua no ar durante a janela. O Railway troca a versão sem interromper o serviço.
 - **Emergências fora da janela:** só para falha crítica de segurança, problema em pagamentos, indisponibilidade, risco de perda de dados, impedimento de uso dos serviços contratados ou obrigação legal urgente. Mesmo nesses casos, valem o backup, o staging (quando o tempo permitir) e a validação depois da publicação.
 
-## 6. Documentos de referência
+## 6. Regras permanentes de preservação
+
+- **Vídeo aprovado:** o filme da página de vendas é o vídeo-mestre (`docs/VIDEO-MESTRE.md`). Qualquer publicação é interrompida automaticamente se o arquivo não for idêntico ao original (teste de integridade SHA-256). Nenhuma edição sem sua autorização expressa.
+- **Um endereço para todos os aparelhos:** página de vendas, aplicativo e painel se ajustam sozinhos à tela. No celular, a página de vendas mostra "Entrar" sempre visível e um botão de menu (☰) com todas as seções, o idioma e "Criar minha conta grátis". Em notebooks estreitos ou idiomas com textos longos, o mesmo menu aparece automaticamente quando o cabeçalho não cabe.
+- **Idioma preservado:** os botões da página de vendas levam o idioma escolhido ao aplicativo (`?lang=`), que o memoriza.
+- **Proteção tecnológica, validação comercial, prevenção de regressões e economia:** ver `CLAUDE.md`.
+
+## 7. Documentos de referência
 
 - `docs/PLANOS-E-USO-JUSTO.md`: planos, limites e uso justo.
 - `docs/PREMIUM-PROMO-STRIPE.md`: promoção do Premium mensal.
