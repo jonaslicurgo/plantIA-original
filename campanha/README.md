@@ -4,7 +4,8 @@ Material pronto para Instagram, Facebook, TikTok, YouTube e WhatsApp. Todos os t
 
 Os vídeos partem do filme oficial da apresentadora, de 32 s (PLANET-IA_Publicidade_01):
 - A aparência e a voz originais foram preservadas; nada foi gerado de novo.
-- O trecho de 20,4 s a 22,2 s foi trocado por uma tela real do aplicativo. Nele aparecia um adesivo de terceiros com o texto "AKU SIAP" e uma transição em espiral.
+- Os vídeos de 32 s usam o filme original aprovado, sem cortes nem inserções (restaurado em 12/12/2026; ver `docs/VIDEO-MESTRE.md`).
+- Os cortes de 18 s usam apenas trechos do filme original, sem imagens acrescentadas.
 - O áudio original não foi alterado.
 
 ## Contato oficial

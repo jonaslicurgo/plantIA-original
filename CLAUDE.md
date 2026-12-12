@@ -24,3 +24,12 @@
 - Fora da janela, só emergências: segurança, pagamentos, indisponibilidade, perda de dados, impedimento de uso do serviço contratado ou obrigação legal urgente.
 - Nunca programe indisponibilidade automática do aplicativo.
 - Detalhes: `docs/GUIA-DO-PROPRIETARIO.md`.
+
+## Regras permanentes adicionais
+
+- **Vídeo-mestre aprovado:** o filme da página de vendas e os materiais audiovisuais aprovados não podem ser alterados, recortados, sobrepostos, substituídos ou regenerados sem autorização expressa do proprietário. Integridade conferida por `tests/test_video_master.py`. Detalhes: `docs/VIDEO-MESTRE.md`.
+- **Responsividade automática:** página de vendas, aplicativo e painel usam um único endereço por ambiente e se adaptam sozinhos a celular, tablet e computador, sem versões separadas e sem redesenho. Nenhum texto, botão, menu ou seletor de idioma pode ficar cortado ou inacessível; "Entrar" e "Criar minha conta grátis" permanecem identificáveis em qualquer largura. Validar 320 a 1920 px, nas duas orientações, nos 12 idiomas (incluindo árabe RTL).
+- **Proteção tecnológica:** nada de fornecedores, modelos, hospedagem ou arquitetura em textos públicos, metadados, comentários HTML, mensagens de erro ou e-mails (ver `tests/test_public_disclosure.py`).
+- **Validação comercial:** preços, promoções e planos são conferidos a cada publicação; pagamentos só são testados em Sandbox.
+- **Prevenção de regressões:** uma correção não autoriza redesenhar ou reconstruir o que já funciona. Se uma publicação comprometer o funcionamento, faça rollback.
+- **Economia de recursos:** não contrate serviços, não use créditos pagos nem gere despesas sem autorização expressa.

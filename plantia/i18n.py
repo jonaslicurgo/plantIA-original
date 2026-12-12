@@ -22,6 +22,9 @@ LANGUAGES = {
 
 
 def locale_for(request):
+    chosen = request.query_params.get("lang")
+    if request.method in {"GET", "HEAD"} and chosen in LANGUAGES:
+        return chosen
     preference = request.cookies.get("planet_language")
     if preference in LANGUAGES:
         return preference

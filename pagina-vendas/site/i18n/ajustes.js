@@ -23,6 +23,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.",
 "video.cta": "Experimente gratuitamente",
 "foot.contact": "Contato",
+"nav.signup": "Criar minha conta grátis",
+"nav.menu": "Menu",
 "faq.a6": "Pela página da sua assinatura, a qualquer momento. O acesso continua até o fim do período já pago e não há novas cobranças. O cancelamento não gera reembolso automático: cada pedido de reembolso é analisado individualmente pelo atendimento, respeitados os direitos previstos em lei, como o direito de arrependimento.",
 "market.pay.BR": "Pagamento com cartão de crédito ou Pix.",
 "market.pay.INTL": "Pagamento com cartão de crédito. O checkout pode mostrar o valor na sua moeda local."
@@ -45,6 +47,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — Everything you’d like to know about plants, in the palm of your hand.",
 "video.cta": "Try it for free",
 "foot.contact": "Contact",
+"nav.signup": "Create my free account",
+"nav.menu": "Menu",
 "faq.a6": "From your subscription page, at any time. Access continues until the end of the period already paid and there are no further charges. Cancelling does not trigger an automatic refund: each refund request is reviewed individually by our support team, respecting your statutory rights, such as the right of withdrawal.",
 "market.pay.BR": "Pay by credit card or Pix.",
 "market.pay.INTL": "Pay by credit card. Checkout may show the amount in your local currency."
@@ -67,6 +71,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — Todo lo que quisieras saber sobre las plantas, en la palma de tu mano.",
 "video.cta": "Pruébalo gratis",
 "foot.contact": "Contacto",
+"nav.signup": "Crear mi cuenta gratis",
+"nav.menu": "Menú",
 "faq.a6": "Desde la página de tu suscripción, en cualquier momento. El acceso continúa hasta el final del periodo ya pagado y no hay nuevos cobros. La cancelación no genera un reembolso automático: cada solicitud de reembolso es analizada individualmente por el equipo de atención, respetando los derechos previstos por la ley, como el derecho de desistimiento.",
 "market.pay.BR": "Pago con tarjeta de crédito o Pix.",
 "market.pay.INTL": "Pago con tarjeta de crédito. El checkout puede mostrar el importe en tu moneda local."
@@ -89,6 +95,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — Tout ce que vous aimeriez savoir sur les plantes, dans le creux de votre main.",
 "video.cta": "Essayez gratuitement",
 "foot.contact": "Contact",
+"nav.signup": "Créer mon compte gratuit",
+"nav.menu": "Menu",
 "faq.a6": "Depuis la page de votre abonnement, à tout moment. L'accès continue jusqu'à la fin de la période déjà payée, sans nouveau prélèvement. La résiliation n'entraîne pas de remboursement automatique : chaque demande de remboursement est examinée au cas par cas par le support, dans le respect de vos droits légaux, comme le droit de rétractation.",
 "market.pay.BR": "Paiement par carte bancaire ou Pix.",
 "market.pay.INTL": "Paiement par carte bancaire. La page de paiement peut afficher le montant dans votre devise locale."
@@ -111,6 +119,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — Alles, was du über Pflanzen wissen möchtest, in deiner Hand.",
 "video.cta": "Kostenlos ausprobieren",
 "foot.contact": "Kontakt",
+"nav.signup": "Kostenloses Konto erstellen",
+"nav.menu": "Menü",
 "faq.a6": "Jederzeit auf der Seite Ihres Abos. Der Zugang bleibt bis zum Ende des bezahlten Zeitraums bestehen, ohne weitere Abbuchungen. Eine Kündigung löst keine automatische Erstattung aus: Jeder Erstattungsantrag wird vom Support einzeln geprüft; Ihre gesetzlichen Rechte, etwa das Widerrufsrecht, bleiben gewahrt.",
 "market.pay.BR": "Zahlung per Kreditkarte oder Pix.",
 "market.pay.INTL": "Zahlung per Kreditkarte. Beim Bezahlen kann der Betrag in deiner Landeswährung angezeigt werden."
@@ -133,6 +143,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — Tutto ciò che vorresti sapere sulle piante, nel palmo della tua mano.",
 "video.cta": "Prova gratis",
 "foot.contact": "Contatti",
+"nav.signup": "Crea il mio account gratuito",
+"nav.menu": "Menu",
 "faq.a6": "Dalla pagina del tuo abbonamento, in qualsiasi momento. L'accesso resta attivo fino alla fine del periodo già pagato e non ci sono nuovi addebiti. La disdetta non comporta un rimborso automatico: ogni richiesta di rimborso è esaminata singolarmente dall'assistenza, nel rispetto dei diritti di legge, come il diritto di recesso.",
 "market.pay.BR": "Pagamento con carta di credito o Pix.",
 "market.pay.INTL": "Pagamento con carta di credito. Il checkout può mostrare l’importo nella tua valuta locale."
@@ -155,6 +167,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — 植物について知りたいことのすべてを、手のひらに。",
 "video.cta": "無料で試す",
 "foot.contact": "お問い合わせ",
+"nav.signup": "無料アカウントを作成",
+"nav.menu": "メニュー",
 "faq.a6": "サブスクリプションのページからいつでも解約できます。支払済み期間の終了まで利用でき、追加の請求はありません。解約による自動返金はありません。返金の申請は、撤回権などの法律上の権利を尊重したうえでサポートが個別に審査します。",
 "market.pay.BR": "クレジットカードまたは Pix で支払い。",
 "market.pay.INTL": "クレジットカードで支払い。決済画面で現地通貨の金額が表示される場合があります。"
@@ -177,6 +191,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — 식물에 대해 알고 싶은 모든 것을 손안에.",
 "video.cta": "무료로 체험하기",
 "foot.contact": "문의",
+"nav.signup": "무료 계정 만들기",
+"nav.menu": "메뉴",
 "faq.a6": "구독 페이지에서 언제든지 해지할 수 있습니다. 이미 결제한 기간이 끝날 때까지 이용할 수 있으며 추가 청구는 없습니다. 해지로 인한 자동 환불은 없으며, 모든 환불 요청은 청약 철회권 등 법적 권리를 존중하여 고객지원팀이 개별적으로 검토합니다.",
 "market.pay.BR": "신용카드 또는 Pix로 결제.",
 "market.pay.INTL": "신용카드로 결제. 결제 화면에서 현지 통화 금액이 표시될 수 있습니다."
@@ -199,6 +215,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — 关于植物你想知道的一切，尽在掌中。",
 "video.cta": "免费试用",
 "foot.contact": "联系我们",
+"nav.signup": "创建我的免费账户",
+"nav.menu": "菜单",
 "faq.a6": "随时在你的订阅页面取消。访问权限持续到已付费周期结束，不会再扣费。取消不会自动退款：每项退款申请都将由客服团队在尊重撤销权等法定权利的前提下单独审核。",
 "market.pay.BR": "可使用信用卡或 Pix 付款。",
 "market.pay.INTL": "使用信用卡付款。结账页面可能会显示以当地货币计算的金额。"
@@ -221,6 +239,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — पौधों के बारे में आप जो कुछ जानना चाहते हैं, सब आपकी हथेली पर।",
 "video.cta": "मुफ़्त में आज़माएँ",
 "foot.contact": "संपर्क",
+"nav.signup": "मेरा मुफ़्त खाता बनाएँ",
+"nav.menu": "मेनू",
 "faq.a6": "अपनी सदस्यता के पेज से, कभी भी। भुगतान की गई अवधि के अंत तक पहुँच बनी रहती है और कोई नया शुल्क नहीं लगता। रद्द करने से अपने आप रिफ़ंड नहीं मिलता: हर रिफ़ंड अनुरोध की सहायता टीम कानूनी अधिकारों, जैसे अनुबंध से हटने के अधिकार, का सम्मान करते हुए व्यक्तिगत रूप से समीक्षा करती है।",
 "market.pay.BR": "क्रेडिट कार्ड या Pix से भुगतान।",
 "market.pay.INTL": "क्रेडिट कार्ड से भुगतान। चेकआउट पर राशि आपकी स्थानीय मुद्रा में दिख सकती है।"
@@ -243,6 +263,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — Semua yang ingin Anda ketahui tentang tanaman, dalam genggaman tangan.",
 "video.cta": "Coba gratis",
 "foot.contact": "Kontak",
+"nav.signup": "Buat akun gratis saya",
+"nav.menu": "Menu",
 "faq.a6": "Dari halaman langganan Anda, kapan saja. Akses berlanjut hingga akhir periode yang sudah dibayar dan tidak ada tagihan baru. Pembatalan tidak menimbulkan pengembalian dana otomatis: setiap permintaan pengembalian dana ditinjau satu per satu oleh tim dukungan, dengan menghormati hak Anda menurut hukum, seperti hak pembatalan.",
 "market.pay.BR": "Bayar dengan kartu kredit atau Pix.",
 "market.pay.INTL": "Bayar dengan kartu kredit. Halaman pembayaran dapat menampilkan jumlah dalam mata uang lokal Anda."
@@ -265,6 +287,8 @@ window.PLANET_I18N_FIX = {
 "video.slogan": "PLANET-IA — كل ما تودّ معرفته عن النباتات في راحة يدك.",
 "video.cta": "جرّبه مجانًا",
 "foot.contact": "اتصل بنا",
+"nav.signup": "إنشاء حسابي المجاني",
+"nav.menu": "القائمة",
 "faq.a6": "من صفحة اشتراكك في أي وقت. يستمر الوصول حتى نهاية الفترة المدفوعة ولا توجد رسوم جديدة. لا يترتب على الإلغاء استرداد تلقائي: يراجع فريق الدعم كل طلب استرداد بشكل فردي، مع احترام حقوقك القانونية مثل حق العدول.",
 "market.pay.BR": "الدفع بالبطاقة الائتمانية أو Pix.",
 "market.pay.INTL": "الدفع بالبطاقة الائتمانية. قد تعرض صفحة الدفع المبلغ بعملتك المحلية."

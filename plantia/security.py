@@ -10,7 +10,7 @@ from starlette.responses import JSONResponse, RedirectResponse
 
 from plantia import accounts
 from plantia.config import MAX_IMAGE_SIZE_BYTES
-from plantia.i18n import catalog, locale_for
+from plantia.i18n import LANGUAGES, catalog, locale_for
 
 COOKIE = "planet_session"
 ADMIN_COOKIE = "__Host-planet_admin"
@@ -87,6 +87,16 @@ def secure_cookie():
 
 
 async def enforce_security(request, call_next):
+    response = await _enforce(request, call_next)
+    # Idioma escolhido na página de vendas (?lang=) é preservado pelo cookie de preferência.
+    chosen = request.query_params.get("lang")
+    if request.method in {"GET", "HEAD"} and chosen in LANGUAGES and request.cookies.get("planet_language") != chosen:
+        response.set_cookie("planet_language", chosen, max_age=31536000, httponly=True,
+                            secure=secure_cookie(), samesite="lax")
+    return response
+
+
+async def _enforce(request, call_next):
     path = request.url.path
     method = request.method
     web = not path.startswith(("/api/", "/uploads/"))

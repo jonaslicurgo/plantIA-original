@@ -81,16 +81,44 @@ p { margin: 0; }
 .brand { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.12rem; letter-spacing: -0.01em; text-decoration: none; }
 .brand img { width: auto; height: 32px; }
 .nav-links { display: flex; align-items: center; gap: 26px; font-size: .95rem; }
-.nav-links a { text-decoration: none; color: var(--muted); }
-.nav-links a:hover { color: var(--ink); }
+.nav-links > a { text-decoration: none; color: var(--muted); }
+.nav-links > a:hover { color: var(--ink); }
 .nav-end { display: flex; align-items: center; gap: 10px; }
 .lang { position: relative; }
 .lang select { appearance: none; background: rgba(236,245,239,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239AB0A3' stroke-width='1.6'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18'/%3E%3C/svg%3E") no-repeat 12px 50% / 16px; border: 1px solid var(--line-2); color: var(--ink); border-radius: 999px; height: 42px; padding: 0 14px 0 36px; font: 500 .9rem var(--sans); cursor: pointer; max-width: 168px; }
 .lang select option { background: #0A1F18; color: var(--ink); }
 .nav .btn { --h: 42px; padding: 0 18px; font-size: .92rem; }
-@media (max-width: 980px) { .nav-links { display: none; } }
-@media (max-width: 560px) { .nav .btn-glow { display: none; } }
-@media (max-width: 420px) { .nav .btn-glass { display: none; } }
+/* Menu compacto: abaixo de 981 px as mesmas opções do computador ficam no botão de menu */
+.nav-toggle { display: none; flex: none; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(236,245,239,.06); color: var(--ink); cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; }
+.nav-toggle span { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .2s ease, opacity .2s ease; }
+.nav.open .nav-toggle span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.nav.open .nav-toggle span:nth-child(2) { opacity: 0; }
+.nav.open .nav-toggle span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.nav-menu-extra { display: none; }
+.nav-links > a, .brand { white-space: nowrap; }
+.nav-links, .nav-end, .brand { flex: none; }
+@media (max-width: 980px) {
+  .nav-toggle { display: inline-flex; }
+  .nav-links { display: none; position: absolute; top: 72px; inset-inline: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; background: rgba(3,8,6,.97); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; }
+  .nav.open { background: rgba(3,8,6,.97); border-color: var(--line); }
+  .nav.open .nav-links { display: flex; }
+  .nav-links > a { padding: 15px 4px; font-size: 1.05rem; color: var(--ink); border-bottom: 1px solid var(--line); white-space: normal; }
+  .nav-menu-extra { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .nav-menu-extra .btn { width: 100%; --h: 48px; white-space: normal; text-align: center; }
+  .nav-menu-extra .lang select { max-width: none; width: 100%; height: 48px; }
+}
+/* Computadores estreitos ou idiomas com rótulos longos: o script ativa o modo compacto quando o cabeçalho não cabe */
+.nav.compact .nav-toggle { display: inline-flex; }
+.nav.compact .nav-links { display: none; position: absolute; top: 72px; inset-inline: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; background: rgba(3,8,6,.97); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; }
+.nav.compact.open { background: rgba(3,8,6,.97); border-color: var(--line); }
+.nav.compact.open .nav-links { display: flex; }
+.nav.compact .nav-links > a { padding: 15px 4px; font-size: 1.05rem; color: var(--ink); border-bottom: 1px solid var(--line); white-space: normal; }
+.nav.compact .nav-menu-extra { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.nav.compact .nav-menu-extra .btn { width: 100%; --h: 48px; white-space: normal; text-align: center; }
+.nav.compact .nav-menu-extra .lang select { max-width: none; width: 100%; height: 48px; }
+@media (max-width: 680px) { .nav-end .lang { display: none; } }
+@media (max-width: 560px) { .nav-end .btn-glow { display: none; } .nav .wrap { gap: 10px; } }
+@media (max-width: 380px) { .brand { font-size: 1rem; gap: 7px; } .brand img { height: 26px; } .nav-end { gap: 8px; } .nav-end .btn-glass { padding: 0 14px; } }
 
 /* Palco de abertura */
 .hero { position: relative; min-height: 100svh; display: grid; align-items: center; padding: 110px 0 70px; overflow: hidden; isolation: isolate; }
@@ -443,16 +471,22 @@ html.no-js .rv { opacity: 1; transform: none; }
       <img src="assets/marca/simbolo-oficial-96.webp" alt="" width="46" height="32" decoding="async">
       PLANET-IA
     </a>
-    <nav class="nav-links" aria-label="Principal">
+    <nav class="nav-links" id="nav-menu" aria-label="Principal">
       <a href="#como" data-i18n="nav.how">Como funciona</a>
       <a href="#recursos" data-i18n="nav.features">Recursos</a>
       <a href="#planos" data-i18n="nav.plans">Planos</a>
       <a href="#perguntas" data-i18n="nav.faq">Perguntas</a>
+      <div class="nav-menu-extra">
+        <label class="lang"><span class="skip" data-i18n="foot.lang">Idioma</span><select class="lang-select" aria-label="Idioma"></select></label>
+        <a class="btn btn-glass" href="/conta/entrar" data-i18n="nav.login">Entrar</a>
+        <a class="btn btn-glow" href="/assinatura/escolher?plano=free" data-track="nav_signup_menu" data-i18n="nav.signup">Criar minha conta grátis</a>
+      </div>
     </nav>
     <div class="nav-end">
       <label class="lang"><span class="skip" data-i18n="foot.lang">Idioma</span><select class="lang-select" aria-label="Idioma"></select></label>
       <a class="btn btn-glass" href="/conta/entrar" data-i18n="nav.login">Entrar</a>
-      <a class="btn btn-glow" href="/assinatura/escolher?plano=free" data-track="nav_free" data-i18n="cta.start">Começar grátis</a>
+      <a class="btn btn-glow" href="/assinatura/escolher?plano=free" data-track="nav_free" data-i18n="nav.signup">Criar minha conta grátis</a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" data-i18n-aria="nav.menu" aria-label="Menu"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
@@ -902,6 +936,9 @@ function applyLang(code) {
   document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = t(el.dataset.i18nAlt); });
   document.querySelectorAll("[data-i18n]").forEach(el => { const v = t(el.dataset.i18n); if (!v) return; el.textContent = v; if (/^H[1-3]$/.test(el.tagName) && v.includes("PLANET-IA")) { el.textContent = ""; v.split("PLANET-IA").forEach((part, i) => { if (i) { const b = document.createElement("span"); b.style.whiteSpace = "nowrap"; b.textContent = "PLANET-IA"; el.append(b); } el.append(part); }); } });
   document.querySelectorAll(".lang-select").forEach(s => { s.value = code; });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { const v = t(el.dataset.i18nAria); if (v) el.setAttribute("aria-label", v); });
+  if (window.fitNav) fitNav();
+  document.querySelectorAll('a[href*="/conta/"], a[href*="/assinatura"]').forEach(a => { try { const u = new URL(a.href, location.href); u.searchParams.set("lang", code); a.href = u.origin === location.origin ? u.pathname + u.search : u.href; } catch (e) {} });
   root.dataset.edition = edition;
   setVideo(code, edition); setScenes(edition);
   applyPrices(); renderLab(current, false); setDemo(demoIndex);
@@ -1079,6 +1116,28 @@ if (CFG.siteUrl) {
   add("canonical", CFG.siteUrl + "/");
   LANGS.forEach(([c]) => add("alternate", CFG.siteUrl + "/?lang=" + c, c));
   add("alternate", CFG.siteUrl + "/", "x-default");
+}
+
+/* ---------- Menu compacto (celulares e tablets) ---------- */
+{
+  const nav = document.getElementById("nav"), toggle = nav.querySelector(".nav-toggle"), menu = document.getElementById("nav-menu");
+  const setOpen = open => { nav.classList.toggle("open", open); toggle.setAttribute("aria-expanded", String(open)); };
+  toggle.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
+  menu.addEventListener("click", e => { if (e.target.closest("a")) setOpen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { setOpen(false); toggle.focus(); } });
+  document.addEventListener("click", e => { if (nav.classList.contains("open") && !nav.contains(e.target)) setOpen(false); });
+  window.matchMedia("(min-width: 981px)").addEventListener("change", e => { if (e.matches) setOpen(false); });
+  const wrap = nav.querySelector(".wrap");
+  window.fitNav = () => {
+    const was = nav.classList.contains("compact");
+    nav.classList.remove("compact");
+    const tight = innerWidth > 980 && wrap.scrollWidth > wrap.clientWidth + 1;
+    nav.classList.toggle("compact", tight);
+    if (was && !tight) setOpen(false);
+  };
+  addEventListener("resize", fitNav);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNav);
+  fitNav();
 }
 
 /* ---------- Contato oficial (config.js) ---------- */
