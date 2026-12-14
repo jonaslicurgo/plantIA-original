@@ -5,7 +5,7 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 "Historico" de forma resumida. O hook de início de sessão mostra só "Agora".
 
 ## Agora
-- Status: produção em `732f9ae` (app, publicado 14/12 ~16h Brasília) e página de vendas em `9ee25da` (14/12/2026). Desenvolvimento em `planet-ia-desenvolvimento`.
+- Status: produção em `4b8bed0` (app, publicado 14/12 à noite com o guia compacto do iPhone; antes `732f9ae`) e página de vendas em `9ee25da` (14/12/2026). Desenvolvimento em `planet-ia-desenvolvimento`.
 - Janela de manutenção: segundas 22h–23h (Brasília), a partir de 14/12/2026.
 - 14/12 ~16h40: domínio oficial do app ativado. PLANET_PUBLIC_ORIGIN=https://app-planet.meuqi.ia.br; PLANET_LEGACY_ORIGINS mantém o endereço antigo funcionando. Página de vendas (planet.meuqi.ia.br) aponta para app-planet.
 - Validado: login inválido 401 e origem forjada 403 nos dois endereços, cadastro inválido 400, Google aceita o callback de app-planet (cliente de produção ...igp4p), webhook live responde, URLs de checkout derivam da origem pública.
@@ -20,6 +20,8 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 - 14/12: iPhone volta ao guia compacto aprovado fisicamente em 09/12 (d1e0b0e): 3 passos curtos, janela no alto, "Abrir como App Web" (21639b1 dev / 4b8bed0 staging). Android/computador/navegadores internos idênticos (comparação de HTML). Produção ainda NÃO publicada; aguarda teste no iPhone. Nota: em 10/12 o relatório citou d66e4fe como versão do iPhone por engano.
 - iPhone com app instalado pelo domínio antigo: apagar o ícone e instalar de novo por app-planet.
 - 14/12: investigação "instalação direta no iPhone" concluída, sem alterar código. Nenhuma página web consegue abrir uma confirmação de instalação no iOS/Safari: não existe beforeinstallprompt nem navigator.install, a WebKit se opõe à Web Install API, e navigator.share não oferece "Adicionar à Tela de Início". A experiência igual à do Android só é possível com um app nativo na App Store (Smart App Banner + "Obter"). Isso exige custo anual da Apple, revisão (diretriz 4.2) e decisão sobre pagamentos dentro do app. Aguarda decisão do proprietário. O guia compacto continua só no staging (4b8bed0).
+- 14/12 (noite): guia compacto do iPhone PUBLICADO na produção com autorização (main 732f9ae -> 4b8bed0). Android intacto (pwa-install.js idêntico). Pós-publicação: health 200 nos dois endereços, login 401, origem forjada 403, cadastro 400, webhook live 400, Google com cliente de produção, instalação e navegadores internos 0 falhas, 1 oferta por página nos 12 idiomas, iPhone 3 passos sem rolagem, instalável. Backup novo recusado (limite do plano). Rollback: main de volta a 732f9ae.
+- Plano das lojas (Google Play e App Store): docs/PLANO-LOJAS.md. Aguarda decisões e autorização de custos.
 - Testes: 272 passando (1 ignorado).
 - Aguardando proprietário: login Google real, redirecionamento, limpeza de backups, _dmarc (opcional), billing da IA, dados jurídicos, GitHub privado.
 

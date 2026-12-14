@@ -1,6 +1,6 @@
 # Publicação na Google Play e na App Store
 
-Veja também: ficha e segurança dos dados em `docs/GOOGLE-PLAY-FICHA.md`, estudo iOS em `docs/IOS-ESTUDO.md` e roteiro de Resend, Stripe e D-U-N-S em `docs/ROTEIRO-SERVICOS.md`.
+Plano consolidado (custos, prazos, pagamentos, decisões): `docs/PLANO-LOJAS.md`. Veja também: ficha e segurança dos dados em `docs/GOOGLE-PLAY-FICHA.md`, estudo iOS em `docs/IOS-ESTUDO.md` e roteiro de Resend, Stripe e D-U-N-S em `docs/ROTEIRO-SERVICOS.md`.
 
 ## Estado atual
 
