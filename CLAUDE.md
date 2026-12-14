@@ -33,3 +33,10 @@
 - **Validação comercial:** preços, promoções e planos são conferidos a cada publicação; pagamentos só são testados em Sandbox.
 - **Prevenção de regressões:** uma correção não autoriza redesenhar ou reconstruir o que já funciona. Se uma publicação comprometer o funcionamento, faça rollback.
 - **Economia de recursos:** não contrate serviços, não use créditos pagos nem gere despesas sem autorização expressa.
+
+## Fluxo eficiente (ambiente Claude Code)
+
+- O início da sessão já mostra o estado do projeto (`.claude/memoria/ESTADO.md`); não reexplore o repositório sem necessidade.
+- Testes: `.claude/scripts/testes.sh test_x` durante o desenvolvimento; `.claude/scripts/testes.sh` (completa) antes de publicar.
+- Especialidades: skill `especialistas` (carrega só o checklist necessário). Grep antes de Read; leia trechos.
+- Ao concluir uma tarefa, atualize a seção "Agora" de `.claude/memoria/ESTADO.md`. Detalhes: `.claude/CENTRAL.md`.
