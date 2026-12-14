@@ -39,8 +39,8 @@ class PWAInstall(unittest.TestCase):
                 response = self.client.get("/instalar", headers={"Accept-Language": locale}, follow_redirects=False)
                 self.assertEqual(response.status_code, 200)
                 body = unescape(response.text)
-                for key in ("install.page_title", "install.cta", "install.faq.free.a", "install.step.ios26_add_home",
-                            "install.step.chrome_install", "install.step.inapp_ios_menu", "install.ui.add_home"):
+                for key in ("install.page_title", "install.cta", "install.faq.free.a", "install.ios_safari_26.s3",
+                            "install.step.chrome_install", "install.step.inapp_ios_menu", "install.ios_confirm"):
                     self.assertIn(messages[key], body)
                 for guide in GUIDES:
                     # Once on the page, once in the dialog that every page carries.
@@ -220,6 +220,28 @@ class PWAInstall(unittest.TestCase):
         self.assertIn("endProgress();", appinstalled[:200])
         # "Installed" is announced only from the browser's own appinstalled event.
         self.assertEqual(script.count('announce("[data-pwa-installed-now]")'), 1)
+
+    def test_iphone_guides_are_the_compact_three_steps_approved_on_09_12(self):
+        approved = {"ios-safari": ["install.ios_safari.s1", "install.ios_safari.s2", "install.ios_confirm"],
+                    "ios-safari-26": ["install.ios_safari_26.s1", "install.ios_safari_26.s2", "install.ios_safari_26.s3"],
+                    "ios-browser": ["install.ios_browser.s1", "install.ios_browser.s2", "install.ios_confirm"]}
+        self.assertIn("Abrir como App Web", catalog("pt-BR")["install.ios_safari_26.s3"])
+        for locale in fixture.LANGUAGES:
+            with self.subTest(locale=locale):
+                messages = catalog(locale)
+                page = unescape(self.client.get("/", headers={"Accept-Language": locale}).text)
+                dialog = page[page.index('id="pwa-install-dialog"'):page.index("</dialog>")]
+                for guide, keys in approved.items():
+                    section = dialog[dialog.index(f'data-pwa-guide="{guide}"'):]
+                    section = section[:section.index("</section>")]
+                    self.assertIn('class="pwa-steps pwa-steps--compact"', section)
+                    self.assertEqual(section.count("<li>"), 3)
+                    self.assertNotIn("pwa-shot", section)  # no screen drawings
+                    for key in keys:
+                        self.assertIn(messages[key], section)
+                # Android keeps its approved illustrated steps.
+                android = dialog[dialog.index('data-pwa-guide="android-chrome"'):]
+                self.assertIn("pwa-shot", android[:android.index("</section>")])
 
     def test_app_uses_the_skill_installer_unchanged(self):
         self.assertEqual((PWA / "pwa-install.js").read_bytes(), (SKILL / "assets/pwa-install.js").read_bytes())

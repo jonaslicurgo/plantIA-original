@@ -1079,5 +1079,13 @@
   "install.progress.keep": "Don't close this screen.",
   "install.progress.cancelled": "Installation cancelled. You can try again whenever you like.",
   "install.progress.failed": "The app couldn't be installed right now. Please try again in a moment.",
-  "install.progress.unconfirmed": "Your browser didn't confirm the installation. Check whether the PLANET-IA icon is on your home screen; if not, try again."
+  "install.progress.unconfirmed": "Your browser didn't confirm the installation. Check whether the PLANET-IA icon is on your home screen; if not, try again.",
+  "install.ios_safari.s1": "Tap Share, the square with an upward arrow (at the bottom on iPhone, at the top on iPad).",
+  "install.ios_safari.s2": "Scroll the list and tap “Add to Home Screen”.",
+  "install.ios_confirm": "Tap “Add” in the top right corner. The PLANET-IA icon appears on your Home Screen.",
+  "install.ios_safari_26.s1": "Tap ••• in the address bar, then Share.",
+  "install.ios_safari_26.s2": "Tap “Add to Home Screen”. If you do not see it, tap “View More”.",
+  "install.ios_safari_26.s3": "Keep “Open as Web App” on and tap “Add”.",
+  "install.ios_browser.s1": "Tap Share: in Chrome it is in the address bar; in Edge and Firefox it is in the menu.",
+  "install.ios_browser.s2": "Tap “Add to Home Screen” (if needed, tap “View More” first)."
 }

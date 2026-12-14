@@ -1079,5 +1079,13 @@
   "install.progress.keep": "Non chiudere questa schermata.",
   "install.progress.cancelled": "Installazione annullata. Puoi riprovare quando vuoi.",
   "install.progress.failed": "Non è stato possibile installare ora. Riprova tra qualche istante.",
-  "install.progress.unconfirmed": "Il browser non ha confermato l'installazione. Controlla se l'icona di PLANET-IA è comparsa nella schermata Home; altrimenti riprova."
+  "install.progress.unconfirmed": "Il browser non ha confermato l'installazione. Controlla se l'icona di PLANET-IA è comparsa nella schermata Home; altrimenti riprova.",
+  "install.ios_safari.s1": "Tocca Condividi, il quadrato con la freccia verso l’alto (in basso su iPhone, in alto su iPad).",
+  "install.ios_safari.s2": "Scorri e tocca «Aggiungi alla schermata Home».",
+  "install.ios_confirm": "Tocca «Aggiungi» in alto a destra. L’icona di PLANET-IA compare nella schermata Home.",
+  "install.ios_safari_26.s1": "Tocca ••• nella barra degli indirizzi e poi Condividi.",
+  "install.ios_safari_26.s2": "Tocca «Aggiungi alla schermata Home». Se non compare, tocca «Mostra altro».",
+  "install.ios_safari_26.s3": "Lascia attivo «Apri come app web» e tocca «Aggiungi».",
+  "install.ios_browser.s1": "Tocca Condividi: in Chrome è nella barra degli indirizzi; in Edge e Firefox è nel menu.",
+  "install.ios_browser.s2": "Tocca «Aggiungi alla schermata Home» (se serve, prima «Mostra altro»)."
 }
