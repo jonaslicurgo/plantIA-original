@@ -5,7 +5,7 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 "Historico" de forma resumida. O hook de início de sessão mostra só "Agora".
 
 ## Agora
-- Status: produção em `8c54033` (app) e página de vendas em `9ee25da` (14/12/2026). Desenvolvimento em `planet-ia-desenvolvimento`.
+- Status: produção em `732f9ae` (app, publicado 14/12 ~16h Brasília) e página de vendas em `9ee25da` (14/12/2026). Desenvolvimento em `planet-ia-desenvolvimento`.
 - Janela de manutenção: segundas 22h–23h (Brasília), a partir de 14/12/2026.
 - 14/12 ~16h40: domínio oficial do app ativado. PLANET_PUBLIC_ORIGIN=https://app-planet.meuqi.ia.br; PLANET_LEGACY_ORIGINS mantém o endereço antigo funcionando. Página de vendas (planet.meuqi.ia.br) aponta para app-planet.
 - Validado: login inválido 401 e origem forjada 403 nos dois endereços, cadastro inválido 400, Google aceita o callback de app-planet (cliente de produção ...igp4p), webhook live responde, URLs de checkout derivam da origem pública.
@@ -16,6 +16,7 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 - Aparelhos com o app instalado pelo domínio antigo: desinstalar e instalar de novo por app-planet. Não ativar PLANET_CANONICAL_REDIRECT enquanto houver apps instalados pelo domínio antigo (sairiam do escopo).
 - 14/12: teste físico no S25 (staging) APROVADO para a instalação direta. Acrescentado painel "Instalando o PLANET-IA" (edebe60 dev / 2d83742 staging): feedback imediato, botões bloqueados, conclusão só por appinstalled, cancelado/falha por eventos do navegador, recuperação em 60 s, 12 idiomas. Produção ainda NÃO publicada.
 - 14/12: teste físico apontou painel antes da confirmação nativa. Corrigido (6e528a4 dev / 732f9ae staging): painel só após userChoice "accepted", fecha no appinstalled; cancelar não mostra painel. Navegadores internos: WeChat, Messenger, Threads, Pinterest, X, KakaoTalk, NAVER reconhecidos; iPhone sem "Safari/" no UA = navegador interno. Produção ainda NÃO publicada.
+- 14/12 ~16h (Brasília): teste físico S25 aprovado; as três correções de instalação PUBLICADAS na produção (main 8c54033 -> 732f9ae). Pós-publicação: health, login 401, origem forjada 403, cadastro 400, Google aceita callback app-planet, webhook live 400 sem assinatura, fluxos de instalação e navegadores internos 0 falhas, instalável. Rollback: main de volta a 8c54033. Backup novo recusado (limite do plano).
 - Testes: 271 passando (1 ignorado).
 - Aguardando proprietário: login Google real, redirecionamento, limpeza de backups, _dmarc (opcional), billing da IA, dados jurídicos, GitHub privado.
 
