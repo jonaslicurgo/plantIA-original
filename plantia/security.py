@@ -136,11 +136,12 @@ async def _enforce(request, call_next):
         if request.headers.get("sec-fetch-site") == "cross-site":
             return _reject(request, "Request blocked", 403)
         expected = origin_admin if admin_site else os.getenv("PLANET_PUBLIC_ORIGIN", f"{request.url.scheme}://{request.url.netloc}").strip().rstrip("/")
-        if origin and origin != expected:
+        accepted = {expected} if admin_site else {expected, *_legacy_origins(request)}
+        if origin and origin not in accepted:
             return _reject(request, "Request blocked", 403)
         if (admin_site or request.cookies.get(COOKIE) and not authorization) and not origin:
             referer = urlsplit(request.headers.get("referer", ""))
-            if f"{referer.scheme}://{referer.netloc}" != expected:
+            if f"{referer.scheme}://{referer.netloc}" not in accepted:
                 return _reject(request, "Request blocked", 403)
         health_upload = re.fullmatch(r"/(?:api/)?plantas/[0-9]+/saude/(?:avaliar|acompanhar)", path)
         cap = MAX_IMAGE_SIZE_BYTES + 64 * 1024 if path in UPLOAD_ROUTES else 64 * 1024
@@ -201,6 +202,19 @@ def _ai_global_hourly():
         return max(1, int(os.getenv("PLANET_AI_GLOBAL_HOURLY", "120")))
     except ValueError:
         return 120
+
+
+def _legacy_origins(request):
+    """Endereços anteriores do aplicativo (PLANET_LEGACY_ORIGINS, separados por vírgula).
+
+    Durante a troca de domínio, formulários enviados do endereço antigo continuam aceitos,
+    mas só quando a própria requisição chegou por esse endereço.
+    """
+    own = request.url.netloc.lower()
+    for item in os.getenv("PLANET_LEGACY_ORIGINS", "").split(","):
+        item = item.strip().rstrip("/").lower()
+        if item.startswith("https://") and urlsplit(item).netloc == own:
+            yield item
 
 
 def _canonical_redirect(request, admin_site):
