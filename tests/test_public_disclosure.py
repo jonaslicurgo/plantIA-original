@@ -92,3 +92,19 @@ class CanonicalDomain(unittest.TestCase):
         with patch.dict(os.environ, {"PLANET_PUBLIC_ORIGIN": "https://app-planet.example"}):
             os.environ.pop("PLANET_CANONICAL_REDIRECT", None)
             self.assertEqual(client.get("/conta/entrar").status_code, 200)
+
+
+class LegacyOrigin(unittest.TestCase):
+    def test_old_address_forms_accepted_only_when_listed(self):
+        import os
+        from unittest.mock import patch
+        client = TestClient(fixture.app, base_url="https://antigo.example")
+        form = {"email": "ninguem@example.com", "password": "senha-errada-123"}
+        headers = {"origin": "https://antigo.example"}
+        with patch.dict(os.environ, {"PLANET_PUBLIC_ORIGIN": "https://app-planet.example"}):
+            os.environ.pop("PLANET_LEGACY_ORIGINS", None)
+            self.assertEqual(client.post("/conta/entrar", data=form, headers=headers).status_code, 403)
+            os.environ["PLANET_LEGACY_ORIGINS"] = "https://antigo.example"
+            self.assertNotEqual(client.post("/conta/entrar", data=form, headers=headers).status_code, 403)
+            other = TestClient(fixture.app, base_url="https://outro.example")
+            self.assertEqual(other.post("/conta/entrar", data=form, headers={"origin": "https://antigo.example"}).status_code, 403)
