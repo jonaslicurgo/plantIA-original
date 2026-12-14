@@ -116,9 +116,31 @@ p { margin: 0; }
 .nav.compact .nav-menu-extra { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .nav.compact .nav-menu-extra .btn { width: 100%; --h: 48px; white-space: normal; text-align: center; }
 .nav.compact .nav-menu-extra .lang select { max-width: none; width: 100%; height: 48px; }
-@media (max-width: 680px) { .nav-end .lang { display: none; } }
+/* Celular: nome + Entrar + menu na primeira linha; idioma visível logo abaixo, centralizado (segundo nível) */
+@media (max-width: 680px) {
+  .nav .wrap { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto auto; grid-template-areas: "brand . entrar menu" "lang lang lang ."; align-items: center; column-gap: 10px; row-gap: 4px; height: auto; padding-block: 12px 8px; }
+  .nav-end { display: contents; }
+  .nav .brand { grid-area: brand; }
+  .nav-end .btn-glass { grid-area: entrar; }
+  .nav-toggle { grid-area: menu; }
+  .nav-end .lang { grid-area: lang; justify-self: center; }
+  .nav-end .lang select { height: 36px; font-size: .86rem; max-width: 190px; }
+  .nav-links { top: 100%; max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); }
+  .nav-menu-extra .lang { display: none; }
+  main .hero { padding-top: 140px; }
+}
+/* Botões com textos longos (idiomas ou fonte ampliada do aparelho) quebram linha dentro do botão, sem ultrapassar a borda */
+.btn { max-width: 100%; }
+main .btn { white-space: normal; text-align: center; line-height: 1.25; padding-block: 10px; }
+main .btn span { min-width: 0; }
+.brand img { flex: none; }
+@media (min-width: 681px) and (max-width: 980px) { .nav-end .lang select { max-width: 150px; } }
+@media (max-width: 680px) { .nav .brand { font-size: min(1.12rem, 4.6vw); } .nav-end .btn-glass { font-size: min(.92rem, 3.9vw); } }
+@media (max-width: 380px) { .nav-end .btn-glass { padding: 0 12px; } .nav .wrap { column-gap: 8px; } }
+.foot-brand { font-size: min(1.12rem, 4.4vw); letter-spacing: 0; }
+.nav.tight .nav-end .btn-glow { display: none; }
 @media (max-width: 560px) { .nav-end .btn-glow { display: none; } .nav .wrap { gap: 10px; } }
-@media (max-width: 380px) { .brand { font-size: 1rem; gap: 7px; } .brand img { height: 26px; } .nav-end { gap: 8px; } .nav-end .btn-glass { padding: 0 14px; } }
+@media (max-width: 380px) { .nav .brand { font-size: min(1rem, 4.6vw); gap: 7px; } .brand img { height: 26px; width: auto; } .nav-end { gap: 8px; } .nav-end .btn-glass { padding: 0 14px; } }
 
 /* Palco de abertura */
 .hero { position: relative; min-height: 100svh; display: grid; align-items: center; padding: 110px 0 70px; overflow: hidden; isolation: isolate; }
@@ -1133,6 +1155,8 @@ if (CFG.siteUrl) {
     nav.classList.remove("compact");
     const tight = innerWidth > 980 && wrap.scrollWidth > wrap.clientWidth + 1;
     nav.classList.toggle("compact", tight);
+    nav.classList.remove("tight");
+    if (innerWidth > 680 && innerWidth <= 980 && wrap.scrollWidth > wrap.clientWidth + 1) nav.classList.add("tight");
     if (was && !tight) setOpen(false);
   };
   addEventListener("resize", fitNav);

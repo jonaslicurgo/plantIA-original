@@ -76,3 +76,19 @@ class LanguageFromSalesPage(unittest.TestCase):
         client = TestClient(fixture.app, base_url="https://testserver")
         client.get("/conta/entrar?lang=xx")
         self.assertIsNone(client.cookies.get("planet_language"))
+
+
+class CanonicalDomain(unittest.TestCase):
+    def test_old_address_redirects_only_when_enabled(self):
+        import os
+        from unittest.mock import patch
+        client = TestClient(fixture.app, base_url="https://antigo.example", follow_redirects=False)
+        env = {"PLANET_PUBLIC_ORIGIN": "https://app-planet.example", "PLANET_CANONICAL_REDIRECT": "1"}
+        with patch.dict(os.environ, env):
+            page = client.get("/conta/entrar?lang=ja")
+            self.assertEqual(page.status_code, 301)
+            self.assertEqual(page.headers["location"], "https://app-planet.example/conta/entrar?lang=ja")
+            self.assertEqual(client.get("/health").status_code, 200)
+        with patch.dict(os.environ, {"PLANET_PUBLIC_ORIGIN": "https://app-planet.example"}):
+            os.environ.pop("PLANET_CANONICAL_REDIRECT", None)
+            self.assertEqual(client.get("/conta/entrar").status_code, 200)
