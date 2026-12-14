@@ -1,5 +1,5 @@
-# Documentação e gestão
-- Documentação do app em `docs/` (português); manter curta e atualizada, sem segredos.
+# Documentação e gerenciamento de projetos
+- Documentação curta, atualizada e sem segredos; uma fonte de verdade por assunto.
 - Ao concluir tarefa: atualizar `.claude/memoria/ESTADO.md` ("Agora": última tarefa, próxima, pendências).
-- Solicitações da semana são consolidadas na janela de segunda; fora dela só emergências (ver `CLAUDE.md`).
-- Relatório final ao proprietário: o que mudou, testes executados com resultado, pendências, riscos.
+- Relatório ao proprietário: o que mudou, testes executados com resultado, pendências, riscos.
+- Decisões relevantes: uma linha em `.claude/memoria/DECISOES.md`.

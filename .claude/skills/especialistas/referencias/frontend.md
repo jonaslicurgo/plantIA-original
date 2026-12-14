@@ -1,9 +1,7 @@
-# Frontend, UX, Android/iOS, localização
-- App: `plantia/templates`, `plantia/static`; página de vendas: `pagina-vendas/site/`.
-- Design aprovado não pode ser redesenhado; corrigir só o defeito.
-- Responsividade: 320–1920 px, retrato e paisagem, 12 idiomas, árabe RTL; "Entrar" e "Criar minha conta grátis" sempre visíveis.
-- i18n: toda mudança de texto nos 12 arquivos ao mesmo tempo (`plantia/locales/*.json` e `pagina-vendas/site/i18n/`). Conferir que as chaves batem em todos.
-- Público-alvo com pouca familiaridade digital: textos simples, botões claros.
-- Android: `android/PlantIAAndroid`; iOS: ver `docs/IOS-ESTUDO.md`. PWA: skill `pwa-installation-specialist`.
-- Vídeo-mestre: nunca alterar (ver `docs/VIDEO-MESTRE.md`).
-- Validação visual: Playwright/Chromium já instalado no ambiente; capturas só quando necessário.
+# Frontend, design e UX, Android e iOS, localização
+- Design aprovado não se redesenha: corrigir apenas o defeito.
+- Responsividade: validar de 320 a 1920 px, retrato e paisagem; nenhum texto/botão cortado; idiomas RTL quando houver.
+- Acessibilidade: contraste, rótulos, foco visível, alvos de toque ≥ 44 px, textos simples.
+- Localização: alterar todas as línguas suportadas ao mesmo tempo; conferir que as chaves batem em todos os arquivos.
+- Android/iOS: preferir PWA quando suficiente (skill de instalação PWA, se disponível); builds nativos só com necessidade.
+- Validação visual: Playwright/Chromium quando disponível; capturas só quando necessárias.

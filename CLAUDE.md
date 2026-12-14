@@ -34,9 +34,14 @@
 - **Prevenção de regressões:** uma correção não autoriza redesenhar ou reconstruir o que já funciona. Se uma publicação comprometer o funcionamento, faça rollback.
 - **Economia de recursos:** não contrate serviços, não use créditos pagos nem gere despesas sem autorização expressa.
 
-## Fluxo eficiente (ambiente Claude Code)
+<!-- central:inicio (gerenciado pelo claude-central; edite fora deste bloco) -->
+## Fluxo eficiente (claude-central)
 
 - O início da sessão já mostra o estado do projeto (`.claude/memoria/ESTADO.md`); não reexplore o repositório sem necessidade.
-- Testes: `.claude/scripts/testes.sh test_x` durante o desenvolvimento; `.claude/scripts/testes.sh` (completa) antes de publicar.
+- Testes: `.claude/central/scripts/testes.sh <modulos>` durante o desenvolvimento; sem argumentos (suíte completa) antes de publicar.
+- Comandos de saída longa (builds, instalações, logs): `.claude/central/scripts/resumir.sh <comando>`.
 - Especialidades: skill `especialistas` (carrega só o checklist necessário). Grep antes de Read; leia trechos.
-- Ao concluir uma tarefa, atualize a seção "Agora" de `.claude/memoria/ESTADO.md`. Detalhes: `.claude/CENTRAL.md`.
+- Ao concluir uma tarefa, atualize a seção "Agora" de `.claude/memoria/ESTADO.md` (sem segredos nem dados de clientes).
+<!-- central:fim -->
+
+- Regras próprias do PLANET-IA para cada especialidade: `.claude/especialistas-projeto/`. Central: `.claude/CENTRAL.md`.

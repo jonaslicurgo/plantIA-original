@@ -1,8 +1,8 @@
-# Arquitetura, backend, banco, APIs, desempenho
-- Código em `plantia/`: rotas `api/`, modelos `models/`, esquemas `schemas/`, serviços `services/`, configuração `config.py`, banco `database.py`.
-- Antes de mudar: localizar com Grep o ponto exato; ler só as funções envolvidas (Read com offset/limit).
+# Arquitetura, backend, banco de dados, APIs, desempenho
+- Localize com Grep o ponto exato; leia só as funções envolvidas (Read com offset/limit).
 - Arquiteto: mudança mínima; não reestruturar o que funciona; registrar decisão em `.claude/memoria/DECISOES.md`.
-- Banco: alteração de esquema exige migração compatível com dados existentes; nunca tocar no banco de produção; banco botânico não pode ser alterado sem autorização.
-- APIs/integrações: tempo-limite, novas tentativas e mensagens de erro neutras (sem nomes de fornecedores para o cliente).
-- Desempenho: medir antes/depois (tempo de resposta, consultas); evitar N+1; cache só com invalidação clara.
-- Testes direcionados: `.claude/scripts/testes.sh test_<area>`.
+- Backend: validar entradas na borda; erros tratados com mensagens neutras ao usuário; sem segredos no código (variáveis de ambiente).
+- Banco: mudança de esquema só com migração compatível com os dados existentes e plano de reversão; nunca tocar em banco de produção sem autorização.
+- APIs e integrações: tempo-limite, novas tentativas com espera crescente, idempotência em operações repetíveis, mensagens de erro sem detalhes internos.
+- Desempenho: medir antes/depois (tempo, consultas, memória); evitar N+1; cache só com invalidação clara.
+- Validar com testes direcionados: `.claude/central/scripts/testes.sh <modulo>`.

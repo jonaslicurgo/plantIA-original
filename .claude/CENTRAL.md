@@ -1,13 +1,21 @@
 # Central do ambiente Claude Code — PLANET-IA
 
-Documento interno (não publicado). Criado em 14/12/2026.
+Documento interno (não publicado). Criado em 14/12/2026; integrado ao **claude-central v1.0.0** no mesmo dia.
 
-## Por que fica em `.claude/` deste repositório
-A sessão roda em contêiner de nuvem efêmero: `~/.claude` (nível do usuário) é recriado a
-cada sessão e não persiste. O que persiste é o que está versionado no repositório.
-`.claude/` é configuração do Claude Code, separada do código do aplicativo (não é
-publicada nem afeta o app). Se quiser a central fora deste repositório, autorize a criação
-de um repositório privado dedicado (ex.: `claude-central`) e copie esta pasta.
+## Integração com o claude-central
+- Fonte universal: repositório privado `jonaslicurgo/claude-central` (instalação, atualização, restauração e
+  documentação geral ficam lá: `README.md`, `docs/`).
+- Gerenciado pela central (não editar aqui): `.claude/central/`, `.claude/skills/especialistas/`, hooks
+  `.claude/central/...` no `settings.json` e o bloco `central:` do `CLAUDE.md`.
+- Próprio do PLANET-IA (nunca sobrescrito): `.claude/central.conf` (perfil planet-ia), `.claude/memoria/`,
+  `.claude/especialistas-projeto/` (regras do PLANET-IA por especialidade), este arquivo.
+- Compatibilidade: `.claude/scripts/*.sh` continuam funcionando (encaminham para a central).
+- Atualizar: `bash ~/claude-central/atualizar.sh /caminho/plantIA-original` (só versões com tag e testes aprovados).
+- Desfazer: `bash ~/claude-central/restaurar.sh /caminho/plantIA-original` ou `git revert` do commit de integração.
+- Novos recursos vindos da central: guarda de leitura (bloqueia leitura integral de arquivos > 256 KB e de
+  mídia), `resumir.sh` para saídas longas, manifesto de integridade, `ia-local.sh` (modelo local opcional).
+
+## Histórico da configuração inicial (antes da central)
 
 ## Inventário
 | Item | Caminho | Função |

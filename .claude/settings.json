@@ -5,7 +5,23 @@
       {
         "matcher": "startup|resume|clear|compact",
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh", "timeout": 180 }
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/central/hooks/session-start.sh\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/central/hooks/guarda-leitura.sh\"",
+            "timeout": 15
+          }
         ]
       }
     ]
@@ -16,14 +32,23 @@
       "Bash(.claude/scripts/contexto.sh:*)",
       "Bash(.claude/scripts/consumo.sh:*)",
       "Bash(.claude/scripts/verificar-ambiente.sh:*)",
-      "Bash(.claude/scripts/preparar-ambiente.sh:*)"
+      "Bash(.claude/scripts/preparar-ambiente.sh:*)",
+      "Bash(.claude/central/scripts/testes.sh:*)",
+      "Bash(.claude/central/scripts/contexto.sh:*)",
+      "Bash(.claude/central/scripts/resumir.sh:*)",
+      "Bash(.claude/central/scripts/consumo.sh:*)",
+      "Bash(.claude/central/scripts/verificar-ambiente.sh:*)",
+      "Bash(.claude/central/scripts/preparar-ambiente.sh:*)",
+      "Bash(.claude/central/scripts/ia-local.sh:*)"
     ],
     "deny": [
       "Read(**/*.mp4)",
       "Read(**/*.webm)",
       "Read(**/*.mov)",
       "Read(./.env)",
-      "Read(./.env.*)"
+      "Read(./.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)"
     ]
   }
 }
