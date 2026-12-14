@@ -134,3 +134,18 @@
 .pwa-ui-grid { font-size: .72rem; gap: .25rem; padding: .3rem; } .pwa-ui-grid > span, .pwa-ui-grid .pwa-hit > span { padding: .25rem .15rem; }
 .pwa-dialog[open] { margin: auto; inset: 0; }
 [data-pwa-install][aria-busy="true"] { opacity: .7; cursor: progress; }
+
+/* Install in progress: immediate feedback until the browser reports the outcome. */
+.pwa-progress { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 1rem; background: rgba(11, 31, 20, .55); }
+.pwa-progress[hidden] { display: none; }
+.pwa-progress-card { width: min(100%, 24rem); padding: 1.6rem 1.4rem; border-radius: 18px; background: #fff; color: #16231b; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,.3); overflow-wrap: break-word; }
+.pwa-progress-card p { margin: .35rem 0 0; font-size: 1.05rem; line-height: 1.45; }
+.pwa-progress-card .pwa-progress-title { margin-top: .9rem; font-size: 1.3rem; font-weight: 800; color: #173c2c; }
+.pwa-progress-card .pwa-progress-keep { margin-top: .7rem; font-weight: 700; color: #173c2c; }
+.pwa-spinner { display: inline-block; width: 56px; height: 56px; border-radius: 50%; border: 5px solid #d7efe1; border-top-color: #173c2c; border-right-color: #3ddc84; animation: pwa-spin .9s linear infinite; }
+@keyframes pwa-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pwa-spinner { animation-duration: 2.4s; } }
+[data-theme="dark"] .pwa-progress-card { background: #18211d; color: #eaf2ec; }
+[data-theme="dark"] .pwa-progress-card .pwa-progress-title, [data-theme="dark"] .pwa-progress-card .pwa-progress-keep { color: #6ee7a8; }
+[data-theme="dark"] .pwa-spinner { border-color: #2c3a33; border-top-color: #3ddc84; border-right-color: #6ee7a8; }
+[data-pwa-install][aria-disabled="true"] { pointer-events: none; }

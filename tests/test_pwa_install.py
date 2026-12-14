@@ -189,6 +189,33 @@ class PWAInstall(unittest.TestCase):
         self.assertLess(body.index("if (deferredPrompt)"), body.index("nativeExpected(info)"))
         self.assertLess(body.index("nativeExpected(info)"), body.index("fallback(info, trigger)"))
 
+    def test_install_progress_panel_in_all_twelve_languages(self):
+        pt = catalog("pt-BR")
+        self.assertEqual(pt["install.progress.title"], "Instalando o PLANET-IA")
+        self.assertEqual(pt["install.progress.text"], "Aguarde alguns segundos enquanto preparamos seu aplicativo.")
+        self.assertEqual(pt["install.progress.keep"], "Não feche esta tela.")
+        for locale in fixture.LANGUAGES:
+            with self.subTest(locale=locale):
+                messages = catalog(locale)
+                page = unescape(self.client.get("/", headers={"Accept-Language": locale}).text)
+                panel = page[page.index("data-pwa-progress"):]
+                for key in ("title", "text", "keep", "cancelled", "failed", "unconfirmed"):
+                    self.assertTrue(messages.get("install.progress." + key), key)
+                    self.assertIn(messages["install.progress." + key], panel)
+                self.assertNotIn("%", messages["install.progress.text"])  # no simulated percentage
+
+    def test_install_progress_follows_the_browser_events(self):
+        script = (PWA / "pwa-install.js").read_text(encoding="utf-8")
+        install = script[script.index("function install("):]
+        self.assertTrue(install.startswith("function install(event, trigger) {\n        if (busy) {"))
+        self.assertIn('endProgress("cancelled")', script)   # userChoice "dismissed"
+        self.assertIn('endProgress("failed")', script)      # prompt() or userChoice rejected
+        self.assertIn('endProgress("unconfirmed")', script) # no answer from the browser
+        appinstalled = script[script.index('addEventListener("appinstalled"'):]
+        self.assertIn("endProgress();", appinstalled[:200])
+        # "Installed" is announced only from the browser's own appinstalled event.
+        self.assertEqual(script.count('announce("[data-pwa-installed-now]")'), 1)
+
     def test_app_uses_the_skill_installer_unchanged(self):
         self.assertEqual((PWA / "pwa-install.js").read_bytes(), (SKILL / "assets/pwa-install.js").read_bytes())
         self.assertTrue((SKILL / "SKILL.md").is_file())

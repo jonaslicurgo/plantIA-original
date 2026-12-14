@@ -11,3 +11,15 @@
 {% if not request.state.admin_site %}{# Install confirmations: after the browser reports it, and on the first launch of the app. #}
 <p class="pwa-toast" data-pwa-installed-now hidden role="status">{{ tr("install.installed_now") }}</p>
 <p class="pwa-toast" data-pwa-welcome hidden role="status">{{ tr("install.welcome") }}</p>{% endif %}
+{# Shown from the tap until the browser confirms, cancels or fails the install; never a fake percentage. #}
+<div class="pwa-progress" data-pwa-progress hidden>
+    <div class="pwa-progress-card" role="status" aria-live="polite">
+        <span class="pwa-spinner" aria-hidden="true"></span>
+        <p class="pwa-progress-title">{{ tr("install.progress.title") }}</p>
+        <p>{{ tr("install.progress.text") }}</p>
+        <p class="pwa-progress-keep">{{ tr("install.progress.keep") }}</p>
+    </div>
+</div>
+<p class="pwa-toast" data-pwa-install-cancelled hidden role="status">{{ tr("install.progress.cancelled") }}</p>
+<p class="pwa-toast" data-pwa-install-failed hidden role="status">{{ tr("install.progress.failed") }}</p>
+<p class="pwa-toast" data-pwa-install-unconfirmed hidden role="status">{{ tr("install.progress.unconfirmed") }}</p>
