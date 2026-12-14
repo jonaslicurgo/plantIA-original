@@ -1073,5 +1073,11 @@
   "commercial.market_name.BR": "ब्राज़ील · R$",
   "commercial.market_name.INTL": "अंतरराष्ट्रीय · US$",
   "commercial.event.price.stripe_sync": "कीमत Stripe के साथ सिंक की गई",
-  "support.email_invalid": "मान्य ईमेल पता दर्ज करें।"
+  "support.email_invalid": "मान्य ईमेल पता दर्ज करें।",
+  "install.progress.title": "PLANET-IA इंस्टॉल हो रहा है",
+  "install.progress.text": "कृपया कुछ सेकंड प्रतीक्षा करें, हम आपका ऐप तैयार कर रहे हैं।",
+  "install.progress.keep": "यह स्क्रीन बंद न करें।",
+  "install.progress.cancelled": "इंस्टॉलेशन रद्द किया गया। आप जब चाहें फिर से कोशिश कर सकते हैं।",
+  "install.progress.failed": "अभी ऐप इंस्टॉल नहीं हो सका। कुछ देर बाद फिर से कोशिश करें।",
+  "install.progress.unconfirmed": "ब्राउज़र ने इंस्टॉलेशन की पुष्टि नहीं की। देखें कि PLANET-IA का आइकन होम स्क्रीन पर आया है या नहीं; न आया हो तो फिर से कोशिश करें।"
 }

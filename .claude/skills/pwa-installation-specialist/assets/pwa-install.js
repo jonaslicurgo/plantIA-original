@@ -223,6 +223,7 @@
     }
 
     function install(event, trigger) {
+        if (busy) { event.preventDefault(); return; }  // one install at a time: repeated taps do nothing
         var info = current();
         if (appInstalled && !deferredPrompt) {
             // Already installed: one instruction to open it (browsers do not let a page launch its app).
@@ -231,6 +232,7 @@
         }
         if (deferredPrompt) {
             event.preventDefault();
+            startProgress();
             promptNow();
             return;
         }
@@ -239,16 +241,15 @@
             // On a first visit the browser may release its own prompt a moment after the tap
             // (it checks the page and its engagement first). Wait briefly so the native install wins.
             event.preventDefault();
-            if (trigger.getAttribute("aria-busy") === "true") return;
-            trigger.setAttribute("aria-busy", "true");
+            startProgress();
             var waited = 0;
             var timer = setInterval(function () {
                 waited += 150;
                 if (!deferredPrompt && waited < NATIVE_WAIT) return;
                 clearInterval(timer);
-                trigger.removeAttribute("aria-busy");
-                if (deferredPrompt) promptNow();
-                else fallback(info, trigger);
+                if (deferredPrompt) return promptNow();
+                endProgress();
+                fallback(info, trigger);
             }, 150);
             return;
         }
@@ -269,10 +270,47 @@
     function promptNow() {
         var prompt = deferredPrompt;
         deferredPrompt = null;  // the browser allows each event to prompt once
-        prompt.prompt();
+        var failed = function () { endProgress("failed"); };
+        try {
+            var shown = prompt.prompt();
+            if (shown && typeof shown.catch === "function") shown.catch(failed);
+        } catch (error) { return failed(); }
         prompt.userChoice.then(function (choice) {
-            if (choice.outcome !== "accepted") storage("dismissed", dismissed(storage("dismissed"), Date.now()));
-        }).catch(function () {});
+            if (choice.outcome === "accepted") return;  // keep waiting for the browser's "appinstalled"
+            storage("dismissed", dismissed(storage("dismissed"), Date.now()));
+            endProgress("cancelled");
+        }).catch(failed);
+    }
+
+    // Progress panel: shown at once, closed only by the browser's answer or, without one, by a timeout.
+    var busy = false;
+    var progressTimer = null;
+    var CONFIRM_WAIT = 60000;  // the browser never answered: give the screen back with a neutral message
+
+    function startProgress() {
+        busy = true;
+        all("[data-pwa-install]").forEach(function (el) {
+            el.setAttribute("aria-busy", "true");
+            el.setAttribute("aria-disabled", "true");
+            if (el.tagName === "BUTTON") el.disabled = true;
+        });
+        all("[data-pwa-progress]").forEach(function (el) { el.hidden = false; });
+        clearTimeout(progressTimer);
+        progressTimer = setTimeout(function () { endProgress("unconfirmed"); }, CONFIRM_WAIT);
+    }
+
+    // outcome: "cancelled", "failed", "unconfirmed" or nothing (installed, or the guide takes over).
+    function endProgress(outcome) {
+        if (!busy) return;
+        busy = false;
+        clearTimeout(progressTimer);
+        all("[data-pwa-install]").forEach(function (el) {
+            el.removeAttribute("aria-busy");
+            el.removeAttribute("aria-disabled");
+            if (el.tagName === "BUTTON") el.disabled = false;
+        });
+        all("[data-pwa-progress]").forEach(function (el) { el.hidden = true; });
+        if (outcome) announce("[data-pwa-install-" + outcome + "]");
     }
 
     // The native prompt really is unavailable: the illustrated steps, or the help page without them.
@@ -293,6 +331,7 @@
     });
 
     root.addEventListener("appinstalled", function () {
+        endProgress();  // confirmed by the browser: the "installed" message below replaces the panel
         deferredPrompt = null;
         appInstalled = true;
         storage("installed", Date.now());

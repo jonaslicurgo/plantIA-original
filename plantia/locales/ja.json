@@ -1073,5 +1073,11 @@
   "commercial.market_name.BR": "ブラジル · R$",
   "commercial.market_name.INTL": "海外 · US$",
   "commercial.event.price.stripe_sync": "価格を Stripe と同期しました",
-  "support.email_invalid": "有効なメールアドレスを入力してください。"
+  "support.email_invalid": "有効なメールアドレスを入力してください。",
+  "install.progress.title": "PLANET-IA をインストールしています",
+  "install.progress.text": "アプリを準備しています。数秒お待ちください。",
+  "install.progress.keep": "この画面を閉じないでください。",
+  "install.progress.cancelled": "インストールをキャンセルしました。いつでももう一度お試しいただけます。",
+  "install.progress.failed": "現在インストールできませんでした。しばらくしてからもう一度お試しください。",
+  "install.progress.unconfirmed": "ブラウザーからインストール完了の確認がありませんでした。ホーム画面に PLANET-IA のアイコンがあるか確認し、なければもう一度お試しください。"
 }

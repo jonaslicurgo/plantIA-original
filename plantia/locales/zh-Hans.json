@@ -1073,5 +1073,11 @@
   "commercial.market_name.BR": "巴西 · R$",
   "commercial.market_name.INTL": "国际 · US$",
   "commercial.event.price.stripe_sync": "价格已与 Stripe 同步",
-  "support.email_invalid": "请输入有效的电子邮件地址。"
+  "support.email_invalid": "请输入有效的电子邮件地址。",
+  "install.progress.title": "正在安装 PLANET-IA",
+  "install.progress.text": "请稍候几秒，我们正在准备您的应用。",
+  "install.progress.keep": "请不要关闭此界面。",
+  "install.progress.cancelled": "安装已取消。您可以随时重试。",
+  "install.progress.failed": "暂时无法安装。请稍后再试。",
+  "install.progress.unconfirmed": "浏览器未确认安装。请查看主屏幕上是否出现了 PLANET-IA 图标；如果没有，请重试。"
 }

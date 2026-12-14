@@ -1073,5 +1073,11 @@
   "commercial.market_name.BR": "Brasilien · R$",
   "commercial.market_name.INTL": "International · US$",
   "commercial.event.price.stripe_sync": "Preis mit Stripe synchronisiert",
-  "support.email_invalid": "Gib eine gültige E-Mail-Adresse ein."
+  "support.email_invalid": "Gib eine gültige E-Mail-Adresse ein.",
+  "install.progress.title": "PLANET-IA wird installiert",
+  "install.progress.text": "Bitte warte einige Sekunden, während wir deine App vorbereiten.",
+  "install.progress.keep": "Schließe diesen Bildschirm nicht.",
+  "install.progress.cancelled": "Installation abgebrochen. Du kannst es jederzeit erneut versuchen.",
+  "install.progress.failed": "Die Installation ist gerade nicht möglich. Versuche es gleich noch einmal.",
+  "install.progress.unconfirmed": "Der Browser hat die Installation nicht bestätigt. Prüfe, ob das PLANET-IA-Symbol auf dem Startbildschirm erscheint; falls nicht, versuche es erneut."
 }
