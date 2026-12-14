@@ -68,6 +68,11 @@
                 <span class="nav-toggle-bar"></span>
                 <span class="nav-toggle-bar"></span>
             </button>
+            {% if not request.state.admin_site %}
+            {# Celular: "Entrar" e idioma ficam visíveis sem abrir o menu. #}
+            {% if not request.state.account_id %}<a class="btn btn-outline header-quick-login" href="/conta/entrar">{{ tr("Sign in") }}</a>{% endif %}
+            <div class="header-lang">{% include "partials/language_picker.html" %}</div>
+            {% endif %}
 
             <nav id="main-nav">
                 {% if request.state.admin_site %}

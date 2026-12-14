@@ -104,6 +104,9 @@ async def _enforce(request, call_next):
     origin_admin = admin_origin()
     admin_site = bool(origin_admin and request.url.netloc == urlsplit(origin_admin).netloc)
     request.state.admin_site = admin_site
+    canonical = _canonical_redirect(request, admin_site)
+    if canonical:
+        return canonical
     legacy_commercial = not origin_admin and (path == "/admin/comercial" or path.startswith("/admin/comercial/"))
     if ((path == "/admin" or path.startswith("/admin/")) and not admin_site and not legacy_commercial
             or admin_site and path not in {"/", "/idioma", "/health", "/sw.js"}
@@ -198,6 +201,24 @@ def _ai_global_hourly():
         return max(1, int(os.getenv("PLANET_AI_GLOBAL_HOURLY", "120")))
     except ValueError:
         return 120
+
+
+def _canonical_redirect(request, admin_site):
+    """Endereço antigo do aplicativo → endereço oficial (somente com PLANET_CANONICAL_REDIRECT=1).
+
+    Mantém funcionando os links já compartilhados quando o domínio próprio é adotado.
+    """
+    if admin_site or os.getenv("PLANET_CANONICAL_REDIRECT") != "1" or request.method not in {"GET", "HEAD"}:
+        return None
+    path = request.url.path
+    if path == "/health" or path.startswith(("/api/", "/uploads/")):
+        return None
+    official = os.getenv("PLANET_PUBLIC_ORIGIN", "").strip().rstrip("/")
+    parts = urlsplit(official)
+    if parts.scheme != "https" or not parts.netloc or request.url.netloc.lower() == parts.netloc.lower():
+        return None
+    query = request.url.query
+    return RedirectResponse(official + path + (f"?{query}" if query else ""), 301)
 
 
 def _private_headers(response):
