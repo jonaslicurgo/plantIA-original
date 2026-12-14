@@ -17,7 +17,9 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 - 14/12: teste físico no S25 (staging) APROVADO para a instalação direta. Acrescentado painel "Instalando o PLANET-IA" (edebe60 dev / 2d83742 staging): feedback imediato, botões bloqueados, conclusão só por appinstalled, cancelado/falha por eventos do navegador, recuperação em 60 s, 12 idiomas. Produção ainda NÃO publicada.
 - 14/12: teste físico apontou painel antes da confirmação nativa. Corrigido (6e528a4 dev / 732f9ae staging): painel só após userChoice "accepted", fecha no appinstalled; cancelar não mostra painel. Navegadores internos: WeChat, Messenger, Threads, Pinterest, X, KakaoTalk, NAVER reconhecidos; iPhone sem "Safari/" no UA = navegador interno. Produção ainda NÃO publicada.
 - 14/12 ~16h (Brasília): teste físico S25 aprovado; as três correções de instalação PUBLICADAS na produção (main 8c54033 -> 732f9ae). Pós-publicação: health, login 401, origem forjada 403, cadastro 400, Google aceita callback app-planet, webhook live 400 sem assinatura, fluxos de instalação e navegadores internos 0 falhas, instalável. Rollback: main de volta a 8c54033. Backup novo recusado (limite do plano).
-- Testes: 271 passando (1 ignorado).
+- 14/12: iPhone volta ao guia compacto aprovado fisicamente em 09/12 (d1e0b0e): 3 passos curtos, janela no alto, "Abrir como App Web" (21639b1 dev / 4b8bed0 staging). Android/computador/navegadores internos idênticos (comparação de HTML). Produção ainda NÃO publicada; aguarda teste no iPhone. Nota: em 10/12 o relatório citou d66e4fe como versão do iPhone por engano.
+- iPhone com app instalado pelo domínio antigo: apagar o ícone e instalar de novo por app-planet.
+- Testes: 272 passando (1 ignorado).
 - Aguardando proprietário: login Google real, redirecionamento, limpeza de backups, _dmarc (opcional), billing da IA, dados jurídicos, GitHub privado.
 
 ## Mapa rápido (evita reexplorar)
