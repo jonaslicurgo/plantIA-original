@@ -208,6 +208,11 @@ class PWAInstall(unittest.TestCase):
         script = (PWA / "pwa-install.js").read_text(encoding="utf-8")
         install = script[script.index("function install("):]
         self.assertTrue(install.startswith("function install(event, trigger) {\n        if (busy) {"))
+        # The panel appears only after the person accepts in the browser's own window.
+        self.assertNotIn("startProgress", script)
+        self.assertIn('if (choice.outcome === "accepted") return showPanel();', script)
+        lock = script[script.index("function lock()"):script.index("function showPanel()")]
+        self.assertNotIn("data-pwa-progress", lock)
         self.assertIn('endProgress("cancelled")', script)   # userChoice "dismissed"
         self.assertIn('endProgress("failed")', script)      # prompt() or userChoice rejected
         self.assertIn('endProgress("unconfirmed")', script) # no answer from the browser
