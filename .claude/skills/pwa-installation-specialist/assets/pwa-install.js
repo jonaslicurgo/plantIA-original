@@ -231,18 +231,55 @@
         }
         if (deferredPrompt) {
             event.preventDefault();
-            var prompt = deferredPrompt;
-            deferredPrompt = null;  // the browser allows each event to prompt once
-            prompt.prompt();
-            prompt.userChoice.then(function (choice) {
-                if (choice.outcome !== "accepted") storage("dismissed", dismissed(storage("dismissed"), Date.now()));
-            }).catch(function () {});
+            promptNow();
             return;
         }
         if (info.guide === "installed") return;
+        if (nativeExpected(info)) {
+            // On a first visit the browser may release its own prompt a moment after the tap
+            // (it checks the page and its engagement first). Wait briefly so the native install wins.
+            event.preventDefault();
+            if (trigger.getAttribute("aria-busy") === "true") return;
+            trigger.setAttribute("aria-busy", "true");
+            var waited = 0;
+            var timer = setInterval(function () {
+                waited += 150;
+                if (!deferredPrompt && waited < NATIVE_WAIT) return;
+                clearInterval(timer);
+                trigger.removeAttribute("aria-busy");
+                if (deferredPrompt) promptNow();
+                else fallback(info, trigger);
+            }, 150);
+            return;
+        }
         if (info.guide === "desktop" && trigger.hasAttribute("href")) return;  // follow the link to the help page
         // Instructions only when the browser has no install prompt of its own and the person asked for it.
         if (openDialog(info.guide)) event.preventDefault();
+    }
+
+    var NATIVE_WAIT = 3000;  // inside the few seconds a tap still counts as the user's own gesture
+
+    // Browsers that offer their own one-tap install prompt (beforeinstallprompt).
+    function nativeExpected(info) {
+        if (info.inApp || info.standalone) return false;
+        if (info.os === "android") return ["chrome", "samsung", "edge", "opera"].indexOf(info.browser) >= 0;
+        return info.guide === "desktop-chromium";
+    }
+
+    function promptNow() {
+        var prompt = deferredPrompt;
+        deferredPrompt = null;  // the browser allows each event to prompt once
+        prompt.prompt();
+        prompt.userChoice.then(function (choice) {
+            if (choice.outcome !== "accepted") storage("dismissed", dismissed(storage("dismissed"), Date.now()));
+        }).catch(function () {});
+    }
+
+    // The native prompt really is unavailable: the illustrated steps, or the help page without them.
+    function fallback(info, trigger) {
+        if (openDialog(info.guide)) return;
+        var href = trigger.getAttribute("href");
+        if (href) location.href = href;
     }
 
     root.addEventListener("beforeinstallprompt", function (event) {

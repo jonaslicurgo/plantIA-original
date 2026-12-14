@@ -133,3 +133,4 @@
 .pwa-ui-bar .pwa-icon svg { width: 20px; height: 20px; }
 .pwa-ui-grid { font-size: .72rem; gap: .25rem; padding: .3rem; } .pwa-ui-grid > span, .pwa-ui-grid .pwa-hit > span { padding: .25rem .15rem; }
 .pwa-dialog[open] { margin: auto; inset: 0; }
+[data-pwa-install][aria-busy="true"] { opacity: .7; cursor: progress; }

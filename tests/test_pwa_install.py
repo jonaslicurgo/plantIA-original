@@ -73,6 +73,7 @@ class PWAInstall(unittest.TestCase):
                 page = self.client.get("/", headers={"Accept-Language": locale}).text
                 main = page[:page.index('id="pwa-install-dialog"')]
                 self.assertEqual(main.count("data-pwa-install "), 1)
+                self.assertNotIn('href="/instalar" data-pwa-browser-only', page)
                 self.assertNotIn("data-pwa-invite", main)
                 self.assertNotIn("data-pwa-inline", main)
                 self.assertNotIn("data-pwa-copy-link", main)
@@ -90,7 +91,7 @@ class PWAInstall(unittest.TestCase):
                 for href in re.findall(r'href="(/static/pwa/[^"]+)"', page):
                     self.assertTrue((ROOT / "plantia" / href.lstrip("/")).is_file(), href)
 
-    def test_signed_in_home_keeps_camera_and_shows_invitation(self):
+    def test_signed_in_home_keeps_camera_and_one_install_offer(self):
         email = "pwa-install@example.com"
         api = TestClient(fixture.app, base_url="https://testserver")
         api.post("/api/auth/register", data={"email": email, "password": fixture.PASSWORD})
@@ -100,8 +101,15 @@ class PWAInstall(unittest.TestCase):
         page = browser.get("/").text
         self.assertIn('id="upload-form"', page)
         self.assertIn('id="camera-btn"', page)
-        self.assertIn("data-pwa-invite hidden", page)
+        main = page[:page.index('id="pwa-install-dialog"')]
+        # One install offer per page: the heading button, no invitation card, no footer link.
+        self.assertEqual(len(re.findall(r"data-pwa-install[\s>]", main)), 1)
+        self.assertNotIn("data-pwa-invite", page)
+        self.assertNotIn('href="/instalar" data-pwa-browser-only', main)
         self.assertEqual(browser.get("/instalar").status_code, 200)
+        # Elsewhere the footer link goes through the same installer (native prompt first).
+        other = browser.get("/suporte").text
+        self.assertIn('<a href="/instalar" data-pwa-browser-only data-pwa-install>', other)
 
     def test_admin_panel_installs_as_a_separate_staff_app(self):
         page = self.client.get("https://admin.testserver/admin/entrar").text
@@ -167,6 +175,19 @@ class PWAInstall(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("javascript", response.headers["content-type"])
         self.assertIn('register("/sw.js", { scope: "/" })', (PWA / "install.js").read_text(encoding="utf-8"))
+
+    def test_help_page_has_one_install_button(self):
+        page = self.client.get("/instalar").text
+        main = page[:page.index('id="pwa-install-dialog"')]
+        self.assertEqual(len(re.findall(r"data-pwa-install[\s>]", main)), 1)
+
+    def test_tap_waits_for_the_native_prompt_before_the_guide(self):
+        script = (PWA / "pwa-install.js").read_text(encoding="utf-8")
+        self.assertIn("NATIVE_WAIT = 3000", script)
+        body = script[script.index("function install("):script.index("var NATIVE_WAIT")]
+        # Native prompt first; the guide only once the wait is over without it.
+        self.assertLess(body.index("if (deferredPrompt)"), body.index("nativeExpected(info)"))
+        self.assertLess(body.index("nativeExpected(info)"), body.index("fallback(info, trigger)"))
 
     def test_app_uses_the_skill_installer_unchanged(self):
         self.assertEqual((PWA / "pwa-install.js").read_bytes(), (SKILL / "assets/pwa-install.js").read_bytes())
