@@ -12,7 +12,9 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 - PLANET_CANONICAL_REDIRECT ainda DESLIGADO: ativar após login Google real em app-planet (guia, seção 4, passo 5).
 - Credenciais Google: produção ...igp4p; staging (lucky-vitality) ...6ihrb. Android não usa client ID próprio.
 - Backups: limite do plano (10 por volume) atingido; novo backup recusado. Último: 41f25e31 (14/12 15:12). Excluir backups antigos exige autorização.
-- Testes: 267 passando (1 ignorado).
+- 14/12 15h: regressão de instalação após troca de domínio corrigida em dev (7240174) e staging (9656d55); produção ainda NÃO publicada (aguarda teste físico no S25 via staging). Causa: o início logado tinha um cartão-convite (2º botão) que se esconde por localStorage, vazio no domínio novo; e o domínio novo ainda não tem engajamento no Chrome (instalador nativo liberado só depois). Correção: sem cartão-convite, link do rodapé só onde não há botão, espera de até 3 s pelo nativo.
+- Aparelhos com o app instalado pelo domínio antigo: desinstalar e instalar de novo por app-planet. Não ativar PLANET_CANONICAL_REDIRECT enquanto houver apps instalados pelo domínio antigo (sairiam do escopo).
+- Testes: 269 passando (1 ignorado).
 - Aguardando proprietário: login Google real, redirecionamento, limpeza de backups, _dmarc (opcional), billing da IA, dados jurídicos, GitHub privado.
 
 ## Mapa rápido (evita reexplorar)
