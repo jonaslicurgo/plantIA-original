@@ -5,14 +5,15 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 "Historico" de forma resumida. O hook de início de sessão mostra só "Agora".
 
 ## Agora
-- Status: produção em `f2682e4` (app) e página de vendas em `8b90641` (14/12/2026). Desenvolvimento em `planet-ia-desenvolvimento`.
+- Status: produção em `8c54033` (app) e página de vendas em `9ee25da` (14/12/2026). Desenvolvimento em `planet-ia-desenvolvimento`.
 - Janela de manutenção: segundas 22h–23h (Brasília), a partir de 14/12/2026.
-- Última tarefa (14/12/2026): cabeçalho mobile aprovado (vendas e app), botões que quebram linha, redirecionamento opcional de domínio (`PLANET_CANONICAL_REDIRECT`), `app-planet` registrado no Railway.
-- Testes: 266 passando (1 ignorado). Validação visual: `mob.cjs`/`resp2.cjs` 12 idiomas, 0 falhas.
-- 14/12 16h: DNS de planet e app-planet ativos, certificados HTTPS válidos (Railway). planet.meuqi.ia.br já serve a página de vendas.
-- app-planet: NÃO divulgar ainda; falta Google OAuth (origem + callback) e então PLANET_PUBLIC_ORIGIN, PLANET_CANONICAL_REDIRECT=1 e appUrl em config.js.
-- Aguardando proprietário: Google OAuth para app-planet, _dmarc (opcional), billing da IA, dados jurídicos, GitHub privado, backup automático.
-- Ativação do domínio do app: `docs/GUIA-DO-PROPRIETARIO.md` (seção 4).
+- 14/12 ~16h40: domínio oficial do app ativado. PLANET_PUBLIC_ORIGIN=https://app-planet.meuqi.ia.br; PLANET_LEGACY_ORIGINS mantém o endereço antigo funcionando. Página de vendas (planet.meuqi.ia.br) aponta para app-planet.
+- Validado: login inválido 401 e origem forjada 403 nos dois endereços, cadastro inválido 400, Google aceita o callback de app-planet (cliente de produção ...igp4p), webhook live responde, URLs de checkout derivam da origem pública.
+- PLANET_CANONICAL_REDIRECT ainda DESLIGADO: ativar após login Google real em app-planet (guia, seção 4, passo 5).
+- Credenciais Google: produção ...igp4p; staging (lucky-vitality) ...6ihrb. Android não usa client ID próprio.
+- Backups: limite do plano (10 por volume) atingido; novo backup recusado. Último: 41f25e31 (14/12 15:12). Excluir backups antigos exige autorização.
+- Testes: 267 passando (1 ignorado).
+- Aguardando proprietário: login Google real, redirecionamento, limpeza de backups, _dmarc (opcional), billing da IA, dados jurídicos, GitHub privado.
 
 ## Mapa rápido (evita reexplorar)
 - Backend: `plantia/` (API web em Python, SQL via ORM, modelos em `plantia/models`, rotas em `plantia/api`).
