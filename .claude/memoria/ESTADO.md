@@ -5,15 +5,12 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 "Historico" de forma resumida. O hook de início de sessão mostra só "Agora".
 
 ## Agora
-- Status: aplicativo em produção (`main` → Railway). Desenvolvimento em `planet-ia-desenvolvimento`.
+- Status: produção em `f2682e4` (app) e página de vendas em `8b90641` (14/12/2026). Desenvolvimento em `planet-ia-desenvolvimento`.
 - Janela de manutenção: segundas 22h–23h (Brasília), a partir de 14/12/2026.
-- Última tarefa (14/12/2026): integração ao claude-central v1.0.0 (só `.claude/` e `CLAUDE.md`; app intacto).
-- Último commit do app antes disso: "Restaura vídeo-mestre original e corrige responsividade".
-- Testes: 265 testes, todos passando (1 ignorado) em 14/12/2026, ~52 s.
-- Pendência obrigatória antes de vender: validação no staging (contratação, código por e-mail,
-  cartão e Pix em Sandbox) — `docs/ROTEIRO-TESTES-SANDBOX.md`.
-- Pendências não essenciais: `docs/PENDENCIAS-LANCAMENTO.md`.
-- Próxima tarefa planejada: definida pelo proprietário (consolidar na janela de segunda).
+- Última tarefa (14/12/2026): cabeçalho mobile aprovado (vendas e app), botões que quebram linha, redirecionamento opcional de domínio (`PLANET_CANONICAL_REDIRECT`), `app-planet` registrado no Railway.
+- Testes: 266 passando (1 ignorado). Validação visual: `mob.cjs`/`resp2.cjs` 12 idiomas, 0 falhas.
+- Aguardando proprietário: DNS no Registro.br (planet, app-planet, _dmarc), billing da IA, dados jurídicos, GitHub privado, backup automático.
+- Ativação do domínio do app: `docs/GUIA-DO-PROPRIETARIO.md` (seção 4).
 
 ## Mapa rápido (evita reexplorar)
 - Backend: `plantia/` (API web em Python, SQL via ORM, modelos em `plantia/models`, rotas em `plantia/api`).
