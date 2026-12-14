@@ -8,7 +8,7 @@ window.PLANET_CONFIG = {
      siteUrl: o futuro domínio próprio da página (ex.: "https://www.planet-ia.com.br").
        Enquanto for null, nada é gerado. Quando preenchido, a página passa a declarar
        o endereço canônico e as versões por idioma (?lang=xx) para os buscadores. */
-  appUrl: "https://plantia-original-production.up.railway.app",
+  appUrl: "https://app-planet.meuqi.ia.br",
   siteUrl: null,
   // Contato oficial do proprietário (rodapé "Contato").
   contactEmail: "planetia.contato@gmail.com",

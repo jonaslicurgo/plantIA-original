@@ -17,8 +17,10 @@ jobs:
           set -u
           falhas=0
           for url in \
+            https://app-planet.meuqi.ia.br/health \
             https://plantia-original-production.up.railway.app/health \
             https://admin-planet.meuqi.ia.br/admin/entrar \
+            https://planet.meuqi.ia.br/ \
             https://pagina-vendas-production-cddf3a5a.up.railway.app/ ; do
             ok=0
             for tentativa in 1 2 3; do
