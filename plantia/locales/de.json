@@ -1079,5 +1079,13 @@
   "install.progress.keep": "Schließe diesen Bildschirm nicht.",
   "install.progress.cancelled": "Installation abgebrochen. Du kannst es jederzeit erneut versuchen.",
   "install.progress.failed": "Die Installation ist gerade nicht möglich. Versuche es gleich noch einmal.",
-  "install.progress.unconfirmed": "Der Browser hat die Installation nicht bestätigt. Prüfe, ob das PLANET-IA-Symbol auf dem Startbildschirm erscheint; falls nicht, versuche es erneut."
+  "install.progress.unconfirmed": "Der Browser hat die Installation nicht bestätigt. Prüfe, ob das PLANET-IA-Symbol auf dem Startbildschirm erscheint; falls nicht, versuche es erneut.",
+  "install.ios_safari.s1": "Tippe auf Teilen, das Quadrat mit dem Pfeil nach oben (auf dem iPhone unten, auf dem iPad oben).",
+  "install.ios_safari.s2": "Scrolle und tippe auf „Zum Home-Bildschirm“.",
+  "install.ios_confirm": "Tippe oben rechts auf „Hinzufügen“. Das PLANET-IA-Symbol erscheint auf dem Home-Bildschirm.",
+  "install.ios_safari_26.s1": "Tippe in der Adressleiste auf ••• und dann auf Teilen.",
+  "install.ios_safari_26.s2": "Tippe auf „Zum Home-Bildschirm“. Fehlt die Option, tippe auf „Mehr anzeigen“.",
+  "install.ios_safari_26.s3": "Lass „Als Web-App öffnen“ eingeschaltet und tippe auf „Hinzufügen“.",
+  "install.ios_browser.s1": "Tippe auf Teilen: in Chrome in der Adressleiste, in Edge und Firefox im Menü.",
+  "install.ios_browser.s2": "Tippe auf „Zum Home-Bildschirm“ (falls nötig zuerst auf „Mehr anzeigen“)."
 }

@@ -149,3 +149,12 @@
 [data-theme="dark"] .pwa-progress-card .pwa-progress-title, [data-theme="dark"] .pwa-progress-card .pwa-progress-keep { color: #6ee7a8; }
 [data-theme="dark"] .pwa-spinner { border-color: #2c3a33; border-top-color: #3ddc84; border-right-color: #6ee7a8; }
 [data-pwa-install][aria-disabled="true"] { pointer-events: none; }
+
+/* iPhone and iPad: compact guide approved on a real iPhone (09/12), at the top of the screen. */
+.pwa-steps--compact { margin: .5rem 0; gap: .6rem; }
+.pwa-steps--compact li { grid-template-columns: 2rem 2.5rem minmax(0, 1fr); align-items: center; gap: .5rem; }
+.pwa-steps--compact li::before { grid-column: 1; grid-row: 1; width: 1.8rem; height: 1.8rem; font-weight: 700; font-size: .9rem; }
+.pwa-steps--compact .pwa-icon { grid-column: 2; grid-row: 1; justify-content: center; align-items: center; width: 2.5rem; height: 2.5rem; border-radius: 10px; background: var(--accent-soft, #f0fdf4); color: #0a7aff; border: 1px solid var(--border, #e5e7eb); }
+.pwa-steps--compact li > span:last-child { grid-column: 3; grid-row: 1; }
+[data-theme="dark"] .pwa-steps--compact .pwa-icon { color: #5aa9ff; }
+html[data-pwa-os="ios"] .pwa-dialog[open] { margin: 0 auto auto; inset: 0 0 auto; }

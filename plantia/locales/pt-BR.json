@@ -1079,5 +1079,13 @@
   "install.progress.keep": "Não feche esta tela.",
   "install.progress.cancelled": "Instalação cancelada. Você pode tentar de novo quando quiser.",
   "install.progress.failed": "Não foi possível instalar agora. Tente novamente em alguns instantes.",
-  "install.progress.unconfirmed": "O navegador não confirmou a instalação. Veja se o ícone do PLANET-IA apareceu na tela inicial; se não, tente de novo."
+  "install.progress.unconfirmed": "O navegador não confirmou a instalação. Veja se o ícone do PLANET-IA apareceu na tela inicial; se não, tente de novo.",
+  "install.ios_safari.s1": "Toque em Compartilhar, o quadrado com a seta para cima (embaixo no iPhone, em cima no iPad).",
+  "install.ios_safari.s2": "Role a lista e toque em “Adicionar à Tela de Início”.",
+  "install.ios_confirm": "Toque em “Adicionar”, no canto superior direito. O ícone do PLANET-IA aparece na Tela de Início.",
+  "install.ios_safari_26.s1": "Toque em ••• na barra de endereço e depois em Compartilhar.",
+  "install.ios_safari_26.s2": "Toque em “Adicionar à Tela de Início”. Se não aparecer, toque em “Ver mais”.",
+  "install.ios_safari_26.s3": "Deixe “Abrir como App Web” ativado e toque em “Adicionar”.",
+  "install.ios_browser.s1": "Toque em Compartilhar: no Chrome, fica na barra de endereço; no Edge e no Firefox, dentro do menu.",
+  "install.ios_browser.s2": "Toque em “Adicionar à Tela de Início” (se necessário, em “Ver mais”)."
 }
