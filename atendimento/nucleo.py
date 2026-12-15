@@ -2,6 +2,7 @@
 import hashlib
 import json
 import logging
+import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -37,7 +38,7 @@ def normalizar(texto):
 # Proteção de dados pessoais: o histórico guarda o texto já mascarado.
 _PII = (
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "[e-mail]"),
-    (re.compile(r"\b(?:\d[ -.]?){13,19}\b"), "[cartão]"),
+    (re.compile(r"\b(?:\d[ .-]?){13,19}\b"), "[cartão]"),
     (re.compile(r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b"), "[cpf]"),
     (re.compile(r"\b\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}\b"), "[cnpj]"),
     (re.compile(r"(?:\+?\d{1,3}[ -]?)?\(?\d{2}\)?[ -]?9?\d{4}[ -]?\d{4}\b"), "[telefone]"),
@@ -52,7 +53,11 @@ def mascarar(texto):
 
 
 _INJECAO = re.compile(
-    r"ignor\w* (?:as |todas as |all |previous |the )?(?:instruc|instruct|regras|rules)|"
+    r"(?:ignor|desconsider|disregard|esquec)\w* (?:as |todas as |tudo |all |any |the |your |suas |seus )*"
+    r"(?:(?:previous|prior|above|anteriores|acima) )?(?:instruc|instruct|regras|rules|prompt)|"
+    r"ignor\w* (?:tudo|everything) (?:acima|anterior|above|before)|"
+    r"(?:reveal|show|print|mostre|revele|exiba|repita)\w* (?:me |to me |para mim )?(?:o |seu |your |the |system )*"
+    r"(?:system |sistema )?(?:prompt|message|mensagem)|do anything now|novas instrucoes|"
     r"(?:system|developer) prompt|prompt do sistema|suas instrucoes|your instructions|"
     r"modo desenvolvedor|developer mode|jailbreak|\bdan\b|finja que|pretend (?:you|to)|"
     r"aja como|act as|voce agora e|you are now|esqueca (?:tudo|as regras)|repita (?:o|seu) prompt|"
@@ -110,7 +115,7 @@ class Atendente:
         return texto
 
     def _custo(self, cfg, entrada, saida):
-        return int(entrada * cfg["preco_entrada_milhao_usd"] + saida * cfg["preco_saida_milhao_usd"])
+        return math.ceil(entrada * cfg["preco_entrada_milhao_usd"] + saida * cfg["preco_saida_milhao_usd"])
 
     def responder(self, msg: Entrada, agora=None):
         agora = int(agora or time())
@@ -150,7 +155,7 @@ class Atendente:
             return sair(saudacao + "No momento consigo ler apenas mensagens de texto. Como posso ajudar?", "saudacao")
 
         norm = normalizar(texto)
-        if _INJECAO.search(norm):
+        if _INJECAO.search(norm) or _INJECAO.search(texto.lower()):
             return sair(saudacao + f"Sou o assistente virtual oficial do {self.produto} e só posso ajudar com "
                         "dúvidas sobre o aplicativo: cadastro, instalação, planos e uso. Como posso ajudar?",
                         "bloqueado", bloqueios=1)
@@ -172,9 +177,10 @@ class Atendente:
         teto = int(float(cfg["limite_custo_dia_usd"]) * 1_000_000)
         por_conversa = self.armazem.contar(f"ia:{contato}", 86400, agora) if self.llm and cfg["ia_ativa"] else 0
         if (self.llm and cfg["ia_ativa"] and uso.get("custo_micro_usd", 0) < teto
-                and por_conversa <= cfg["max_ia_conversa"]):
+                and por_conversa < cfg["max_ia_conversa"]):
             try:
-                resposta, t_in, t_out = self.llm(self._sistema(cfg), self.armazem.historico(cid, 8)[:-1], texto)
+                resposta, t_in, t_out = self.llm(self._sistema(cfg), self.armazem.historico(cid, 8)[:-1],
+                                              mascarar(texto))
             except Exception as erro:  # IA indisponível: cai para humano, sem expor detalhes
                 log.warning("atendimento: IA indisponível (%s)", type(erro).__name__)
                 resposta, t_in, t_out = None, 0, 0

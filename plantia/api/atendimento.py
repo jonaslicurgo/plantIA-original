@@ -1,5 +1,6 @@
 """Central de Atendimento: webhooks Meta, canal web e painel administrativo (/admin/atendimento)."""
 import json
+import logging
 import os
 import re
 from time import time
@@ -16,6 +17,7 @@ from plantia import atendimento_planet as planet
 from plantia.api.commercial import _require
 from plantia.database import get_engine
 
+log = logging.getLogger("atendimento")
 router = APIRouter()
 CORPO_MAX = 256 * 1024
 
@@ -23,11 +25,14 @@ CORPO_MAX = 256 * 1024
 def _processar(entradas):
     atendente = planet.atendente()
     for entrada in entradas:
-        resposta = atendente.responder(entrada)
-        if resposta.texto and resposta.extra.get("mensagem"):
-            conversa = planet.armazem().conversa(entrada.canal, entrada.remetente)
-            atendente.armazem.marcar_envio(resposta.extra["mensagem"],
-                                           canais.enviar(entrada.canal, conversa["destino"], resposta.texto))
+        try:
+            resposta = atendente.responder(entrada)
+            if resposta.texto and resposta.extra.get("mensagem"):
+                conversa = atendente.armazem.conversa(entrada.canal, entrada.remetente)
+                atendente.armazem.marcar_envio(resposta.extra["mensagem"],
+                                               canais.enviar(entrada.canal, conversa["destino"], resposta.texto))
+        except Exception as erro:  # uma mensagem com problema não pode derrubar o lote
+            log.warning("atendimento: falha ao processar evento (%s)", type(erro).__name__)
 
 
 def _verificar(request):
@@ -38,6 +43,8 @@ def _verificar(request):
 
 
 async def _receber(request, extrator, tarefas):
+    if (request.headers.get("content-length") or "0").isdigit() and int(request.headers["content-length"]) > CORPO_MAX:
+        return PlainTextResponse("Too large", 413)
     corpo = await request.body()
     if len(corpo) > CORPO_MAX:
         return PlainTextResponse("Too large", 413)

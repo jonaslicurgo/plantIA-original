@@ -21,9 +21,9 @@ def graph_version():
 def verificar_desafio(params, token_esperado):
     """GET de verificação do webhook. Retorna o challenge ou None."""
     if (token_esperado and params.get("hub.mode") == "subscribe"
-            and hmac.compare_digest(params.get("hub.verify_token", ""), token_esperado)):
+            and hmac.compare_digest(params.get("hub.verify_token", "").encode(), token_esperado.encode())):
         desafio = params.get("hub.challenge", "")
-        return desafio if desafio.isdigit() or desafio.isalnum() else None
+        return desafio if desafio.isascii() and desafio.isalnum() else None
     return None
 
 
@@ -31,7 +31,7 @@ def assinatura_valida(corpo: bytes, cabecalho: str, segredo: str) -> bool:
     if not segredo or not cabecalho or not cabecalho.startswith("sha256="):
         return False
     esperado = hmac.new(segredo.encode(), corpo, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(esperado, cabecalho[7:])
+    return hmac.compare_digest(esperado.encode(), cabecalho[7:].encode())
 
 
 def eventos_meta(dados):
