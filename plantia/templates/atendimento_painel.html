@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}PLANET-IA ADMIN · Central de Atendimento{% endblock %}
+{% block content %}
+<h1>Central de Atendimento</h1>
+<p>Robô: <strong>{{ "LIGADO" if cfg.ativo else "DESLIGADO" }}</strong> · IA: <strong>{{ "ligada" if cfg.ia_ativa and ia_disponivel else "desligada (só base de conhecimento, sem custo)" }}</strong> · Base de conhecimento: {{ itens_kb }} itens</p>
+<div class="commercial-metrics">
+<a class="commercial-panel" href="?estado=humano">Aguardando humano · {{ totais.get("humano", 0) }}</a>
+<a class="commercial-panel" href="?estado=robo">Com o robô · {{ totais.get("robo", 0) }}</a>
+<a class="commercial-panel" href="?estado=resolvida">Resolvidas · {{ totais.get("resolvida", 0) }}</a>
+<a class="commercial-panel" href="/admin/atendimento">Todas</a>
+</div>
+
+<h2>Canais</h2>
+<table class="data-table"><tr><th>Canal</th><th>Situação</th></tr>
+<tr><td>Envio real de mensagens</td><td>{{ "HABILITADO" if situacao.envio_real else "desligado: respostas ficam como rascunho (ATD_SEND_ENABLED)" }}</td></tr>
+<tr><td>Messenger e Instagram — recebimento</td><td>{{ "credenciais configuradas" if situacao.messenger_instagram_webhook else "pendente: ATD_META_APP_SECRET e ATD_META_VERIFY_TOKEN" }}</td></tr>
+<tr><td>Messenger e Instagram — envio</td><td>{{ "token configurado" if situacao.messenger_instagram_envio else "pendente: ATD_META_PAGE_TOKEN" }}</td></tr>
+<tr><td>WhatsApp — envio</td><td>{{ "token configurado" if situacao.whatsapp_envio else "pendente: ATD_WHATSAPP_TOKEN e ATD_WHATSAPP_PHONE_ID" }}</td></tr>
+<tr><td>Site e aplicativo</td><td>POST /api/atendimento/mensagem {{ "(ativo)" if cfg.canais.web else "(desativado)" }}</td></tr>
+<tr><td>Versão da API da Meta</td><td>{{ situacao.versao_graph }}</td></tr>
+</table>
+
+<h2>Testar o robô (simulador, nada é enviado às redes)</h2>
+<form id="atd-simulador" class="support-panel" action="/admin/atendimento/simular" method="post">
+<label>Mensagem do cliente <input name="texto" maxlength="1000" required></label>
+<button class="btn btn-outline">Enviar ao robô</button>
+<pre id="atd-resposta" style="white-space:pre-wrap"></pre>
+</form>
+
+<h2>Uso e custos (estimativa, últimos 14 dias)</h2>
+<table class="data-table"><tr><th>Dia (UTC)</th><th>Base</th><th>Cache</th><th>Chamadas IA</th><th>Tokens (entrada/saída)</th><th>Custo estimado</th><th>Humano</th><th>Bloqueios</th></tr>
+{% for u in uso %}<tr><td>{{ u.dia }}</td><td>{{ u.respostas_kb }}</td><td>{{ u.respostas_cache }}</td><td>{{ u.chamadas }}</td><td>{{ u.tokens_entrada }}/{{ u.tokens_saida }}</td><td>US$ {{ "%.4f"|format(u.custo_micro_usd / 1000000) }}</td><td>{{ u.escalonamentos }}</td><td>{{ u.bloqueios }}</td></tr>
+{% else %}<tr><td colspan="8">Sem uso registrado.</td></tr>{% endfor %}
+</table>
+
+<h2>Conversas</h2>
+<table class="data-table"><tr><th>#</th><th>Canal</th><th>Contato (pseudônimo)</th><th>Estado</th><th>Última mensagem</th><th>Não lidas</th></tr>
+{% for c in conversas %}<tr><td><a href="/admin/atendimento/conversa/{{ c.id }}">{{ c.id }}</a></td><td>{{ c.canal }}</td><td dir="ltr">{{ c.contato[:10] }}</td><td>{{ c.estado }}</td><td>{{ (c.ultima or "")[:90] }}</td><td>{{ c.nao_lidas }}</td></tr>
+{% else %}<tr><td colspan="6">Nenhuma conversa.</td></tr>{% endfor %}
+</table>
+{% if pagina > 1 %}<a href="?estado={{ estado }}&pagina={{ pagina - 1 }}">Anterior</a>{% endif %}
+{% if mais %}<a href="?estado={{ estado }}&pagina={{ pagina + 1 }}">Próxima</a>{% endif %}
+
+{% if editavel %}
+<h2>Configurações do robô</h2>
+<form class="support-panel" action="/admin/atendimento/config" method="post">
+<label><input type="checkbox" name="ativo" value="true" {{ "checked" if cfg.ativo }}> Robô ativo (responde automaticamente)</label>
+<label><input type="checkbox" name="ia_ativa" value="true" {{ "checked" if cfg.ia_ativa }}> Usar IA para perguntas fora da base (gera custo de uso da IA)</label>
+<fieldset><legend>Canais atendidos pelo robô</legend>
+{% for nome in ["messenger", "instagram", "whatsapp", "web"] %}<label><input type="checkbox" name="{{ nome }}" value="true" {{ "checked" if cfg.canais[nome] }}> {{ nome }}</label> {% endfor %}
+</fieldset>
+<label>Saudação (primeira resposta) <textarea name="saudacao" maxlength="600" rows="3">{{ cfg.saudacao }}</textarea></label>
+<label>Mensagem ao encaminhar para humano ({email} = e-mail oficial) <textarea name="escalonamento" maxlength="600" rows="3">{{ cfg.escalonamento }}</textarea></label>
+<label>Quando não souber responder <textarea name="fora_do_escopo" maxlength="600" rows="3">{{ cfg.fora_do_escopo }}</textarea></label>
+<label>Instruções extras para a IA (tom, avisos do momento) <textarea name="instrucoes_extras" maxlength="1500" rows="3">{{ cfg.instrucoes_extras }}</textarea></label>
+<label>Teto diário de custo da IA (US$) <input name="limite_custo_dia_usd" type="number" step="0.01" min="0" max="50" value="{{ cfg.limite_custo_dia_usd }}"></label>
+<label>Chamadas à IA por conversa por dia <input name="max_ia_conversa" type="number" min="0" max="50" value="{{ cfg.max_ia_conversa }}"></label>
+<label>Mensagens por minuto por contato <input name="max_msgs_minuto" type="number" min="1" max="60" value="{{ cfg.max_msgs_minuto }}"></label>
+<label>Mensagens por dia por contato <input name="max_msgs_dia" type="number" min="1" max="1000" value="{{ cfg.max_msgs_dia }}"></label>
+<label>Retenção do histórico (dias) <input name="retencao_dias" type="number" min="7" max="730" value="{{ cfg.retencao_dias }}"></label>
+<button class="btn btn-outline">Salvar</button>
+</form>
+<form action="/admin/atendimento/expurgar" method="post"><button class="btn btn-outline">Apagar histórico mais antigo que a retenção</button></form>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/atendimento-painel.js" defer></script>{% endblock %}

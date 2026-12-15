@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}PLANET-IA ADMIN · Conversa {{ conversa.id }}{% endblock %}
+{% block content %}
+<p><a href="/admin/atendimento">← Central de Atendimento</a></p>
+<h1>Conversa {{ conversa.id }} · {{ conversa.canal }}</h1>
+<p>Contato (pseudônimo): <span dir="ltr">{{ conversa.contato[:10] }}</span> · Estado: <strong>{{ conversa.estado }}</strong></p>
+<p>Dados pessoais (e-mail, telefone, CPF, cartão, senhas) são mascarados antes de serem gravados.</p>
+<table class="data-table"><tr><th>Quem</th><th>Mensagem</th><th>Origem</th><th>Envio</th></tr>
+{% for m in mensagens %}<tr><td>{{ m.autor }}</td><td style="white-space:pre-wrap">{{ m.texto }}</td><td>{{ m.origem }}</td><td>{{ m.envio }}</td></tr>{% endfor %}
+</table>
+{% if editavel %}
+<form class="support-panel" method="post">
+<label>Resposta da equipe <textarea name="texto" maxlength="1900" rows="4"></textarea></label>
+<button class="btn btn-outline" name="acao" value="responder">Responder como equipe</button>
+</form>
+<form method="post" class="support-panel">
+<button class="btn btn-outline" name="acao" value="robo">Devolver ao robô</button>
+<button class="btn btn-outline" name="acao" value="humano">Assumir (robô em silêncio)</button>
+<button class="btn btn-outline" name="acao" value="resolvida">Marcar como resolvida</button>
+</form>
+{% endif %}
+{% endblock %}

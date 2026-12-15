@@ -28,6 +28,7 @@ from plantia.api.auth import router as auth_router
 from plantia.api.origin import router as origin_router
 from plantia.api.commercial import router as commercial_router
 from plantia.api.support import router as support_router
+from plantia.api.atendimento import router as atendimento_router
 from plantia.api.garden import router as garden_router
 from plantia.api.health import router as health_router
 from plantia.api.encyclopedia import router as encyclopedia_router
@@ -468,6 +469,8 @@ def create_app():
     origin.init()
     pix.init()
     support.init()
+    from plantia import atendimento_planet
+    atendimento_planet.init()
     refunds.init()
     accounts.clean_deleted_photos()
     async def retry_support_mail():
@@ -567,6 +570,7 @@ def create_app():
     app.include_router(origin_router)
     app.include_router(commercial_router)
     app.include_router(support_router)
+    app.include_router(atendimento_router)
     app.include_router(health_router)
     app.include_router(garden_router)
     app.include_router(encyclopedia_router)

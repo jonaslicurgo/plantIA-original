@@ -1,0 +1,468 @@
+{
+ "versao": 1,
+ "itens": [
+  {
+   "id": "o-que-e",
+   "palavras": [
+    "o que e",
+    "planet-ia",
+    "planetia",
+    "para que serve",
+    "aplicativo",
+    "app"
+   ],
+   "perguntas": [
+    "O que é o PLANET-IA?",
+    "Para que serve o app?"
+   ],
+   "resposta": "O PLANET-IA é um aplicativo para descobrir o universo das plantas com uma única foto: identifica espécies, mostra sinais de possíveis problemas com orientações de cuidado e ajuda a organizar seu jardim. Você pode experimentar grátis em {app_url}.",
+   "escalar": false
+  },
+  {
+   "id": "como-funciona-identificacao",
+   "palavras": [
+    "identificar",
+    "identificacao",
+    "foto",
+    "como funciona",
+    "fotografar",
+    "descobrir planta"
+   ],
+   "perguntas": [
+    "Como funciona a identificação?",
+    "Como descubro o nome de uma planta?",
+    "Basta tirar uma foto?"
+   ],
+   "resposta": "É simples: tire uma foto da planta, os sistemas automatizados de inteligência artificial analisam a imagem e você recebe o nome popular e científico, a família e, quando há dúvida, até 3 candidatos. Se a imagem não for suficiente, o app pede outra foto.",
+   "escalar": false
+  },
+  {
+   "id": "planos-e-precos",
+   "palavras": [
+    "plano",
+    "planos",
+    "preco",
+    "precos",
+    "valor",
+    "quanto custa",
+    "mensalidade",
+    "plus",
+    "premium",
+    "anual",
+    "mensal"
+   ],
+   "perguntas": [
+    "Quais são os planos e preços?",
+    "Quanto custa o PLANET-IA?",
+    "Qual a diferença entre Plus e Premium?"
+   ],
+   "resposta": "Estes são os planos e preços vigentes:\n{precos}\nO Gratuito inclui identificação, o Plus acrescenta diagnóstico com mais consultas por mês e o Premium inclui identificação, diagnóstico e assistente, sem franquia mensal, conforme a política de uso justo. Os valores finais aparecem antes de você confirmar a contratação.",
+   "escalar": false
+  },
+  {
+   "id": "acesso-gratuito",
+   "palavras": [
+    "gratis",
+    "gratuito",
+    "gratuita",
+    "free",
+    "franquia",
+    "consultas gratuitas",
+    "sem cartao",
+    "testar",
+    "experimentar"
+   ],
+   "perguntas": [
+    "Posso usar de graça?",
+    "Quantas consultas gratuitas eu tenho?",
+    "Preciso de cartão para testar?"
+   ],
+   "resposta": "Sim! O plano Gratuito não exige cartão de crédito e inclui 3 consultas de IA por mês, com identificação. A biblioteca, o jardim, o histórico e o acompanhamento manual continuam disponíveis. Crie sua conta em {app_url}.",
+   "escalar": false
+  },
+  {
+   "id": "o-que-conta-consulta",
+   "palavras": [
+    "consulta",
+    "consultas",
+    "conta como consulta",
+    "franquia mensal",
+    "renova",
+    "limite",
+    "uso justo"
+   ],
+   "perguntas": [
+    "O que conta como uma consulta de IA?",
+    "Quando renova minha franquia do mês?",
+    "O Premium é ilimitado?"
+   ],
+   "resposta": "Cada nova identificação, diagnóstico ou pergunta ao assistente conta como uma consulta. Consultas interrompidas por falha técnica não são descontadas. A franquia mensal renova no dia 1º, às 00:00 UTC. No Premium não há teto mensal, mas vale a política de uso justo.",
+   "escalar": false
+  },
+  {
+   "id": "criar-conta",
+   "palavras": [
+    "criar conta",
+    "cadastro",
+    "cadastrar",
+    "registrar",
+    "inscrever",
+    "nova conta",
+    "comecar"
+   ],
+   "perguntas": [
+    "Como crio minha conta?",
+    "Como me cadastro?"
+   ],
+   "resposta": "Acesse {app_url} e toque em \"Criar minha conta grátis\". Você pode se cadastrar com e-mail e senha ou continuar com Google, e já entra no plano Gratuito na hora, sem cartão.",
+   "escalar": false
+  },
+  {
+   "id": "verificacao-email",
+   "palavras": [
+    "verificar",
+    "verificacao",
+    "confirmar email",
+    "codigo",
+    "codigo de verificacao",
+    "reenviar codigo",
+    "email nao confirmado"
+   ],
+   "perguntas": [
+    "Como confirmo meu e-mail?",
+    "Não recebi o código de verificação.",
+    "Preciso confirmar o e-mail?"
+   ],
+   "resposta": "Depois do cadastro, enviamos um código ao seu e-mail, e você pode confirmar na hora ou continuar no plano gratuito e confirmar depois. A confirmação é necessária para contratar um plano ou abrir chamado no suporte. Se o código não chegou, use \"Reenviar código\" (aguarde um minuto entre os pedidos) e confira a caixa de spam.",
+   "escalar": false
+  },
+  {
+   "id": "login-google",
+   "palavras": [
+    "google",
+    "login com google",
+    "entrar com google",
+    "continuar com google",
+    "vincular google"
+   ],
+   "perguntas": [
+    "Posso entrar com a conta Google?",
+    "Como vinculo minha conta Google?"
+   ],
+   "resposta": "Sim. Na tela de entrada há a opção \"Continuar com Google\", e o e-mail já é considerado confirmado. Se você já tem conta com senha, entre com ela no site e vincule o Google em sua conta.",
+   "escalar": false
+  },
+  {
+   "id": "instalar-android",
+   "palavras": [
+    "android",
+    "instalar",
+    "instalacao",
+    "celular",
+    "play store",
+    "tela inicial",
+    "chrome"
+   ],
+   "perguntas": [
+    "Como instalo no Android?",
+    "Está na Play Store?"
+   ],
+   "resposta": "O PLANET-IA funciona como aplicativo direto do navegador, sem Play Store, de graça e sem exigir cadastro. No Chrome, toque nos três pontinhos no alto, à direita, e depois em \"Instalar app\", ou use o botão \"Instalar PLANET-IA\" em {app_url}. Em outros navegadores, abra o menu e procure \"Instalar app\" ou \"Adicionar à tela inicial\".",
+   "escalar": false
+  },
+  {
+   "id": "instalar-iphone",
+   "palavras": [
+    "iphone",
+    "ipad",
+    "ios",
+    "safari",
+    "app store",
+    "adicionar a tela de inicio"
+   ],
+   "perguntas": [
+    "Como instalo no iPhone?",
+    "Tem na App Store?"
+   ],
+   "resposta": "No iPhone não passa pela App Store: abra {app_url} no navegador, toque em Compartilhar (o quadrado com seta para cima), deslize a lista e toque em \"Adicionar à Tela de Início\", depois em \"Adicionar\". Em versões mais novas do iOS, o Compartilhar pode estar dentro dos três pontinhos, embaixo à direita.",
+   "escalar": false
+  },
+  {
+   "id": "computador",
+   "palavras": [
+    "computador",
+    "pc",
+    "notebook",
+    "desktop",
+    "mac",
+    "windows",
+    "navegador"
+   ],
+   "perguntas": [
+    "Funciona no computador?",
+    "Preciso instalar algo no PC?"
+   ],
+   "resposta": "Sim, funciona direto no navegador do celular ou do computador, sem instalar nada. Se preferir, no Chrome ou no Edge você pode instalar pelo ícone na barra de endereço e abrir como aplicativo. Acesse {app_url}.",
+   "escalar": false
+  },
+  {
+   "id": "idiomas",
+   "palavras": [
+    "idioma",
+    "idiomas",
+    "lingua",
+    "ingles",
+    "espanhol",
+    "traducao",
+    "language"
+   ],
+   "perguntas": [
+    "Em quais idiomas o app está disponível?",
+    "Tem em inglês?"
+   ],
+   "resposta": "O PLANET-IA está disponível em 12 idiomas: português, inglês, espanhol, francês, alemão, italiano, hindi, indonésio, árabe, japonês, coreano e chinês simplificado. Você escolhe o idioma pelo seletor de idioma.",
+   "escalar": false
+  },
+  {
+   "id": "formas-pagamento",
+   "palavras": [
+    "pagamento",
+    "pagar",
+    "pix",
+    "cartao",
+    "cartao de credito",
+    "forma de pagamento",
+    "boleto"
+   ],
+   "perguntas": [
+    "Quais as formas de pagamento?",
+    "Posso pagar com Pix?"
+   ],
+   "resposta": "No Brasil você paga com cartão de crédito ou Pix; fora do Brasil, com cartão de crédito. Os dados do cartão são tratados diretamente pelo processador de pagamentos e não ficam guardados no PLANET-IA. O Pix é pré-pago (30 dias no mensal, 12 meses no anual) e não renova sozinho; o cartão renova automaticamente até o cancelamento.",
+   "escalar": false
+  },
+  {
+   "id": "como-assinar",
+   "palavras": [
+    "assinar",
+    "assinatura",
+    "contratar",
+    "upgrade",
+    "comprar plano",
+    "fazer assinatura"
+   ],
+   "perguntas": [
+    "Como assino um plano?",
+    "Como contrato o Plus ou o Premium?"
+   ],
+   "resposta": "Entre na sua conta, abra a página Assinatura, escolha o plano e o ciclo e siga para o pagamento. Antes de confirmar, a tela mostra período, valor e renovação. É preciso ter o e-mail confirmado. Veja os valores aqui:\n{precos}",
+   "escalar": false
+  },
+  {
+   "id": "trocar-plano",
+   "palavras": [
+    "trocar plano",
+    "mudar plano",
+    "downgrade",
+    "upgrade",
+    "mensal para anual",
+    "anual para mensal",
+    "trocar de plano"
+   ],
+   "perguntas": [
+    "Como troco de plano?",
+    "Posso passar de mensal para anual?"
+   ],
+   "resposta": "Na página Assinatura você escolhe o novo plano e vê uma prévia com a data da troca, a cobrança e os créditos aplicáveis. Upgrades elegíveis e mudança de mensal para anual podem ser imediatos; downgrades e mudança de anual para mensal acontecem na renovação.",
+   "escalar": false
+  },
+  {
+   "id": "cancelar-assinatura",
+   "palavras": [
+    "cancelar",
+    "cancelamento",
+    "encerrar assinatura",
+    "parar de pagar",
+    "cancelar plano"
+   ],
+   "perguntas": [
+    "Como cancelo minha assinatura?",
+    "Se eu cancelar, perco o acesso na hora?"
+   ],
+   "resposta": "Você cancela a qualquer momento na página Assinatura. O acesso continua até o fim do período já pago e não há novas cobranças. O cancelamento não gera reembolso automático; cada pedido de reembolso é analisado individualmente, preservado o seu direito de arrependimento e os demais direitos previstos em lei.",
+   "escalar": false
+  },
+  {
+   "id": "reembolso",
+   "palavras": [
+    "reembolso",
+    "reembolsar",
+    "devolucao",
+    "devolver dinheiro",
+    "estorno",
+    "arrependimento",
+    "desistir"
+   ],
+   "perguntas": [
+    "Quero meu dinheiro de volta.",
+    "Como peço reembolso?",
+    "Tenho direito de arrependimento?"
+   ],
+   "resposta": "Cada pedido de reembolso é analisado individualmente pela administração, e seus direitos previstos em lei, como o direito de arrependimento, são sempre preservados. Vou encaminhar para a equipe: abra um pedido na página Suporte (categoria Cancelamento ou reembolso) ou escreva para {email}, informando o e-mail da conta e o motivo. Nunca envie número de cartão ou senha.",
+   "escalar": true
+  },
+  {
+   "id": "esqueci-senha",
+   "palavras": [
+    "esqueci",
+    "senha",
+    "recuperar senha",
+    "redefinir senha",
+    "nao consigo entrar",
+    "trocar senha"
+   ],
+   "perguntas": [
+    "Esqueci minha senha, e agora?",
+    "Como recupero o acesso?"
+   ],
+   "resposta": "Na tela de entrada, use a opção de recuperar senha e siga as instruções enviadas ao seu e-mail. Se você entra com Google, também pode criar uma nova senha em sua conta. Por segurança, nunca informe sua senha por aqui.",
+   "escalar": false
+  },
+  {
+   "id": "excluir-conta",
+   "palavras": [
+    "excluir conta",
+    "apagar conta",
+    "deletar conta",
+    "excluir dados",
+    "lgpd",
+    "apagar meus dados",
+    "remover conta"
+   ],
+   "perguntas": [
+    "Como excluo minha conta?",
+    "Quero apagar meus dados.",
+    "Como exerço meus direitos da LGPD?"
+   ],
+   "resposta": "Você pode pedir a exclusão na área Privacidade da sua conta, e ela remove seus registros e encerra suas sessões. Contas com vínculo de cobrança podem precisar de análise manual, e registros com retenção legal podem ser preservados. Pela LGPD você também pode pedir acesso, correção, portabilidade e outros direitos pelo e-mail {email}.",
+   "escalar": false
+  },
+  {
+   "id": "privacidade-dados",
+   "palavras": [
+    "privacidade",
+    "dados",
+    "fotos publicas",
+    "minhas fotos",
+    "seguranca",
+    "dados pessoais",
+    "cookies"
+   ],
+   "perguntas": [
+    "Minhas fotos ficam públicas?",
+    "Como vocês tratam meus dados?"
+   ],
+   "resposta": "Não. Fotos, anotações e conversas são privadas da sua conta e nunca entram nas respostas de outra pessoa. Os dados do cartão ficam com o processador de pagamentos e não são guardados por nós. Os detalhes estão na Política de Privacidade do app.",
+   "escalar": false
+  },
+  {
+   "id": "identificacao-errada",
+   "palavras": [
+    "errou",
+    "errada",
+    "incorreta",
+    "precisao",
+    "acerta",
+    "confiavel",
+    "identificacao errada",
+    "nao reconheceu"
+   ],
+   "perguntas": [
+    "A identificação errou, e agora?",
+    "O app acerta sempre?"
+   ],
+   "resposta": "Não prometemos 100%: a identificação é orientativa. Cada resposta mostra o nível de confiança e até 3 candidatos quando há dúvida. Para melhorar, tente outra foto, com boa luz e foco em folha, flor ou fruto, e compare os candidatos.",
+   "escalar": false
+  },
+  {
+   "id": "plantas-toxicas-consumo",
+   "palavras": [
+    "toxica",
+    "toxico",
+    "venenosa",
+    "comestivel",
+    "comer",
+    "medicinal",
+    "cha",
+    "remedio",
+    "intoxicacao",
+    "pets",
+    "tratamento"
+   ],
+   "perguntas": [
+    "Posso comer essa planta?",
+    "Essa planta é tóxica?",
+    "Posso usar como remédio ou chá?"
+   ],
+   "resposta": "Não use uma identificação por foto para decidir se uma planta é comestível, segura ou adequada para tratamento, pois ela pode estar incompleta ou incorreta. Consulte um profissional habilitado, como médico, veterinário ou botânico. Se houver suspeita de intoxicação, procure atendimento profissional com urgência.",
+   "escalar": false
+  },
+  {
+   "id": "problema-tecnico",
+   "palavras": [
+    "erro",
+    "problema",
+    "bug",
+    "nao funciona",
+    "travou",
+    "cobranca indevida",
+    "cobrado",
+    "cobranca duplicada",
+    "nao abre",
+    "falha"
+   ],
+   "perguntas": [
+    "O app deu erro.",
+    "Fui cobrado indevidamente.",
+    "Paguei e meu plano não liberou."
+   ],
+   "resposta": "Sinto muito pelo transtorno! Vou encaminhar para a nossa equipe verificar. Abra um chamado na página Suporte ou escreva para {email}, informando o e-mail da conta e o que aconteceu (e a referência da cobrança, se for o caso). Nunca envie número de cartão ou senha.",
+   "escalar": true
+  },
+  {
+   "id": "falar-com-humano",
+   "palavras": [
+    "humano",
+    "atendente",
+    "pessoa",
+    "suporte",
+    "falar com alguem",
+    "atendimento humano",
+    "responsavel"
+   ],
+   "perguntas": [
+    "Quero falar com um atendente.",
+    "Tem atendimento humano?"
+   ],
+   "resposta": "Claro! Vou encaminhar sua conversa para a equipe. Você também pode abrir um chamado na página Suporte ou escrever para {email}; as respostas chegam por e-mail.",
+   "escalar": true
+  },
+  {
+   "id": "contato",
+   "palavras": [
+    "contato",
+    "email",
+    "e-mail de contato",
+    "fale conosco",
+    "entrar em contato",
+    "telefone"
+   ],
+   "perguntas": [
+    "Qual o e-mail de contato?",
+    "Como entro em contato com vocês?"
+   ],
+   "resposta": "Você pode falar com a gente pelo e-mail {email} ou pela página Suporte do app. Mais informações em {vendas_url}.",
+   "escalar": false
+  }
+ ]
+}
