@@ -41,6 +41,8 @@
 - Testes: `.claude/central/scripts/testes.sh <modulos>` durante o desenvolvimento; sem argumentos (suíte completa) antes de publicar.
 - Comandos de saída longa (builds, instalações, logs): `.claude/central/scripts/resumir.sh <comando>`.
 - Especialidades: skill `especialistas` (carrega só o checklist necessário). Grep antes de Read; leia trechos.
+- Central de agentes: `/ultracode <missão>` coordena os agentes de `.claude/agents/` pelo quadro `.claude/central/scripts/missao.sh` (menor time útil, travas de arquivos, orçamento de tokens). Gastos, publicações, exclusões e mudanças em produção exigem aprovação do proprietário (`missao.sh aprovar`, só no terminal dele).
+- Vídeo: `.claude/central/audiovisual/` (`wan.py diagnostico` antes de gerar; ComfyUI só em 127.0.0.1; `editar.py`; `qualidade.py`).
 - Ao concluir uma tarefa, atualize a seção "Agora" de `.claude/memoria/ESTADO.md` (sem segredos nem dados de clientes).
 <!-- central:fim -->
 

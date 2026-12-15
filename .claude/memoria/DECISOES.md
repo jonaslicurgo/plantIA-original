@@ -9,3 +9,4 @@
 - 14/12/2026 — Sem roteamento para provedores externos nem modelos locais nesta nuvem
   (sem GPU, ambiente efêmero, risco de enviar código privado).
 - 14/12/2026 — Otimizações universais movidas para o repositório privado claude-central; PLANET-IA mantém só perfil, memória e regras próprias.
+- 15/12/2026 — Central v2.0.0 instalada com os 50 agentes (custo fixo medido ~3,7 mil tokens/sessão em descrições); skills audiovisuais NÃO autorizam mexer no vídeo-mestre (regra do CLAUDE.md prevalece).

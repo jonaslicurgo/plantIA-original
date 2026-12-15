@@ -1,6 +1,6 @@
 # Central do ambiente Claude Code — PLANET-IA
 
-Documento interno (não publicado). Criado em 14/12/2026; integrado ao **claude-central v1.0.0** no mesmo dia.
+Documento interno (não publicado). Criado em 14/12/2026; integrado ao claude-central v1.0.0 no mesmo dia; atualizado para **v2.0.0** em 15/12/2026.
 
 ## Integração com o claude-central
 - Fonte universal: repositório privado `jonaslicurgo/claude-central` (instalação, atualização, restauração e

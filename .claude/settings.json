@@ -39,7 +39,28 @@
       "Bash(.claude/central/scripts/consumo.sh:*)",
       "Bash(.claude/central/scripts/verificar-ambiente.sh:*)",
       "Bash(.claude/central/scripts/preparar-ambiente.sh:*)",
-      "Bash(.claude/central/scripts/ia-local.sh:*)"
+      "Bash(.claude/central/scripts/ia-local.sh:*)",
+      "Bash(.claude/central/scripts/missao.sh nova:*)",
+      "Bash(.claude/central/scripts/missao.sh tarefa:*)",
+      "Bash(.claude/central/scripts/missao.sh prontas:*)",
+      "Bash(.claude/central/scripts/missao.sh iniciar:*)",
+      "Bash(.claude/central/scripts/missao.sh concluir:*)",
+      "Bash(.claude/central/scripts/missao.sh falhar:*)",
+      "Bash(.claude/central/scripts/missao.sh nota:*)",
+      "Bash(.claude/central/scripts/missao.sh notas:*)",
+      "Bash(.claude/central/scripts/missao.sh decisao:*)",
+      "Bash(.claude/central/scripts/missao.sh mostrar:*)",
+      "Bash(.claude/central/scripts/missao.sh estado:*)",
+      "Bash(.claude/central/scripts/missao.sh relatorio:*)",
+      "Bash(.claude/central/scripts/missao.sh listar:*)",
+      "Bash(.claude/central/scripts/missao.sh travas:*)",
+      "Bash(.claude/central/scripts/missao.sh cache:*)",
+      "Bash(.claude/central/scripts/missao.sh estimar:*)",
+      "Bash(.claude/central/scripts/missao.sh recuperar:*)",
+      "Bash(python .claude/central/audiovisual/wan.py diagnostico:*)",
+      "Bash(python3 .claude/central/audiovisual/wan.py diagnostico:*)",
+      "Bash(python .claude/central/audiovisual/qualidade.py:*)",
+      "Bash(python3 .claude/central/audiovisual/qualidade.py:*)"
     ],
     "deny": [
       "Read(**/*.mp4)",
@@ -48,7 +69,10 @@
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(**/*.pem)",
-      "Read(**/*.key)"
+      "Read(**/*.key)",
+      "Bash(.claude/central/scripts/missao.sh aprovar:*)",
+      "Bash(python .claude/central/scripts/missao.py aprovar:*)",
+      "Bash(python3 .claude/central/scripts/missao.py aprovar:*)"
     ]
   }
 }
