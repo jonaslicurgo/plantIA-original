@@ -112,7 +112,7 @@ async def _enforce(request, call_next):
             or admin_site and path not in {"/", "/idioma", "/health", "/sw.js"}
             and not path.startswith(("/admin/", "/static/"))):
         return _reject(request, "Not found", 404)
-    if path.startswith("/static/") or path in {"/health", "/sw.js"} or (path in {"/api/stripe/webhook", "/api/stripe/webhook/live"} and method == "POST"):
+    if path.startswith("/static/") or path in {"/health", "/sw.js"} or (path in {"/api/stripe/webhook", "/api/stripe/webhook/live"} and method == "POST") or path in {"/webhooks/meta", "/webhooks/whatsapp"} and method in {"GET", "POST"} and not admin_site:
         return await call_next(request)
     if path in {"/salir", "/configuracion", "/docs", "/redoc", "/openapi.json"}:
         return JSONResponse({"detail": catalog(locale_for(request)).get("Not found", "Not found")}, 404)
@@ -168,7 +168,10 @@ async def _enforce(request, call_next):
             return _reject(request, "Sign in to continue", 401)
         return _private_headers(await call_next(request))
     public_support = path == "/suporte" and method in {"GET", "HEAD"}
-    if path not in (PUBLIC_PAGES | AUTH_API) and not public_support and not request.state.account_id:
+    public_chat = path == "/api/atendimento/mensagem" and method == "POST"
+    if public_chat and not await run_in_threadpool(accounts.allow_request, f"atd:{ip}", 20, 60):
+        return _reject(request, "Too many requests", 429)
+    if path not in (PUBLIC_PAGES | AUTH_API) and not public_support and not public_chat and not request.state.account_id:
         if web and method == "GET":
             return RedirectResponse("/conta/entrar", 303)
         return _reject(request, "Sign in to continue", 401)

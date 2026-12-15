@@ -1087,5 +1087,17 @@
   "install.ios_safari_26.s2": "点按“添加到主屏幕”。如果没有看到，请点按“查看更多”。",
   "install.ios_safari_26.s3": "保持“作为网页 App 打开”开启，然后点按“添加”。",
   "install.ios_browser.s1": "点按“共享”：Chrome 中位于地址栏，Edge 和 Firefox 中位于菜单内。",
-  "install.ios_browser.s2": "点按“添加到主屏幕”（如有需要，先点按“查看更多”）。"
+  "install.ios_browser.s2": "点按“添加到主屏幕”（如有需要，先点按“查看更多”）。",
+  "atd.open": "与虚拟助手对话",
+  "atd.title": "PLANET-IA 虚拟助手",
+  "atd.subtitle": "24 小时自动服务 · 不占用您的查询次数",
+  "atd.welcome": "您好！我是 PLANET-IA 官方虚拟助手，可以帮助您了解注册、安装、套餐、订阅和应用的使用。请问有什么可以帮您？",
+  "atd.placeholder": "请输入您的问题…",
+  "atd.send": "发送",
+  "atd.close": "关闭",
+  "atd.privacy": "请勿发送密码、银行卡信息或证件。",
+  "atd.error": "暂时无法发送，请稍后再试。",
+  "atd.human": "您的对话已转交给客服团队，回复将显示在这里。",
+  "atd.typing": "正在输入…",
+  "atd.team": "PLANET-IA 团队"
 }

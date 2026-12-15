@@ -1087,5 +1087,17 @@
   "install.ios_safari_26.s2": "“홈 화면에 추가”를 탭하세요. 보이지 않으면 “더 보기”를 탭하세요.",
   "install.ios_safari_26.s3": "“웹 앱으로 열기”를 켜 둔 채 “추가”를 탭하세요.",
   "install.ios_browser.s1": "공유를 탭하세요. Chrome은 주소창에, Edge와 Firefox는 메뉴 안에 있습니다.",
-  "install.ios_browser.s2": "“홈 화면에 추가”를 탭하세요 (필요하면 먼저 “더 보기”)."
+  "install.ios_browser.s2": "“홈 화면에 추가”를 탭하세요 (필요하면 먼저 “더 보기”).",
+  "atd.open": "가상 도우미와 대화하기",
+  "atd.title": "PLANET-IA 가상 도우미",
+  "atd.subtitle": "24시간 자동 상담 · 조회 횟수를 사용하지 않음",
+  "atd.welcome": "안녕하세요! PLANET-IA 공식 가상 도우미입니다. 가입, 설치, 요금제, 구독, 앱 사용을 도와드릴 수 있어요. 무엇을 도와드릴까요?",
+  "atd.placeholder": "질문을 입력하세요…",
+  "atd.send": "보내기",
+  "atd.close": "닫기",
+  "atd.privacy": "비밀번호, 카드 정보, 서류는 보내지 마세요.",
+  "atd.error": "지금은 보낼 수 없습니다. 잠시 후 다시 시도해 주세요.",
+  "atd.human": "대화가 고객지원팀에 전달되었습니다. 답변은 여기에 표시됩니다.",
+  "atd.typing": "입력 중…",
+  "atd.team": "PLANET-IA 팀"
 }

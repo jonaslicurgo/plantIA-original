@@ -1087,5 +1087,17 @@
   "install.ios_safari_26.s2": "Touchez « Sur l’écran d’accueil ». Si l’option n’apparaît pas, touchez « Plus ».",
   "install.ios_safari_26.s3": "Laissez « Ouvrir en tant qu’app web » activé et touchez « Ajouter ».",
   "install.ios_browser.s1": "Touchez Partager : dans Chrome, dans la barre d’adresse ; dans Edge et Firefox, dans le menu.",
-  "install.ios_browser.s2": "Touchez « Sur l’écran d’accueil » (si besoin, touchez d’abord « Plus »)."
+  "install.ios_browser.s2": "Touchez « Sur l’écran d’accueil » (si besoin, touchez d’abord « Plus »).",
+  "atd.open": "Parler à l'assistant virtuel",
+  "atd.title": "Assistant virtuel PLANET-IA",
+  "atd.subtitle": "Assistance automatique 24 h/24 · n'utilise pas vos requêtes",
+  "atd.welcome": "Bonjour ! Je suis l'assistant virtuel officiel de PLANET-IA. Je peux vous aider pour l'inscription, l'installation, les offres, l'abonnement et l'utilisation de l'app. Comment puis-je vous aider ?",
+  "atd.placeholder": "Écrivez votre question…",
+  "atd.send": "Envoyer",
+  "atd.close": "Fermer",
+  "atd.privacy": "N'envoyez pas de mots de passe, de données de carte ni de documents.",
+  "atd.error": "Envoi impossible pour le moment. Réessayez dans un instant.",
+  "atd.human": "Votre conversation a été transmise à l'équipe d'assistance. La réponse s'affichera ici.",
+  "atd.typing": "Saisie en cours…",
+  "atd.team": "Équipe PLANET-IA"
 }

@@ -27,6 +27,7 @@ from plantia.api.owner import router as owner_router
 from plantia.api.auth import router as auth_router
 from plantia.api.commercial import router as commercial_router
 from plantia.api.support import router as support_router
+from plantia.api.atendimento import router as atendimento_router
 from plantia.api.garden import router as garden_router
 from plantia.api.health import router as health_router
 from plantia.api.encyclopedia import router as encyclopedia_router
@@ -96,6 +97,16 @@ def _official_contact():
 
 
 templates.env.globals["official_contact"] = _official_contact
+
+
+def _assistente_no_app(request, locale):
+    if getattr(request.state, "admin_site", False) or not getattr(request.state, "account_id", None):
+        return False
+    from plantia import atendimento_planet
+    return atendimento_planet.disponivel_no_app(locale)
+
+
+templates.env.globals["assistente_no_app"] = _assistente_no_app
 
 
 def _contexto_detalle(planta, *, mensaje: str | None, focus_cuaderno: bool, luna) -> dict:
@@ -455,6 +466,8 @@ def create_app():
     commercial.init()
     pix.init()
     support.init()
+    from plantia import atendimento_planet
+    atendimento_planet.init()
     refunds.init()
     accounts.clean_deleted_photos()
     async def retry_support_mail():
@@ -552,6 +565,7 @@ def create_app():
     app.include_router(auth_router)
     app.include_router(commercial_router)
     app.include_router(support_router)
+    app.include_router(atendimento_router)
     app.include_router(health_router)
     app.include_router(garden_router)
     app.include_router(encyclopedia_router)

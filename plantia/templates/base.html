@@ -84,6 +84,7 @@
                 <a href="/admin/central/comercial" class="nav-link{% if p == '/admin/central/comercial' or p.startswith('/admin/comercial') %} active{% endif %}">Comercial</a>
                 <a href="/admin/central/marketing" class="nav-link{% if p == '/admin/central/marketing' %} active{% endif %}">Marketing</a>
                 <a href="/admin/suporte" class="nav-link{% if p.startswith('/admin/suporte') or p == '/admin/central/suporte' %} active{% endif %}">{{ tr("support.title") }} <span data-support-count="/admin/suporte/notificacoes"></span></a>
+                <a href="/admin/atendimento" class="nav-link{% if p.startswith('/admin/atendimento') %} active{% endif %}">Central de Atendimento</a>
                 <a href="/admin/central/tecnico" class="nav-link{% if p == '/admin/central/tecnico' %} active{% endif %}">Técnico</a>
                 {# Staff-only shortcut: installs the panel from its own origin, apart from the subscribers' app. #}
                 <button type="button" class="btn btn-outline nav-install-admin" data-pwa-install>{{ tr("install.admin_cta") }}</button>
@@ -138,6 +139,7 @@
     {% endblock %}
 
     {% include "partials/install_dialog.html" %}
+    {% if assistente_no_app(request, locale) %}{% include "partials/atendimento_widget.html" %}{% endif %}
     <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
 
     <script id="ui-messages" type="application/json">{{ {

@@ -1087,5 +1087,17 @@
   "install.ios_safari_26.s2": "Tippe auf „Zum Home-Bildschirm“. Fehlt die Option, tippe auf „Mehr anzeigen“.",
   "install.ios_safari_26.s3": "Lass „Als Web-App öffnen“ eingeschaltet und tippe auf „Hinzufügen“.",
   "install.ios_browser.s1": "Tippe auf Teilen: in Chrome in der Adressleiste, in Edge und Firefox im Menü.",
-  "install.ios_browser.s2": "Tippe auf „Zum Home-Bildschirm“ (falls nötig zuerst auf „Mehr anzeigen“)."
+  "install.ios_browser.s2": "Tippe auf „Zum Home-Bildschirm“ (falls nötig zuerst auf „Mehr anzeigen“).",
+  "atd.open": "Mit dem virtuellen Assistenten chatten",
+  "atd.title": "Virtueller Assistent von PLANET-IA",
+  "atd.subtitle": "Automatischer Support rund um die Uhr · verbraucht keine Abfragen",
+  "atd.welcome": "Hallo! Ich bin der offizielle virtuelle Assistent von PLANET-IA. Ich helfe bei Registrierung, Installation, Tarifen, Abo und Nutzung der App. Wie kann ich helfen?",
+  "atd.placeholder": "Schreiben Sie Ihre Frage…",
+  "atd.send": "Senden",
+  "atd.close": "Schließen",
+  "atd.privacy": "Senden Sie keine Passwörter, Kartendaten oder Dokumente.",
+  "atd.error": "Senden gerade nicht möglich. Bitte gleich erneut versuchen.",
+  "atd.human": "Ihre Unterhaltung wurde an unser Support-Team weitergeleitet. Die Antwort erscheint hier.",
+  "atd.typing": "Schreibt…",
+  "atd.team": "PLANET-IA-Team"
 }

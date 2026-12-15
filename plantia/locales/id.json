@@ -1087,5 +1087,17 @@
   "install.ios_safari_26.s2": "Ketuk “Tambah ke Layar Utama”. Jika tidak terlihat, ketuk “Lihat Lainnya”.",
   "install.ios_safari_26.s3": "Biarkan “Buka sebagai App Web” aktif dan ketuk “Tambah”.",
   "install.ios_browser.s1": "Ketuk Bagikan: di Chrome ada di bilah alamat; di Edge dan Firefox ada di dalam menu.",
-  "install.ios_browser.s2": "Ketuk “Tambah ke Layar Utama” (jika perlu, ketuk “Lihat Lainnya” dulu)."
+  "install.ios_browser.s2": "Ketuk “Tambah ke Layar Utama” (jika perlu, ketuk “Lihat Lainnya” dulu).",
+  "atd.open": "Chat dengan asisten virtual",
+  "atd.title": "Asisten virtual PLANET-IA",
+  "atd.subtitle": "Layanan otomatis 24 jam · tidak memakai kuota kueri Anda",
+  "atd.welcome": "Halo! Saya asisten virtual resmi PLANET-IA. Saya bisa membantu soal pendaftaran, instalasi, paket, langganan, dan penggunaan aplikasi. Ada yang bisa saya bantu?",
+  "atd.placeholder": "Tulis pertanyaan Anda…",
+  "atd.send": "Kirim",
+  "atd.close": "Tutup",
+  "atd.privacy": "Jangan kirim kata sandi, data kartu, atau dokumen.",
+  "atd.error": "Tidak dapat mengirim sekarang. Coba lagi sebentar lagi.",
+  "atd.human": "Percakapan Anda diteruskan ke tim layanan. Balasan akan muncul di sini.",
+  "atd.typing": "Sedang mengetik…",
+  "atd.team": "Tim PLANET-IA"
 }

@@ -1087,5 +1087,17 @@
   "install.ios_safari_26.s2": "Tap “Add to Home Screen”. If you do not see it, tap “View More”.",
   "install.ios_safari_26.s3": "Keep “Open as Web App” on and tap “Add”.",
   "install.ios_browser.s1": "Tap Share: in Chrome it is in the address bar; in Edge and Firefox it is in the menu.",
-  "install.ios_browser.s2": "Tap “Add to Home Screen” (if needed, tap “View More” first)."
+  "install.ios_browser.s2": "Tap “Add to Home Screen” (if needed, tap “View More” first).",
+  "atd.open": "Chat with the virtual assistant",
+  "atd.title": "PLANET-IA virtual assistant",
+  "atd.subtitle": "Automatic support 24/7 · does not use your queries",
+  "atd.welcome": "Hi! I'm the official PLANET-IA virtual assistant. I can help with sign-up, installation, plans, subscriptions and using the app. How can I help?",
+  "atd.placeholder": "Type your question…",
+  "atd.send": "Send",
+  "atd.close": "Close",
+  "atd.privacy": "Do not send passwords, card details or documents.",
+  "atd.error": "Couldn't send right now. Please try again in a moment.",
+  "atd.human": "Your conversation was forwarded to our support team. The reply will appear here.",
+  "atd.typing": "Typing…",
+  "atd.team": "PLANET-IA team"
 }

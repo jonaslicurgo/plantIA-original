@@ -1,0 +1,54 @@
+/* Assistente virtual do app: botão flutuante e janela de conversa (usa os tokens do tema). */
+.atd { --atd-gap: max(1rem, env(safe-area-inset-bottom)); }
+.atd-fab {
+  position: fixed; inset-inline-end: max(1rem, env(safe-area-inset-right)); bottom: var(--atd-gap); z-index: 1100;
+  width: 56px; height: 56px; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-strong, #15803d); color: #fff; box-shadow: var(--shadow-lg); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform .15s ease, box-shadow .15s ease;
+}
+[data-theme="dark"] .atd-fab { color: #0b1f14; }
+.atd-fab:hover { transform: translateY(-2px); }
+.atd-fab:focus-visible, .atd-close:focus-visible, .atd-send:focus-visible { outline: 3px solid var(--green-200, #bbf7d0); outline-offset: 2px; }
+.atd-fab[aria-expanded="true"] { display: none; }
+body.atd-on .scroll-top { bottom: calc(var(--atd-gap) + 68px); }
+body.atd-on .footer { padding-bottom: 72px; }
+body.atd-on .toast-root { bottom: calc(1rem + 68px); }
+
+.atd-panel {
+  position: fixed; inset-inline-end: max(1rem, env(safe-area-inset-right)); bottom: var(--atd-gap); z-index: 1150;
+  width: min(380px, calc(100vw - 2rem)); height: min(560px, calc(100dvh - 2rem)); display: flex; flex-direction: column;
+  background: var(--surface, #fff); color: var(--text, #16231b); border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-lg, 20px); box-shadow: var(--shadow-lg); overflow: hidden;
+}
+.atd-panel[hidden] { display: none; }
+.atd-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: .9rem 1rem;
+  background: #173c2c; color: #fff; }
+.atd-title { margin: 0; font-size: 1rem; line-height: 1.3; font-weight: 700; color: inherit; }
+.atd-sub { margin: .15rem 0 0; font-size: .8rem; opacity: .85; }
+.atd-close { flex: none; min-width: 44px; min-height: 44px; margin: -.5rem; border: 0; background: transparent; color: inherit; font-size: 1.1rem; cursor: pointer; border-radius: 50%; }
+.atd-log { flex: 1; margin: 0; padding: 1rem; list-style: none; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: .6rem; background: var(--surface-2, #f9fafb); }
+.atd-msg { max-width: 85%; padding: .6rem .8rem; border-radius: 14px; font-size: .95rem; line-height: 1.45;
+  white-space: pre-wrap; overflow-wrap: anywhere; }
+.atd-msg--bot, .atd-msg--team { align-self: flex-start; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-end-start-radius: 4px; }
+.atd-msg--team { border-color: var(--accent, #16a34a); }
+.atd-msg--me { align-self: flex-end; background: var(--accent-strong, #15803d); color: #fff; border-end-end-radius: 4px; }
+[data-theme="dark"] .atd-msg--me { color: #0b1f14; }
+.atd-msg--info { align-self: center; max-width: 100%; font-size: .8rem; color: var(--text-muted, #55635a); text-align: center; background: none; }
+.atd-msg small { display: block; font-size: .72rem; font-weight: 600; opacity: .75; margin-bottom: .15rem; }
+.atd-form { display: flex; gap: .5rem; align-items: flex-end; padding: .6rem; border-top: 1px solid var(--border, #e5e7eb); background: var(--surface, #fff); }
+.atd-form textarea { flex: 1; min-height: 44px; max-height: 120px; resize: none; padding: .6rem .75rem; font: inherit; font-size: 16px;
+  color: inherit; background: var(--surface-2, #f9fafb); border: 1px solid var(--border-strong, #d1d7d3); border-radius: 12px; }
+.atd-send { flex: none; width: 44px; height: 44px; border: 0; border-radius: 12px; display: grid; place-items: center;
+  background: var(--accent-strong, #15803d); color: #fff; cursor: pointer; }
+.atd-send:disabled { opacity: .55; cursor: progress; }
+[dir="rtl"] .atd-send svg { transform: scaleX(-1); }
+.atd-note { margin: 0; padding: 0 .75rem .6rem; font-size: .72rem; color: var(--text-muted, #55635a); background: var(--surface, #fff); }
+.atd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 520px) {
+  .atd-panel { inset: 0; width: 100%; height: 100dvh; border-radius: 0; border: 0;
+    padding-bottom: env(safe-area-inset-bottom); padding-top: env(safe-area-inset-top); }
+}
+@media (prefers-reduced-motion: reduce) { .atd-fab { transition: none; } }
+@media print { .atd { display: none; } }
