@@ -5,7 +5,7 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 "Historico" de forma resumida. O hook de início de sessão mostra só "Agora".
 
 ## Agora
-- 15/12 (M-20261215-022447, T9): rastreamento de origem (UTM) com consentimento PRONTO SÓ EM DEV, desligado por padrão (PLANET_ORIGIN_TRACKING=1), sem commit; doc em docs/RASTREAMENTO-ORIGEM.md; falta revisão de QA, texto jurídico e publicação (janela segunda 22h).
+- 15/12 (M-20261215-022447, parada no limite de orçamento de 300 mil tokens): rastreamento de origem com consentimento em dev (501886f, desligado por padrão, 291 testes, QA feito); marketing `23-lancamento-oficial/` com perfis, 14 primeiras publicações, campanha R$ 100 PAUSADA, correções jurídicas (sem aprovação jurídica), QA, cronograma e lista única de pendências. Pendentes: T12 painel consolidado (vitrine não republicada; correção das legendas só no rascunho), T13 mídia paga (aprovação do proprietário). Anúncios e vendas bloqueados até B1–B4/B5.
 - Status: produção em `4b8bed0` (app, publicado 14/12 à noite com o guia compacto do iPhone; antes `732f9ae`) e página de vendas em `9ee25da` (14/12/2026). Desenvolvimento em `planet-ia-desenvolvimento`.
 - Janela de manutenção: segundas 22h–23h (Brasília), a partir de 14/12/2026.
 - 14/12 ~16h40: domínio oficial do app ativado. PLANET_PUBLIC_ORIGIN=https://app-planet.meuqi.ia.br; PLANET_LEGACY_ORIGINS mantém o endereço antigo funcionando. Página de vendas (planet.meuqi.ia.br) aponta para app-planet.
