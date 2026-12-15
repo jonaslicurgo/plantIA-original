@@ -25,6 +25,7 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 - Testes: 272 passando (1 ignorado).
 - Aguardando proprietário: login Google real, redirecionamento, limpeza de backups, _dmarc (opcional), billing da IA, dados jurídicos, GitHub privado.
 - 15/12: claude-central atualizado para v2.0.0 (50 agentes, /ultracode, skills audiovisuais) — só `.claude/` e `CLAUDE.md`; app intacto.
+- 15/12: missão /ultracode "Lançamento comercial" (M-20261215-012254-d084) concluída no repositório de marketing, branch `claude/lancamento-comercial` (pasta 22-lancamento-comercial: painel, calendário 30 dias, materiais por plataforma, tráfego pago NÃO ativado, FAQ, jornada, conformidade). Bloqueios jurídicos em produção: termos ainda "Minuta", sem identificação do vendedor (razão social/CNPJ/endereço), sem encarregado de dados e sem canal de arrependimento. App sem medição de conversão nem registro de UTM. T5 (ativar mídia paga) aguarda aprovação do proprietário. App intacto.
 
 ## Mapa rápido (evita reexplorar)
 - Backend: `plantia/` (API web em Python, SQL via ORM, modelos em `plantia/models`, rotas em `plantia/api`).
