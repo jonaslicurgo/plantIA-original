@@ -1,7 +1,8 @@
 # PLANET-IA — instruções permanentes do projeto
 
 - Idioma de trabalho com o proprietário: português do Brasil. O painel administrativo permanece em português.
-- Contato institucional oficial: planetia.contato@gmail.com (editável no painel → Suporte).
+- Contato institucional oficial: planetia.contato@gmail.com (editável no painel → Suporte). **É o único e-mail autorizado do PLANET-IA**: todos os agentes o usam, com exclusividade, em operações comerciais, redes sociais, atendimento, suporte, contas de anúncios e documentos públicos. Qualquer outro e-mail (inclusive o que consta no cadastro do CNPJ) está desativado para as operações.
+- Dados empresariais oficiais (razão social, CNPJ, endereço): ficam só no repositório **privado** de marketing, em `00-PRIVADO/DADOS-EMPRESARIAIS.md`. Este repositório é público: não copiar esses dados para cá, exceto quando forem publicados nos documentos jurídicos com autorização. Pendência contábil: conferir o CNAE para venda de software e assinaturas.
 - Branches:
   - `planet-ia-desenvolvimento`: desenvolvimento;
   - `claude/candidato-staging`: staging;
