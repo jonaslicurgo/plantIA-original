@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "Toca «Añadir a pantalla de inicio». Si no aparece, toca «Ver más».",
   "install.ios_safari_26.s3": "Deja activado «Abrir como app web» y toca «Añadir».",
   "install.ios_browser.s1": "Toca Compartir: en Chrome está en la barra de direcciones; en Edge y Firefox, dentro del menú.",
-  "install.ios_browser.s2": "Toca «Añadir a pantalla de inicio» (si hace falta, primero «Ver más»)."
+  "install.ios_browser.s2": "Toca «Añadir a pantalla de inicio» (si hace falta, primero «Ver más»).",
+  "origin.title": "Medición de origen",
+  "origin.notice": "Con tu consentimiento, podemos registrar de qué promoción vienes (por ejemplo, una campaña o un enlace) para saber cuáles funcionan. Guardamos solo estos datos de origen, hasta 30 días en este dispositivo y, si creas una cuenta, junto a ella. No los compartimos con terceros. Si rechazas, no se guarda nada y la aplicación funciona igual.",
+  "origin.accept": "Aceptar",
+  "origin.reject": "Rechazar",
+  "origin.footer_link": "Preferencias de medición",
+  "origin.status.accepted": "Aceptaste la medición de origen.",
+  "origin.status.refused": "Rechazaste la medición de origen. No se guarda nada.",
+  "origin.status.undecided": "Aún no has elegido. No se guarda nada hasta que aceptes.",
+  "origin.revoke_note": "Puedes cambiar de opinión cuando quieras. Al rechazar, borramos los datos de origen de este dispositivo y, si tienes la sesión iniciada, los vinculados a tu cuenta."
 }

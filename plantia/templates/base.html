@@ -115,7 +115,7 @@
     </header>
     {% endblock %}
 
-    <main class="container main">
+    {% if origin_notice %}{% include "partials/origin_notice.html" %}{% endif %}<main class="container main">
         {% block quota_notice %}
         {% if ai_quota and ai_quota.warning and request.url.path != '/assinatura' %}
         {% set quota = ai_quota %}
@@ -132,7 +132,7 @@
     <footer class="footer">
         <div class="container">
             <p>{{ tr("AI results are for guidance") }} · <a href="https://github.com/entreunosyceros/plantIA">{{ tr("Original project") }}</a> · GPL v3</p>
-            {% if not request.state.admin_site %}<p><a href="/privacidade">{{ tr("privacy.title") }}</a>{% if request.url.path not in ("/", "/instalar") %} · <a href="/instalar" data-pwa-browser-only data-pwa-install>{{ tr("install.footer_link") }}</a>{% endif %}</p>{% endif %}
+            {% if not request.state.admin_site %}<p><a href="/privacidade">{{ tr("privacy.title") }}</a>{% if request.url.path not in ("/", "/instalar") %} · <a href="/instalar" data-pwa-browser-only data-pwa-install>{{ tr("install.footer_link") }}</a>{% endif %}{% if origin_enabled %} · <a href="/medicao-origem">{{ tr("origin.footer_link") }}</a>{% endif %}</p>{% endif %}
         </div>
     </footer>
     {% endblock %}

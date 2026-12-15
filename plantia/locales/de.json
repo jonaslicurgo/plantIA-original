@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "Tippe auf „Zum Home-Bildschirm“. Fehlt die Option, tippe auf „Mehr anzeigen“.",
   "install.ios_safari_26.s3": "Lass „Als Web-App öffnen“ eingeschaltet und tippe auf „Hinzufügen“.",
   "install.ios_browser.s1": "Tippe auf Teilen: in Chrome in der Adressleiste, in Edge und Firefox im Menü.",
-  "install.ios_browser.s2": "Tippe auf „Zum Home-Bildschirm“ (falls nötig zuerst auf „Mehr anzeigen“)."
+  "install.ios_browser.s2": "Tippe auf „Zum Home-Bildschirm“ (falls nötig zuerst auf „Mehr anzeigen“).",
+  "origin.title": "Herkunftsmessung",
+  "origin.notice": "Mit Ihrer Einwilligung können wir erfassen, über welche Werbung Sie gekommen sind (zum Beispiel eine Kampagne oder ein Link), um zu erfahren, welche Werbung wirkt. Wir speichern nur diese Herkunftsdaten, bis zu 30 Tage auf diesem Gerät und, falls Sie ein Konto anlegen, zusammen mit diesem. Wir geben sie nicht an Dritte weiter. Wenn Sie ablehnen, wird nichts gespeichert und die App funktioniert unverändert.",
+  "origin.accept": "Zustimmen",
+  "origin.reject": "Ablehnen",
+  "origin.footer_link": "Messeinstellungen",
+  "origin.status.accepted": "Sie haben der Herkunftsmessung zugestimmt.",
+  "origin.status.refused": "Sie haben die Herkunftsmessung abgelehnt. Es wird nichts gespeichert.",
+  "origin.status.undecided": "Sie haben noch nicht gewählt. Bis zu Ihrer Zustimmung wird nichts gespeichert.",
+  "origin.revoke_note": "Sie können Ihre Meinung jederzeit ändern. Bei Ablehnung löschen wir die Herkunftsdaten auf diesem Gerät und, wenn Sie angemeldet sind, die mit Ihrem Konto verknüpften."
 }

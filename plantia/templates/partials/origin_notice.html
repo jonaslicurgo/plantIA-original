@@ -1,0 +1,13 @@
+<link rel="stylesheet" href="/static/css/medicao.css">
+<section class="medicao-aviso container" role="region" aria-label="{{ tr("origin.title") }}">
+    <div class="medicao-texto">
+        <strong>{{ tr("origin.title") }}</strong>
+        <p>{{ tr("origin.notice") }} <a href="/privacidade">{{ tr("privacy.title") }}</a> · <a href="/medicao-origem">{{ tr("origin.footer_link") }}</a></p>
+    </div>
+    <form class="medicao-acoes" method="post" action="/medicao-origem">
+        <input type="hidden" name="next" value="{{ origin_notice.next }}">
+        {% for name, value in origin_notice.fields.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}<button class="btn btn-outline" name="choice" value="reject">{{ tr("origin.reject") }}</button>
+        <button class="btn btn-outline" name="choice" value="accept">{{ tr("origin.accept") }}</button>
+    </form>
+</section>

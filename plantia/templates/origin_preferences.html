@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("origin.footer_link") }} · PLANET-IA{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/medicao.css">{% endblock %}
+{% block content %}
+<section class="medicao-pagina">
+    <h1>{{ tr("origin.title") }}</h1>
+    <p>{{ tr("origin.notice") }}</p>
+    <p class="medicao-estado" role="status">{{ tr("origin.status.accepted") if origin_choice is true else (tr("origin.status.refused") if origin_choice is false else tr("origin.status.undecided")) }}</p>
+    <p>{{ tr("origin.revoke_note") }}</p>
+    <form class="medicao-acoes" method="post" action="/medicao-origem">
+        <input type="hidden" name="next" value="/medicao-origem">
+        <button class="btn btn-outline" name="choice" value="reject">{{ tr("origin.reject") }}</button>
+        <button class="btn btn-outline" name="choice" value="accept">{{ tr("origin.accept") }}</button>
+    </form>
+    <p><a href="/privacidade">{{ tr("privacy.title") }}</a></p>
+</section>
+{% endblock %}

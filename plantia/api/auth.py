@@ -11,7 +11,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from starlette.background import BackgroundTask
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from plantia import accounts, commercial, google_login, verification_outbox
+from plantia import accounts, commercial, google_login, origin, verification_outbox
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from plantia.database import get_engine
@@ -95,6 +95,7 @@ def register(request: Request, email: str = Form(...), password: str = Form(...)
         return _signed_in(request, token)
     token = accounts.login(email, password)
     owner = accounts.account_for(token)
+    origin.record_signup(request, owner)
     job = None
     if accounts.email_delivery_configured():
         # The signup page always asks for the code, so it goes out whenever email works,

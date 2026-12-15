@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "Ketuk “Tambah ke Layar Utama”. Jika tidak terlihat, ketuk “Lihat Lainnya”.",
   "install.ios_safari_26.s3": "Biarkan “Buka sebagai App Web” aktif dan ketuk “Tambah”.",
   "install.ios_browser.s1": "Ketuk Bagikan: di Chrome ada di bilah alamat; di Edge dan Firefox ada di dalam menu.",
-  "install.ios_browser.s2": "Ketuk “Tambah ke Layar Utama” (jika perlu, ketuk “Lihat Lainnya” dulu)."
+  "install.ios_browser.s2": "Ketuk “Tambah ke Layar Utama” (jika perlu, ketuk “Lihat Lainnya” dulu).",
+  "origin.title": "Pengukuran asal",
+  "origin.notice": "Dengan persetujuan Anda, kami dapat mencatat dari promosi mana Anda datang (misalnya kampanye atau tautan) untuk mengetahui promosi mana yang efektif. Kami hanya menyimpan data asal ini, hingga 30 hari di perangkat ini dan, jika Anda membuat akun, bersama akun tersebut. Kami tidak membagikannya kepada pihak ketiga. Jika Anda menolak, tidak ada yang disimpan dan aplikasi tetap berfungsi sama.",
+  "origin.accept": "Setuju",
+  "origin.reject": "Tolak",
+  "origin.footer_link": "Preferensi pengukuran",
+  "origin.status.accepted": "Anda menyetujui pengukuran asal.",
+  "origin.status.refused": "Anda menolak pengukuran asal. Tidak ada yang disimpan.",
+  "origin.status.undecided": "Anda belum memilih. Tidak ada yang disimpan sampai Anda menyetujui.",
+  "origin.revoke_note": "Anda dapat mengubah pilihan kapan saja. Jika menolak, kami menghapus data asal dari perangkat ini dan, jika Anda sedang masuk, data yang terhubung ke akun Anda."
 }

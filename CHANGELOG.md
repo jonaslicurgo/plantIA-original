@@ -1,5 +1,9 @@
 # Changelog
 
+## Medição de origem (UTM), somente desenvolvimento
+
+- Novo recurso desligado por padrão (`PLANET_ORIGIN_TRACKING=1`): aviso de consentimento nos 12 idiomas, origem gravada no cadastro e contador diário agregado apenas com consentimento, relatório "Origem" no painel. Detalhes em `docs/RASTREAMENTO-ORIGEM.md`.
+
 ## Missão final: financeiro, IA e e-mails
 
 - Painel financeiro: a receita de cartão passa a usar o valor efetivamente cobrado em cada fatura (promoção, cobrança proporcional de upgrade), sem contar duas vezes a mesma fatura reenviada pelo Stripe. Antes, todo pagamento antigo era estimado pelo preço atual da assinatura.

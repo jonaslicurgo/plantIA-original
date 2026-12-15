@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "“홈 화면에 추가”를 탭하세요. 보이지 않으면 “더 보기”를 탭하세요.",
   "install.ios_safari_26.s3": "“웹 앱으로 열기”를 켜 둔 채 “추가”를 탭하세요.",
   "install.ios_browser.s1": "공유를 탭하세요. Chrome은 주소창에, Edge와 Firefox는 메뉴 안에 있습니다.",
-  "install.ios_browser.s2": "“홈 화면에 추가”를 탭하세요 (필요하면 먼저 “더 보기”)."
+  "install.ios_browser.s2": "“홈 화면에 추가”를 탭하세요 (필요하면 먼저 “더 보기”).",
+  "origin.title": "유입 경로 측정",
+  "origin.notice": "동의하시면 어떤 홍보(예: 캠페인 또는 링크)를 통해 오셨는지 기록하여 효과적인 홍보를 파악합니다. 이 유입 경로 정보만 이 기기에 최대 30일간, 계정을 만드시면 계정과 함께 보관합니다. 제3자와 공유하지 않습니다. 거부하시면 아무것도 저장되지 않으며 앱은 그대로 작동합니다.",
+  "origin.accept": "동의",
+  "origin.reject": "거부",
+  "origin.footer_link": "측정 설정",
+  "origin.status.accepted": "유입 경로 측정에 동의하셨습니다.",
+  "origin.status.refused": "유입 경로 측정을 거부하셨습니다. 아무것도 저장되지 않습니다.",
+  "origin.status.undecided": "아직 선택하지 않으셨습니다. 동의하실 때까지 아무것도 저장되지 않습니다.",
+  "origin.revoke_note": "언제든지 선택을 바꿀 수 있습니다. 거부하시면 이 기기의 유입 경로 정보와, 로그인 상태라면 계정에 연결된 정보를 삭제합니다."
 }

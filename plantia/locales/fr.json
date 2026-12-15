@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "Touchez « Sur l’écran d’accueil ». Si l’option n’apparaît pas, touchez « Plus ».",
   "install.ios_safari_26.s3": "Laissez « Ouvrir en tant qu’app web » activé et touchez « Ajouter ».",
   "install.ios_browser.s1": "Touchez Partager : dans Chrome, dans la barre d’adresse ; dans Edge et Firefox, dans le menu.",
-  "install.ios_browser.s2": "Touchez « Sur l’écran d’accueil » (si besoin, touchez d’abord « Plus »)."
+  "install.ios_browser.s2": "Touchez « Sur l’écran d’accueil » (si besoin, touchez d’abord « Plus »).",
+  "origin.title": "Mesure de l'origine",
+  "origin.notice": "Avec votre accord, nous pouvons enregistrer de quelle promotion vous venez (par exemple une campagne ou un lien) afin de savoir lesquelles fonctionnent. Nous ne conservons que ces données d'origine, jusqu'à 30 jours sur cet appareil et, si vous créez un compte, avec celui-ci. Nous ne les partageons pas avec des tiers. Si vous refusez, rien n'est conservé et l'application fonctionne de la même façon.",
+  "origin.accept": "Accepter",
+  "origin.reject": "Refuser",
+  "origin.footer_link": "Préférences de mesure",
+  "origin.status.accepted": "Vous avez accepté la mesure de l'origine.",
+  "origin.status.refused": "Vous avez refusé la mesure de l'origine. Rien n'est conservé.",
+  "origin.status.undecided": "Vous n'avez pas encore choisi. Rien n'est conservé tant que vous n'acceptez pas.",
+  "origin.revoke_note": "Vous pouvez changer d'avis à tout moment. En cas de refus, nous effaçons les données d'origine de cet appareil et, si vous êtes connecté, celles liées à votre compte."
 }

@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "Tocca «Aggiungi alla schermata Home». Se non compare, tocca «Mostra altro».",
   "install.ios_safari_26.s3": "Lascia attivo «Apri come app web» e tocca «Aggiungi».",
   "install.ios_browser.s1": "Tocca Condividi: in Chrome è nella barra degli indirizzi; in Edge e Firefox è nel menu.",
-  "install.ios_browser.s2": "Tocca «Aggiungi alla schermata Home» (se serve, prima «Mostra altro»)."
+  "install.ios_browser.s2": "Tocca «Aggiungi alla schermata Home» (se serve, prima «Mostra altro»).",
+  "origin.title": "Misurazione dell'origine",
+  "origin.notice": "Con il tuo consenso possiamo registrare da quale promozione provieni (ad esempio una campagna o un link) per capire quali funzionano. Conserviamo solo questi dati di origine, fino a 30 giorni su questo dispositivo e, se crei un account, insieme ad esso. Non li condividiamo con terzi. Se rifiuti, non viene salvato nulla e l'app funziona allo stesso modo.",
+  "origin.accept": "Accetta",
+  "origin.reject": "Rifiuta",
+  "origin.footer_link": "Preferenze di misurazione",
+  "origin.status.accepted": "Hai accettato la misurazione dell'origine.",
+  "origin.status.refused": "Hai rifiutato la misurazione dell'origine. Non viene salvato nulla.",
+  "origin.status.undecided": "Non hai ancora scelto. Non viene salvato nulla finché non accetti.",
+  "origin.revoke_note": "Puoi cambiare idea in qualsiasi momento. Se rifiuti, cancelliamo i dati di origine da questo dispositivo e, se hai effettuato l'accesso, quelli collegati al tuo account."
 }

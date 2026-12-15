@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "点按“添加到主屏幕”。如果没有看到，请点按“查看更多”。",
   "install.ios_safari_26.s3": "保持“作为网页 App 打开”开启，然后点按“添加”。",
   "install.ios_browser.s1": "点按“共享”：Chrome 中位于地址栏，Edge 和 Firefox 中位于菜单内。",
-  "install.ios_browser.s2": "点按“添加到主屏幕”（如有需要，先点按“查看更多”）。"
+  "install.ios_browser.s2": "点按“添加到主屏幕”（如有需要，先点按“查看更多”）。",
+  "origin.title": "来源统计",
+  "origin.notice": "经您同意，我们可以记录您来自哪个推广（例如某个活动或链接），以了解哪些推广有效。我们只保存这些来源数据：在此设备上最多保存30天；如果您创建账户，则与账户一并保存。我们不会与第三方共享。如果您拒绝，则不会保存任何内容，应用的使用不受影响。",
+  "origin.accept": "同意",
+  "origin.reject": "拒绝",
+  "origin.footer_link": "统计偏好设置",
+  "origin.status.accepted": "您已同意来源统计。",
+  "origin.status.refused": "您已拒绝来源统计，不会保存任何内容。",
+  "origin.status.undecided": "您尚未选择。在您同意之前不会保存任何内容。",
+  "origin.revoke_note": "您可以随时改变主意。拒绝后，我们会删除此设备上的来源数据；如果您已登录，也会删除与您账户关联的数据。"
 }
