@@ -6,7 +6,7 @@ Documento interno do painel. Não copiar para textos públicos.
 É o robô de atendimento do PLANET-IA. Ele se apresenta como "assistente virtual oficial do PLANET-IA", responde em português do Brasil e encaminha para a equipe humana o que não souber responder.
 
 ## Arquitetura (reutilizável)
-- `atendimento/` é o núcleo genérico e **não depende do PLANET-IA**. Para usar em outro app, basta fornecer:
+- `plantia/central_atendimento/` é o núcleo genérico (fica dentro de `plantia/` porque a imagem do deploy só copia essa pasta) e **não depende do PLANET-IA**. Para usar em outro app, basta fornecer:
   - um engine SQLAlchemy;
   - uma base de conhecimento em JSON;
   - os marcadores (`{email}`, `{precos}` etc.);
@@ -31,6 +31,15 @@ Documento interno do painel. Não copiar para textos públicos.
   - a IA usa a mesma chave e o mesmo modelo já configurados.
 - Base de conhecimento: `plantia/data/atendimento_kb.pt-BR.json`, com 25 itens extraídos das fontes oficiais do repositório. Editar esse arquivo muda as respostas.
 
+## Assistente dentro do aplicativo (prioridade atual)
+- Um botão flutuante (canto inferior, respeitando a área segura do iPhone) aparece **só para clientes logados**, no app do cliente. Não aparece no painel administrativo, nas telas de entrada nem em idiomas que ainda não têm base de conhecimento (hoje só pt-BR).
+- No celular a conversa abre em tela cheia; no computador, numa janela de 380×560. Tem rótulos acessíveis, fecha com Esc, devolve o foco ao botão e funciona nos temas claro e escuro.
+- Canal `app`: o cliente é identificado pela própria conta. A conversa **não passa pelo medidor de consultas**, então não gasta a franquia de identificação.
+- O histórico do cliente fica em `GET /api/atendimento/historico` e mostra só a conversa dele. As respostas da equipe, dadas pelo painel, aparecem na janela; com a conversa aberta, a janela consulta novas respostas a cada 20 s.
+- Depois de encaminhada, a conversa volta ao robô se a equipe não responder em 12 h (o prazo é ajustável no painel).
+- Textos do botão e da janela nos 12 idiomas (`atd.*` em `plantia/locales`). Para ativar outro idioma, basta criar `plantia/data/atendimento_kb.<idioma>.json`.
+- Integrações externas (Messenger, Instagram, WhatsApp) ficam **desligadas por padrão**. O código está preservado.
+
 ## Rotas
 | Rota | Uso |
 |---|---|
@@ -50,7 +59,6 @@ Documento interno do painel. Não copiar para textos públicos.
 ## Padrões seguros (nada gasta, nada é enviado)
 - `ia_ativa = false`: só a base de conhecimento responde. Custo zero.
 - `ATD_SEND_ENABLED=0`: as respostas ficam como **rascunho** no painel e nenhuma mensagem sai do servidor.
-- O canal do site e do app responde direto ao navegador. Ele ainda não tem um botão de chat nas páginas, porque o design aprovado não foi alterado.
 
 ## Variáveis de ambiente (só no Railway, nunca no repositório)
 `ATD_META_APP_SECRET`, `ATD_META_VERIFY_TOKEN`, `ATD_META_PAGE_TOKEN`, `ATD_WHATSAPP_TOKEN`, `ATD_WHATSAPP_PHONE_ID`, `ATD_SEND_ENABLED` (0/1), `ATD_GRAPH_VERSION` (padrão v26.0), `ATD_HASH_SECRET` (opcional; sem ele, usa `PLANET_SECRET_KEY`).
