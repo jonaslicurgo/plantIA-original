@@ -68,6 +68,11 @@
                 <span class="nav-toggle-bar"></span>
                 <span class="nav-toggle-bar"></span>
             </button>
+            {% if not request.state.admin_site %}
+            {# Celular: "Entrar" e idioma ficam visíveis sem abrir o menu. #}
+            {% if not request.state.account_id %}<a class="btn btn-outline header-quick-login" href="/conta/entrar">{{ tr("Sign in") }}</a>{% endif %}
+            <div class="header-lang">{% include "partials/language_picker.html" %}</div>
+            {% endif %}
 
             <nav id="main-nav">
                 {% if request.state.admin_site %}
@@ -127,7 +132,7 @@
     <footer class="footer">
         <div class="container">
             <p>{{ tr("AI results are for guidance") }} · <a href="https://github.com/entreunosyceros/plantIA">{{ tr("Original project") }}</a> · GPL v3</p>
-            {% if not request.state.admin_site %}<p><a href="/privacidade">{{ tr("privacy.title") }}</a> · <a href="/instalar" data-pwa-browser-only>{{ tr("install.footer_link") }}</a></p>{% endif %}
+            {% if not request.state.admin_site %}<p><a href="/privacidade">{{ tr("privacy.title") }}</a>{% if request.url.path not in ("/", "/instalar") %} · <a href="/instalar" data-pwa-browser-only data-pwa-install>{{ tr("install.footer_link") }}</a>{% endif %}</p>{% endif %}
         </div>
     </footer>
     {% endblock %}

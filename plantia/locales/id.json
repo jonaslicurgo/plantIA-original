@@ -1073,5 +1073,19 @@
   "commercial.market_name.BR": "Brasil · R$",
   "commercial.market_name.INTL": "Internasional · US$",
   "commercial.event.price.stripe_sync": "Harga disinkronkan dengan Stripe",
-  "support.email_invalid": "Masukkan alamat email yang valid."
+  "support.email_invalid": "Masukkan alamat email yang valid.",
+  "install.progress.title": "Memasang PLANET-IA",
+  "install.progress.text": "Tunggu beberapa detik selagi kami menyiapkan aplikasi Anda.",
+  "install.progress.keep": "Jangan tutup layar ini.",
+  "install.progress.cancelled": "Pemasangan dibatalkan. Anda dapat mencoba lagi kapan saja.",
+  "install.progress.failed": "Aplikasi belum dapat dipasang sekarang. Coba lagi sebentar lagi.",
+  "install.progress.unconfirmed": "Browser tidak mengonfirmasi pemasangan. Periksa apakah ikon PLANET-IA muncul di layar utama; jika tidak, coba lagi.",
+  "install.ios_safari.s1": "Ketuk Bagikan, kotak dengan panah ke atas (di bawah pada iPhone, di atas pada iPad).",
+  "install.ios_safari.s2": "Gulir daftar dan ketuk “Tambah ke Layar Utama”.",
+  "install.ios_confirm": "Ketuk “Tambah” di pojok kanan atas. Ikon PLANET-IA muncul di Layar Utama.",
+  "install.ios_safari_26.s1": "Ketuk ••• di bilah alamat, lalu Bagikan.",
+  "install.ios_safari_26.s2": "Ketuk “Tambah ke Layar Utama”. Jika tidak terlihat, ketuk “Lihat Lainnya”.",
+  "install.ios_safari_26.s3": "Biarkan “Buka sebagai App Web” aktif dan ketuk “Tambah”.",
+  "install.ios_browser.s1": "Ketuk Bagikan: di Chrome ada di bilah alamat; di Edge dan Firefox ada di dalam menu.",
+  "install.ios_browser.s2": "Ketuk “Tambah ke Layar Utama” (jika perlu, ketuk “Lihat Lainnya” dulu)."
 }

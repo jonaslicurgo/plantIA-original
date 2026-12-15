@@ -5,15 +5,26 @@ Regras desta memória: sem senhas, chaves, tokens ou dados de clientes. Atualize
 "Historico" de forma resumida. O hook de início de sessão mostra só "Agora".
 
 ## Agora
-- Status: aplicativo em produção (`main` → Railway). Desenvolvimento em `planet-ia-desenvolvimento`.
+- Status: produção em `4b8bed0` (app, publicado 14/12 à noite com o guia compacto do iPhone; antes `732f9ae`) e página de vendas em `9ee25da` (14/12/2026). Desenvolvimento em `planet-ia-desenvolvimento`.
 - Janela de manutenção: segundas 22h–23h (Brasília), a partir de 14/12/2026.
-- Última tarefa (15/12/2026): central atualizada para v2.0.0 (50 agentes, /ultracode, skills audiovisuais); app intacto, 265 testes OK.
-- Último commit do app antes disso: "Restaura vídeo-mestre original e corrige responsividade".
-- Testes: 265 testes, todos passando (1 ignorado) em 14/12/2026, ~52 s.
-- Pendência obrigatória antes de vender: validação no staging (contratação, código por e-mail,
-  cartão e Pix em Sandbox) — `docs/ROTEIRO-TESTES-SANDBOX.md`.
-- Pendências não essenciais: `docs/PENDENCIAS-LANCAMENTO.md`.
-- Próxima tarefa planejada: definida pelo proprietário (consolidar na janela de segunda).
+- 14/12 ~16h40: domínio oficial do app ativado. PLANET_PUBLIC_ORIGIN=https://app-planet.meuqi.ia.br; PLANET_LEGACY_ORIGINS mantém o endereço antigo funcionando. Página de vendas (planet.meuqi.ia.br) aponta para app-planet.
+- Validado: login inválido 401 e origem forjada 403 nos dois endereços, cadastro inválido 400, Google aceita o callback de app-planet (cliente de produção ...igp4p), webhook live responde, URLs de checkout derivam da origem pública.
+- PLANET_CANONICAL_REDIRECT ainda DESLIGADO: ativar após login Google real em app-planet (guia, seção 4, passo 5).
+- Credenciais Google: produção ...igp4p; staging (lucky-vitality) ...6ihrb. Android não usa client ID próprio.
+- Backups: limite do plano (10 por volume) atingido; novo backup recusado. Último: 41f25e31 (14/12 15:12). Excluir backups antigos exige autorização.
+- 14/12 15h: regressão de instalação após troca de domínio corrigida em dev (7240174) e staging (9656d55); produção ainda NÃO publicada (aguarda teste físico no S25 via staging). Causa: o início logado tinha um cartão-convite (2º botão) que se esconde por localStorage, vazio no domínio novo; e o domínio novo ainda não tem engajamento no Chrome (instalador nativo liberado só depois). Correção: sem cartão-convite, link do rodapé só onde não há botão, espera de até 3 s pelo nativo.
+- Aparelhos com o app instalado pelo domínio antigo: desinstalar e instalar de novo por app-planet. Não ativar PLANET_CANONICAL_REDIRECT enquanto houver apps instalados pelo domínio antigo (sairiam do escopo).
+- 14/12: teste físico no S25 (staging) APROVADO para a instalação direta. Acrescentado painel "Instalando o PLANET-IA" (edebe60 dev / 2d83742 staging): feedback imediato, botões bloqueados, conclusão só por appinstalled, cancelado/falha por eventos do navegador, recuperação em 60 s, 12 idiomas. Produção ainda NÃO publicada.
+- 14/12: teste físico apontou painel antes da confirmação nativa. Corrigido (6e528a4 dev / 732f9ae staging): painel só após userChoice "accepted", fecha no appinstalled; cancelar não mostra painel. Navegadores internos: WeChat, Messenger, Threads, Pinterest, X, KakaoTalk, NAVER reconhecidos; iPhone sem "Safari/" no UA = navegador interno. Produção ainda NÃO publicada.
+- 14/12 ~16h (Brasília): teste físico S25 aprovado; as três correções de instalação PUBLICADAS na produção (main 8c54033 -> 732f9ae). Pós-publicação: health, login 401, origem forjada 403, cadastro 400, Google aceita callback app-planet, webhook live 400 sem assinatura, fluxos de instalação e navegadores internos 0 falhas, instalável. Rollback: main de volta a 8c54033. Backup novo recusado (limite do plano).
+- 14/12: iPhone volta ao guia compacto aprovado fisicamente em 09/12 (d1e0b0e): 3 passos curtos, janela no alto, "Abrir como App Web" (21639b1 dev / 4b8bed0 staging). Android/computador/navegadores internos idênticos (comparação de HTML). Produção ainda NÃO publicada; aguarda teste no iPhone. Nota: em 10/12 o relatório citou d66e4fe como versão do iPhone por engano.
+- iPhone com app instalado pelo domínio antigo: apagar o ícone e instalar de novo por app-planet.
+- 14/12: investigação "instalação direta no iPhone" concluída, sem alterar código. Nenhuma página web consegue abrir uma confirmação de instalação no iOS/Safari: não existe beforeinstallprompt nem navigator.install, a WebKit se opõe à Web Install API, e navigator.share não oferece "Adicionar à Tela de Início". A experiência igual à do Android só é possível com um app nativo na App Store (Smart App Banner + "Obter"). Isso exige custo anual da Apple, revisão (diretriz 4.2) e decisão sobre pagamentos dentro do app. Aguarda decisão do proprietário. O guia compacto continua só no staging (4b8bed0).
+- 14/12 (noite): guia compacto do iPhone PUBLICADO na produção com autorização (main 732f9ae -> 4b8bed0). Android intacto (pwa-install.js idêntico). Pós-publicação: health 200 nos dois endereços, login 401, origem forjada 403, cadastro 400, webhook live 400, Google com cliente de produção, instalação e navegadores internos 0 falhas, 1 oferta por página nos 12 idiomas, iPhone 3 passos sem rolagem, instalável. Backup novo recusado (limite do plano). Rollback: main de volta a 732f9ae.
+- Plano das lojas (Google Play e App Store): docs/PLANO-LOJAS.md. Aguarda decisões e autorização de custos.
+- Testes: 272 passando (1 ignorado).
+- Aguardando proprietário: login Google real, redirecionamento, limpeza de backups, _dmarc (opcional), billing da IA, dados jurídicos, GitHub privado.
+- 15/12: claude-central atualizado para v2.0.0 (50 agentes, /ultracode, skills audiovisuais) — só `.claude/` e `CLAUDE.md`; app intacto.
 
 ## Mapa rápido (evita reexplorar)
 - Backend: `plantia/` (API web em Python, SQL via ORM, modelos em `plantia/models`, rotas em `plantia/api`).

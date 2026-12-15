@@ -1073,5 +1073,19 @@
   "commercial.market_name.BR": "ブラジル · R$",
   "commercial.market_name.INTL": "海外 · US$",
   "commercial.event.price.stripe_sync": "価格を Stripe と同期しました",
-  "support.email_invalid": "有効なメールアドレスを入力してください。"
+  "support.email_invalid": "有効なメールアドレスを入力してください。",
+  "install.progress.title": "PLANET-IA をインストールしています",
+  "install.progress.text": "アプリを準備しています。数秒お待ちください。",
+  "install.progress.keep": "この画面を閉じないでください。",
+  "install.progress.cancelled": "インストールをキャンセルしました。いつでももう一度お試しいただけます。",
+  "install.progress.failed": "現在インストールできませんでした。しばらくしてからもう一度お試しください。",
+  "install.progress.unconfirmed": "ブラウザーからインストール完了の確認がありませんでした。ホーム画面に PLANET-IA のアイコンがあるか確認し、なければもう一度お試しください。",
+  "install.ios_safari.s1": "共有（上向き矢印の付いた四角）をタップします（iPhoneは下、iPadは上）。",
+  "install.ios_safari.s2": "リストをスクロールして「ホーム画面に追加」をタップします。",
+  "install.ios_confirm": "右上の「追加」をタップします。ホーム画面にPLANET-IAのアイコンが表示されます。",
+  "install.ios_safari_26.s1": "アドレスバーの•••をタップし、共有をタップします。",
+  "install.ios_safari_26.s2": "「ホーム画面に追加」をタップします。表示されない場合は「さらに表示」をタップします。",
+  "install.ios_safari_26.s3": "「Webアプリとして開く」をオンのままにして「追加」をタップします。",
+  "install.ios_browser.s1": "共有をタップします。Chromeではアドレスバー、EdgeとFirefoxではメニューの中にあります。",
+  "install.ios_browser.s2": "「ホーム画面に追加」をタップします（必要なら先に「さらに表示」）。"
 }

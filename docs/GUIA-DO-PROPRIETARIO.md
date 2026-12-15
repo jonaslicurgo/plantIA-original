@@ -48,6 +48,19 @@ No Registro.br, abra meuqi.ia.br → DNS → editar zona e **acrescente** (sem a
 
 O Railway valida e emite o certificado HTTPS sozinho, em minutos ou até algumas horas.
 
+### Ativar o domínio do aplicativo (app-planet.meuqi.ia.br)
+1. No Registro.br, **acrescente** na mesma zona:
+   - `CNAME` · nome `app-planet` · valor `udgyfi7y.up.railway.app`
+   - `TXT` · nome `_railway-verify.app-planet` · valor `railway-verify=ec4a18db3ee50a47abe84550bd552d3d16af3ffc312f2cba2b6cc3a7d938dbcd`
+2. Aguarde o certificado HTTPS (o Railway mostra o domínio como verificado).
+3. No Google Cloud → Credenciais → cliente OAuth do PLANET-IA, acrescente o URI de redirecionamento `https://app-planet.meuqi.ia.br/conta/google/callback` e a origem `https://app-planet.meuqi.ia.br` (mantenha os antigos).
+4. Só então, no Railway (serviço do aplicativo → Variables): `PLANET_PUBLIC_ORIGIN=https://app-planet.meuqi.ia.br` e `PLANET_LEGACY_ORIGINS=https://plantia-original-production.up.railway.app` (o endereço antigo continua aceitando login e formulários). Na página de vendas, `config.js` deve apontar `appUrl` para o novo endereço. **Feito em 14/12/2026.**
+5. Depois de um login Google real bem-sucedido em app-planet, ative `PLANET_CANONICAL_REDIRECT=1`: o endereço antigo passa a redirecionar para o novo, preservando links já compartilhados (cada usuário entra de novo uma vez). Reversão: apagar a variável. Para voltar ao endereço antigo: `PLANET_PUBLIC_ORIGIN=https://plantia-original-production.up.railway.app`.
+5. Quem instalou o aplicativo pelo endereço antigo precisará entrar novamente uma vez (o navegador guarda a sessão por endereço).
+
+### DMARC (proteção do e-mail)
+Acrescente `TXT` · nome `_dmarc` · valor `v=DMARC1; p=none; rua=mailto:planetia.contato@gmail.com`. Começa apenas monitorando (não bloqueia nada); depois de algumas semanas sem falhas pode passar a `p=quarantine`. Não altera os registros de envio já existentes.
+
 ### Publicar uma correção com segurança
 1. Faça a correção na branch de desenvolvimento e rode os testes: `python -m unittest discover -s tests`.
 2. Leve o commit para `claude/candidato-staging` e confira no staging.

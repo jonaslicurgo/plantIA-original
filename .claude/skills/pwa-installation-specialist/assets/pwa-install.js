@@ -33,10 +33,14 @@
 (function (root) {
     "use strict";
 
+    // Order matters: the first match names the app ("MicroMessenger" is WeChat, not Messenger).
     var IN_APP = [
-        ["Instagram", /Instagram/i], ["Facebook", /FBAN|FBAV|FB_IAB|FB4A|FBIOS/], ["Messenger", /Messenger|MESSENGER/],
+        ["WeChat", /MicroMessenger/i], ["Messenger", /MessengerForiOS|FB_IAB\/MESSENGER|\bMessenger\b|Orca-Android/],
+        ["Instagram", /Instagram/i], ["Threads", /\bBarcelona\b/], ["Facebook", /FBAN|FBAV|FB_IAB|FB4A|FBIOS/],
         ["TikTok", /musical_ly|TikTok|BytedanceWebview|Bytedance|trill_/i], ["WhatsApp", /WhatsApp/i],
-        ["Snapchat", /Snapchat/i], ["LinkedIn", /LinkedInApp/i], ["Line", /\bLine\//], ["Telegram", /Telegram/i],
+        ["Snapchat", /Snapchat/i], ["LinkedIn", /LinkedInApp/i], ["Pinterest", /Pinterest/i], ["X", /Twitter for iPhone|TwitterAndroid/],
+        ["KakaoTalk", /KAKAOTALK/i], ["NAVER", /NAVER\(inapp/i], ["Line", /\bLine\//], ["Telegram", /Telegram/i],
+        ["webview", /\bGSA\//],  // search app's own viewer: no install menu; its name is not shown
     ];
 
     function version(match) {
@@ -56,6 +60,8 @@
             if (IN_APP[i][1].test(ua)) { result.inApp = IN_APP[i][0]; break; }
         }
         if (!result.inApp && android && /; wv\)/.test(ua)) result.inApp = "webview";
+        // Every iOS browser (Safari, Chrome, Firefox, Edge...) carries "Safari/"; an app's own viewer does not.
+        if (!result.inApp && ios && !result.standalone && !/Safari\//.test(ua)) result.inApp = "webview";
 
         if (/SamsungBrowser/.test(ua)) result.browser = "samsung";
         else if (/EdgA|EdgiOS|Edg\//.test(ua)) result.browser = "edge";
@@ -223,6 +229,7 @@
     }
 
     function install(event, trigger) {
+        if (busy) { event.preventDefault(); return; }  // one install at a time: repeated taps do nothing
         var info = current();
         if (appInstalled && !deferredPrompt) {
             // Already installed: one instruction to open it (browsers do not let a page launch its app).
@@ -231,18 +238,102 @@
         }
         if (deferredPrompt) {
             event.preventDefault();
-            var prompt = deferredPrompt;
-            deferredPrompt = null;  // the browser allows each event to prompt once
-            prompt.prompt();
-            prompt.userChoice.then(function (choice) {
-                if (choice.outcome !== "accepted") storage("dismissed", dismissed(storage("dismissed"), Date.now()));
-            }).catch(function () {});
+            lock();
+            promptNow();
             return;
         }
         if (info.guide === "installed") return;
+        if (nativeExpected(info)) {
+            // On a first visit the browser may release its own prompt a moment after the tap
+            // (it checks the page and its engagement first). Wait briefly so the native install wins.
+            event.preventDefault();
+            lock();
+            var waited = 0;
+            var timer = setInterval(function () {
+                waited += 150;
+                if (!deferredPrompt && waited < NATIVE_WAIT) return;
+                clearInterval(timer);
+                if (deferredPrompt) return promptNow();
+                endProgress();
+                fallback(info, trigger);
+            }, 150);
+            return;
+        }
         if (info.guide === "desktop" && trigger.hasAttribute("href")) return;  // follow the link to the help page
         // Instructions only when the browser has no install prompt of its own and the person asked for it.
         if (openDialog(info.guide)) event.preventDefault();
+    }
+
+    var NATIVE_WAIT = 3000;  // inside the few seconds a tap still counts as the user's own gesture
+
+    // Browsers that offer their own one-tap install prompt (beforeinstallprompt).
+    function nativeExpected(info) {
+        if (info.inApp || info.standalone) return false;
+        if (info.os === "android") return ["chrome", "samsung", "edge", "opera"].indexOf(info.browser) >= 0;
+        return info.guide === "desktop-chromium";
+    }
+
+    function promptNow() {
+        var prompt = deferredPrompt;
+        deferredPrompt = null;  // the browser allows each event to prompt once
+        var failed = function () { endProgress("failed"); };
+        try {
+            var shown = prompt.prompt();
+            if (shown && typeof shown.catch === "function") shown.catch(failed);
+        } catch (error) { return failed(); }
+        prompt.userChoice.then(function (choice) {
+            // Accepted in the browser's own window: only now the install really runs, so show the panel
+            // (unless "appinstalled" already arrived) and keep it until the browser confirms.
+            if (choice.outcome === "accepted") return showPanel();
+            storage("dismissed", dismissed(storage("dismissed"), Date.now()));
+            endProgress("cancelled");
+        }).catch(failed);
+    }
+
+    // Sequence: tap -> the browser's own confirmation -> accepted -> progress panel -> "appinstalled".
+    // Cancelling in the browser's window never shows the panel.
+    var busy = false;
+    var progressTimer = null;
+    var CONFIRM_WAIT = 60000;  // the browser never answered: give the screen back
+
+    // From the tap on: repeated taps do nothing; no panel yet (the person has not accepted anything).
+    function lock() {
+        busy = true;
+        all("[data-pwa-install]").forEach(function (el) {
+            el.setAttribute("aria-busy", "true");
+            el.setAttribute("aria-disabled", "true");
+            if (el.tagName === "BUTTON") el.disabled = true;
+        });
+        clearTimeout(progressTimer);
+        progressTimer = setTimeout(function () { endProgress(); }, CONFIRM_WAIT);
+    }
+
+    function showPanel() {
+        if (!busy) return;  // already confirmed (or given back): nothing to wait for
+        all("[data-pwa-progress]").forEach(function (el) { el.hidden = false; });
+        clearTimeout(progressTimer);
+        progressTimer = setTimeout(function () { endProgress("unconfirmed"); }, CONFIRM_WAIT);
+    }
+
+    // outcome: "cancelled", "failed", "unconfirmed" or nothing (installed, or the guide takes over).
+    function endProgress(outcome) {
+        if (!busy) return;
+        busy = false;
+        clearTimeout(progressTimer);
+        all("[data-pwa-install]").forEach(function (el) {
+            el.removeAttribute("aria-busy");
+            el.removeAttribute("aria-disabled");
+            if (el.tagName === "BUTTON") el.disabled = false;
+        });
+        all("[data-pwa-progress]").forEach(function (el) { el.hidden = true; });
+        if (outcome) announce("[data-pwa-install-" + outcome + "]");
+    }
+
+    // The native prompt really is unavailable: the illustrated steps, or the help page without them.
+    function fallback(info, trigger) {
+        if (openDialog(info.guide)) return;
+        var href = trigger.getAttribute("href");
+        if (href) location.href = href;
     }
 
     root.addEventListener("beforeinstallprompt", function (event) {
@@ -256,6 +347,7 @@
     });
 
     root.addEventListener("appinstalled", function () {
+        endProgress();  // confirmed by the browser: the "installed" message below replaces the panel
         deferredPrompt = null;
         appInstalled = true;
         storage("installed", Date.now());

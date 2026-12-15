@@ -1073,5 +1073,19 @@
   "commercial.market_name.BR": "البرازيل · R$",
   "commercial.market_name.INTL": "دولي · US$",
   "commercial.event.price.stripe_sync": "تمت مزامنة السعر مع Stripe",
-  "support.email_invalid": "أدخل عنوان بريد إلكتروني صالحًا."
+  "support.email_invalid": "أدخل عنوان بريد إلكتروني صالحًا.",
+  "install.progress.title": "جارٍ تثبيت PLANET-IA",
+  "install.progress.text": "يُرجى الانتظار بضع ثوانٍ بينما نُجهّز تطبيقك.",
+  "install.progress.keep": "لا تُغلق هذه الشاشة.",
+  "install.progress.cancelled": "أُلغي التثبيت. يمكنك المحاولة مرة أخرى متى شئت.",
+  "install.progress.failed": "تعذّر التثبيت الآن. حاول مرة أخرى بعد لحظات.",
+  "install.progress.unconfirmed": "لم يؤكد المتصفح التثبيت. تحقّق من ظهور أيقونة PLANET-IA على الشاشة الرئيسية، وإن لم تظهر فحاول مرة أخرى.",
+  "install.ios_safari.s1": "اضغط على مشاركة، المربع ذو السهم المتجه للأعلى (في الأسفل على iPhone وفي الأعلى على iPad).",
+  "install.ios_safari.s2": "مرّر القائمة واضغط على «إضافة إلى الشاشة الرئيسية».",
+  "install.ios_confirm": "اضغط على «إضافة» في الزاوية العلوية. تظهر أيقونة PLANET-IA على الشاشة الرئيسية.",
+  "install.ios_safari_26.s1": "اضغط على ••• في شريط العنوان ثم على مشاركة.",
+  "install.ios_safari_26.s2": "اضغط على «إضافة إلى الشاشة الرئيسية». إن لم يظهر، اضغط على «عرض المزيد».",
+  "install.ios_safari_26.s3": "أبقِ «فتح كتطبيق ويب» مفعّلًا واضغط على «إضافة».",
+  "install.ios_browser.s1": "اضغط على مشاركة: في Chrome تجدها في شريط العنوان، وفي Edge وFirefox داخل القائمة.",
+  "install.ios_browser.s2": "اضغط على «إضافة إلى الشاشة الرئيسية» (وإذا لزم الأمر على «عرض المزيد» أولًا)."
 }

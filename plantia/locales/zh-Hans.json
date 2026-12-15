@@ -1073,5 +1073,19 @@
   "commercial.market_name.BR": "巴西 · R$",
   "commercial.market_name.INTL": "国际 · US$",
   "commercial.event.price.stripe_sync": "价格已与 Stripe 同步",
-  "support.email_invalid": "请输入有效的电子邮件地址。"
+  "support.email_invalid": "请输入有效的电子邮件地址。",
+  "install.progress.title": "正在安装 PLANET-IA",
+  "install.progress.text": "请稍候几秒，我们正在准备您的应用。",
+  "install.progress.keep": "请不要关闭此界面。",
+  "install.progress.cancelled": "安装已取消。您可以随时重试。",
+  "install.progress.failed": "暂时无法安装。请稍后再试。",
+  "install.progress.unconfirmed": "浏览器未确认安装。请查看主屏幕上是否出现了 PLANET-IA 图标；如果没有，请重试。",
+  "install.ios_safari.s1": "点按“共享”，即带向上箭头的方框（iPhone 在底部，iPad 在顶部）。",
+  "install.ios_safari.s2": "向下滚动并点按“添加到主屏幕”。",
+  "install.ios_confirm": "点按右上角的“添加”。PLANET-IA 图标会出现在主屏幕上。",
+  "install.ios_safari_26.s1": "点按地址栏中的 •••，然后点按“共享”。",
+  "install.ios_safari_26.s2": "点按“添加到主屏幕”。如果没有看到，请点按“查看更多”。",
+  "install.ios_safari_26.s3": "保持“作为网页 App 打开”开启，然后点按“添加”。",
+  "install.ios_browser.s1": "点按“共享”：Chrome 中位于地址栏，Edge 和 Firefox 中位于菜单内。",
+  "install.ios_browser.s2": "点按“添加到主屏幕”（如有需要，先点按“查看更多”）。"
 }

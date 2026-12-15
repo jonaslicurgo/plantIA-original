@@ -2429,3 +2429,49 @@ nav {
 /* Install button on the app home and the staff-panel shortcut. */
 .app-install { margin-block-start: .75rem; }
 #main-nav .nav-install-admin { white-space: nowrap; }
+
+/* Celular e tablet: nome, "Entrar" e menu na primeira linha; idioma visível logo abaixo, centralizado. */
+.header-quick-login,
+.header-lang {
+    display: none;
+}
+
+@media (max-width: 1080px) {
+    .header-inner {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        column-gap: 0.5rem;
+    }
+
+    .header-inner .logo {
+        grid-row: 1;
+        grid-column: 1;
+        min-width: 0;
+    }
+
+    .logo-text {
+        white-space: nowrap;
+    }
+
+    .header-quick-login {
+        display: inline-flex;
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    .header-inner .nav-toggle {
+        grid-row: 1;
+        grid-column: 3;
+    }
+
+    .header-lang {
+        display: flex;
+        grid-row: 2;
+        grid-column: 1 / -1;
+        justify-content: center;
+        padding-block: 0.15rem 0.4rem;
+    }
+
+    #main-nav .language-picker {
+        display: none;
+    }
+}

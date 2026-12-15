@@ -1073,5 +1073,19 @@
   "commercial.market_name.BR": "Brésil · R$",
   "commercial.market_name.INTL": "International · US$",
   "commercial.event.price.stripe_sync": "Prix synchronisé avec Stripe",
-  "support.email_invalid": "Saisissez une adresse e-mail valide."
+  "support.email_invalid": "Saisissez une adresse e-mail valide.",
+  "install.progress.title": "Installation de PLANET-IA",
+  "install.progress.text": "Patientez quelques secondes pendant que nous préparons votre application.",
+  "install.progress.keep": "Ne fermez pas cet écran.",
+  "install.progress.cancelled": "Installation annulée. Vous pouvez réessayer quand vous voulez.",
+  "install.progress.failed": "L'installation n'a pas pu se faire pour le moment. Réessayez dans quelques instants.",
+  "install.progress.unconfirmed": "Le navigateur n'a pas confirmé l'installation. Vérifiez si l'icône PLANET-IA est apparue sur l'écran d'accueil ; sinon, réessayez.",
+  "install.ios_safari.s1": "Touchez Partager, le carré avec une flèche vers le haut (en bas sur iPhone, en haut sur iPad).",
+  "install.ios_safari.s2": "Faites défiler et touchez « Sur l’écran d’accueil ».",
+  "install.ios_confirm": "Touchez « Ajouter » en haut à droite. L’icône PLANET-IA apparaît sur l’écran d’accueil.",
+  "install.ios_safari_26.s1": "Touchez ••• dans la barre d’adresse, puis Partager.",
+  "install.ios_safari_26.s2": "Touchez « Sur l’écran d’accueil ». Si l’option n’apparaît pas, touchez « Plus ».",
+  "install.ios_safari_26.s3": "Laissez « Ouvrir en tant qu’app web » activé et touchez « Ajouter ».",
+  "install.ios_browser.s1": "Touchez Partager : dans Chrome, dans la barre d’adresse ; dans Edge et Firefox, dans le menu.",
+  "install.ios_browser.s2": "Touchez « Sur l’écran d’accueil » (si besoin, touchez d’abord « Plus »)."
 }

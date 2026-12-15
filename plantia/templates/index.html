@@ -4,7 +4,7 @@
 
 {% block quota_notice %}{% endblock %}
 {% block content %}
-{% include "partials/install_invite.html" %}
+{# One install offer only: the button in the heading below (no separate invitation card). #}
 <header class="identify-heading">
     <h1>{{ tr("Identificar planta") }}</h1>
     {% if ai_quota %}

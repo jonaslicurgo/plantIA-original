@@ -104,6 +104,9 @@ async def _enforce(request, call_next):
     origin_admin = admin_origin()
     admin_site = bool(origin_admin and request.url.netloc == urlsplit(origin_admin).netloc)
     request.state.admin_site = admin_site
+    canonical = _canonical_redirect(request, admin_site)
+    if canonical:
+        return canonical
     legacy_commercial = not origin_admin and (path == "/admin/comercial" or path.startswith("/admin/comercial/"))
     if ((path == "/admin" or path.startswith("/admin/")) and not admin_site and not legacy_commercial
             or admin_site and path not in {"/", "/idioma", "/health", "/sw.js"}
@@ -133,11 +136,12 @@ async def _enforce(request, call_next):
         if request.headers.get("sec-fetch-site") == "cross-site":
             return _reject(request, "Request blocked", 403)
         expected = origin_admin if admin_site else os.getenv("PLANET_PUBLIC_ORIGIN", f"{request.url.scheme}://{request.url.netloc}").strip().rstrip("/")
-        if origin and origin != expected:
+        accepted = {expected} if admin_site else {expected, *_legacy_origins(request)}
+        if origin and origin not in accepted:
             return _reject(request, "Request blocked", 403)
         if (admin_site or request.cookies.get(COOKIE) and not authorization) and not origin:
             referer = urlsplit(request.headers.get("referer", ""))
-            if f"{referer.scheme}://{referer.netloc}" != expected:
+            if f"{referer.scheme}://{referer.netloc}" not in accepted:
                 return _reject(request, "Request blocked", 403)
         health_upload = re.fullmatch(r"/(?:api/)?plantas/[0-9]+/saude/(?:avaliar|acompanhar)", path)
         cap = MAX_IMAGE_SIZE_BYTES + 64 * 1024 if path in UPLOAD_ROUTES else 64 * 1024
@@ -198,6 +202,37 @@ def _ai_global_hourly():
         return max(1, int(os.getenv("PLANET_AI_GLOBAL_HOURLY", "120")))
     except ValueError:
         return 120
+
+
+def _legacy_origins(request):
+    """Endereços anteriores do aplicativo (PLANET_LEGACY_ORIGINS, separados por vírgula).
+
+    Durante a troca de domínio, formulários enviados do endereço antigo continuam aceitos,
+    mas só quando a própria requisição chegou por esse endereço.
+    """
+    own = request.url.netloc.lower()
+    for item in os.getenv("PLANET_LEGACY_ORIGINS", "").split(","):
+        item = item.strip().rstrip("/").lower()
+        if item.startswith("https://") and urlsplit(item).netloc == own:
+            yield item
+
+
+def _canonical_redirect(request, admin_site):
+    """Endereço antigo do aplicativo → endereço oficial (somente com PLANET_CANONICAL_REDIRECT=1).
+
+    Mantém funcionando os links já compartilhados quando o domínio próprio é adotado.
+    """
+    if admin_site or os.getenv("PLANET_CANONICAL_REDIRECT") != "1" or request.method not in {"GET", "HEAD"}:
+        return None
+    path = request.url.path
+    if path == "/health" or path.startswith(("/api/", "/uploads/")):
+        return None
+    official = os.getenv("PLANET_PUBLIC_ORIGIN", "").strip().rstrip("/")
+    parts = urlsplit(official)
+    if parts.scheme != "https" or not parts.netloc or request.url.netloc.lower() == parts.netloc.lower():
+        return None
+    query = request.url.query
+    return RedirectResponse(official + path + (f"?{query}" if query else ""), 301)
 
 
 def _private_headers(response):

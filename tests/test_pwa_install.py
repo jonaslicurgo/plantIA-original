@@ -39,8 +39,8 @@ class PWAInstall(unittest.TestCase):
                 response = self.client.get("/instalar", headers={"Accept-Language": locale}, follow_redirects=False)
                 self.assertEqual(response.status_code, 200)
                 body = unescape(response.text)
-                for key in ("install.page_title", "install.cta", "install.faq.free.a", "install.step.ios26_add_home",
-                            "install.step.chrome_install", "install.step.inapp_ios_menu", "install.ui.add_home"):
+                for key in ("install.page_title", "install.cta", "install.faq.free.a", "install.ios_safari_26.s3",
+                            "install.step.chrome_install", "install.step.inapp_ios_menu", "install.ios_confirm"):
                     self.assertIn(messages[key], body)
                 for guide in GUIDES:
                     # Once on the page, once in the dialog that every page carries.
@@ -73,6 +73,7 @@ class PWAInstall(unittest.TestCase):
                 page = self.client.get("/", headers={"Accept-Language": locale}).text
                 main = page[:page.index('id="pwa-install-dialog"')]
                 self.assertEqual(main.count("data-pwa-install "), 1)
+                self.assertNotIn('href="/instalar" data-pwa-browser-only', page)
                 self.assertNotIn("data-pwa-invite", main)
                 self.assertNotIn("data-pwa-inline", main)
                 self.assertNotIn("data-pwa-copy-link", main)
@@ -90,7 +91,7 @@ class PWAInstall(unittest.TestCase):
                 for href in re.findall(r'href="(/static/pwa/[^"]+)"', page):
                     self.assertTrue((ROOT / "plantia" / href.lstrip("/")).is_file(), href)
 
-    def test_signed_in_home_keeps_camera_and_shows_invitation(self):
+    def test_signed_in_home_keeps_camera_and_one_install_offer(self):
         email = "pwa-install@example.com"
         api = TestClient(fixture.app, base_url="https://testserver")
         api.post("/api/auth/register", data={"email": email, "password": fixture.PASSWORD})
@@ -100,8 +101,15 @@ class PWAInstall(unittest.TestCase):
         page = browser.get("/").text
         self.assertIn('id="upload-form"', page)
         self.assertIn('id="camera-btn"', page)
-        self.assertIn("data-pwa-invite hidden", page)
+        main = page[:page.index('id="pwa-install-dialog"')]
+        # One install offer per page: the heading button, no invitation card, no footer link.
+        self.assertEqual(len(re.findall(r"data-pwa-install[\s>]", main)), 1)
+        self.assertNotIn("data-pwa-invite", page)
+        self.assertNotIn('href="/instalar" data-pwa-browser-only', main)
         self.assertEqual(browser.get("/instalar").status_code, 200)
+        # Elsewhere the footer link goes through the same installer (native prompt first).
+        other = browser.get("/suporte").text
+        self.assertIn('<a href="/instalar" data-pwa-browser-only data-pwa-install>', other)
 
     def test_admin_panel_installs_as_a_separate_staff_app(self):
         page = self.client.get("https://admin.testserver/admin/entrar").text
@@ -167,6 +175,73 @@ class PWAInstall(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("javascript", response.headers["content-type"])
         self.assertIn('register("/sw.js", { scope: "/" })', (PWA / "install.js").read_text(encoding="utf-8"))
+
+    def test_help_page_has_one_install_button(self):
+        page = self.client.get("/instalar").text
+        main = page[:page.index('id="pwa-install-dialog"')]
+        self.assertEqual(len(re.findall(r"data-pwa-install[\s>]", main)), 1)
+
+    def test_tap_waits_for_the_native_prompt_before_the_guide(self):
+        script = (PWA / "pwa-install.js").read_text(encoding="utf-8")
+        self.assertIn("NATIVE_WAIT = 3000", script)
+        body = script[script.index("function install("):script.index("var NATIVE_WAIT")]
+        # Native prompt first; the guide only once the wait is over without it.
+        self.assertLess(body.index("if (deferredPrompt)"), body.index("nativeExpected(info)"))
+        self.assertLess(body.index("nativeExpected(info)"), body.index("fallback(info, trigger)"))
+
+    def test_install_progress_panel_in_all_twelve_languages(self):
+        pt = catalog("pt-BR")
+        self.assertEqual(pt["install.progress.title"], "Instalando o PLANET-IA")
+        self.assertEqual(pt["install.progress.text"], "Aguarde alguns segundos enquanto preparamos seu aplicativo.")
+        self.assertEqual(pt["install.progress.keep"], "Não feche esta tela.")
+        for locale in fixture.LANGUAGES:
+            with self.subTest(locale=locale):
+                messages = catalog(locale)
+                page = unescape(self.client.get("/", headers={"Accept-Language": locale}).text)
+                panel = page[page.index("data-pwa-progress"):]
+                for key in ("title", "text", "keep", "cancelled", "failed", "unconfirmed"):
+                    self.assertTrue(messages.get("install.progress." + key), key)
+                    self.assertIn(messages["install.progress." + key], panel)
+                self.assertNotIn("%", messages["install.progress.text"])  # no simulated percentage
+
+    def test_install_progress_follows_the_browser_events(self):
+        script = (PWA / "pwa-install.js").read_text(encoding="utf-8")
+        install = script[script.index("function install("):]
+        self.assertTrue(install.startswith("function install(event, trigger) {\n        if (busy) {"))
+        # The panel appears only after the person accepts in the browser's own window.
+        self.assertNotIn("startProgress", script)
+        self.assertIn('if (choice.outcome === "accepted") return showPanel();', script)
+        lock = script[script.index("function lock()"):script.index("function showPanel()")]
+        self.assertNotIn("data-pwa-progress", lock)
+        self.assertIn('endProgress("cancelled")', script)   # userChoice "dismissed"
+        self.assertIn('endProgress("failed")', script)      # prompt() or userChoice rejected
+        self.assertIn('endProgress("unconfirmed")', script) # no answer from the browser
+        appinstalled = script[script.index('addEventListener("appinstalled"'):]
+        self.assertIn("endProgress();", appinstalled[:200])
+        # "Installed" is announced only from the browser's own appinstalled event.
+        self.assertEqual(script.count('announce("[data-pwa-installed-now]")'), 1)
+
+    def test_iphone_guides_are_the_compact_three_steps_approved_on_09_12(self):
+        approved = {"ios-safari": ["install.ios_safari.s1", "install.ios_safari.s2", "install.ios_confirm"],
+                    "ios-safari-26": ["install.ios_safari_26.s1", "install.ios_safari_26.s2", "install.ios_safari_26.s3"],
+                    "ios-browser": ["install.ios_browser.s1", "install.ios_browser.s2", "install.ios_confirm"]}
+        self.assertIn("Abrir como App Web", catalog("pt-BR")["install.ios_safari_26.s3"])
+        for locale in fixture.LANGUAGES:
+            with self.subTest(locale=locale):
+                messages = catalog(locale)
+                page = unescape(self.client.get("/", headers={"Accept-Language": locale}).text)
+                dialog = page[page.index('id="pwa-install-dialog"'):page.index("</dialog>")]
+                for guide, keys in approved.items():
+                    section = dialog[dialog.index(f'data-pwa-guide="{guide}"'):]
+                    section = section[:section.index("</section>")]
+                    self.assertIn('class="pwa-steps pwa-steps--compact"', section)
+                    self.assertEqual(section.count("<li>"), 3)
+                    self.assertNotIn("pwa-shot", section)  # no screen drawings
+                    for key in keys:
+                        self.assertIn(messages[key], section)
+                # Android keeps its approved illustrated steps.
+                android = dialog[dialog.index('data-pwa-guide="android-chrome"'):]
+                self.assertIn("pwa-shot", android[:android.index("</section>")])
 
     def test_app_uses_the_skill_installer_unchanged(self):
         self.assertEqual((PWA / "pwa-install.js").read_bytes(), (SKILL / "assets/pwa-install.js").read_bytes())
