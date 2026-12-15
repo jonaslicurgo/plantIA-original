@@ -111,6 +111,16 @@ def _official_contact():
 templates.env.globals["official_contact"] = _official_contact
 
 
+def _assistente_no_app(request, locale):
+    if getattr(request.state, "admin_site", False) or not getattr(request.state, "account_id", None):
+        return False
+    from plantia import atendimento_planet
+    return atendimento_planet.disponivel_no_app(locale)
+
+
+templates.env.globals["assistente_no_app"] = _assistente_no_app
+
+
 def _contexto_detalle(planta, *, mensaje: str | None, focus_cuaderno: bool, luna) -> dict:
     return {
         "planta": planta,

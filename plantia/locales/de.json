@@ -1096,5 +1096,17 @@
   "origin.status.accepted": "Sie haben der Herkunftsmessung zugestimmt.",
   "origin.status.refused": "Sie haben die Herkunftsmessung abgelehnt. Es wird nichts gespeichert.",
   "origin.status.undecided": "Sie haben noch nicht gewählt. Bis zu Ihrer Zustimmung wird nichts gespeichert.",
-  "origin.revoke_note": "Sie können Ihre Meinung jederzeit ändern. Bei Ablehnung löschen wir die Herkunftsdaten auf diesem Gerät und, wenn Sie angemeldet sind, die mit Ihrem Konto verknüpften."
+  "origin.revoke_note": "Sie können Ihre Meinung jederzeit ändern. Bei Ablehnung löschen wir die Herkunftsdaten auf diesem Gerät und, wenn Sie angemeldet sind, die mit Ihrem Konto verknüpften.",
+  "atd.open": "Mit dem virtuellen Assistenten chatten",
+  "atd.title": "Virtueller Assistent von PLANET-IA",
+  "atd.subtitle": "Automatischer Support rund um die Uhr · verbraucht keine Abfragen",
+  "atd.welcome": "Hallo! Ich bin der offizielle virtuelle Assistent von PLANET-IA. Ich helfe bei Registrierung, Installation, Tarifen, Abo und Nutzung der App. Wie kann ich helfen?",
+  "atd.placeholder": "Schreiben Sie Ihre Frage…",
+  "atd.send": "Senden",
+  "atd.close": "Schließen",
+  "atd.privacy": "Senden Sie keine Passwörter, Kartendaten oder Dokumente.",
+  "atd.error": "Senden gerade nicht möglich. Bitte gleich erneut versuchen.",
+  "atd.human": "Ihre Unterhaltung wurde an unser Support-Team weitergeleitet. Die Antwort erscheint hier.",
+  "atd.typing": "Schreibt…",
+  "atd.team": "PLANET-IA-Team"
 }

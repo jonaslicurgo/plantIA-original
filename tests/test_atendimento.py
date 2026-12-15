@@ -11,8 +11,8 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.pool import StaticPool
 
 import test_regression as fixture
-from atendimento import Armazem, Atendente, canais
-from atendimento.nucleo import BaseConhecimento, Entrada, mascarar
+from plantia.central_atendimento import Armazem, Atendente, canais
+from plantia.central_atendimento.nucleo import BaseConhecimento, Entrada, mascarar
 from plantia import accounts, atendimento_planet, commercial
 from plantia.admin_auth import CHALLENGE
 from plantia.database import get_engine
@@ -30,6 +30,7 @@ def nucleo(llm=None):
     armazem = Armazem(create_engine("sqlite://", poolclass=StaticPool,
                                     connect_args={"check_same_thread": False}), segredo="t")
     armazem.iniciar()
+    armazem.salvar_config({"canais": {c: True for c in ("messenger", "instagram", "whatsapp", "web", "app")}})
     base = BaseConhecimento.arquivo(atendimento_planet.KB)
     return Atendente(armazem, base, {"email": "planetia.contato@gmail.com", "app_url": "https://app",
                                      "vendas_url": "https://v", "precos": "• Plus mensal: R$ 1,00"}, llm=llm)
@@ -71,6 +72,8 @@ class NucleoTests(unittest.TestCase):
         self.assertTrue(r.escalar)
         self.assertIn("planetia.contato@gmail.com", r.texto)
         self.assertEqual(bot.responder(Entrada("messenger", "u", "alô?")).origem, "humano")
+        depois = int(__import__("time").time()) + 13 * 3600  # sem resposta da equipe: volta ao robô
+        self.assertEqual(bot.responder(Entrada("messenger", "u", "Como instalo no Android?"), agora=depois).origem, "kb")
 
     def test_dados_pessoais_sao_mascarados_no_historico(self):
         bot = nucleo()
@@ -304,6 +307,7 @@ class WebhookTests(unittest.TestCase):
             "hub.mode": "subscribe", "hub.verify_token": "errado", "hub.challenge": "1"}).status_code, 403)
 
     def test_assinatura_obrigatoria_e_processamento_sem_envio_real(self):
+        atendimento_planet.armazem().salvar_config({"canais": {"messenger": True}})
         corpo = json.dumps({"object": "page", "entry": [{"messaging": [
             {"sender": {"id": "psid-1"}, "message": {"mid": "m-1", "text": "Como cancelo a assinatura?"}}]}]}).encode()
         self.assertEqual(self.cliente.post("/webhooks/meta", content=corpo).status_code, 403)
@@ -332,6 +336,72 @@ class WebhookTests(unittest.TestCase):
         self.assertIn(admin.get("/admin/atendimento", follow_redirects=False).status_code, (303, 401, 403))
         self.assertEqual(self.cliente.get("/admin/atendimento").status_code, 404)
         self.assertEqual(admin.get("/webhooks/meta").status_code, 404)
+
+
+class AplicativoTests(WebhookTests):
+    """Botão de atendimento dentro do app: logado, sem franquia, histórico próprio, equipe responde."""
+
+    def test_integracoes_externas_desligadas_por_padrao(self):
+        cfg = atendimento_planet.armazem().config()
+        self.assertEqual({c: cfg["canais"][c] for c in ("messenger", "instagram", "whatsapp", "app")},
+                         {"messenger": False, "instagram": False, "whatsapp": False, "app": True})
+        corpo = json.dumps({"object": "page", "entry": [{"messaging": [
+            {"sender": {"id": "p"}, "message": {"mid": "m-off", "text": "oi"}}]}]}).encode()
+        self.assertEqual(self.cliente.post("/webhooks/meta", content=corpo, headers={
+            "X-Hub-Signature-256": assinar(corpo), "Content-Type": "application/json"}).status_code, 200)
+        with get_engine().connect() as db:
+            self.assertEqual(db.execute(text("SELECT count(*) FROM atd_mensagens")).scalar(), 0)
+
+    def test_botao_so_para_clientes_logados_no_app(self):
+        _, _, cabecalho = self.membro("atd-cliente")
+        pagina = self.cliente.get("/plantas", headers=cabecalho)
+        self.assertEqual(pagina.status_code, 200)
+        for trecho in ("data-atd", "/static/js/atendimento.js", "/static/css/atendimento.css",
+                       'aria-haspopup="dialog"', "assistente virtual oficial do PLANET-IA"):
+            self.assertIn(trecho, pagina.text)
+        self.assertNotIn("data-atd", self.cliente.get("/conta/entrar").text)
+        for estatico in ("/static/js/atendimento.js", "/static/css/atendimento.css"):
+            self.assertEqual(self.cliente.get(estatico).status_code, 200)
+        atendimento_planet.armazem().salvar_config({"canais": {"app": False}})
+        self.assertNotIn("data-atd", self.cliente.get("/plantas", headers=cabecalho).text)
+        atendimento_planet.armazem().salvar_config({"canais": {"app": True}})
+        with patch.object(atendimento_planet, "idiomas", return_value=set()):
+            self.assertNotIn("data-atd", self.cliente.get("/plantas", headers=cabecalho).text)
+
+    def test_conversa_no_app_nao_consome_franquia_e_historico_e_privado(self):
+        from plantia.services import ai_meter
+        _, _, ana = self.membro("atd-ana")
+        _, _, bia = self.membro("atd-bia")
+        with patch.object(ai_meter, "check_access") as franquia, patch.object(ai_meter, "measure") as medidor, \
+                patch("urllib.request.urlopen") as rede:
+            r = self.cliente.post("/api/atendimento/mensagem", headers=ana, json={"texto": "Como instalo no Android?"})
+            franquia.assert_not_called(); medidor.assert_not_called(); rede.assert_not_called()
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["origem"], "kb")
+        self.assertNotIn("Eu sou o assistente virtual", r.json()["resposta"])  # boas-vindas já estão na janela
+        historico = self.cliente.get("/api/atendimento/historico", headers=ana).json()
+        self.assertEqual([m["autor"] for m in historico["mensagens"]], ["cliente", "assistente"])
+        self.assertEqual(self.cliente.get("/api/atendimento/historico", headers=bia).json()["mensagens"], [])
+        self.assertEqual(self.cliente.get("/api/atendimento/historico").status_code, 401)
+
+        humano = self.cliente.post("/api/atendimento/mensagem", headers=ana, json={"texto": "Quero falar com um atendente"})
+        self.assertTrue(humano.json()["humano"])
+        self.assertIn("planetia.contato@gmail.com", humano.json()["resposta"])
+        email, _, _ = self.membro("atd-op", "admin")
+        self.entrar_admin(email)
+        with get_engine().connect() as db:
+            cid = db.execute(text("SELECT id FROM atd_conversas WHERE canal='app'")).scalar()
+        with patch("urllib.request.urlopen") as rede:
+            self.admin.post(f"/admin/atendimento/conversa/{cid}", headers=self.origem,
+                            data={"acao": "responder", "texto": "Olá! Já estou vendo seu caso."})
+            rede.assert_not_called()
+        final = self.cliente.get("/api/atendimento/historico", headers=ana).json()
+        self.assertEqual(final["estado"], "humano")
+        self.assertEqual(final["mensagens"][-1], {"id": final["mensagens"][-1]["id"], "autor": "equipe",
+                                                  "texto": "Olá! Já estou vendo seu caso."})
+        with get_engine().connect() as db:
+            self.assertEqual(db.execute(text("SELECT envio FROM atd_mensagens WHERE autor='equipe'")).scalar(), "entregue")
+            self.assertNotIn("conta:", db.execute(text("SELECT contato FROM atd_conversas WHERE id=:c"), {"c": cid}).scalar())
 
 
 if __name__ == "__main__":

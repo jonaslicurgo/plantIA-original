@@ -1096,5 +1096,17 @@
   "origin.status.accepted": "您已同意来源统计。",
   "origin.status.refused": "您已拒绝来源统计，不会保存任何内容。",
   "origin.status.undecided": "您尚未选择。在您同意之前不会保存任何内容。",
-  "origin.revoke_note": "您可以随时改变主意。拒绝后，我们会删除此设备上的来源数据；如果您已登录，也会删除与您账户关联的数据。"
+  "origin.revoke_note": "您可以随时改变主意。拒绝后，我们会删除此设备上的来源数据；如果您已登录，也会删除与您账户关联的数据。",
+  "atd.open": "与虚拟助手对话",
+  "atd.title": "PLANET-IA 虚拟助手",
+  "atd.subtitle": "24 小时自动服务 · 不占用您的查询次数",
+  "atd.welcome": "您好！我是 PLANET-IA 官方虚拟助手，可以帮助您了解注册、安装、套餐、订阅和应用的使用。请问有什么可以帮您？",
+  "atd.placeholder": "请输入您的问题…",
+  "atd.send": "发送",
+  "atd.close": "关闭",
+  "atd.privacy": "请勿发送密码、银行卡信息或证件。",
+  "atd.error": "暂时无法发送，请稍后再试。",
+  "atd.human": "您的对话已转交给客服团队，回复将显示在这里。",
+  "atd.typing": "正在输入…",
+  "atd.team": "PLANET-IA 团队"
 }

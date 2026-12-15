@@ -1096,5 +1096,17 @@
   "origin.status.accepted": "Vous avez accepté la mesure de l'origine.",
   "origin.status.refused": "Vous avez refusé la mesure de l'origine. Rien n'est conservé.",
   "origin.status.undecided": "Vous n'avez pas encore choisi. Rien n'est conservé tant que vous n'acceptez pas.",
-  "origin.revoke_note": "Vous pouvez changer d'avis à tout moment. En cas de refus, nous effaçons les données d'origine de cet appareil et, si vous êtes connecté, celles liées à votre compte."
+  "origin.revoke_note": "Vous pouvez changer d'avis à tout moment. En cas de refus, nous effaçons les données d'origine de cet appareil et, si vous êtes connecté, celles liées à votre compte.",
+  "atd.open": "Parler à l'assistant virtuel",
+  "atd.title": "Assistant virtuel PLANET-IA",
+  "atd.subtitle": "Assistance automatique 24 h/24 · n'utilise pas vos requêtes",
+  "atd.welcome": "Bonjour ! Je suis l'assistant virtuel officiel de PLANET-IA. Je peux vous aider pour l'inscription, l'installation, les offres, l'abonnement et l'utilisation de l'app. Comment puis-je vous aider ?",
+  "atd.placeholder": "Écrivez votre question…",
+  "atd.send": "Envoyer",
+  "atd.close": "Fermer",
+  "atd.privacy": "N'envoyez pas de mots de passe, de données de carte ni de documents.",
+  "atd.error": "Envoi impossible pour le moment. Réessayez dans un instant.",
+  "atd.human": "Votre conversation a été transmise à l'équipe d'assistance. La réponse s'affichera ici.",
+  "atd.typing": "Saisie en cours…",
+  "atd.team": "Équipe PLANET-IA"
 }

@@ -1096,5 +1096,17 @@
   "origin.status.accepted": "You accepted origin measurement.",
   "origin.status.refused": "You declined origin measurement. Nothing is stored.",
   "origin.status.undecided": "You have not chosen yet. Nothing is stored until you accept.",
-  "origin.revoke_note": "You can change your mind at any time. If you decline, we erase the origin data from this device and, if you are signed in, the data linked to your account."
+  "origin.revoke_note": "You can change your mind at any time. If you decline, we erase the origin data from this device and, if you are signed in, the data linked to your account.",
+  "atd.open": "Chat with the virtual assistant",
+  "atd.title": "PLANET-IA virtual assistant",
+  "atd.subtitle": "Automatic support 24/7 · does not use your queries",
+  "atd.welcome": "Hi! I'm the official PLANET-IA virtual assistant. I can help with sign-up, installation, plans, subscriptions and using the app. How can I help?",
+  "atd.placeholder": "Type your question…",
+  "atd.send": "Send",
+  "atd.close": "Close",
+  "atd.privacy": "Do not send passwords, card details or documents.",
+  "atd.error": "Couldn't send right now. Please try again in a moment.",
+  "atd.human": "Your conversation was forwarded to our support team. The reply will appear here.",
+  "atd.typing": "Typing…",
+  "atd.team": "PLANET-IA team"
 }

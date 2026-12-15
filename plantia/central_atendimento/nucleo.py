@@ -15,10 +15,11 @@ LIMITE_TEXTO = 1000
 
 @dataclass
 class Entrada:
-    canal: str          # messenger | instagram | whatsapp | web
+    canal: str          # messenger | instagram | whatsapp | web | app
     remetente: str      # identificador externo (PSID, IGSID, wa_id, sessão web)
     texto: str
     evento: str = ""    # id único do evento (mid) para deduplicação
+    saudar: bool = True  # canais com boas-vindas próprias (ex.: app) dispensam a saudação
 
 
 @dataclass
@@ -46,10 +47,14 @@ _PII = (
 )
 
 
-def mascarar(texto):
+def mascarar(texto, permitido=""):
+    """Mascara dados pessoais; `permitido` (ex.: o e-mail oficial) é preservado."""
+    reserva = "\x00OFICIAL\x00"
+    if permitido:
+        texto = texto.replace(permitido, reserva)
     for padrao, troca in _PII:
         texto = padrao.sub(troca, texto)
-    return texto
+    return texto.replace(reserva, permitido) if permitido else texto
 
 
 _INJECAO = re.compile(
@@ -136,7 +141,8 @@ class Atendente:
             if texto_resp is None:
                 return Resposta(None, origem, cid)
             final = self._preencher(texto_resp)
-            mid = self.armazem.registrar(cid, "robo", mascarar(final), origem, "pendente", agora)
+            oficial = str((self.marcadores() if callable(self.marcadores) else self.marcadores).get("email", ""))
+            mid = self.armazem.registrar(cid, "robo", mascarar(final, oficial), origem, "pendente", agora)
             return Resposta(final, origem, cid, origem == "escalado", {"mensagem": mid})
 
         # Abuso: volume por contato e repetição.
@@ -146,11 +152,16 @@ class Atendente:
             return sair(None, "bloqueado", bloqueios=1)
         if texto and self.armazem.contar(f"rep:{contato}:{_chave(texto)[:16]}", 600, agora) > 3:
             return sair(None, "bloqueado", bloqueios=1)
+        horas = float(cfg.get("retorno_robo_horas") or 0)
+        if (conversa["estado"] == "humano" and horas
+                and agora - self.armazem.ultima_resposta(cid) > horas * 3600):
+            self.armazem.estado(cid, "robo")
+            conversa["estado"] = "robo"
         if conversa["estado"] == "humano":
             return sair(None, "humano")
         if not cfg["ativo"]:
             return sair(None, "desligado")
-        saudacao = "" if anteriores else cfg["saudacao"] + "\n\n"
+        saudacao = "" if anteriores or not msg.saudar else cfg["saudacao"] + "\n\n"
         if not texto:
             return sair(saudacao + "No momento consigo ler apenas mensagens de texto. Como posso ajudar?", "saudacao")
 
@@ -162,7 +173,7 @@ class Atendente:
         item = self.base.buscar(texto)
         if _HUMANO.search(norm) or (item and item.get("escalar")):
             self.armazem.estado(cid, "humano")
-            corpo = (item["resposta"] + "\n\n" if item and item.get("escalar") else "") + cfg["escalonamento"]
+            corpo = item["resposta"] if item and item.get("escalar") else cfg["escalonamento"]
             return sair(saudacao + corpo, "escalado", escalonamentos=1)
         if item:
             return sair(saudacao + item["resposta"], "kb", respostas_kb=1)

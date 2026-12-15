@@ -11,8 +11,8 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 from sqlalchemy import text
 
-from atendimento import canais
-from atendimento.nucleo import Entrada, mascarar
+from plantia.central_atendimento import canais
+from plantia.central_atendimento.nucleo import Entrada, mascarar
 from plantia import atendimento_planet as planet
 from plantia.api.commercial import _require
 from plantia.database import get_engine
@@ -78,12 +78,42 @@ async def whatsapp(request: Request, tarefas: BackgroundTasks):
 
 @router.post("/api/atendimento/mensagem")
 def web(request: Request, payload: dict):
-    """Canal do site e do aplicativo. Sessão anônima gerada pelo navegador."""
-    sessao, texto = str(payload.get("sessao", "")), str(payload.get("texto", ""))
-    if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", sessao) or not texto.strip() or len(texto) > 1000:
+    """Canal do aplicativo (conta logada) e do site (sessão anônima gerada pelo navegador).
+
+    Não passa pelo medidor de consultas: conversar com o assistente não consome a franquia do cliente."""
+    texto = str(payload.get("texto", ""))
+    if not texto.strip() or len(texto) > 1000:
         raise HTTPException(400, "Invalid request")
-    resposta = planet.atendente().responder(Entrada("web", sessao, texto))
-    return {"resposta": resposta.texto, "humano": resposta.origem in ("escalado", "humano")}
+    conta = request.state.account_id
+    if conta:
+        entrada = Entrada("app", f"conta:{conta}", texto, saudar=False)
+    else:
+        sessao = str(payload.get("sessao", ""))
+        if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", sessao):
+            raise HTTPException(400, "Invalid request")
+        entrada = Entrada("web", sessao, texto)
+    from plantia.i18n import locale_for
+    resposta = planet.atendente(locale_for(request)).responder(entrada)
+    return {"resposta": resposta.texto, "origem": resposta.origem,
+            "humano": resposta.origem in ("escalado", "humano", "desligado")}
+
+
+@router.get("/api/atendimento/historico")
+def historico(request: Request):
+    """Conversa do próprio cliente no app (somente a dele), com o texto já mascarado."""
+    conta = request.state.account_id
+    if not conta:
+        raise HTTPException(401, "Sign in to continue")
+    armazem = planet.armazem()
+    contato = armazem.pseudonimo("app", f"conta:{conta}")
+    with get_engine().connect() as db:
+        linha = db.execute(text("SELECT id,estado FROM atd_conversas WHERE canal='app' AND contato=:c"),
+                           {"c": contato}).first()
+        mensagens = [] if not linha else db.execute(text("""SELECT id,autor,texto FROM (SELECT id,autor,texto
+            FROM atd_mensagens WHERE conversa=:c ORDER BY id DESC LIMIT 40) ORDER BY id"""), {"c": linha[0]}).all()
+    return {"estado": linha[1] if linha else "robo",
+            "mensagens": [{"id": i, "autor": "cliente" if a == "cliente" else "equipe" if a == "equipe" else "assistente",
+                           "texto": t} for i, a, t in mensagens]}
 
 
 # ---------------- Painel administrativo ----------------
@@ -117,17 +147,17 @@ def salvar(request: Request, ativo: bool = Form(False), ia_ativa: bool = Form(Fa
            fora_do_escopo: str = Form(..., max_length=600), instrucoes_extras: str = Form("", max_length=1500),
            limite_custo_dia_usd: float = Form(..., ge=0, le=50), max_ia_conversa: int = Form(..., ge=0, le=50),
            max_msgs_minuto: int = Form(..., ge=1, le=60), max_msgs_dia: int = Form(..., ge=1, le=1000),
-           retencao_dias: int = Form(..., ge=7, le=730),
+           retencao_dias: int = Form(..., ge=7, le=730), retorno_robo_horas: int = Form(12, ge=0, le=720),
            messenger: bool = Form(False), instagram: bool = Form(False), whatsapp: bool = Form(False),
-           web: bool = Form(False)):
+           web: bool = Form(False), app: bool = Form(False)):
     with get_engine().connect() as db:
         _require(db, request, write=True)
     planet.armazem().salvar_config(dict(
         ativo=ativo, ia_ativa=ia_ativa, saudacao=saudacao.strip(), escalonamento=escalonamento.strip(),
         fora_do_escopo=fora_do_escopo.strip(), instrucoes_extras=instrucoes_extras.strip(),
         limite_custo_dia_usd=limite_custo_dia_usd, max_ia_conversa=max_ia_conversa,
-        max_msgs_minuto=max_msgs_minuto, max_msgs_dia=max_msgs_dia, retencao_dias=retencao_dias,
-        canais={"messenger": messenger, "instagram": instagram, "whatsapp": whatsapp, "web": web}))
+        max_msgs_minuto=max_msgs_minuto, max_msgs_dia=max_msgs_dia, retencao_dias=retencao_dias, retorno_robo_horas=retorno_robo_horas,
+        canais={"messenger": messenger, "instagram": instagram, "whatsapp": whatsapp, "web": web, "app": app}))
     return RedirectResponse("/admin/atendimento", 303)
 
 

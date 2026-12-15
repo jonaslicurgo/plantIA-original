@@ -139,6 +139,7 @@
     {% endblock %}
 
     {% include "partials/install_dialog.html" %}
+    {% if assistente_no_app(request, locale) %}{% include "partials/atendimento_widget.html" %}{% endif %}
     <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
 
     <script id="ui-messages" type="application/json">{{ {

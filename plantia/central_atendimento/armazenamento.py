@@ -24,8 +24,10 @@ PADRAO = {
     "max_msgs_dia": 80,
     "preco_entrada_milhao_usd": 0.30,   # estimativa editável no painel
     "preco_saida_milhao_usd": 2.50,
-    "canais": {"messenger": True, "instagram": True, "whatsapp": True, "web": True},
+    # Integrações externas desligadas por padrão; o código fica pronto para uso futuro.
+    "canais": {"messenger": False, "instagram": False, "whatsapp": False, "web": True, "app": True},
     "retencao_dias": 90,
+    "retorno_robo_horas": 12,   # conversa com a equipe sem resposta volta ao robô (0 = nunca)
 }
 
 TABELAS = (
@@ -136,6 +138,11 @@ class Armazem:
     def estado(self, conversa, estado):
         with self.engine.begin() as db:
             db.execute(text("UPDATE atd_conversas SET estado=:e WHERE id=:c"), {"e": estado, "c": conversa})
+
+    def ultima_resposta(self, conversa):
+        with self.engine.connect() as db:
+            return db.execute(text("""SELECT max(criada) FROM atd_mensagens
+                WHERE conversa=:c AND autor IN ('robo','equipe')"""), {"c": conversa}).scalar() or 0
 
     def historico(self, conversa, limite=8):
         with self.engine.connect() as db:

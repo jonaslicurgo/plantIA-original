@@ -36,7 +36,7 @@ def assinatura_valida(corpo: bytes, cabecalho: str, segredo: str) -> bool:
 
 def eventos_meta(dados):
     """Extrai mensagens de texto de webhooks Messenger (object=page) e Instagram (object=instagram)."""
-    from atendimento.nucleo import Entrada
+    from plantia.central_atendimento.nucleo import Entrada
     canal = {"page": "messenger", "instagram": "instagram"}.get(dados.get("object"))
     if not canal:
         return []
@@ -59,7 +59,7 @@ def eventos_meta(dados):
 
 
 def eventos_whatsapp(dados):
-    from atendimento.nucleo import Entrada
+    from plantia.central_atendimento.nucleo import Entrada
     if dados.get("object") != "whatsapp_business_account":
         return []
     saida = []
@@ -94,7 +94,7 @@ def _post(url, token, corpo):
 
 def enviar(canal, destino, texto):
     """Retorna o estado do envio: enviada | rascunho | sem-credencial | falha:<motivo>."""
-    if canal == "web":
+    if canal in ("web", "app"):
         return "entregue"
     if not envio_habilitado():
         return "rascunho"

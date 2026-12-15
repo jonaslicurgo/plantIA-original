@@ -16,7 +16,8 @@
 <tr><td>Messenger e Instagram — recebimento</td><td>{{ "credenciais configuradas" if situacao.messenger_instagram_webhook else "pendente: ATD_META_APP_SECRET e ATD_META_VERIFY_TOKEN" }}</td></tr>
 <tr><td>Messenger e Instagram — envio</td><td>{{ "token configurado" if situacao.messenger_instagram_envio else "pendente: ATD_META_PAGE_TOKEN" }}</td></tr>
 <tr><td>WhatsApp — envio</td><td>{{ "token configurado" if situacao.whatsapp_envio else "pendente: ATD_WHATSAPP_TOKEN e ATD_WHATSAPP_PHONE_ID" }}</td></tr>
-<tr><td>Site e aplicativo</td><td>POST /api/atendimento/mensagem {{ "(ativo)" if cfg.canais.web else "(desativado)" }}</td></tr>
+<tr><td>Aplicativo (botão de atendimento)</td><td>{{ "ativo" if cfg.canais.app else "desativado" }}</td></tr>
+<tr><td>Site (visitantes)</td><td>POST /api/atendimento/mensagem {{ "(ativo)" if cfg.canais.web else "(desativado)" }}</td></tr>
 <tr><td>Versão da API da Meta</td><td>{{ situacao.versao_graph }}</td></tr>
 </table>
 
@@ -47,7 +48,7 @@
 <label><input type="checkbox" name="ativo" value="true" {{ "checked" if cfg.ativo }}> Robô ativo (responde automaticamente)</label>
 <label><input type="checkbox" name="ia_ativa" value="true" {{ "checked" if cfg.ia_ativa }}> Usar IA para perguntas fora da base (gera custo de uso da IA)</label>
 <fieldset><legend>Canais atendidos pelo robô</legend>
-{% for nome in ["messenger", "instagram", "whatsapp", "web"] %}<label><input type="checkbox" name="{{ nome }}" value="true" {{ "checked" if cfg.canais[nome] }}> {{ nome }}</label> {% endfor %}
+{% for nome in ["app", "web", "messenger", "instagram", "whatsapp"] %}<label><input type="checkbox" name="{{ nome }}" value="true" {{ "checked" if cfg.canais[nome] }}> {{ nome }}</label> {% endfor %}
 </fieldset>
 <label>Saudação (primeira resposta) <textarea name="saudacao" maxlength="600" rows="3">{{ cfg.saudacao }}</textarea></label>
 <label>Mensagem ao encaminhar para humano ({email} = e-mail oficial) <textarea name="escalonamento" maxlength="600" rows="3">{{ cfg.escalonamento }}</textarea></label>
@@ -57,6 +58,7 @@
 <label>Chamadas à IA por conversa por dia <input name="max_ia_conversa" type="number" min="0" max="50" value="{{ cfg.max_ia_conversa }}"></label>
 <label>Mensagens por minuto por contato <input name="max_msgs_minuto" type="number" min="1" max="60" value="{{ cfg.max_msgs_minuto }}"></label>
 <label>Mensagens por dia por contato <input name="max_msgs_dia" type="number" min="1" max="1000" value="{{ cfg.max_msgs_dia }}"></label>
+<label>Devolver ao robô após (horas sem resposta da equipe; 0 = nunca) <input name="retorno_robo_horas" type="number" min="0" max="720" value="{{ cfg.retorno_robo_horas }}"></label>
 <label>Retenção do histórico (dias) <input name="retencao_dias" type="number" min="7" max="730" value="{{ cfg.retencao_dias }}"></label>
 <button class="btn btn-outline">Salvar</button>
 </form>
