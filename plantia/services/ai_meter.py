@@ -1,5 +1,6 @@
 """Atomic monthly quotas and Gemini usage accounting."""
 
+import os
 import re
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -93,6 +94,14 @@ def failure_code(exc):
     return f"{name}:{status}" if isinstance(status, int) else name
 
 
+def global_hourly():
+    """Teto global de consultas de IA por hora (proteção de custo). Ajustável no Railway (PLANET_AI_GLOBAL_HOURLY)."""
+    try:
+        return max(1, int(os.getenv("PLANET_AI_GLOBAL_HOURLY", "120")))
+    except ValueError:
+        return 120
+
+
 @contextmanager
 def measure(owner, feature):
     charged_credit = False
@@ -124,6 +133,10 @@ def measure(owner, feature):
                 {"owner": owner, "since": int(time()) - 86400}).scalar_one() >= UNCOUNTED_IDENTIFICATIONS_PER_DAY:
             # Inconclusive photos are free of charge, so they have their own daily ceiling.
             raise HTTPException(429, "commercial.inconclusive_limit")
+        # The shared hourly ceiling counts only calls that pass every check above, so accounts
+        # without allowance cannot exhaust it for paying customers (auditoria 16/12, IA A1).
+        if not accounts.hit_window(db, "ai:global", global_hourly(), 3600):
+            raise HTTPException(429, "Too many requests")
         record = db.execute(text("""INSERT INTO ai_meter(account_id,feature,created_at,state,credit_reserved)
             VALUES (:owner,:feature,:now,'running',:credit)"""),
             {"owner": owner, "feature": feature, "now": int(time()), "credit": int(charged_credit)}).lastrowid

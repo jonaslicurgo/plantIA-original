@@ -190,18 +190,14 @@ async def _enforce(request, call_next):
     if path in UPLOAD_ROUTES and method == "POST":
         if not await run_in_threadpool(accounts.allow_request, f"ai:{request.state.account_id}", 15, 3600):
             return _reject(request, "Too many requests", 429)
-        if not await run_in_threadpool(accounts.allow_request, "ai:global", _ai_global_hourly(), 3600):
-            return _reject(request, "Too many requests", 429)
 
     return _private_headers(await call_next(request))
 
 
 def _ai_global_hourly():
-    """Teto global de consultas de IA por hora (proteção de custo). Ajustável no Railway."""
-    try:
-        return max(1, int(os.getenv("PLANET_AI_GLOBAL_HOURLY", "120")))
-    except ValueError:
-        return 120
+    """Teto global de consultas de IA por hora; contado em ai_meter.measure (ver global_hourly)."""
+    from plantia.services import ai_meter
+    return ai_meter.global_hourly()
 
 
 def _legacy_origins(request):

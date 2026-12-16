@@ -176,7 +176,7 @@ GOOGLE_STATE_COOKIE = "planet_google_state"
 
 
 def _google_redirect(request, owner=None):
-    if not accounts.allow_request(f"google:{request.client.host if request.client else 'unknown'}", 12, 60):
+    if not accounts.allow_request(f"google:{accounts.CLIENT_IP.get() or 'unknown'}", 12, 60):
         return render(request, "entrar", "Too many requests", 429)
     try:
         state, nonce, verifier = google_login.start("web", owner)
