@@ -165,15 +165,12 @@ def _ai_run(plant_id, owner, operation, kind, context, compute, image=None, mime
         return cached, True
     if usage is None:
         raise HTTPException(404, "Not found")
-    if not accounts.allow_request("ai:global", 120, 3600):
-        health_usage.finish(usage, "rejected")
-        raise HTTPException(429, "Too many requests")
     try:
         with ai_meter.measure(owner, "diagnosis" if operation == "assess" else "assistant"):
             payload = compute()
             event = _save(plant_id, owner, kind, payload, image, mime)
     except HTTPException as exc:
-        health_usage.finish(usage, "rejected" if exc.detail in {"commercial.disabled", "commercial.quota", "commercial.concurrent"} else "failed")
+        health_usage.finish(usage, "rejected" if exc.detail in {"commercial.disabled", "commercial.quota", "commercial.concurrent", "Too many requests"} else "failed")
         raise
     except GeminiUnavailable:
         health_usage.finish(usage, "failed")

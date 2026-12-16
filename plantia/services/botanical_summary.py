@@ -36,8 +36,6 @@ def summarize(owner, species_id, profile, locale):
     key = hashlib.sha256(f"v1:{species_id}:{locale}:{model}:{snapshot}".encode()).hexdigest()
 
     def generate():
-        if not accounts.allow_request("ai:global", 120, 3600):
-            raise HTTPException(429, "Too many requests")
         with ai_meter.measure(owner, "assistant"):
             try:
                 client = GeminiService._get_client()

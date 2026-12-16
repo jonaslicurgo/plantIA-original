@@ -36,7 +36,7 @@ def signin(request: Request):
 
 @router.post("/admin/entrar")
 def start(request: Request, email: str = Form(..., max_length=254), password: str = Form(..., max_length=128)):
-    ip = request.client.host if request.client else "unknown"
+    ip = accounts.CLIENT_IP.get() or "unknown"
     email = email.strip().casefold()
     if (not accounts.allow_request(f"admin-login:{ip}", 8, 60)
             or not accounts.allow_request("admin-login:global", 60, 60)
@@ -83,7 +83,7 @@ def verify(request: Request, code: str = Form(..., pattern=r"^[0-9]{8}$")):
     token = request.cookies.get(CHALLENGE, "")
     if len(token) != 43:
         return page(request, True, error="code", status=403)
-    ip = request.client.host if request.client else "unknown"
+    ip = accounts.CLIENT_IP.get() or "unknown"
     if (not accounts.allow_request(f"admin-code:{accounts.digest(token)}", 5, 60)
             or not accounts.allow_request(f"admin-code-ip:{ip}", 20, 60)):
         raise HTTPException(429, "Too many requests")
