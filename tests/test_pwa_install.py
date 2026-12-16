@@ -176,6 +176,19 @@ class PWAInstall(unittest.TestCase):
         self.assertIn("javascript", response.headers["content-type"])
         self.assertIn('register("/sw.js", { scope: "/" })', (PWA / "install.js").read_text(encoding="utf-8"))
 
+    def test_install_button_says_install_app_in_all_twelve_languages(self):
+        # Approved by the owner on 16/12: one main button, "Instalar aplicativo", translated; the
+        # in-app browser step repeats the same label so the customer finds the same button.
+        expected = {"pt-BR": "Instalar aplicativo", "en": "Install app", "es": "Instalar aplicación",
+                    "fr": "Installer l’application", "de": "App installieren", "it": "Installa l’app",
+                    "hi": "ऐप इंस्टॉल करें", "id": "Instal aplikasi", "ar": "تثبيت التطبيق",
+                    "ja": "アプリをインストール", "ko": "앱 설치", "zh-Hans": "安装应用"}
+        for lang, label in expected.items():
+            with self.subTest(lang=lang):
+                cat = catalog(lang)
+                self.assertEqual(cat["install.cta"], label)
+                self.assertIn(label, cat["install.step.inapp_then"])
+
     def test_help_page_has_one_install_button(self):
         page = self.client.get("/instalar").text
         main = page[:page.index('id="pwa-install-dialog"')]
