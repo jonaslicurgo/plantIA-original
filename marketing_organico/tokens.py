@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .armazenamento import de_iso, iso
-from .config import INSTAGRAM_USUARIO_ESPERADO, PAGINA_FACEBOOK_ESPERADA, PERMISSOES
+from .config import INSTAGRAM_USUARIO_ESPERADO, PAGINA_FACEBOOK_ESPERADA, PERMISSOES, TOKEN_NO_PROXY
 from .meta_api import ErroMeta, trocar_codigo, url_autorizacao
 
 DIAS_ALERTA = 15
@@ -144,6 +144,10 @@ def _monitorar_instagram_login(cliente, armazenamento, relogio):
     if estado["permissoes_faltando"]:
         alertas.append("permissões faltando: " + ", ".join(estado["permissoes_faltando"]))
     expira = anterior.get("expira_em")
+    if (not expira or expira == "desconhecido") and cliente.ig_token == TOKEN_NO_PROXY:
+        # Token gerado no painel do app (60 dias). Sem como lê-lo, conta 60 dias a partir do 1º uso confirmado.
+        expira = iso(agora + timedelta(days=60))
+        estado["expira_em"], estado["expira_estimado"] = expira, True
     if expira and expira not in {"desconhecido", "nunca"}:
         dias = (de_iso(expira) - agora).total_seconds() / 86400
         estado["dias_restantes"] = round(dias, 1)
@@ -191,11 +195,14 @@ def renovar(cliente, config, armazenamento, relogio=None, rede="facebook"):
     Instagram (login do Instagram): refresh_access_token (+60 dias; token com pelo menos 24 h).
     Facebook: token de usuário de longa duração -> novo token da Página. Com usuário do sistema não é preciso.
     """
-    if not config.cofre:
+    if not config.cofre and not (rede == "instagram" and cliente.ig_token == TOKEN_NO_PROXY):
         return {"renovado": False, "motivo": "sem PLANET_MKT_COFRE: atualize o segredo manualmente no local de execução"}
     if rede == "instagram":
         if not cliente.ig_login:
             return {"renovado": False, "motivo": "Instagram usa o token da Página (login do Facebook)"}
+        if cliente.ig_token == TOKEN_NO_PROXY:
+            return {"renovado": False, "motivo": "token guardado no cofre de rede: gere um novo no painel do app "
+                    "Central de Vendas IA e atualize o segredo (o processo nunca vê o token)"}
         novo, expira_s = cliente.ig_renovar()
         Cofre(config.cofre).gravar(ig_token=novo)
         cliente.ig_token = novo

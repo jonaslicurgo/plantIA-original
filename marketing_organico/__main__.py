@@ -36,6 +36,8 @@ def main(argv=None):
     au.add_argument("--rede", choices=("instagram", "facebook"), required=True)
     ca = sub.add_parser("concluir-autorizacao", help="PROPRIETÁRIO: cola o código e o state devolvidos pela Meta")
     ca.add_argument("--rede", choices=("instagram", "facebook"), required=True)
+    gt = sub.add_parser("guardar-token", help="PROPRIETÁRIO: guarda no cofre 0600 o token gerado no painel do app")
+    gt.add_argument("--rede", choices=("instagram",), default="instagram")
     sub.add_parser("relatorio", help="relatório de desempenho por rede e formato")
     sub.add_parser("metricas", help="coleta métricas das publicações")
     pn = sub.add_parser("painel", help="gera o painel HTML (calendário, fila, métricas)")
@@ -82,6 +84,12 @@ def main(argv=None):
         codigo = getpass.getpass("Código (parâmetro code= do endereço de retorno): ").strip().removesuffix("#_")
         estado = getpass.getpass("State (parâmetro state= do endereço de retorno): ").strip()
         saida = central.concluir_oauth(args.rede, codigo, estado)
+    elif args.comando == "guardar-token":
+        if not sys.stdin.isatty():
+            raise SystemExit("execute no seu terminal: o token não pode vir de arquivo nem de histórico")
+        import getpass
+        token = getpass.getpass("Token do Instagram (não aparece na tela): ").strip()
+        saida = central.guardar_token(args.rede, token)
     elif args.comando == "relatorio":
         saida = central.relatorio()
     elif args.comando == "metricas":

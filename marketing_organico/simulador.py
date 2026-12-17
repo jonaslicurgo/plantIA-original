@@ -70,7 +70,7 @@ class GraphSimulada:
             token = (cabecalhos.get("Authorization") or "").removeprefix("OAuth ").strip()
         else:
             caminho = "/".join(partes[1:]) if partes and re.fullmatch(r"v\d+\.\d+", partes[0]) else "/".join(partes)
-            token = parametros.get("access_token")
+            token = parametros.get("access_token") or (cabecalhos.get("Authorization") or "").removeprefix("Bearer ").strip() or None
         self.chamadas.append((metodo, caminho, {k: v for k, v in parametros.items()
                                                 if k not in {"access_token", "appsecret_proof"}}))
         injetada = self._falha(metodo, caminho)

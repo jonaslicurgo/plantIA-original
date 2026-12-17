@@ -44,6 +44,9 @@ GRADE_MODERADA = {
     6: (("10:30", "carrossel"), ("17:30", "stories")),
 }
 
+# Marcador (não é segredo): o token real é injetado pelo proxy de rede do ambiente.
+TOKEN_NO_PROXY = "injetado-pelo-proxy"
+
 # Permissões por rede e por tipo de login. Uma rede autorizada NÃO autoriza a outra.
 PERMISSOES = {
     ("instagram", "instagram"): ("instagram_business_basic", "instagram_business_content_publish",
@@ -104,7 +107,10 @@ class Config:
             redes=redes or ("instagram",),
             ig_auth=ig_auth if ig_auth in {"instagram", "facebook"} else "instagram",
             grade="completa" if env.get("PLANET_MKT_GRADE", "moderada").strip().lower() == "completa" else "moderada",
-            ig_token=env.get("PLANET_MKT_IG_TOKEN", "").strip(),
+            # PLANET_MKT_IG_TOKEN_PROXY=1: o token fica no cofre de rede do ambiente e é injetado como
+            # cabeçalho Authorization nas chamadas a graph.instagram.com; este processo nunca o recebe.
+            ig_token=(TOKEN_NO_PROXY if env.get("PLANET_MKT_IG_TOKEN_PROXY", "").strip() == "1"
+                      else env.get("PLANET_MKT_IG_TOKEN", "").strip()),
             ig_app_id=env.get("PLANET_MKT_IG_APP_ID", "").strip(),
             ig_app_secret=env.get("PLANET_MKT_IG_APP_SECRET", "").strip(),
             redirect_uri=env.get("PLANET_MKT_REDIRECT_URI", "").strip(),
@@ -128,7 +134,8 @@ class Config:
 
     def segredos(self):
         """Valores que nunca podem aparecer em logs, auditoria, banco ou painel."""
-        return tuple(s for s in (self.page_token, self.user_token, self.app_secret, self.ig_token, self.ig_app_secret) if s)
+        return tuple(s for s in (self.page_token, self.user_token, self.app_secret, self.ig_token, self.ig_app_secret)
+                     if s and s != TOKEN_NO_PROXY)
 
     def token_da_rede(self, rede):
         if rede == "instagram" and self.ig_auth == "instagram":

@@ -9,9 +9,11 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+
 import urllib.error
 import urllib.parse
 import urllib.request
+from .config import TOKEN_NO_PROXY
 
 GRAPH = "https://graph.facebook.com"
 GRAPH_IG = "https://graph.instagram.com"       # API do Instagram com login do Instagram
@@ -102,7 +104,10 @@ class ClienteMeta:
             raise ErroMeta("token", "token ausente")
         p = {k: (json.dumps(v) if isinstance(v, (list, dict)) else v) for k, v in (parametros or {}).items()
              if v is not None}
-        if not sem_token:
+        if token == TOKEN_NO_PROXY:
+            if host != GRAPH_IG:
+                raise ErroMeta("token", "token por proxy só vale para graph.instagram.com")
+        elif not sem_token:
             p["access_token"] = token
             p.update(self._prova(token, host))
         url = f"{host}/{self.versao}/{caminho.lstrip('/')}" if versionado else f"{host}/{caminho.lstrip('/')}"

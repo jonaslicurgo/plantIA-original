@@ -711,3 +711,49 @@ class RedesSeparadasEOAuth(unittest.TestCase):
         self.assertTrue(any(c["formato"] == "carrossel" for c in app), "carrossel 'como funciona'")
         for c in app:
             self.assertTrue(any(a in c["legenda_ig"] for a in AFIRMACOES_APP))
+
+
+class TokenDoPainelDoApp(unittest.TestCase):
+    """Token gerado no painel do app já existente (Central de Vendas IA), sem OAuth e sem novo app."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="mkt-painel-"))
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.relogio = Relogio(INICIO)
+        self.sim = GraphSimulada(ig_token=TOKEN_REAL_FICTICIO)
+
+    def proxy(self, metodo, url, parametros, cabecalhos):
+        """Imita o cofre de rede: injeta o token só em graph.instagram.com; o processo nunca o vê."""
+        self.assertNotIn("access_token", parametros)
+        if url.startswith("https://graph.instagram.com/"):
+            cabecalhos = {**cabecalhos, "Authorization": f"Bearer {TOKEN_REAL_FICTICIO}"}
+        return self.sim(metodo, url, parametros, cabecalhos)
+
+    def test_token_injetado_pelo_proxy_verifica_sem_publicar_e_sem_expor(self):
+        central = Central(Config.from_env({"PLANET_MKT_DADOS": str(self.dir), "PLANET_MKT_MODO": "rascunho",
+                                           "PLANET_MKT_IG_TOKEN_PROXY": "1"}), self.proxy, relogio=self.relogio)
+        relatorio = central.verificar()
+        self.assertTrue(relatorio["ok"], relatorio)
+        self.assertEqual(str(central.config.ig_user_id), str(self.sim.ig_id), "ID vem do /me")
+        estado = central.db.ler_estado("token:instagram")
+        self.assertTrue(estado["expira_estimado"])
+        self.assertFalse(central.renovar_token("instagram")["renovado"], "token no cofre de rede não é trocado aqui")
+        self.assertEqual(self.sim.ig_publicadas, [])
+        self.assertFalse([c for c in self.sim.chamadas if c[0] == "POST"], "verificação é só leitura")
+        for arquivo in self.dir.rglob("*"):
+            if arquivo.is_file():
+                self.assertNotIn(TOKEN_REAL_FICTICIO.encode(), arquivo.read_bytes(), arquivo)
+
+    def test_guardar_token_do_painel_no_cofre(self):
+        cofre = Path(tempfile.mkdtemp(prefix="mkt-cofre-")) / "segredos.json"
+        self.addCleanup(shutil.rmtree, cofre.parent, True)
+        central = Central(Config.from_env({"PLANET_MKT_DADOS": str(self.dir), "PLANET_MKT_MODO": "rascunho",
+                                           "PLANET_MKT_COFRE": str(cofre)}), self.sim, relogio=self.relogio)
+        resultado = central.guardar_token("instagram", TOKEN_REAL_FICTICIO)
+        self.assertTrue(resultado["valido"], resultado)
+        self.assertEqual(resultado["usuario"], "planetia.contato")
+        self.assertEqual(stat.S_IMODE(cofre.stat().st_mode), 0o600)
+        self.assertEqual(Cofre(cofre).ler()["ig_token"], TOKEN_REAL_FICTICIO)
+        for arquivo in self.dir.rglob("*"):
+            if arquivo.is_file():
+                self.assertNotIn(TOKEN_REAL_FICTICIO.encode(), arquivo.read_bytes(), arquivo)

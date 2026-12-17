@@ -17,11 +17,44 @@ Conclusão:
 
 O passo indispensável do proprietário é a seção 1-A (ou 1-B), feita no terminal dele.
 
+## 1-0. Caminho mais simples: aproveitar o app Central de Vendas IA (sem app novo, sem OAuth)
+
+O app **Central de Vendas IA** já existe no Meta for Developers e a conta @planetia.contato já foi autorizada nele. Ele usa a API do Instagram com login do Instagram, o mesmo caminho padrão deste módulo. **Não crie outro app.**
+
+Falta só uma coisa: **um token de acesso da conta @planetia.contato**. Ele é gerado no próprio painel desse app e precisa ter a permissão de publicar.
+
+1. **Permissão de publicar.** No painel do app Central de Vendas IA, abra Casos de uso → Instagram (API com login do Instagram) → Permissões e confira se estas estão adicionadas:
+   - `instagram_business_basic`;
+   - `instagram_business_content_publish`;
+   - `instagram_business_manage_insights` (métricas).
+
+   O app foi montado para mensagens (Direct), então a de publicar pode estar faltando: adicione se for o caso. Para publicar na própria conta, que tem função no app, o acesso padrão basta. Não precisa de Análise do App.
+2. **Gerar o token.** Em Configuração da API com login do Instagram → "Gerar tokens de acesso", clique em gerar ao lado de @planetia.contato e copie o token (vale 60 dias). Se a permissão foi adicionada agora, gere de novo.
+3. **Guardar o token, sem colar no chat.** Na sessão do Claude, salve o token no **formulário seguro** de credencial para `graph.instagram.com`:
+   - ele fica no cofre de rede do ambiente e é injetado só nas chamadas a `graph.instagram.com`;
+   - nem o Claude, nem os registros, nem o repositório o veem;
+   - o módulo usa esse token com `PLANET_MKT_IG_TOKEN_PROXY=1`.
+
+   Fora daqui, em um computador seu ou no servidor que rodar a automação, use:
+   ```bash
+   python -m marketing_organico guardar-token --rede instagram
+   ```
+   A digitação fica oculta e o token vai para o cofre 0600.
+4. **Verificar, só leitura, sem publicar.** Com `PLANET_MKT_MODO=rascunho`, rode:
+   ```bash
+   python -m marketing_organico verificar
+   ```
+   Ele confere o token, a conta @planetia.contato, o ID (obtido sozinho pelo `/me`) e a permissão de publicar (pela consulta à cota de publicação).
+
+**Renovação:** o token do painel vale 60 dias. O monitor avisa 15 dias antes. No cofre de rede, basta gerar um novo no painel e atualizar o segredo, em 1 minuto. No cofre 0600, `rotina-tokens` renova sozinho pela API oficial.
+
+O App ID e a chave secreta do app **não são necessários** neste caminho. Só seriam usados no fluxo OAuth da seção 1-A.
+
 ## 1-A. Caminho recomendado: login do Instagram (só o Instagram)
 
 Não precisa de Página nem de usuário do sistema. Escopos: `instagram_business_basic`, `instagram_business_content_publish`, `instagram_business_manage_insights`. Token de 60 dias, renovado automaticamente pela rotina diária (`rotina-tokens`), sempre pela API oficial (`refresh_access_token`).
 
-1. No app da Meta (tipo Empresa), adicionar o produto "API do Instagram com login do Instagram". Cadastrar a URL de retorno, por exemplo `https://planet.meuqi.ia.br/autorizacao`. A página pode até dar 404: o que importa é o endereço que aparece na barra.
+1. Usar o app já existente **Central de Vendas IA** (não criar outro). Cadastrar a URL de retorno, por exemplo `https://planet.meuqi.ia.br/autorizacao`. A página pode até dar 404: o que importa é o endereço que aparece na barra.
 2. No local de execução, configurar:
    - `PLANET_MKT_IG_APP_ID`;
    - `PLANET_MKT_IG_APP_SECRET` (segredo);

@@ -145,6 +145,22 @@ class Central:
         self.db.segredos = self.config.segredos()
         return resultado
 
+    def guardar_token(self, rede, token):
+        """Token gerado no painel do app (Instagram com login do Instagram) -> só no cofre 0600; confere em seguida."""
+        if rede != "instagram" or not token or len(token) < 20:
+            raise ValueError("token do Instagram inválido")
+        if not self.config.cofre:
+            raise PermissionError("defina PLANET_MKT_COFRE (arquivo 0600 fora do repositório)")
+        tokens.Cofre(self.config.cofre).gravar(ig_token=token)
+        self.config = replace(self.config, ig_token=token)
+        self.cliente = ClienteMeta(self.config, self.cliente.transporte)
+        self.db.segredos = self.config.segredos()
+        self.db.apagar_estado("token:instagram")
+        self.db.auditar("tokens", "guardado", "instagram")
+        estado, alertas = self.monitorar_token("instagram")
+        return {"gravado_no_cofre": True, "valido": not estado.get("invalido"), "usuario": estado.get("usuario"),
+                "alertas": alertas}
+
     def relatorio(self):
         return metricas.relatorio(self.db)
 
