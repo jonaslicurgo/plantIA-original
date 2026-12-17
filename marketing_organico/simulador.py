@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 TOKEN_SIMULADO = "SIMULADO-PAGE-TOKEN"
 TOKEN_IG_SIMULADO = "SIMULADO-IG-TOKEN"
+TOKEN_SUAT_SIMULADO = "SIMULADO-EAG-USUARIO-DO-SISTEMA"  # login unificado
 IG_ID = "17841400000000000"
 PAGE_ID = "100000000000000"
 
@@ -32,6 +33,9 @@ class GraphSimulada:
         self.escopos_ig = list(escopos_ig if escopos_ig is not None else (
             "instagram_business_basic", "instagram_business_content_publish", "instagram_business_manage_insights"))
         self.ig_token_valido = True
+        self.suat, self.suat_valido = TOKEN_SUAT_SIMULADO, True
+        self.escopos_unificado = ["instagram_basic", "instagram_content_publish", "instagram_manage_insights",
+                                  "instagram_manage_messages", "instagram_manage_comments"]
         self.alvos = {}  # escopo -> lista de IDs autorizados (granular_scopes); vazio = todos
         self.usuario, self.nome_pagina = usuario, pagina
         self.escopos = list(escopos if escopos is not None else (
@@ -86,6 +90,8 @@ class GraphSimulada:
                 return erro(10, "Application does not have permission for this action", 403)
             resposta = self._rotear(metodo, caminho, parametros, cabecalhos, ig_login=True)
             return self._talvez_perder(metodo, caminho, resposta)
+        if token == self.suat and alvo.hostname == "graph.facebook.com":
+            return self._unificado(metodo, caminho, parametros, cabecalhos)
         if caminho == "debug_token":
             granular = [{"scope": e, **({"target_ids": self.alvos[e]} if e in self.alvos else {})} for e in self.escopos]
             return 200, {"data": {"is_valid": self.token_valido, "expires_at": self.expira_em,
@@ -100,6 +106,28 @@ class GraphSimulada:
         if metodo == "POST" and caminho == f"{self.ig_id}/media" and "instagram_content_publish" not in self.escopos:
             return erro(10, "Application does not have permission for this action", 403)
         return self._talvez_perder(metodo, caminho, self._rotear(metodo, caminho, parametros, cabecalhos))
+
+    def _unificado(self, metodo, caminho, p, cab):
+        """Token de usuário do sistema (login unificado): só os ativos compartilhados, em graph.facebook.com."""
+        if not self.suat_valido:
+            return erro(190, "Error validating access token: Session has expired.", 400, 463)
+        if caminho == "me":
+            return 200, {"id": "9990001", "client_business_id": "8880001"}
+        if caminho == "me/assigned_instagram_accounts":
+            if "instagram_basic" not in self.escopos_unificado:
+                return erro(10, "Application does not have permission for this action", 403)
+            return 200, {"data": [{"id": self.ig_id, "username": self.usuario}]}
+        if caminho == self.page_id or caminho.startswith(f"{self.page_id}/"):
+            return erro(100, "Unsupported request: the Page is not shared with this system user", 400)
+        publicar = (caminho == f"{self.ig_id}/content_publishing_limit"
+                    or (metodo == "POST" and caminho in {f"{self.ig_id}/media", f"{self.ig_id}/media_publish"}))
+        if publicar and "instagram_content_publish" not in self.escopos_unificado:
+            return erro(10, "Application does not have permission for this action", 403)
+        if caminho == f"{self.ig_id}/insights" and "instagram_manage_insights" not in self.escopos_unificado:
+            return erro(10, "Application does not have permission for this action", 403)
+        if caminho == f"{self.ig_id}/insights":
+            return 200, {"data": []}
+        return self._talvez_perder(metodo, caminho, self._rotear(metodo, caminho, p, cab))
 
     def _talvez_perder(self, metodo, caminho, resposta):
         if any(re.search(p, caminho) for p in self.perder_resposta) and metodo == "POST":

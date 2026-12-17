@@ -87,12 +87,13 @@ class ClienteMeta:
         self.versao = config.graph_versao
         # Instagram: token e host próprios. Autorizar o Instagram não autoriza a Página (e vice-versa).
         self.ig_login = config.ig_auth == "instagram"
+        self.ig_unificado = config.ig_auth == "unificado"
         self.ig_host = GRAPH_IG if self.ig_login else GRAPH
-        self.ig_token = config.ig_token if self.ig_login else self.token
+        self.ig_token = config.ig_token if (self.ig_login or self.ig_unificado) else self.token
 
     # ---- base -------------------------------------------------------------------
     def _prova(self, token, host=GRAPH):
-        if host != GRAPH or not self.config.app_secret or "|" in token:
+        if host != GRAPH or not self.config.app_secret or "|" in token or token == TOKEN_NO_PROXY:
             return {}
         assinatura = hmac.new(self.config.app_secret.encode(), token.encode(), hashlib.sha256).hexdigest()
         return {"appsecret_proof": assinatura}
@@ -105,8 +106,9 @@ class ClienteMeta:
         p = {k: (json.dumps(v) if isinstance(v, (list, dict)) else v) for k, v in (parametros or {}).items()
              if v is not None}
         if token == TOKEN_NO_PROXY:
-            if host != GRAPH_IG:
-                raise ErroMeta("token", "token por proxy só vale para graph.instagram.com")
+            # O cofre de rede injeta o token como cabeçalho Authorization; nada de token na URL.
+            if host not in {GRAPH_IG, GRAPH}:
+                raise ErroMeta("token", "token por proxy só vale para a Graph API")
         elif not sem_token:
             p["access_token"] = token
             p.update(self._prova(token, host))
@@ -133,11 +135,22 @@ class ClienteMeta:
         return self.chamar(metodo, caminho, parametros, token=self.ig_token, host=self.ig_host)
 
     def ig_conta(self, ig_id):
+        if self.ig_unificado:
+            # Token de usuário do sistema: /me é o usuário do sistema; as contas vêm de assigned_instagram_accounts.
+            contas = self._ig("GET", "me/assigned_instagram_accounts", {"fields": "id,username"}).get("data") or []
+            escolhida = next((c for c in contas if ig_id and str(c.get("id")) == str(ig_id)), None) or next(
+                (c for c in contas if c.get("username") == "planetia.contato"), None) or (contas[0] if contas else {})
+            return {"id": str(escolhida.get("id") or ""), "username": escolhida.get("username"),
+                    "contas": [c.get("username") for c in contas]}
         if self.ig_login:
             corpo = self._ig("GET", "me", {"fields": "user_id,username,account_type"})
             return {"id": str(corpo.get("user_id") or corpo.get("id")), "username": corpo.get("username"),
                     "account_type": corpo.get("account_type")}
         return self._ig("GET", ig_id, {"fields": "id,username,name"})
+
+    def negocio_cliente(self):
+        """Login unificado: valida o token e devolve o ID do portfólio empresarial (client_business_id)."""
+        return self._ig("GET", "me", {"fields": "client_business_id"})
 
     def ig_limite(self, ig_id):
         corpo = self._ig("GET", f"{ig_id}/content_publishing_limit", {"fields": "quota_usage,config"})

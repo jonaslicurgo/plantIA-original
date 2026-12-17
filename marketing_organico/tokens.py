@@ -161,13 +161,55 @@ def _monitorar_instagram_login(cliente, armazenamento, relogio):
     return estado, alertas
 
 
+def _monitorar_unificado(cliente, armazenamento, relogio, ig_id=None):
+    """Login unificado (token de usuário do sistema, graph.facebook.com).
+
+    Validade: /me?fields=client_business_id. Conta: /me/assigned_instagram_accounts. Permissões, sem chave do app:
+    a cota de publicação exige instagram_basic + instagram_content_publish (referência content_publishing_limit);
+    métricas (instagram_manage_insights) só geram aviso, pois não impedem publicar.
+    """
+    agora = relogio()
+    anterior = armazenamento.ler_estado("token:instagram") or {}
+    negocio = cliente.negocio_cliente()
+    conta = cliente.ig_conta(ig_id)
+    estado = {**anterior, "verificado_em": iso(agora), "valido": True, "invalido": False, "login": "unificado",
+              "usuario": conta.get("username"), "contas_compartilhadas": conta.get("contas"),
+              "tem_negocio_cliente": bool(negocio.get("client_business_id")),
+              "expira_em": anterior.get("expira_em") or "nunca", "permissoes_faltando": []}
+    alertas = []
+    if not conta.get("id"):
+        estado["permissoes_faltando"].append("instagram_basic")
+        alertas.append("nenhuma conta do Instagram compartilhada com o app (ou falta instagram_basic)")
+        return estado, alertas
+    try:
+        cliente.ig_limite(conta["id"])
+        estado["publicar_confirmado"] = True
+    except ErroMeta as e:
+        if e.tipo != "permissao":
+            raise
+        estado["permissoes_faltando"].append("instagram_content_publish")
+        alertas.append("permissão de publicar ausente: instagram_content_publish")
+    try:
+        cliente._ig("GET", f"{conta['id']}/insights", {"metric": "reach", "period": "day"})
+        estado["metricas_confirmadas"] = True
+    except ErroMeta as e:
+        if e.tipo != "permissao":
+            raise
+        estado["metricas_confirmadas"] = False
+        alertas.append("métricas indisponíveis: adicione instagram_manage_insights (não impede publicar)")
+    return estado, alertas
+
+
 def monitorar(cliente, armazenamento, relogio, config=None, rede=None):
     """Monitora uma rede (ou todas as ativas). Grava estado SEM o token. Devolve (estado, alertas)."""
     redes = [rede] if rede else list(config.redes if config else ("facebook",))
     estados, todos = {}, []
     for r in redes:
         try:
-            if r == "instagram" and cliente.ig_login:
+            if r == "instagram" and cliente.ig_unificado:
+                estado, alertas = _monitorar_unificado(cliente, armazenamento, relogio,
+                                                       config.ig_user_id if config else None)
+            elif r == "instagram" and cliente.ig_login:
                 estado, alertas = _monitorar_instagram_login(cliente, armazenamento, relogio)
             else:
                 estado, alertas = _monitorar_facebook(cliente, armazenamento, relogio, r,
@@ -198,6 +240,9 @@ def renovar(cliente, config, armazenamento, relogio=None, rede="facebook"):
     if not config.cofre and not (rede == "instagram" and cliente.ig_token == TOKEN_NO_PROXY):
         return {"renovado": False, "motivo": "sem PLANET_MKT_COFRE: atualize o segredo manualmente no local de execução"}
     if rede == "instagram":
+        if cliente.ig_unificado:
+            return {"renovado": False, "motivo": "login unificado: o token de usuário do sistema não expira por padrão; "
+                    "se a configuração definir validade, gere outro no painel do app e atualize o cofre"}
         if not cliente.ig_login:
             return {"renovado": False, "motivo": "Instagram usa o token da Página (login do Facebook)"}
         if cliente.ig_token == TOKEN_NO_PROXY:
@@ -252,11 +297,14 @@ def verificar(cliente, config, armazenamento, relogio):
 
     # Instagram
     estado, alertas = monitorar(cliente, armazenamento, relogio, config, "instagram")
-    login = "login do Instagram" if cliente.ig_login else "login do Facebook (via Página)"
+    login = ("login unificado (token de usuário do sistema)" if cliente.ig_unificado else
+             "login do Instagram" if cliente.ig_login else "login do Facebook (via Página)")
     item("instagram", f"token do Instagram ({login})", not estado.get("invalido") and not estado.get("erro"),
          "; ".join(alertas))
     item("instagram", "permissões do Instagram", not estado.get("permissoes_faltando") and not estado.get("erro"),
-         ", ".join(estado.get("permissoes_faltando", [])) or "instagram_business_content_publish / instagram_content_publish")
+         ", ".join(estado.get("permissoes_faltando", [])) or (
+             "instagram_content_publish confirmada (cota de publicação respondeu)" if estado.get("publicar_confirmado")
+             else "instagram_business_content_publish / instagram_content_publish"))
     try:
         conta = cliente.ig_conta(config.ig_user_id)
         item("instagram", "conta @planetia.contato", conta.get("username") == INSTAGRAM_USUARIO_ESPERADO,

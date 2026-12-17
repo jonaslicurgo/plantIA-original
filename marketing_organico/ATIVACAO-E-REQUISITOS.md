@@ -17,38 +17,53 @@ Conclusão:
 
 O passo indispensável do proprietário é a seção 1-A (ou 1-B), feita no terminal dele.
 
-## 1-0. Caminho mais simples: aproveitar o app Central de Vendas IA (sem app novo, sem OAuth)
+## 1-0. Caminho atual: login unificado do app Central de Vendas IA (conferido na documentação oficial em 17/12/2026)
 
-O app **Central de Vendas IA** já existe no Meta for Developers e a conta @planetia.contato já foi autorizada nele. Ele usa a API do Instagram com login do Instagram, o mesmo caminho padrão deste módulo. **Não crie outro app.**
+O app **Central de Vendas IA** usa a **configuração de login unificado** ("API setup with Unified login"). Nesse modelo, o botão **Gerar token** entrega um **token de acesso de usuário do sistema** (Business Integration System User Access Token, mostrado no painel como "System-user access token (SUAT)"), que começa com **EAG**. Esse é o token certo e **não é preciso criar outro app**.
 
-Falta só uma coisa: **um token de acesso da conta @planetia.contato**. Ele é gerado no próprio painel desse app e precisa ter a permissão de publicar.
+Pela documentação oficial:
+- **Endereço:** o token só vale em `graph.facebook.com`. Em `graph.instagram.com` ele não é aceito, e essa era a causa do erro 190 "Cannot parse access token".
+- **Conta:** com esse token, `/me` representa o usuário do sistema, e não o Instagram. O ID de @planetia.contato vem de `GET /me/assigned_instagram_accounts`.
+- **Publicação:** usa as mesmas chamadas dos outros caminhos (`/{IG_ID}/media`, `/{IG_ID}/media_publish`, `?fields=status_code` e `/{IG_ID}/content_publishing_limit`), mas em `graph.facebook.com`.
+- **Permissões:**
+  - `instagram_basic` e `instagram_content_publish`, obrigatórias para publicar;
+  - `instagram_manage_insights`, para métricas: opcional e não impede publicar.
 
-1. **Permissão de publicar.** No painel do app Central de Vendas IA, abra Casos de uso → Instagram (API com login do Instagram) → Permissões e confira se estas estão adicionadas:
-   - `instagram_business_basic`;
-   - `instagram_business_content_publish`;
-   - `instagram_business_manage_insights` (métricas).
+  Não valem as `instagram_business_*`, que são do login do Instagram. A configuração padrão criada com "Create new configuration" já traz `instagram_basic` e `instagram_content_publish`, mas não traz `instagram_manage_insights`, que se adiciona em "Edit permissions".
+- **Acesso:** o padrão basta para contas com função no app. Não precisa de Análise do App.
+- **Validade:** por padrão o token não expira. Se a configuração definir 60 dias, isso aparece na pré-visualização da configuração.
 
-   O app foi montado para mensagens (Direct), então a de publicar pode estar faltando: adicione se for o caso. Para publicar na própria conta, que tem função no app, o acesso padrão basta. Não precisa de Análise do App.
-2. **Gerar o token.** Em Configuração da API com login do Instagram → "Gerar tokens de acesso", clique em gerar ao lado de @planetia.contato e copie o token (vale 60 dias). Se a permissão foi adicionada agora, gere de novo.
-3. **Guardar o token, sem colar no chat.** Na sessão do Claude, salve o token no **formulário seguro** de credencial para `graph.instagram.com`:
-   - ele fica no cofre de rede do ambiente e é injetado só nas chamadas a `graph.instagram.com`;
-   - nem o Claude, nem os registros, nem o repositório o veem;
-   - o módulo usa esse token com `PLANET_MKT_IG_TOKEN_PROXY=1`.
+O módulo já foi adaptado: `PLANET_MKT_IG_AUTH=unificado` é o padrão. A verificação confere o token (`/me?fields=client_business_id`), a conta compartilhada, a permissão de publicar (pela consulta à cota de publicação, que exige `instagram_basic` e `instagram_content_publish`) e as métricas. Tudo só leitura.
 
-   Fora daqui, em um computador seu ou no servidor que rodar a automação, use:
-   ```bash
-   python -m marketing_organico guardar-token --rede instagram
-   ```
-   A digitação fica oculta e o token vai para o cofre 0600.
-4. **Verificar, só leitura, sem publicar.** Com `PLANET_MKT_MODO=rascunho`, rode:
+**Passo a passo:**
+1. **Guardar o token, sem colar no chat.** Na sessão do Claude, use o **formulário seguro de credencial para `graph.facebook.com`** e cole o token EAG… que você já tem.
+   - O token fica no cofre de rede do ambiente e é injetado só nas chamadas a esse endereço, com `PLANET_MKT_IG_TOKEN_PROXY=1`.
+   - Nem o Claude, nem os registros, nem o repositório o veem.
+   - O segredo salvo antes para `graph.instagram.com` não é usado e pode ser removido nas configurações do ambiente.
+2. **Verificar, só leitura.** Em `PLANET_MKT_MODO=rascunho`, rodar:
    ```bash
    python -m marketing_organico verificar
    ```
-   Ele confere o token, a conta @planetia.contato, o ID (obtido sozinho pelo `/me`) e a permissão de publicar (pela consulta à cota de publicação).
+3. **Só se faltar alguma permissão:** no Meta for Developers, abra o app Central de Vendas IA → **Casos de uso** → **Gerenciar mensagens e conteúdo no Instagram** → **Personalizar** → aba **Configuração da API com login unificado** → **Configurar seu app**.
+   - Na pré-visualização da configuração, use **Editar permissões** e marque `instagram_content_publish` (e `instagram_manage_insights`, para métricas).
+   - Depois, em **Gerar tokens de acesso**, use **Gerar token** de novo e atualize o cofre.
+   - Os nomes em português podem variar conforme a tradução do painel; em inglês são "Use cases" → "Manage messaging & content on Instagram" → "Customize" → "API setup with Unified login" → "Configure your app" → "Edit permissions" / "Generate access tokens" → "Generate token".
 
-**Renovação:** o token do painel vale 60 dias. O monitor avisa 15 dias antes. No cofre de rede, basta gerar um novo no painel e atualizar o segredo, em 1 minuto. No cofre 0600, `rotina-tokens` renova sozinho pela API oficial.
+Fora desta sessão, no servidor que rodar a automação, a alternativa é o cofre 0600:
+```bash
+python -m marketing_organico guardar-token --rede instagram
+```
+Use com `PLANET_MKT_IG_AUTH=unificado`.
 
-O App ID e a chave secreta do app **não são necessários** neste caminho. Só seriam usados no fluxo OAuth da seção 1-A.
+Fontes oficiais:
+- https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started
+- https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/authentication
+- https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/permissions
+- https://developers.facebook.com/documentation/instagram-platform/content-publishing
+
+## 1-0-b. Caminho anterior: login do Instagram (token IGAA…)
+
+Só para apps com a aba "Configuração da API com login do Instagram". Use `PLANET_MKT_IG_AUTH=instagram`, com `graph.instagram.com` e as permissões `instagram_business_*`.
 
 ## 1-A. Caminho recomendado: login do Instagram (só o Instagram)
 

@@ -563,10 +563,11 @@ class RedesSeparadasEOAuth(unittest.TestCase):
         self.sim = GraphSimulada()
 
     def central(self, **env):
-        return Central(Config.from_env({"PLANET_MKT_DADOS": str(self.dir), **env}), self.sim,
+        return Central(Config.from_env({"PLANET_MKT_DADOS": str(self.dir), "PLANET_MKT_IG_AUTH": "instagram", **env}), self.sim,
                        relogio=self.relogio, rapido=True)
 
     def test_padrao_so_instagram_e_facebook_fica_fora_da_fila(self):
+        self.assertEqual(Config.from_env({}).ig_auth, "unificado", "padrão: login unificado do app existente")
         central = self.central()
         self.assertEqual(central.config.redes, ("instagram",))
         self.assertTrue(central.cliente.ig_login)
@@ -731,7 +732,8 @@ class TokenDoPainelDoApp(unittest.TestCase):
 
     def test_token_injetado_pelo_proxy_verifica_sem_publicar_e_sem_expor(self):
         central = Central(Config.from_env({"PLANET_MKT_DADOS": str(self.dir), "PLANET_MKT_MODO": "rascunho",
-                                           "PLANET_MKT_IG_TOKEN_PROXY": "1"}), self.proxy, relogio=self.relogio)
+                                           "PLANET_MKT_IG_TOKEN_PROXY": "1",
+                                           "PLANET_MKT_IG_AUTH": "instagram"}), self.proxy, relogio=self.relogio)
         relatorio = central.verificar()
         self.assertTrue(relatorio["ok"], relatorio)
         self.assertEqual(str(central.config.ig_user_id), str(self.sim.ig_id), "ID vem do /me")
@@ -748,7 +750,8 @@ class TokenDoPainelDoApp(unittest.TestCase):
         cofre = Path(tempfile.mkdtemp(prefix="mkt-cofre-")) / "segredos.json"
         self.addCleanup(shutil.rmtree, cofre.parent, True)
         central = Central(Config.from_env({"PLANET_MKT_DADOS": str(self.dir), "PLANET_MKT_MODO": "rascunho",
-                                           "PLANET_MKT_COFRE": str(cofre)}), self.sim, relogio=self.relogio)
+                                           "PLANET_MKT_COFRE": str(cofre), "PLANET_MKT_IG_AUTH": "instagram"}), self.sim,
+                          relogio=self.relogio)
         resultado = central.guardar_token("instagram", TOKEN_REAL_FICTICIO)
         self.assertTrue(resultado["valido"], resultado)
         self.assertEqual(resultado["usuario"], "planetia.contato")
@@ -757,3 +760,75 @@ class TokenDoPainelDoApp(unittest.TestCase):
         for arquivo in self.dir.rglob("*"):
             if arquivo.is_file():
                 self.assertNotIn(TOKEN_REAL_FICTICIO.encode(), arquivo.read_bytes(), arquivo)
+
+
+class LoginUnificado(unittest.TestCase):
+    """App Central de Vendas IA: login unificado, token de usuário do sistema (EAG…) em graph.facebook.com."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="mkt-unif-"))
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.relogio = Relogio(INICIO)
+        self.sim = GraphSimulada()
+        self.sim.suat = "EAG1" + "q9Zt" * 12
+
+    def proxy(self, metodo, url, parametros, cabecalhos):
+        """Imita o cofre de rede: injeta o token só em graph.facebook.com; o processo nunca o vê."""
+        self.assertNotIn("access_token", parametros)
+        self.assertNotIn("appsecret_proof", parametros)
+        self.assertFalse(url.startswith("https://graph.instagram.com/"), "login unificado não usa graph.instagram.com")
+        if url.startswith("https://graph.facebook.com/"):
+            cabecalhos = {**cabecalhos, "Authorization": f"Bearer {self.sim.suat}"}
+        return self.sim(metodo, url, parametros, cabecalhos)
+
+    def central(self, **env):
+        return Central(Config.from_env({"PLANET_MKT_DADOS": str(self.dir), "PLANET_MKT_MODO": "rascunho",
+                                        "PLANET_MKT_IG_TOKEN_PROXY": "1", **env}), self.proxy, relogio=self.relogio)
+
+    def test_verifica_conta_e_permissao_de_publicar_sem_publicar(self):
+        central = self.central()
+        relatorio = central.verificar()
+        self.assertTrue(relatorio["ok"], relatorio)
+        self.assertEqual(str(central.config.ig_user_id), str(self.sim.ig_id), "ID por assigned_instagram_accounts")
+        estado = central.db.ler_estado("token:instagram")
+        self.assertTrue(estado["publicar_confirmado"])
+        self.assertTrue(estado["metricas_confirmadas"])
+        self.assertIn("instagram_content_publish confirmada", str(relatorio["instagram"]))
+        self.assertFalse([c for c in self.sim.chamadas if c[0] == "POST"], "verificação é só leitura")
+        for arquivo in self.dir.rglob("*"):
+            if arquivo.is_file():
+                self.assertNotIn(self.sim.suat.encode(), arquivo.read_bytes(), arquivo)
+
+    def test_sem_instagram_content_publish_bloqueia_so_o_instagram(self):
+        self.sim.escopos_unificado.remove("instagram_content_publish")
+        central = self.central()
+        relatorio = central.verificar()
+        self.assertFalse(relatorio["ok"])
+        self.assertIn("instagram_content_publish", str(relatorio["instagram"]))
+        self.assertIn("instagram", central.publicador.redes_bloqueadas() if hasattr(central, "publicador")
+                      else {"instagram": 1})
+        self.assertTrue(central.db.ler_estado("permissao_ausente:instagram"))
+
+    def test_sem_metricas_so_avisa(self):
+        self.sim.escopos_unificado.remove("instagram_manage_insights")
+        central = self.central()
+        relatorio = central.verificar()
+        self.assertTrue(relatorio["ok"], relatorio)
+        self.assertIn("instagram_manage_insights", str(relatorio["instagram"]))
+
+    def test_token_invalido_e_identificado(self):
+        self.sim.suat_valido = False
+        relatorio = self.central().verificar()
+        self.assertFalse(relatorio["ok"])
+        self.assertIn("token", str(relatorio["instagram"]).lower())
+
+    def test_publica_na_simulacao_pelo_login_unificado(self):
+        central = Central(Config.from_env({"PLANET_MKT_DADOS": str(self.dir)}), self.sim, relogio=self.relogio,
+                          rapido=True)
+        central.planejar(DIA)
+        self.relogio.momento = DEPOIS_DO_DIA
+        for _ in range(6):
+            central.publicar()
+            self.relogio.avancar(minutes=20)
+        self.assertEqual({p["status"] for p in central.db.publicacoes()}, {"publicado"})
+        self.assertTrue(self.sim.ig_publicadas)

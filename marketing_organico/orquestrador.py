@@ -11,7 +11,7 @@ from .armazenamento import Armazenamento, agora as _agora, de_iso, iso
 from .meta_api import ClienteMeta, transporte_real
 from .pesquisa import carregar_especies
 from .publicacao import Publicador
-from .simulador import GraphSimulada, TOKEN_IG_SIMULADO, TOKEN_SIMULADO
+from .simulador import GraphSimulada, TOKEN_IG_SIMULADO, TOKEN_SIMULADO, TOKEN_SUAT_SIMULADO
 
 FRASE_ATIVACAO = "AUTORIZO A PUBLICACAO REAL DO PLANET-IA"
 URL_SIMULADA = "https://midia.simulacao.invalid"
@@ -28,7 +28,8 @@ class Central:
             config = replace(config, ig_user_id=getattr(transporte, "ig_id", config.ig_user_id),
                              fb_page_id=getattr(transporte, "page_id", config.fb_page_id),
                              page_token=getattr(transporte, "token", TOKEN_SIMULADO),
-                             ig_token=getattr(transporte, "ig_token", TOKEN_IG_SIMULADO),
+                             ig_token=(getattr(transporte, "suat", TOKEN_SUAT_SIMULADO) if config.ig_auth == "unificado"
+                                       else getattr(transporte, "ig_token", TOKEN_IG_SIMULADO)),
                              app_id="simulacao", app_secret="simulacao", midia_base_url=URL_SIMULADA)
         else:
             self.simulador = None

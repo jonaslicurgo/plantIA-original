@@ -49,6 +49,8 @@ TOKEN_NO_PROXY = "injetado-pelo-proxy"
 
 # Permissões por rede e por tipo de login. Uma rede autorizada NÃO autoriza a outra.
 PERMISSOES = {
+    # Login unificado (documentação oficial, "Permissions for the Instagram API with Unified Login").
+    ("instagram", "unificado"): ("instagram_basic", "instagram_content_publish", "instagram_manage_insights"),
     ("instagram", "instagram"): ("instagram_business_basic", "instagram_business_content_publish",
                                  "instagram_business_manage_insights"),
     ("instagram", "facebook"): ("instagram_basic", "instagram_content_publish", "instagram_manage_insights",
@@ -70,7 +72,10 @@ def _int(env, nome, padrao):
 class Config:
     modo: str = "simulacao"
     redes: tuple = ("instagram",)      # Facebook só entra quando autorizado (PLANET_MKT_REDES=instagram,facebook)
-    ig_auth: str = "instagram"         # "instagram" = login do Instagram; "facebook" = login do Facebook (via Página)
+    # "unificado" = login unificado (token de usuário do sistema, EAG…, em graph.facebook.com; padrão do app
+    # Central de Vendas IA); "instagram" = login do Instagram (IGAA…, graph.instagram.com);
+    # "facebook" = login do Facebook (token da Página).
+    ig_auth: str = "unificado"
     grade: str = "moderada"
     dados: Path = Path(__file__).with_name("dados")
     graph_versao: str = "v26.0"
@@ -101,11 +106,11 @@ class Config:
         if modo not in MODOS:
             modo = "simulacao"
         redes = tuple(r for r in REDES if r in env.get("PLANET_MKT_REDES", "instagram").lower().replace(" ", "").split(","))
-        ig_auth = env.get("PLANET_MKT_IG_AUTH", "instagram").strip().lower()
+        ig_auth = env.get("PLANET_MKT_IG_AUTH", "unificado").strip().lower()
         return cls(
             modo=modo,
             redes=redes or ("instagram",),
-            ig_auth=ig_auth if ig_auth in {"instagram", "facebook"} else "instagram",
+            ig_auth=ig_auth if ig_auth in {"unificado", "instagram", "facebook"} else "unificado",
             grade="completa" if env.get("PLANET_MKT_GRADE", "moderada").strip().lower() == "completa" else "moderada",
             # PLANET_MKT_IG_TOKEN_PROXY=1: o token fica no cofre de rede do ambiente e é injetado como
             # cabeçalho Authorization nas chamadas a graph.instagram.com; este processo nunca o recebe.
@@ -138,6 +143,6 @@ class Config:
                      if s and s != TOKEN_NO_PROXY)
 
     def token_da_rede(self, rede):
-        if rede == "instagram" and self.ig_auth == "instagram":
+        if rede == "instagram" and self.ig_auth in {"instagram", "unificado"}:
             return self.ig_token
         return self.page_token
