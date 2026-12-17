@@ -47,6 +47,17 @@ def brief(conteudo, especie, fatos):
     """Brief visual: o que a arte mostra, em que formato, com quais créditos e texto alternativo."""
     formato, angulo = conteudo["formato"], conteudo["angulo"]
     largura, altura = TAMANHOS[formato]
+    if angulo == "app" and formato == "carrossel":
+        from .redacao import PASSOS_APP
+        slides = [{"rotulo": "COMO FUNCIONA", "titulo": "Descubra o universo das plantas com uma única foto.",
+                   "subtitulo": "PLANET-IA", "foto": False}]
+        slides += [{"rotulo": f"PASSO {i}", "titulo": p, "foto": False} for i, p in enumerate(PASSOS_APP, 1)]
+        slides.append({"titulo": "Conheça o PLANET-IA", "texto": "Link na bio.",
+                       "aviso": "Foto não garante segurança para consumo ou uso medicinal."})
+        return {"formato": formato, "dimensoes": [largura, altura], "provedor": "cartoes_locais",
+                "paleta": ["#173c2c", "#0f1613", "#3ddc84", "#eaf2ec"], "tipografia": "Inter (fallback DejaVu Sans)",
+                "campos": [], "fatos_texto": [], "slides": slides,
+                "texto_alternativo": "Carrossel em cards: como o PLANET-IA identifica plantas por foto, em três passos."}
     if angulo == "app":
         base = "video_institucional" if formato == "reels" else (
             "story_institucional" if formato == "stories" else "imagem_institucional")

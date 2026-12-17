@@ -32,12 +32,28 @@ GRADE_PADRAO = (
     ("21:00", "feed"), ("21:30", "stories"),
 )
 
-# Permissões exigidas pelo token de Página (login do Facebook para o Instagram profissional).
-PERMISSOES_NECESSARIAS = (
-    "pages_show_list", "pages_read_engagement", "pages_manage_posts",
-    "instagram_basic", "instagram_content_publish", "instagram_manage_insights", "read_insights",
-    "business_management",
-)
+# Grade moderada (padrão inicial): 2 publicações + 1 Story por dia, alternando formatos pelo dia da semana.
+# Segunda=0 ... domingo=6. Ajustável pelos resultados (estrategia.grade_do_dia) ou trocando para "completa".
+GRADE_MODERADA = {
+    0: (("11:30", "carrossel"), ("18:30", "stories"), ("19:30", "feed")),
+    1: (("11:30", "feed"), ("18:30", "stories"), ("19:30", "reels")),
+    2: (("11:30", "carrossel"), ("18:30", "stories"), ("19:30", "feed")),
+    3: (("11:30", "feed"), ("18:30", "stories"), ("19:30", "reels")),
+    4: (("11:30", "carrossel"), ("18:30", "stories"), ("19:30", "feed")),
+    5: (("10:30", "reels"), ("17:30", "stories")),
+    6: (("10:30", "carrossel"), ("17:30", "stories")),
+}
+
+# Permissões por rede e por tipo de login. Uma rede autorizada NÃO autoriza a outra.
+PERMISSOES = {
+    ("instagram", "instagram"): ("instagram_business_basic", "instagram_business_content_publish",
+                                 "instagram_business_manage_insights"),
+    ("instagram", "facebook"): ("instagram_basic", "instagram_content_publish", "instagram_manage_insights",
+                                "pages_show_list", "pages_read_engagement"),
+    ("facebook", "facebook"): ("pages_show_list", "pages_read_engagement", "pages_manage_posts", "read_insights"),
+}
+# Compatibilidade: conjunto completo do login do Facebook para as duas redes.
+PERMISSOES_NECESSARIAS = tuple(dict.fromkeys(PERMISSOES[("instagram", "facebook")] + PERMISSOES[("facebook", "facebook")]))
 
 
 def _int(env, nome, padrao):
@@ -50,12 +66,19 @@ def _int(env, nome, padrao):
 @dataclass(frozen=True)
 class Config:
     modo: str = "simulacao"
+    redes: tuple = ("instagram",)      # Facebook só entra quando autorizado (PLANET_MKT_REDES=instagram,facebook)
+    ig_auth: str = "instagram"         # "instagram" = login do Instagram; "facebook" = login do Facebook (via Página)
+    grade: str = "moderada"
     dados: Path = Path(__file__).with_name("dados")
     graph_versao: str = "v26.0"
     ig_user_id: str = ""
     fb_page_id: str = ""
     # Segredos: lidos do ambiente ou do cofre (arquivo 0600 fora do repositório). Nunca registrados.
     page_token: str = field(default="", repr=False)
+    ig_token: str = field(default="", repr=False)
+    ig_app_id: str = ""
+    ig_app_secret: str = field(default="", repr=False)
+    redirect_uri: str = ""
     user_token: str = field(default="", repr=False)
     app_id: str = ""
     app_secret: str = field(default="", repr=False)
@@ -74,8 +97,17 @@ class Config:
         modo = env.get("PLANET_MKT_MODO", "simulacao").strip().lower()
         if modo not in MODOS:
             modo = "simulacao"
+        redes = tuple(r for r in REDES if r in env.get("PLANET_MKT_REDES", "instagram").lower().replace(" ", "").split(","))
+        ig_auth = env.get("PLANET_MKT_IG_AUTH", "instagram").strip().lower()
         return cls(
             modo=modo,
+            redes=redes or ("instagram",),
+            ig_auth=ig_auth if ig_auth in {"instagram", "facebook"} else "instagram",
+            grade="completa" if env.get("PLANET_MKT_GRADE", "moderada").strip().lower() == "completa" else "moderada",
+            ig_token=env.get("PLANET_MKT_IG_TOKEN", "").strip(),
+            ig_app_id=env.get("PLANET_MKT_IG_APP_ID", "").strip(),
+            ig_app_secret=env.get("PLANET_MKT_IG_APP_SECRET", "").strip(),
+            redirect_uri=env.get("PLANET_MKT_REDIRECT_URI", "").strip(),
             dados=Path(env.get("PLANET_MKT_DADOS") or Path(__file__).with_name("dados")),
             graph_versao=env.get("PLANET_MKT_GRAPH_VERSAO", "v26.0"),
             ig_user_id=env.get("PLANET_MKT_IG_USER_ID", "").strip(),
@@ -96,4 +128,9 @@ class Config:
 
     def segredos(self):
         """Valores que nunca podem aparecer em logs, auditoria, banco ou painel."""
-        return tuple(s for s in (self.page_token, self.user_token, self.app_secret) if s)
+        return tuple(s for s in (self.page_token, self.user_token, self.app_secret, self.ig_token, self.ig_app_secret) if s)
+
+    def token_da_rede(self, rede):
+        if rede == "instagram" and self.ig_auth == "instagram":
+            return self.ig_token
+        return self.page_token

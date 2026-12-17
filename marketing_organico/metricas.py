@@ -56,3 +56,29 @@ def coletar(cliente, armazenamento, relogio, idade_minima_h=24, idade_maxima_d=7
     armazenamento.auditar("metricas", "coleta", "", resumo)
     resumo["quando"] = iso(agora)
     return resumo
+
+
+def relatorio(armazenamento):
+    """Relatório de desempenho por rede e formato (última medição de cada publicação) com recomendação de ritmo."""
+    from .estrategia import pesos_por_formato
+    grupos = {}
+    for m in armazenamento.metricas_recentes():
+        g = grupos.setdefault((m["rede"], m["formato"]), {"publicacoes": 0, "alcance": 0, "interacoes": 0})
+        d = m["dados"]
+        g["publicacoes"] += 1
+        g["alcance"] += d.get("reach") or d.get("views") or d.get("impressions") or 0
+        inter = d.get("total_interactions")
+        if inter is None:
+            inter = sum(d.get(k, 0) or 0 for k in ("likes", "comments", "saved", "shares", "reactions"))
+        g["interacoes"] += inter
+    linhas = []
+    for (rede, formato), g in sorted(grupos.items()):
+        taxa = g["interacoes"] / g["alcance"] if g["alcance"] else None
+        linhas.append({"rede": rede, "formato": formato, **g, "taxa_interacao": round(taxa, 4) if taxa is not None else None})
+    pesos = pesos_por_formato(armazenamento.metricas_recentes())
+    amostras = sum(n for _t, n in pesos.values())
+    if amostras < 20:
+        recomendacao = "manter a frequência moderada: menos de 20 medições ainda"
+    else:
+        recomendacao = "dados suficientes: a grade já corta sozinha o formato com desempenho fraco"
+    return {"por_rede_e_formato": linhas, "medicoes": amostras, "recomendacao": recomendacao}

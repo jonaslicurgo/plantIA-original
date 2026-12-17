@@ -19,7 +19,7 @@ from unittest import mock
 
 from marketing_organico import estrategia, revisao
 from marketing_organico.__main__ import main as cli
-from marketing_organico.armazenamento import redigir
+from marketing_organico.armazenamento import iso, redigir
 from marketing_organico.config import BRASILIA, Config, GRADE_PADRAO
 from marketing_organico.meta_api import transporte_real
 from marketing_organico.orquestrador import FRASE_ATIVACAO, Central
@@ -32,6 +32,9 @@ DIA = date(2026, 12, 17)
 INICIO = datetime(2026, 12, 16, 12, 0, tzinfo=timezone.utc)
 DEPOIS_DO_DIA = datetime(2026, 12, 18, 3, 30, tzinfo=timezone.utc)  # 00:30 de 18/12 em Brasília
 TOKEN_REAL_FICTICIO = "EAAB" + "x7Kq9" * 8
+# Os testes clássicos cobrem as duas redes pelo login do Facebook e a grade completa; o padrão real
+# (só Instagram, login do Instagram, grade moderada) tem testes próprios em RedesSeparadasEOAuth.
+BASE_ENV = {"PLANET_MKT_REDES": "instagram,facebook", "PLANET_MKT_GRADE": "completa", "PLANET_MKT_IG_AUTH": "facebook"}
 
 
 class Relogio:
@@ -51,7 +54,7 @@ class BaseMarketing(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls._modelo = Path(tempfile.mkdtemp(prefix="mkt-modelo-"))
-        central = Central(Config.from_env({"PLANET_MKT_DADOS": str(cls._modelo)}), GraphSimulada(),
+        central = Central(Config.from_env({**BASE_ENV, "PLANET_MKT_DADOS": str(cls._modelo)}), GraphSimulada(),
                           relogio=Relogio(INICIO), rapido=True)
         cls.resumo_modelo = central.planejar(DIA)
 
@@ -70,7 +73,7 @@ class BaseMarketing(unittest.TestCase):
         shutil.rmtree(self.dir, ignore_errors=True)
 
     def nova_central(self, **env):
-        return Central(Config.from_env({"PLANET_MKT_DADOS": str(self.dir), **env}), self.sim,
+        return Central(Config.from_env({**BASE_ENV, "PLANET_MKT_DADOS": str(self.dir), **env}), self.sim,
                        relogio=self.relogio, rapido=True)
 
     def publicar_tudo(self, rodadas=6, passo_min=20):
@@ -350,23 +353,28 @@ class TokensPermissoesESeguranca(BaseMarketing):
         resultado = self.publicar_tudo(rodadas=1)
         self.assertIn("token", resultado["bloqueio"])
         self.assertEqual(self.sim.ig_publicadas + self.sim.fb_posts, [])
-        self.assertEqual(self.status().count("bloqueado"), 1)
+        # Login do Facebook: o mesmo token de Página serve às duas redes; cada rede para no 1º erro.
+        self.assertEqual(self.status().count("bloqueado"), 2)
         chamadas = len(self.sim.chamadas)
         self.assertIn("token inválido", self.central.publicar()["bloqueio"])
         self.assertEqual(len(self.sim.chamadas), chamadas, "fila parada não chama a API")
         self.sim.token_valido = True
-        self.central.db.apagar_estado("token")
-        self.central.db.atualizar_publicacao(self.central.db.publicacoes("status='bloqueado'")[0]["id"], status="pendente")
+        for rede in ("instagram", "facebook"):
+            self.central.db.apagar_estado(f"token:{rede}")
+        for pub in self.central.db.publicacoes("status='bloqueado'"):
+            self.central.db.atualizar_publicacao(pub["id"], status="pendente")
         self.publicar_tudo()
         self.assertEqual(set(self.status()), {"publicado"})
 
     def test_monitor_avisa_antes_de_expirar_e_marca_expirado(self):
         self.sim.expira_em = int((INICIO + timedelta(days=5)).timestamp())
-        estado, alertas = self.central.monitorar_token()
+        estado, alertas = self.central.monitorar_token("instagram")
         self.assertTrue(any("expira em 5 dias" in a for a in alertas), alertas)
         self.assertFalse(estado["invalido"])
         self.sim.expira_em = int((INICIO - timedelta(hours=1)).timestamp())
-        estado, alertas = self.central.monitorar_token()
+        estados, alertas = self.central.monitorar_token()
+        self.assertEqual(set(estados), {"instagram", "facebook"})
+        estado = estados["instagram"]
         self.assertTrue(estado["invalido"])
         self.assertIn("token inválido", self.central.publicar()["bloqueio"])
 
@@ -380,11 +388,13 @@ class TokensPermissoesESeguranca(BaseMarketing):
         self.sim.usuario = "outra.conta"
         self.assertIn("@outra.conta", str(self.central.verificar()))
 
-    def test_permissao_negada_bloqueia_a_fila(self):
+    def test_permissao_negada_no_instagram_nao_para_a_pagina(self):
         self.sim.escopos.remove("instagram_content_publish")
-        resultado = self.publicar_tudo(rodadas=1)
-        self.assertIn("permissão", resultado["bloqueio"])
+        resultado = self.publicar_tudo()
+        self.assertIsNone(resultado["bloqueio"])
+        self.assertIn("permissão", resultado["redes_bloqueadas"]["instagram"])
         self.assertEqual(self.sim.ig_publicadas, [])
+        self.assertEqual(set(self.status("facebook")), {"publicado"})
 
     def test_segredos_nunca_ficam_em_registros(self):
         self.assertNotIn(TOKEN_REAL_FICTICIO, redigir(f"access_token={TOKEN_REAL_FICTICIO}&x=1"))
@@ -414,7 +424,8 @@ class TokensPermissoesESeguranca(BaseMarketing):
         self.addCleanup(shutil.rmtree, cofre.parent, True)
         central = self.nova_central(PLANET_MKT_META_USER_TOKEN="usuario-antigo", PLANET_MKT_COFRE=str(cofre))
         central.config = replace(central.config, user_token="usuario-antigo", cofre=str(cofre))
-        resultado = central.renovar_token()
+        self.assertFalse(central.renovar_token("instagram")["renovado"], "login do Facebook: IG usa o token da Página")
+        resultado = central.renovar_token("facebook")
         self.assertTrue(resultado["renovado"], resultado)
         self.assertEqual(stat.S_IMODE(cofre.stat().st_mode), 0o600)
         self.assertIn("page_token", Cofre(cofre).ler())
@@ -538,3 +549,165 @@ class MetricasPainelEIsolamento(BaseMarketing):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RedesSeparadasEOAuth(unittest.TestCase):
+    """Padrão real: só Instagram (login do Instagram), grade moderada, Facebook desligado até ser autorizado."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="mkt-redes-"))
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.cofre = Path(tempfile.mkdtemp(prefix="mkt-cofre-")) / "segredos.json"
+        self.addCleanup(shutil.rmtree, self.cofre.parent, True)
+        self.relogio = Relogio(INICIO)
+        self.sim = GraphSimulada()
+
+    def central(self, **env):
+        return Central(Config.from_env({"PLANET_MKT_DADOS": str(self.dir), **env}), self.sim,
+                       relogio=self.relogio, rapido=True)
+
+    def test_padrao_so_instagram_e_facebook_fica_fora_da_fila(self):
+        central = self.central()
+        self.assertEqual(central.config.redes, ("instagram",))
+        self.assertTrue(central.cliente.ig_login)
+        central.planejar(DIA)
+        redes = {p["rede"] for p in central.db.publicacoes()}
+        self.assertEqual(redes, {"instagram"})
+        self.relogio.momento = DEPOIS_DO_DIA
+        for _ in range(6):
+            central.publicar()
+            self.relogio.avancar(minutes=20)
+        self.assertEqual({p["status"] for p in central.db.publicacoes()}, {"publicado"})
+        self.assertEqual(self.sim.fb_posts + self.sim.fb_stories, [])
+        self.assertFalse([c for c in self.sim.chamadas if c[0] == "POST" and self.sim.page_id in c[1]],
+                         "nenhuma chamada de escrita na Página")
+
+    def test_permissoes_conferidas_separadamente_por_rede(self):
+        central = self.central()
+        relatorio = central.verificar()
+        self.assertTrue(relatorio["ok"], relatorio)
+        self.assertTrue(any("desligada" in i["detalhe"] for i in relatorio["facebook"]))
+        # Facebook sem permissão NÃO reprova o Instagram quando a Página não está ativa.
+        self.sim.escopos.remove("pages_manage_posts")
+        self.assertTrue(central.verificar()["ok"])
+        # Com as duas redes ativas, a falta na Página aparece só na Página.
+        ambas = self.central(PLANET_MKT_REDES="instagram,facebook")
+        relatorio = ambas.verificar()
+        self.assertFalse(relatorio["ok"])
+        self.assertTrue(all(i["ok"] for i in relatorio["instagram"]), relatorio["instagram"])
+        self.assertIn("pages_manage_posts", str(relatorio["facebook"]))
+
+    def test_permissao_concedida_para_outra_pagina_nao_vale(self):
+        self.sim.alvos["pages_manage_posts"] = ["999999"]
+        central = self.central(PLANET_MKT_REDES="instagram,facebook")
+        estado, alertas = central.monitorar_token("facebook")
+        self.assertIn("pages_manage_posts", estado["permissoes_faltando"])
+        self.assertTrue(any("outra conta" in a for a in alertas))
+
+    def test_instagram_sem_permissao_de_publicar_para_so_o_instagram(self):
+        self.sim.escopos_ig.remove("instagram_business_content_publish")
+        central = self.central(PLANET_MKT_REDES="instagram,facebook")
+        central.planejar(DIA)
+        self.relogio.momento = DEPOIS_DO_DIA
+        for _ in range(6):
+            resultado = central.publicar()
+            self.relogio.avancar(minutes=20)
+        self.assertIn("instagram", resultado["redes_bloqueadas"])
+        self.assertEqual(self.sim.ig_publicadas, [])
+        self.assertEqual({p["status"] for p in central.db.publicacoes() if p["rede"] == "facebook"}, {"publicado"})
+
+    def test_oauth_do_instagram_confere_state_e_grava_so_no_cofre(self):
+        central = self.central(PLANET_MKT_IG_APP_ID="1234", PLANET_MKT_IG_APP_SECRET="segredo-ig-app-xyz",
+                               PLANET_MKT_REDIRECT_URI="https://planet.meuqi.ia.br/autorizacao",
+                               PLANET_MKT_COFRE=str(self.cofre))
+        url = central.iniciar_oauth("instagram")
+        self.assertTrue(url.startswith("https://www.instagram.com/oauth/authorize?"))
+        self.assertIn("instagram_business_content_publish", url)
+        state = re.search(r"state=([^&]+)", url).group(1)
+        self.assertNotIn(state, str(central.db.ler_estado("oauth:instagram")), "só o hash do state é guardado")
+        with self.assertRaises(PermissionError):
+            central.concluir_oauth("instagram", "CODIGO-VALIDO", "state-forjado")
+        central.concluir_oauth("instagram", "CODIGO-VALIDO", state)
+        self.assertEqual(stat.S_IMODE(self.cofre.stat().st_mode), 0o600)
+        guardado = Cofre(self.cofre).ler()["ig_token"]
+        self.assertEqual(central.cliente.ig_token, guardado)
+        self.assertNotEqual(central.db.ler_estado("token:instagram")["expira_em"], "desconhecido")
+        with self.assertRaises(PermissionError):  # state é de uso único
+            central.concluir_oauth("instagram", "CODIGO-VALIDO", state)
+        for arquivo in self.dir.rglob("*"):
+            if arquivo.is_file():
+                dados = arquivo.read_bytes()
+                self.assertNotIn(guardado.encode(), dados, arquivo)
+                self.assertNotIn(b"segredo-ig-app-xyz", dados, arquivo)
+                self.assertNotIn(state.encode(), dados, arquivo)
+
+    def test_oauth_expira_em_15_minutos(self):
+        central = self.central(PLANET_MKT_IG_APP_ID="1234", PLANET_MKT_IG_APP_SECRET="s" * 12,
+                               PLANET_MKT_REDIRECT_URI="https://planet.meuqi.ia.br/autorizacao",
+                               PLANET_MKT_COFRE=str(self.cofre))
+        state = re.search(r"state=([^&]+)", central.iniciar_oauth("instagram")).group(1)
+        self.relogio.avancar(minutes=16)
+        with self.assertRaises(PermissionError):
+            central.concluir_oauth("instagram", "CODIGO-VALIDO", state)
+        self.assertFalse(self.cofre.exists())
+
+    def test_renovacao_automatica_do_token_do_instagram(self):
+        central = self.central(PLANET_MKT_COFRE=str(self.cofre))
+        central.db.gravar_estado("token:instagram", {"expira_em": iso(INICIO + timedelta(days=40))})
+        self.assertIsNone(central.rotina_tokens()["renovacao"], "longe do vencimento: não renova")
+        central.db.gravar_estado("token:instagram", {"expira_em": iso(INICIO + timedelta(days=10))})
+        rotina = central.rotina_tokens()
+        self.assertTrue(rotina["renovacao"]["renovado"], rotina)
+        self.assertTrue(Cofre(self.cofre).ler()["ig_token"].endswith("-R"))
+        estado = central.db.ler_estado("token:instagram")
+        self.assertGreater(estado["dias_restantes"], 50)
+
+    def test_token_do_instagram_expirado_bloqueia_so_o_instagram(self):
+        self.sim.ig_token_valido = False
+        central = self.central(PLANET_MKT_REDES="instagram,facebook")
+        central.planejar(DIA)
+        self.relogio.momento = DEPOIS_DO_DIA
+        resultado = central.publicar()
+        self.assertIn("instagram", resultado["redes_bloqueadas"])
+        self.assertIsNone(resultado["bloqueio"])
+        self.assertEqual(self.sim.ig_publicadas, [])
+
+    def test_calendario_moderado_de_7_dias(self):
+        central = self.central()
+        inicio = date(2026, 12, 18)
+        for i in range(7):
+            central.planejar(inicio + timedelta(days=i))
+        conteudos = central.db.conteudos()
+        por_dia = {}
+        for c in conteudos:
+            por_dia.setdefault(c["data"], []).append(c)
+        self.assertEqual(len(por_dia), 7)
+        for dia, itens in por_dia.items():
+            self.assertLessEqual(len(itens), 3, dia)
+            self.assertGreaterEqual(len(itens), 2, dia)
+        angulos = {c["angulo"] for c in conteudos}
+        self.assertTrue({"curiosidade", "cuidado", "app"} <= angulos, angulos)
+        self.assertEqual(len({c["chave_unica"] for c in conteudos}), len(conteudos), "sem duplicados")
+        prontos = [c for c in conteudos if c["status"] in {"revisado", "aprovado"}]
+        self.assertGreaterEqual(len(prontos), 16)
+        self.assertEqual(sum(1 for c in conteudos if c["angulo"] == "app" and c["formato"] == "carrossel"), 1)
+
+    def test_divulgacao_usa_so_textos_aprovados_do_app(self):
+        import json as _json
+        from marketing_organico.redacao import AFIRMACOES_APP, PASSOS_APP
+        textos = _json.loads((RAIZ / "plantia" / "locales" / "pt-BR.json").read_text(encoding="utf-8"))
+
+        def valores(d):
+            for v in d.values():
+                yield from (valores(v) if isinstance(v, dict) else [v])
+        aprovados = set(valores(textos))
+        for frase in AFIRMACOES_APP + PASSOS_APP:
+            self.assertIn(frase, aprovados, frase)
+        central = self.central()
+        for i in range(7):
+            central.planejar(date(2026, 12, 18) + timedelta(days=i))
+        app = [c for c in central.db.conteudos() if c["angulo"] == "app" and c["status"] in {"revisado", "aprovado"}]
+        self.assertTrue(app)
+        self.assertTrue(any(c["formato"] == "carrossel" for c in app), "carrossel 'como funciona'")
+        for c in app:
+            self.assertTrue(any(a in c["legenda_ig"] for a in AFIRMACOES_APP))

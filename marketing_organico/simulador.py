@@ -12,6 +12,7 @@ import re
 from urllib.parse import urlparse
 
 TOKEN_SIMULADO = "SIMULADO-PAGE-TOKEN"
+TOKEN_IG_SIMULADO = "SIMULADO-IG-TOKEN"
 IG_ID = "17841400000000000"
 PAGE_ID = "100000000000000"
 
@@ -25,8 +26,13 @@ def erro(codigo, mensagem, status=400, sub=None, transitorio=False):
 
 class GraphSimulada:
     def __init__(self, ig_id=IG_ID, page_id=PAGE_ID, token=TOKEN_SIMULADO, usuario="planetia.contato",
-                 pagina="Planet-ia", escopos=None, polls_processando=1):
-        self.ig_id, self.page_id, self.token = ig_id, page_id, token
+                 pagina="Planet-ia", escopos=None, polls_processando=1, ig_token=TOKEN_IG_SIMULADO, escopos_ig=None):
+        self.ig_id, self.page_id, self.token, self.ig_token = ig_id, page_id, token, ig_token
+        # Login do Instagram: permissões próprias, independentes das da Página.
+        self.escopos_ig = list(escopos_ig if escopos_ig is not None else (
+            "instagram_business_basic", "instagram_business_content_publish", "instagram_business_manage_insights"))
+        self.ig_token_valido = True
+        self.alvos = {}  # escopo -> lista de IDs autorizados (granular_scopes); vazio = todos
         self.usuario, self.nome_pagina = usuario, pagina
         self.escopos = list(escopos if escopos is not None else (
             "pages_show_list", "pages_read_engagement", "pages_manage_posts", "instagram_basic",
@@ -58,35 +64,73 @@ class GraphSimulada:
     def __call__(self, metodo, url, parametros, cabecalhos):
         alvo = urlparse(url)
         partes = alvo.path.strip("/").split("/")
+        host_ig = alvo.hostname in {"graph.instagram.com", "api.instagram.com"}
         if alvo.hostname == "rupload.facebook.com":
             caminho = "/".join(partes)
             token = (cabecalhos.get("Authorization") or "").removeprefix("OAuth ").strip()
         else:
-            caminho = "/".join(partes[1:])
+            caminho = "/".join(partes[1:]) if partes and re.fullmatch(r"v\d+\.\d+", partes[0]) else "/".join(partes)
             token = parametros.get("access_token")
         self.chamadas.append((metodo, caminho, {k: v for k, v in parametros.items()
                                                 if k not in {"access_token", "appsecret_proof"}}))
         injetada = self._falha(metodo, caminho)
         if injetada:
             return injetada
+        if host_ig:
+            resposta = self._instagram_login(metodo, caminho, parametros, token)
+            if resposta is not None:
+                return resposta
+            if token != self.ig_token or not self.ig_token_valido:
+                return erro(190, "Error validating access token: Session has expired.", 400, 463)
+            if metodo == "POST" and caminho.endswith("/media") and "instagram_business_content_publish" not in self.escopos_ig:
+                return erro(10, "Application does not have permission for this action", 403)
+            resposta = self._rotear(metodo, caminho, parametros, cabecalhos, ig_login=True)
+            return self._talvez_perder(metodo, caminho, resposta)
         if caminho == "debug_token":
+            granular = [{"scope": e, **({"target_ids": self.alvos[e]} if e in self.alvos else {})} for e in self.escopos]
             return 200, {"data": {"is_valid": self.token_valido, "expires_at": self.expira_em,
                                   "data_access_expires_at": 0, "scopes": self.escopos, "type": "PAGE",
-                                  "profile_id": self.page_id}}
+                                  "profile_id": self.page_id, "granular_scopes": granular}}
         if caminho == "oauth/access_token":
+            if parametros.get("code"):
+                return 200, {"access_token": "SIMULADO-USUARIO-CURTO", "token_type": "bearer"}
             return 200, {"access_token": TOKEN_SIMULADO + "-USUARIO-NOVO", "expires_in": 5184000}
         if token not in {self.token, TOKEN_SIMULADO + "-USUARIO-NOVO"} or not self.token_valido:
             return erro(190, "Error validating access token: Session has expired.", 400, 463)
-        resposta = self._rotear(metodo, caminho, parametros, cabecalhos)
+        if metodo == "POST" and caminho == f"{self.ig_id}/media" and "instagram_content_publish" not in self.escopos:
+            return erro(10, "Application does not have permission for this action", 403)
+        return self._talvez_perder(metodo, caminho, self._rotear(metodo, caminho, parametros, cabecalhos))
+
+    def _talvez_perder(self, metodo, caminho, resposta):
         if any(re.search(p, caminho) for p in self.perder_resposta) and metodo == "POST":
             self.perder_resposta.clear()
             raise TimeoutError("resposta perdida (simulado)")
         return resposta
 
+    def _instagram_login(self, metodo, caminho, p, token):
+        """Rotas exclusivas do login do Instagram (OAuth, troca e renovação do token)."""
+        if caminho == "oauth/access_token" and metodo == "POST":
+            if p.get("code") != "CODIGO-VALIDO":
+                return erro(100, "Invalid authorization code", 400)
+            return 200, {"access_token": "SIMULADO-IG-CURTO", "user_id": self.ig_id,
+                         "permissions": ",".join(self.escopos_ig)}
+        if caminho == "access_token" and p.get("grant_type") == "ig_exchange_token":
+            if token != "SIMULADO-IG-CURTO":
+                return erro(190, "Invalid short-lived token", 400)
+            return 200, {"access_token": self.ig_token, "token_type": "bearer", "expires_in": 5183944}
+        if caminho == "refresh_access_token":
+            if token != self.ig_token or not self.ig_token_valido:
+                return erro(190, "Error validating access token", 400)
+            self.ig_token = self.ig_token + "-R"
+            return 200, {"access_token": self.ig_token, "token_type": "bearer", "expires_in": 5183944}
+        if caminho == "me" and token == self.ig_token and self.ig_token_valido:
+            return 200, {"user_id": self.ig_id, "username": self.usuario, "account_type": "BUSINESS"}
+        return None
+
     def _novo_id(self):
         return str(next(self.ids))
 
-    def _rotear(self, metodo, caminho, p, cab):
+    def _rotear(self, metodo, caminho, p, cab, ig_login=False):
         ig, pg = self.ig_id, self.page_id
         if metodo == "GET" and caminho == pg:
             if p.get("fields") == "access_token":
@@ -98,8 +142,6 @@ class GraphSimulada:
         if caminho == f"{ig}/content_publishing_limit":
             return 200, {"data": [{"quota_usage": self.uso_24h, "config": {"quota_total": 50, "quota_duration": 86400}}]}
         if metodo == "POST" and caminho == f"{ig}/media":
-            if "instagram_content_publish" not in self.escopos:
-                return erro(10, "Application does not have permission for this action", 403)
             cid = self._novo_id()
             tipo = p.get("media_type", "IMAGE")
             if tipo == "CAROUSEL":

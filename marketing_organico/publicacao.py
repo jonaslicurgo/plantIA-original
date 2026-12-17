@@ -43,37 +43,51 @@ class Publicador:
             return "pausa manual (PLANET_MKT_PAUSA=1)"
         if self.config.modo == "rascunho":
             return "modo rascunho: conteúdos ficam aguardando, nada é enviado à Meta"
-        token = self.db.ler_estado("token") or {}
-        if token.get("invalido"):
-            return "token inválido ou expirado: renove e rode `verificar`"
-        if self.db.ler_estado("permissao_ausente"):
-            return "permissão ausente na Meta: veja o relatório de verificação"
         if self.config.modo == "publicacao":
             ativacao = self.db.ler_estado("ativacao")
             if not ativacao or ativacao.get("revogada"):
                 return "publicação real NÃO autorizada pelo proprietário (rode `ativar` no terminal dele)"
             if not self.config.midia_base_url.startswith("https://"):
                 return "PLANET_MKT_MIDIA_BASE_URL ausente: a Meta exige mídia em endereço HTTPS público"
+        bloqueadas = self.redes_bloqueadas()
+        if bloqueadas and set(self.config.redes) <= set(bloqueadas):
+            return "; ".join(f"{r}: {m}" for r, m in bloqueadas.items())
         return None
+
+    def redes_bloqueadas(self):
+        """Cada rede para sozinha: token inválido ou permissão ausente no Instagram não afeta a Página."""
+        motivos = {}
+        for rede in self.config.redes:
+            if (self.db.ler_estado(f"token:{rede}") or {}).get("invalido"):
+                motivos[rede] = "token inválido ou expirado: renove e rode `verificar`"
+            elif self.db.ler_estado(f"permissao_ausente:{rede}"):
+                motivos[rede] = "permissão ausente na Meta: veja o relatório de verificação"
+        return motivos
 
     def processar(self, limite=50):
         motivo = self.bloqueio()
         if motivo:
             return {"publicadas": 0, "bloqueio": motivo}
+        bloqueadas = dict(self.redes_bloqueadas())
         momento = iso(self.relogio())
         prontas = self.db.publicacoes(
             "status IN ('pendente','repetir','processando','incerto') AND agendado_para<=? "
             "AND (proxima_tentativa IS NULL OR proxima_tentativa<=?) "
             "AND conteudo_id IN (SELECT id FROM conteudos WHERE status='aprovado')", (momento, momento))
-        resultado = {"publicadas": 0, "processadas": 0, "bloqueio": None}
-        for pub in prontas[:limite]:
+        resultado = {"publicadas": 0, "processadas": 0, "bloqueio": None, "redes_bloqueadas": bloqueadas}
+        for pub in prontas:
+            if resultado["processadas"] >= limite:
+                break
+            if pub["rede"] not in self.config.redes or pub["rede"] in bloqueadas:
+                continue
             try:
                 if self._uma(pub):
                     resultado["publicadas"] += 1
                 resultado["processadas"] += 1
             except FilaParada as parada:
-                resultado["bloqueio"] = str(parada)
-                break
+                bloqueadas[pub["rede"]] = str(parada)
+        if bloqueadas and set(self.config.redes) <= set(bloqueadas):
+            resultado["bloqueio"] = "; ".join(f"{r}: {m}" for r, m in bloqueadas.items())
         return resultado
 
     # ---- uma publicação ------------------------------------------------------------------
@@ -112,14 +126,14 @@ class Publicador:
         detalhes = {"rede": pub["rede"], "tipo": e.tipo, "codigo": e.codigo, "mensagem": str(e)}
         if e.tipo == "token":
             self.db.atualizar_publicacao(pub["id"], status="bloqueado", erro=str(e))
-            self.db.gravar_estado("token", {"invalido": True, "motivo": str(e), "quando": iso(self.relogio())})
+            self.db.gravar_estado(f"token:{pub['rede']}", {"invalido": True, "motivo": str(e), "quando": iso(self.relogio())})
             self.db.auditar("publicador", "fila_parada_token", pub["id"], detalhes)
-            raise FilaParada("token inválido ou expirado")
+            raise FilaParada("token inválido ou expirado: renove e rode `verificar`")
         if e.tipo == "permissao":
             self.db.atualizar_publicacao(pub["id"], status="bloqueado", erro=str(e))
-            self.db.gravar_estado("permissao_ausente", {"motivo": str(e), "codigo": e.codigo})
+            self.db.gravar_estado(f"permissao_ausente:{pub['rede']}", {"motivo": str(e), "codigo": e.codigo})
             self.db.auditar("publicador", "fila_parada_permissao", pub["id"], detalhes)
-            raise FilaParada("permissão ausente")
+            raise FilaParada("permissão ausente na Meta: veja o relatório de verificação")
         if e.repetivel and tentativas < self.config.max_tentativas:
             proxima = self.relogio() + timedelta(seconds=espera(max(tentativas, 1), e.tipo))
             self.db.atualizar_publicacao(pub["id"], status="repetir", tentativas=tentativas, erro=str(e),

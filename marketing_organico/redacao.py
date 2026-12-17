@@ -13,10 +13,14 @@ AVISO_EMERGENCIA = ("Suspeita de intoxicação? Procure um centro de informaçã
                     "emergência; para animais, um veterinário.")
 
 # Afirmações sobre o produto que podem ser usadas (correspondem a funções existentes no app).
+# Textos públicos aprovados do próprio app (plantia/locales/pt-BR.json, chaves landing.*), usados literalmente:
+# a divulgação não promete nada além do que o app já diz.
+PASSOS_APP = ("Tire uma foto.", "A inteligência artificial analisa.", "Descubra informações sobre sua planta.")
 AFIRMACOES_APP = (
-    "O PLANET-IA identifica plantas por foto com apoio de sistemas automatizados de inteligência artificial.",
-    "Cada ficha botânica do PLANET-IA mostra as fontes das informações.",
-    "O PLANET-IA funciona no navegador do celular e do computador, e pode ser instalado na tela inicial.",
+    "Descubra o nome da sua planta a partir de uma foto.",
+    "Veja sinais de possíveis problemas e orientações de cuidado.",
+    "Organize suas plantas e acompanhe os cuidados.",
+    "Explore espécies, nomes e referências botânicas.",
 )
 
 GANCHOS = {
@@ -82,7 +86,10 @@ def escrever(conteudo, especie, fatos, foto_credito=None):
     cientifico = especie.nome_cientifico if especie else ""
     gancho = _escolha(GANCHOS[angulo], cid).format(nome=nome, cientifico=cientifico)
     corpo = []
-    if angulo == "app":
+    if angulo == "app" and formato == "carrossel":
+        corpo.append("Como funciona: " + " ".join(f"{i}. {p}" for i, p in enumerate(PASSOS_APP, 1)))
+        corpo.append(_escolha(AFIRMACOES_APP, cid + "a"))
+    elif angulo == "app":
         corpo.append(_escolha(AFIRMACOES_APP, cid + "a"))
     for fato in fatos:
         rotulo = ROTULOS_CURTOS.get(fato.campo)

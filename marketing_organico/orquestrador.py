@@ -11,7 +11,7 @@ from .armazenamento import Armazenamento, agora as _agora, de_iso, iso
 from .meta_api import ClienteMeta, transporte_real
 from .pesquisa import carregar_especies
 from .publicacao import Publicador
-from .simulador import GraphSimulada, TOKEN_SIMULADO
+from .simulador import GraphSimulada, TOKEN_IG_SIMULADO, TOKEN_SIMULADO
 
 FRASE_ATIVACAO = "AUTORIZO A PUBLICACAO REAL DO PLANET-IA"
 URL_SIMULADA = "https://midia.simulacao.invalid"
@@ -28,13 +28,17 @@ class Central:
             config = replace(config, ig_user_id=getattr(transporte, "ig_id", config.ig_user_id),
                              fb_page_id=getattr(transporte, "page_id", config.fb_page_id),
                              page_token=getattr(transporte, "token", TOKEN_SIMULADO),
+                             ig_token=getattr(transporte, "ig_token", TOKEN_IG_SIMULADO),
                              app_id="simulacao", app_secret="simulacao", midia_base_url=URL_SIMULADA)
         else:
             self.simulador = None
             transporte = transporte or transporte_real
-            config = replace(config, page_token=tokens.token_de_pagina(config))
-        self.config = config
+            config = replace(config, page_token=tokens.token_de_pagina(config),
+                             ig_token=tokens.token_do_instagram(config))
         self.db = Armazenamento(config.dados / "fila.db", config.segredos(), relogio)
+        if not config.ig_user_id:  # login do Instagram: o ID vem do /me na verificação
+            config = replace(config, ig_user_id=self.db.ler_estado("ig_user_id") or "")
+        self.config = config
         self.cliente = ClienteMeta(config, transporte)
         self.especies = {e.id: e for e in (especies if especies is not None else carregar_especies())}
         self.dir_midia = config.dados / "midia"
@@ -51,7 +55,7 @@ class Central:
     def planejar(self, dia):
         historico = self.db.conteudos()
         plano = estrategia.planejar_dia(dia, list(self.especies.values()), historico, self.db.metricas_recentes(),
-                                        self.config.max_diario, self.config.dias_sem_repetir)
+                                        self.config.max_diario, self.config.dias_sem_repetir, self.config.grade)
         resumo = {"dia": dia.isoformat(), "planejados": len(plano), "aprovados": 0, "revisados": 0, "rejeitados": 0}
         for item in plano:
             especie, fatos = item["especie"], item["fatos"]
@@ -94,7 +98,7 @@ class Central:
             raise ValueError("só conteúdos revisados (sem reprovação) podem ser aprovados")
         self.db.atualizar_conteudo(conteudo_id, status="aprovado", aprovado_por=por)
         self.db.auditar(por, "aprovado", conteudo_id)
-        for rede in ("instagram", "facebook"):
+        for rede in self.config.redes:  # Facebook só entra na fila se estiver autorizado e ativo
             chave = hashlib.sha256(f"{conteudo_id}|{rede}|{c['hash_texto']}".encode()).hexdigest()
             self.db.enfileirar(conteudo_id, rede, c["horario"], chave)
 
@@ -112,13 +116,37 @@ class Central:
         return Publicador(self.config, self.db, self.cliente, self.url_midia, self.relogio).processar()
 
     def verificar(self):
-        return tokens.verificar(self.cliente, self.config, self.db, self.relogio)
+        relatorio = tokens.verificar(self.cliente, self.config, self.db, self.relogio)
+        if not self.config.ig_user_id and self.db.ler_estado("ig_user_id"):
+            self.config = replace(self.config, ig_user_id=self.db.ler_estado("ig_user_id"))
+        return relatorio
 
-    def monitorar_token(self):
-        return tokens.monitorar(self.cliente, self.db, self.relogio)
+    def monitorar_token(self, rede=None):
+        return tokens.monitorar(self.cliente, self.db, self.relogio, self.config, rede)
 
-    def renovar_token(self):
-        return tokens.renovar(self.cliente, self.config, self.db)
+    def renovar_token(self, rede="instagram"):
+        return tokens.renovar(self.cliente, self.config, self.db, self.relogio, rede)
+
+    def rotina_tokens(self):
+        """Diária: renova o token do Instagram quando perto de vencer e monitora as redes ativas."""
+        renovacao = tokens.renovar_se_preciso(self.cliente, self.config, self.db, self.relogio)
+        estados, alertas = tokens.monitorar(self.cliente, self.db, self.relogio, self.config)
+        return {"renovacao": renovacao, "estados": estados, "alertas": alertas}
+
+    def iniciar_oauth(self, rede):
+        return tokens.iniciar_oauth(self.config, self.db, rede, self.relogio)
+
+    def concluir_oauth(self, rede, codigo, estado):
+        resultado = tokens.concluir_oauth(self.cliente, self.config, self.db, rede, codigo, estado, self.relogio)
+        cofre = tokens.Cofre(self.config.cofre).ler()
+        self.config = replace(self.config, ig_token=cofre.get("ig_token", self.config.ig_token),
+                              page_token=cofre.get("page_token", self.config.page_token))
+        self.cliente = ClienteMeta(self.config, self.cliente.transporte)
+        self.db.segredos = self.config.segredos()
+        return resultado
+
+    def relatorio(self):
+        return metricas.relatorio(self.db)
 
     def coletar_metricas(self):
         return metricas.coletar(self.cliente, self.db, self.relogio)

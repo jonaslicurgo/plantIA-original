@@ -90,6 +90,11 @@ def revisar(conteudo, fatos, historico_legendas=(), licenca=None):
             motivos.append("e-mail diferente do oficial")
 
     # Fatos e fontes
+    if conteudo["angulo"] == "app":
+        # Divulgação só com os textos públicos aprovados do próprio app: nada de funcionalidade inventada.
+        from .redacao import AFIRMACOES_APP
+        if not any(a in tudo for a in AFIRMACOES_APP):
+            motivos.append("divulgação sem texto aprovado do app")
     if conteudo["angulo"] != "app":
         if not fatos:
             motivos.append("sem fato com fonte")

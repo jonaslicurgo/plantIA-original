@@ -51,13 +51,20 @@ python -m marketing_organico publicar
 python -m marketing_organico painel
 ```
 
-Os demais são `verificar`, `token`, `renovar-token`, `metricas`, `fila`, `auditoria`, `aprovar <id> --por <nome>`, `rejeitar <id> --por <nome> --motivo <texto>`, `ativar --por <nome>` (só o proprietário) e `desativar --por <nome>`.
+Os demais são `verificar`, `token [--rede]`, `renovar-token --rede`, `rotina-tokens`, `autorizar --rede` e `concluir-autorizacao --rede` (só o proprietário, no terminal dele), `relatorio`, `metricas`, `fila`, `auditoria`, `aprovar <id> --por <nome>`, `rejeitar <id> --por <nome> --motivo <texto>`, `ativar --por <nome>` (só o proprietário) e `desativar --por <nome>`.
 
 **Rotina sugerida:**
 - `planejar`: uma vez por dia, à noite, para o dia seguinte;
 - `publicar`: a cada 5 minutos;
 - `metricas`: de hora em hora;
-- `token`: uma vez por dia.
+- `rotina-tokens`: uma vez por dia;
+- `relatorio`: uma vez por semana (desempenho por rede e formato).
+
+**Padrões seguros:**
+- só Instagram, pelo login do Instagram (`PLANET_MKT_REDES=instagram`, `PLANET_MKT_IG_AUTH=instagram`);
+- grade moderada.
+
+A Página do Facebook é ligada à parte, só depois de autorizada (ver `ATIVACAO-E-REQUISITOS.md`, 1-B).
 
 ## Testes
 

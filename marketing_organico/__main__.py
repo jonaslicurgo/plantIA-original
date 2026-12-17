@@ -27,8 +27,16 @@ def main(argv=None):
     pl.add_argument("--dias", type=int, default=1)
     sub.add_parser("publicar", help="processa a fila (simulação, ou real se autorizado)")
     sub.add_parser("verificar", help="confere token, permissões, IDs e contas (somente leitura)")
-    sub.add_parser("token", help="monitora validade e permissões do token")
-    sub.add_parser("renovar-token", help="renovação permitida (token de usuário -> token de Página, no cofre)")
+    tk = sub.add_parser("token", help="monitora validade e permissões dos tokens, separadamente por rede")
+    tk.add_argument("--rede", choices=("instagram", "facebook"))
+    rn = sub.add_parser("renovar-token", help="renovação oficial do token (Instagram: refresh; Facebook: token de Página)")
+    rn.add_argument("--rede", choices=("instagram", "facebook"), default="instagram")
+    sub.add_parser("rotina-tokens", help="diária: renova o token do Instagram perto do vencimento e monitora as redes")
+    au = sub.add_parser("autorizar", help="PROPRIETÁRIO: gera o link oficial de autorização da Meta")
+    au.add_argument("--rede", choices=("instagram", "facebook"), required=True)
+    ca = sub.add_parser("concluir-autorizacao", help="PROPRIETÁRIO: cola o código e o state devolvidos pela Meta")
+    ca.add_argument("--rede", choices=("instagram", "facebook"), required=True)
+    sub.add_parser("relatorio", help="relatório de desempenho por rede e formato")
     sub.add_parser("metricas", help="coleta métricas das publicações")
     pn = sub.add_parser("painel", help="gera o painel HTML (calendário, fila, métricas)")
     pn.add_argument("--saida")
@@ -58,9 +66,24 @@ def main(argv=None):
     elif args.comando == "verificar":
         saida = central.verificar()
     elif args.comando == "token":
-        saida = central.monitorar_token()
+        saida = central.monitorar_token(args.rede)
     elif args.comando == "renovar-token":
-        saida = central.renovar_token()
+        saida = central.renovar_token(args.rede)
+    elif args.comando == "rotina-tokens":
+        saida = central.rotina_tokens()
+    elif args.comando == "autorizar":
+        saida = {"abra_no_seu_navegador": central.iniciar_oauth(args.rede),
+                 "depois": f"python -m marketing_organico concluir-autorizacao --rede {args.rede}"}
+    elif args.comando == "concluir-autorizacao":
+        if not sys.stdin.isatty():
+            raise SystemExit("execute no seu terminal: o código não pode vir de arquivo nem de histórico")
+        import getpass
+        # Lidos sem eco: o código e o state não aparecem na tela, no histórico do shell nem em logs.
+        codigo = getpass.getpass("Código (parâmetro code= do endereço de retorno): ").strip().removesuffix("#_")
+        estado = getpass.getpass("State (parâmetro state= do endereço de retorno): ").strip()
+        saida = central.concluir_oauth(args.rede, codigo, estado)
+    elif args.comando == "relatorio":
+        saida = central.relatorio()
     elif args.comando == "metricas":
         saida = central.coletar_metricas()
     elif args.comando == "painel":

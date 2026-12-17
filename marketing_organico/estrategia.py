@@ -6,18 +6,23 @@ import hashlib
 from datetime import datetime, timedelta
 
 from .armazenamento import iso
-from .config import BRASILIA, GRADE_PADRAO
+from .config import BRASILIA, GRADE_MODERADA, GRADE_PADRAO
 
 # Ângulos possíveis por formato, em ordem de preferência.
 ANGULOS = {
     "feed": ("curiosidade", "cuidado", "app"),
-    "carrossel": ("ficha", "seguranca"),
+    "carrossel": ("ficha", "seguranca", "app"),  # app no carrossel = "como funciona" (identificação por foto)
     "reels": ("curiosidade", "cuidado", "app"),
     "stories": ("curiosidade", "cuidado", "seguranca", "app"),
 }
+# Frequência moderada: poucos posts por dia, então a divulgação (como funciona / app) vem primeiro quando o
+# intervalo mínimo permite; nos demais dias valem os educativos. Resultado: ~1 em 4 posts é divulgação.
+ANGULOS_MODERADA = {**ANGULOS, "carrossel": ("app", "ficha", "seguranca"),
+                    "stories": ("app", "curiosidade", "cuidado", "seguranca")}
 # Ângulos que exigem foto licenciada da espécie (imagem principal do post).
 EXIGE_FOTO = {("feed", "curiosidade"), ("feed", "cuidado"), ("reels", "curiosidade"), ("reels", "cuidado")}
 INTERVALO_APP_DIAS = 3  # conteúdo institucional do app no máximo a cada 3 dias por formato
+INTERVALO_APP_FORMATO = {"carrossel": 7}  # o "como funciona" é sempre o mesmo: no máximo 1 por semana
 
 
 def chave_unica(formato, angulo, especie_id, campos):
@@ -74,9 +79,16 @@ def pesos_por_formato(metricas):
     return {f: (soma[f] / n[f], n[f]) for f in soma}
 
 
-def grade_do_dia(maximo, metricas):
+def grade_base(dia, nome="completa"):
+    """Grade do dia: 'moderada' (2 a 3 por dia, varia com o dia da semana) ou 'completa' (até 10)."""
+    if nome == "moderada":
+        return list(GRADE_MODERADA[dia.weekday()])
+    return list(GRADE_PADRAO)
+
+
+def grade_do_dia(maximo, metricas, base=None):
     """Aplica o teto diário e corta horários do formato com desempenho fraco (>= 5 amostras e < 50% da média)."""
-    grade = list(GRADE_PADRAO)
+    grade = list(GRADE_PADRAO if base is None else base)
     pesos = pesos_por_formato(metricas)
     validos = {f: t for f, (t, amostras) in pesos.items() if amostras >= 5}
     if len(validos) >= 2:
@@ -97,7 +109,7 @@ def grade_do_dia(maximo, metricas):
     return grade
 
 
-def planejar_dia(dia, especies, historico, metricas=(), maximo=10, dias_sem_repetir=45):
+def planejar_dia(dia, especies, historico, metricas=(), maximo=10, dias_sem_repetir=45, grade="completa"):
     """Gera a lista de conteúdos planejados para `dia` (date). `historico` = conteúdos já existentes."""
     limite = (datetime.combine(dia, datetime.min.time()) - timedelta(days=dias_sem_repetir)).date().isoformat()
     # Rejeitados também contam: o mesmo material reprovado não volta no dia seguinte.
@@ -113,17 +125,26 @@ def planejar_dia(dia, especies, historico, metricas=(), maximo=10, dias_sem_repe
     especies_hoje = {c["especie_id"] for c in do_dia if c["especie_id"]}
     horarios_ocupados = {c["horario"] for c in do_dia}
     plano = []
-    ordem = sorted(especies, key=lambda e: hashlib.sha256(f"{dia}|{e.id}".encode()).hexdigest())
-    for hora, formato in grade_do_dia(maximo - len(do_dia), metricas):
+    ultimo_uso = {}
+    for c in recentes:  # espécie usada há mais tempo (ou nunca) vem primeiro: variedade ao longo da semana
+        if c["especie_id"]:
+            ultimo_uso[c["especie_id"]] = max(ultimo_uso.get(c["especie_id"], ""), c["data"])
+    ordem = sorted(especies, key=lambda e: (ultimo_uso.get(e.id, ""),
+                                            hashlib.sha256(f"{dia}|{e.id}".encode()).hexdigest()))
+    for hora, formato in grade_do_dia(maximo - len(do_dia), metricas, grade_base(dia, grade)):
         h, m = map(int, hora.split(":"))
         momento = datetime(dia.year, dia.month, dia.day, h, m, tzinfo=BRASILIA)
         if iso(momento) in horarios_ocupados:
             continue
         escolhido = None
-        for angulo in ANGULOS[formato]:
+        angulos = (ANGULOS_MODERADA if grade == "moderada" else ANGULOS)[formato]
+        if grade == "moderada" and formato in {"feed", "reels"} and dia.toordinal() % 2:
+            angulos = ("cuidado", "curiosidade", *[a for a in angulos if a not in {"cuidado", "curiosidade"}])
+        for angulo in angulos:
             if angulo == "app":
                 ultimo = app_recente.get(formato)
-                if ultimo and ultimo > (dia - timedelta(days=INTERVALO_APP_DIAS)).isoformat():
+                intervalo = INTERVALO_APP_FORMATO.get(formato, INTERVALO_APP_DIAS)
+                if ultimo and ultimo > (dia - timedelta(days=intervalo)).isoformat():
                     continue
                 if any(p["angulo"] == "app" for p in plano):
                     continue

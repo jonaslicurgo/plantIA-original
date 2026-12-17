@@ -14,8 +14,10 @@ import urllib.parse
 import urllib.request
 
 GRAPH = "https://graph.facebook.com"
+GRAPH_IG = "https://graph.instagram.com"       # API do Instagram com login do Instagram
+API_IG = "https://api.instagram.com"           # troca do código OAuth do Instagram
 RUPLOAD = "https://rupload.facebook.com"
-HOSTS_META = frozenset({"graph.facebook.com", "rupload.facebook.com"})
+HOSTS_META = frozenset({"graph.facebook.com", "rupload.facebook.com", "graph.instagram.com", "api.instagram.com"})
 
 # Classificação dos códigos de erro documentados da Graph API.
 CODIGOS_TOKEN = {190, 102, 463, 467}
@@ -81,23 +83,29 @@ class ClienteMeta:
         self.transporte = transporte
         self.token = token if token is not None else config.page_token
         self.versao = config.graph_versao
+        # Instagram: token e host próprios. Autorizar o Instagram não autoriza a Página (e vice-versa).
+        self.ig_login = config.ig_auth == "instagram"
+        self.ig_host = GRAPH_IG if self.ig_login else GRAPH
+        self.ig_token = config.ig_token if self.ig_login else self.token
 
     # ---- base -------------------------------------------------------------------
-    def _prova(self, token):
-        if not self.config.app_secret:
+    def _prova(self, token, host=GRAPH):
+        if host != GRAPH or not self.config.app_secret or "|" in token:
             return {}
         assinatura = hmac.new(self.config.app_secret.encode(), token.encode(), hashlib.sha256).hexdigest()
         return {"appsecret_proof": assinatura}
 
-    def chamar(self, metodo, caminho, parametros=None, token=None, host=GRAPH, cabecalhos=None):
+    def chamar(self, metodo, caminho, parametros=None, token=None, host=GRAPH, cabecalhos=None, versionado=True,
+               sem_token=False):
         token = token or self.token
-        if not token:
+        if not token and not sem_token:
             raise ErroMeta("token", "token ausente")
         p = {k: (json.dumps(v) if isinstance(v, (list, dict)) else v) for k, v in (parametros or {}).items()
              if v is not None}
-        p["access_token"] = token
-        p.update(self._prova(token))
-        url = f"{host}/{self.versao}/{caminho.lstrip('/')}"
+        if not sem_token:
+            p["access_token"] = token
+            p.update(self._prova(token, host))
+        url = f"{host}/{self.versao}/{caminho.lstrip('/')}" if versionado else f"{host}/{caminho.lstrip('/')}"
         status, corpo = self.transporte(metodo, url, p, cabecalhos or {})
         if status >= 400 or (isinstance(corpo, dict) and "error" in corpo):
             raise classificar(status, corpo)
@@ -114,30 +122,39 @@ class ClienteMeta:
     def pagina(self, page_id):
         return self.chamar("GET", page_id, {"fields": "id,name,instagram_business_account{id,username}"})
 
+    def _ig(self, metodo, caminho, parametros=None):
+        if not self.ig_token:
+            raise ErroMeta("token", "token do Instagram ausente")
+        return self.chamar(metodo, caminho, parametros, token=self.ig_token, host=self.ig_host)
+
     def ig_conta(self, ig_id):
-        return self.chamar("GET", ig_id, {"fields": "id,username,name"})
+        if self.ig_login:
+            corpo = self._ig("GET", "me", {"fields": "user_id,username,account_type"})
+            return {"id": str(corpo.get("user_id") or corpo.get("id")), "username": corpo.get("username"),
+                    "account_type": corpo.get("account_type")}
+        return self._ig("GET", ig_id, {"fields": "id,username,name"})
 
     def ig_limite(self, ig_id):
-        corpo = self.chamar("GET", f"{ig_id}/content_publishing_limit", {"fields": "quota_usage,config"})
+        corpo = self._ig("GET", f"{ig_id}/content_publishing_limit", {"fields": "quota_usage,config"})
         dados = (corpo.get("data") or [{}])[0]
         return dados.get("quota_usage", 0), (dados.get("config") or {}).get("quota_total")
 
     # ---- Instagram ---------------------------------------------------------------
     def ig_criar_container(self, ig_id, **campos):
-        return self.chamar("POST", f"{ig_id}/media", campos)["id"]
+        return self._ig("POST", f"{ig_id}/media", campos)["id"]
 
     def ig_status(self, container_id):
-        return self.chamar("GET", container_id, {"fields": "status_code,status"}).get("status_code")
+        return self._ig("GET", container_id, {"fields": "status_code,status"}).get("status_code")
 
     def ig_publicar(self, ig_id, container_id):
-        return self.chamar("POST", f"{ig_id}/media_publish", {"creation_id": container_id})["id"]
+        return self._ig("POST", f"{ig_id}/media_publish", {"creation_id": container_id})["id"]
 
     def ig_recentes(self, ig_id, limite=25):
-        return self.chamar("GET", f"{ig_id}/media", {"fields": "id,caption,timestamp,media_product_type",
+        return self._ig("GET", f"{ig_id}/media", {"fields": "id,caption,timestamp,media_product_type",
                                                     "limit": limite}).get("data", [])
 
     def ig_insights(self, midia_id, metricas):
-        corpo = self.chamar("GET", f"{midia_id}/insights", {"metric": ",".join(metricas)})
+        corpo = self._ig("GET", f"{midia_id}/insights", {"metric": ",".join(metricas)})
         return {m["name"]: (m.get("values") or [{}])[0].get("value", m.get("total_value", {}).get("value"))
                 for m in corpo.get("data", [])}
 
@@ -191,3 +208,53 @@ class ClienteMeta:
 
     def token_da_pagina(self, page_id, user_token):
         return self.chamar("GET", page_id, {"fields": "access_token"}, token=user_token)["access_token"]
+
+    # ---- Instagram com login do Instagram: renovação do token de longa duração (60 dias) ---------
+    def ig_renovar(self):
+        """Só para token de longa duração com pelo menos 24 h de emitido. Devolve (token, expira_em_s)."""
+        corpo = self.chamar("GET", "refresh_access_token", {"grant_type": "ig_refresh_token"}, token=self.ig_token,
+                            host=GRAPH_IG, versionado=False)
+        return corpo["access_token"], corpo.get("expires_in")
+
+
+# ---- OAuth oficial (o proprietário autoriza no navegador DELE; o código é colado no terminal DELE) ----
+ESCOPOS_IG = ("instagram_business_basic", "instagram_business_content_publish", "instagram_business_manage_insights")
+ESCOPOS_FB = ("pages_show_list", "pages_read_engagement", "pages_manage_posts", "read_insights", "business_management")
+
+
+def url_autorizacao(config, rede, estado):
+    if rede == "instagram":
+        if not (config.ig_app_id and config.redirect_uri):
+            raise ValueError("defina PLANET_MKT_IG_APP_ID e PLANET_MKT_REDIRECT_URI")
+        q = {"client_id": config.ig_app_id, "redirect_uri": config.redirect_uri, "response_type": "code",
+             "scope": ",".join(ESCOPOS_IG), "state": estado}
+        return "https://www.instagram.com/oauth/authorize?" + urllib.parse.urlencode(q)
+    if not (config.app_id and config.redirect_uri):
+        raise ValueError("defina PLANET_MKT_META_APP_ID e PLANET_MKT_REDIRECT_URI")
+    q = {"client_id": config.app_id, "redirect_uri": config.redirect_uri, "response_type": "code",
+         "scope": ",".join(ESCOPOS_FB), "state": estado}
+    return f"https://www.facebook.com/{config.graph_versao}/dialog/oauth?" + urllib.parse.urlencode(q)
+
+
+def trocar_codigo(cliente, rede, codigo):
+    """Código OAuth -> token de longa duração. Instagram: token do usuário do Instagram (60 dias).
+    Facebook: token de usuário de longa duração -> token da Página (sem expiração enquanto válido)."""
+    cfg = cliente.config
+    if rede == "instagram":
+        corpo = cliente.chamar("POST", "oauth/access_token", {
+            "client_id": cfg.ig_app_id, "client_secret": cfg.ig_app_secret, "grant_type": "authorization_code",
+            "redirect_uri": cfg.redirect_uri, "code": codigo}, host=API_IG, versionado=False, sem_token=True)
+        curto = corpo.get("access_token") or (corpo.get("data") or [{}])[0].get("access_token")
+        permissoes = corpo.get("permissions") or (corpo.get("data") or [{}])[0].get("permissions") or ""
+        longo = cliente.chamar("GET", "access_token", {"grant_type": "ig_exchange_token",
+                                                        "client_secret": cfg.ig_app_secret},
+                               token=curto, host=GRAPH_IG, versionado=False)
+        lista = permissoes.split(",") if isinstance(permissoes, str) else list(permissoes)
+        return {"ig_token": longo["access_token"], "expira_em_s": longo.get("expires_in"),
+                "permissoes_instagram": [p.strip() for p in lista if p.strip()]}
+    corpo = cliente.chamar("GET", "oauth/access_token", {
+        "client_id": cfg.app_id, "client_secret": cfg.app_secret, "redirect_uri": cfg.redirect_uri,
+        "code": codigo}, sem_token=True)
+    usuario, _exp = cliente.trocar_token_usuario(corpo["access_token"])
+    pagina = cliente.token_da_pagina(cfg.fb_page_id, usuario)
+    return {"page_token": pagina, "user_token": usuario}

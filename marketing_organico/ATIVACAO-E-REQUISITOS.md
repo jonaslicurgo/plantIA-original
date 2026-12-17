@@ -1,6 +1,61 @@
 # Marketing orgânico: requisitos externos, limitações, custos e ativação
 
-Atualizado em 16/12/2026. Estado: **simulação**. Nada foi publicado e nenhuma conta da Meta foi acessada.
+Atualizado em 17/12/2026. Estado: **simulação**. Nada foi publicado e nenhuma conta da Meta foi acessada.
+
+## 0. Diagnóstico da conexão em 17/12/2026
+
+A autorização da Meta **não chegou a nenhum sistema acessível à automação**:
+
+- **Central de Vendas IA:** tem conectores de mensagens do Instagram (Direct), WhatsApp e Meta Ads. Não tem publicação orgânica nem fluxo de autorização (OAuth). As credenciais são digitadas manualmente no cofre dela, e o `docs/STATUS.md` diz que o deploy aguarda autorização e que nenhuma API externa real foi chamada. Não foi alterada.
+- **Hospedagem de produção:** nenhuma variável da Meta, do Instagram ou do Facebook em nenhum serviço. Só os nomes foram conferidos, nunca os valores.
+- **Esta sessão:** nenhum token da Meta disponível.
+
+Conclusão:
+- **Instagram:** não conectado.
+- **Página do Facebook:** não autorizada e desligada.
+- **Permissões:** não verificáveis sem token.
+
+O passo indispensável do proprietário é a seção 1-A (ou 1-B), feita no terminal dele.
+
+## 1-A. Caminho recomendado: login do Instagram (só o Instagram)
+
+Não precisa de Página nem de usuário do sistema. Escopos: `instagram_business_basic`, `instagram_business_content_publish`, `instagram_business_manage_insights`. Token de 60 dias, renovado automaticamente pela rotina diária (`rotina-tokens`), sempre pela API oficial (`refresh_access_token`).
+
+1. No app da Meta (tipo Empresa), adicionar o produto "API do Instagram com login do Instagram". Cadastrar a URL de retorno, por exemplo `https://planet.meuqi.ia.br/autorizacao`. A página pode até dar 404: o que importa é o endereço que aparece na barra.
+2. No local de execução, configurar:
+   - `PLANET_MKT_IG_APP_ID`;
+   - `PLANET_MKT_IG_APP_SECRET` (segredo);
+   - `PLANET_MKT_REDIRECT_URI`;
+   - `PLANET_MKT_COFRE` (arquivo fora do repositório; é criado com permissão 0600).
+3. No terminal do proprietário, rodar:
+   ```bash
+   python -m marketing_organico autorizar --rede instagram
+   ```
+   Abra o link no navegador, entre como @planetia.contato e aceite.
+4. Ainda no terminal, rodar:
+   ```bash
+   python -m marketing_organico concluir-autorizacao --rede instagram
+   ```
+   Cole o `code` e o `state` do endereço de retorno. A digitação fica oculta. O `state` vale por 15 minutos e uma única vez, e o token vai só para o cofre.
+5. Rodar:
+   ```bash
+   python -m marketing_organico verificar
+   ```
+   Confere o token, as permissões, a conta @planetia.contato, o ID e a cota, **separadamente por rede**.
+
+## 1-B. Página do Facebook (opcional, autorizada à parte)
+
+Autorizar o Instagram **não** autoriza a Página. A Página só entra na fila com `PLANET_MKT_REDES=instagram,facebook` e um token de Página com `pages_manage_posts`, `pages_read_engagement`, `pages_show_list` e `read_insights`. A permissão precisa estar concedida **para a Página Planet-ia**: se valer para outra Página, o monitor marca "fora do alvo".
+
+Há dois caminhos:
+- `autorizar --rede facebook` e depois `concluir-autorizacao --rede facebook`;
+- token de usuário do sistema (R4), mais estável.
+
+Se a Página perder a permissão, só a Página para; o Instagram segue, e vice-versa.
+
+## Frequência
+
+O padrão é `PLANET_MKT_GRADE=moderada`: 2 a 3 posts por dia (18 a 19 por semana), cerca de 1 em 4 de divulgação. O carrossel "Como funciona" sai no máximo 1 vez por semana. Depois de 20 medições, a grade corta sozinha o formato de desempenho fraco. `PLANET_MKT_GRADE=completa` (até 10 por dia) só deve ser usada depois que o banco botânico crescer (seção 5).
 
 > Nunca envie senha, token ou chave pelo chat. Os segredos ficam só em variáveis de ambiente do local onde a automação roda, ou no cofre local com permissão 0600 (`PLANET_MKT_COFRE`).
 
@@ -89,7 +144,7 @@ Nenhuma opção foi contratada ou configurada.
 Com o banco botânico atual (23 espécies, cerca de 150 fatos usáveis com fonte, 12 fotos licenciadas), a simulação de 30 dias gerou **41 conteúdos inéditos aprovados**: 10/dia nos 2 primeiros dias, depois 9, 8 e 3, e em seguida só o que ainda é inédito. O sistema **não repete** para completar a cota, e o revisor reprova textos parecidos.
 
 **Recomendações:**
-- Começar com `PLANET_MKT_MAX_DIARIO=3`. Isso dá cerca de 2 semanas de material e, com a janela de 45 dias, cerca de 1 por dia de forma sustentada.
+- Começar com a grade moderada (padrão desde 17/12). Ensaio de 7 dias: 19 conteúdos, todos aprovados na revisão. Fotos licenciadas limitam feed e Reels: a mesma espécie pode reaparecer na semana, sempre com fato diferente.
 - Para sustentar mais volume, ampliar o banco botânico revisado (novas espécies, fatos e fotos com fonte e licença) pelo fluxo normal do app. O marketing herda automaticamente.
 - Não ampliar com texto inventado nem com fontes sem licença comercial confirmada. Os termos de Kew e NC State ainda estão pendentes (auditoria de 16/12).
 
@@ -129,9 +184,11 @@ python -m marketing_organico desativar --por "<nome>"
 Ou defina `PLANET_MKT_PAUSA=1`.
 
 **Token:**
-- o comando `token` avisa 15 dias antes de expirar;
-- com usuário do sistema, o token não expira;
-- `renovar-token` só serve para token de usuário de longa duração e grava apenas no cofre.
+- `token [--rede instagram|facebook]` avisa 15 dias antes de expirar;
+- `rotina-tokens` (1×/dia) renova sozinho o token do Instagram quando faltam 15 dias ou menos;
+- com usuário do sistema, o token de Página não expira;
+- `renovar-token --rede facebook` troca o token de usuário de longa duração por um novo token de Página;
+- toda renovação grava apenas no cofre 0600 e nunca registra o token.
 
 ## 7. O que os testes comprovam e o que não comprovam
 

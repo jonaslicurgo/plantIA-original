@@ -25,7 +25,7 @@ def gerar(armazenamento, config, destino):
     dias = defaultdict(list)
     for c in conteudos:
         dias[c["data"]].append(c)
-    token = armazenamento.ler_estado("token") or {}
+    tokens = {r: armazenamento.ler_estado(f"token:{r}") or {} for r in ("instagram", "facebook")}
     verificacao = armazenamento.ler_estado("verificacao") or {}
     ativacao = armazenamento.ler_estado("ativacao")
     pesos = armazenamento.ler_estado("pesos") or {}
@@ -53,8 +53,13 @@ def gerar(armazenamento, config, destino):
         contagem[p["status"]] += 1
     metricas = "".join(f"<tr><td>{_e(f)}</td><td>{v['taxa']:.2%}</td><td>{v['amostras']}</td></tr>"
                        for f, v in sorted(pesos.items()))
-    itens_verif = "".join(f"<li>{'✔' if i['ok'] else '✘'} {_e(i['item'])} <small>{_e(i['detalhe'])}</small></li>"
-                          for i in verificacao.get("itens", []))
+    itens_verif = "".join(
+        f"<li><b>{_e(rede.capitalize())}</b> {'✔' if i['ok'] else '✘'} {_e(i['item'])} <small>{_e(i['detalhe'])}</small></li>"
+        for rede in ("instagram", "facebook") for i in verificacao.get(rede, []))
+    redes_ativas = ", ".join(config.redes)
+    linhas_token = "".join(
+        f"<li><b>{_e(r.capitalize())}</b>: {'INVÁLIDO' if t.get('invalido') else ('válido' if t.get('valido') else 'não verificado')}"
+        f" · expira: {_e(t.get('expira_em', '—'))}</li>" for r, t in tokens.items())
     pagina = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>PLANET-IA · Marketing orgânico</title>
 <style>body{{font-family:system-ui,sans-serif;background:#0f1613;color:#eaf2ec;margin:0;padding:16px}}
@@ -67,8 +72,9 @@ td,th{{border:1px solid #2c3a33;padding:4px 8px}}small{{color:#a7b4ac}}</style><
 <h1>PLANET-IA · Marketing orgânico (Instagram @planetia.contato + Página Planet-ia)</h1>
 <p class="modo"><b>Modo:</b> {_e(modo)}</p>
 <h2>Fila</h2><p>{" · ".join(f"{_e(k)}: {v}" for k, v in sorted(contagem.items())) or "vazia"}</p>
-<h2>Token e verificação</h2><p>Token: {_e(token.get("expira_em", "não verificado"))}
-{"· <b>INVÁLIDO</b>" if token.get("invalido") else ""}</p><ul>{itens_verif or "<li>verificação não executada</li>"}</ul>
+<p><b>Redes ativas:</b> {_e(redes_ativas)} (o Facebook só entra quando autorizado)</p>
+<h2>Tokens (separados por rede)</h2><ul>{linhas_token}</ul>
+<h2>Verificação</h2><ul>{itens_verif or "<li>verificação não executada</li>"}</ul>
 <h2>Desempenho por formato (taxa de interação)</h2>
 <table><tr><th>formato</th><th>taxa</th><th>amostras</th></tr>{metricas or "<tr><td colspan=3>sem métricas</td></tr>"}</table>
 <h2>Calendário</h2>{"".join(linhas) or "<p>sem conteúdos</p>"}
