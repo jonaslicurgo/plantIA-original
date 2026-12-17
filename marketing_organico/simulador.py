@@ -34,6 +34,7 @@ class GraphSimulada:
             "instagram_business_basic", "instagram_business_content_publish", "instagram_business_manage_insights"))
         self.ig_token_valido = True
         self.suat, self.suat_valido = TOKEN_SUAT_SIMULADO, True
+        self.pagina_compartilhada = True
         self.escopos_unificado = ["instagram_basic", "instagram_content_publish", "instagram_manage_insights",
                                   "instagram_manage_messages", "instagram_manage_comments"]
         self.alvos = {}  # escopo -> lista de IDs autorizados (granular_scopes); vazio = todos
@@ -113,6 +114,13 @@ class GraphSimulada:
             return erro(190, "Error validating access token: Session has expired.", 400, 463)
         if caminho == "me":
             return 200, {"id": "9990001", "client_business_id": "8880001"}
+        if caminho == "me/permissions":
+            return 200, {"data": [{"permission": e, "status": "granted"} for e in self.escopos_unificado]}
+        if caminho == "me/accounts":
+            if "pages_show_list" not in self.escopos_unificado or not self.pagina_compartilhada:
+                return 200, {"data": []}
+            return 200, {"data": [{"id": self.page_id, "name": self.nome_pagina, "access_token": self.token,
+                                   "tasks": ["CREATE_CONTENT", "ANALYZE"]}]}
         if caminho == "me/assigned_instagram_accounts":
             if "instagram_basic" not in self.escopos_unificado:
                 return erro(10, "Application does not have permission for this action", 403)

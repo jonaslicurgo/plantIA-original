@@ -61,6 +61,31 @@ Fontes oficiais:
 - https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/permissions
 - https://developers.facebook.com/documentation/instagram-platform/content-publishing
 
+### Situação real em 17/12/2026 (verificação somente leitura, `/me/permissions`)
+
+- **Instagram @planetia.contato:** pronto para publicar.
+  - Concedidas: `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments` e `instagram_manage_messages`.
+  - Conta compartilhada; ID 17841427704855348.
+  - Cota: 0 de 100 publicações em 24 h.
+  - Falta `instagram_manage_insights` (métricas), que não impede publicar.
+- **Página Planet-ia:** **não autorizada no app.** O token não tem nenhuma permissão `pages_*` e `/me/accounts` não lista nenhuma Página. Selecionar a Página junto com o Instagram no Business Suite não basta: ela precisa estar na **configuração do login unificado** (permissões e ativos), e o token precisa ser gerado de novo.
+
+### Página Planet-ia pelo mesmo login unificado (sem app novo)
+
+1. Em **Configurar seu app** → pré-visualização da configuração → **Editar permissões**, marque:
+   - `pages_show_list`, `pages_read_engagement` e `pages_manage_posts`, obrigatórias para publicar na Página;
+   - `read_insights` (métricas da Página);
+   - `instagram_manage_insights` (métricas do Instagram).
+
+   Salve.
+2. Em **Gerar tokens de acesso** → **Gerar token**, no login, selecione o portfólio e marque **a Página Planet-ia e o Instagram @planetia.contato** como ativos.
+3. Substitua o token no formulário seguro de `graph.facebook.com`, sem colar no chat.
+4. Rode `verificar` com `PLANET_MKT_REDES=instagram,facebook`. A Página é conferida à parte: permissões, Página compartilhada e nome.
+   - O token da Página é obtido de `/me/accounts` na hora e fica **só na memória**.
+   - Se a Página falhar, o Instagram continua.
+
+**Ponto a confirmar no primeiro teste real da Página:** no cofre de rede, o cabeçalho com o token de usuário do sistema convive com o token da Página enviado no parâmetro. A leitura de `verificar` confirma isso antes de qualquer publicação. Se a Meta recusar, a automação deve rodar com o cofre 0600 (`guardar-token`) no servidor de execução.
+
 ## 1-0-b. Caminho anterior: login do Instagram (token IGAA…)
 
 Só para apps com a aba "Configuração da API com login do Instagram". Use `PLANET_MKT_IG_AUTH=instagram`, com `graph.instagram.com` e as permissões `instagram_business_*`.

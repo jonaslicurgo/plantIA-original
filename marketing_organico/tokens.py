@@ -162,41 +162,70 @@ def _monitorar_instagram_login(cliente, armazenamento, relogio):
 
 
 def _monitorar_unificado(cliente, armazenamento, relogio, ig_id=None):
-    """Login unificado (token de usuário do sistema, graph.facebook.com).
+    """Login unificado (token de usuário do sistema, graph.facebook.com), somente leitura.
 
-    Validade: /me?fields=client_business_id. Conta: /me/assigned_instagram_accounts. Permissões, sem chave do app:
-    a cota de publicação exige instagram_basic + instagram_content_publish (referência content_publishing_limit);
-    métricas (instagram_manage_insights) só geram aviso, pois não impedem publicar.
+    Validade: /me?fields=client_business_id. Permissões: /me/permissions. Conta: /me/assigned_instagram_accounts.
+    Confirmação prática de publicar: cota de publicação (exige instagram_basic + instagram_content_publish).
+    Métricas (instagram_manage_insights) só geram aviso: não impedem publicar.
     """
     agora = relogio()
     anterior = armazenamento.ler_estado("token:instagram") or {}
     negocio = cliente.negocio_cliente()
+    concedidas = cliente.permissoes_concedidas()
     conta = cliente.ig_conta(ig_id)
+    obrigatorias = ("instagram_basic", "instagram_content_publish")
     estado = {**anterior, "verificado_em": iso(agora), "valido": True, "invalido": False, "login": "unificado",
               "usuario": conta.get("username"), "contas_compartilhadas": conta.get("contas"),
               "tem_negocio_cliente": bool(negocio.get("client_business_id")),
-              "expira_em": anterior.get("expira_em") or "nunca", "permissoes_faltando": []}
+              "permissoes_concedidas": sorted(concedidas),
+              "expira_em": anterior.get("expira_em") or "nunca",
+              "permissoes_faltando": [p for p in obrigatorias if p not in concedidas]}
     alertas = []
-    if not conta.get("id"):
-        estado["permissoes_faltando"].append("instagram_basic")
-        alertas.append("nenhuma conta do Instagram compartilhada com o app (ou falta instagram_basic)")
-        return estado, alertas
-    try:
-        cliente.ig_limite(conta["id"])
-        estado["publicar_confirmado"] = True
-    except ErroMeta as e:
-        if e.tipo != "permissao":
-            raise
-        estado["permissoes_faltando"].append("instagram_content_publish")
-        alertas.append("permissão de publicar ausente: instagram_content_publish")
-    try:
-        cliente._ig("GET", f"{conta['id']}/insights", {"metric": "reach", "period": "day"})
-        estado["metricas_confirmadas"] = True
-    except ErroMeta as e:
-        if e.tipo != "permissao":
-            raise
-        estado["metricas_confirmadas"] = False
+    if estado["permissoes_faltando"]:
+        alertas.append("permissões faltando: " + ", ".join(estado["permissoes_faltando"]))
+    estado["metricas_confirmadas"] = "instagram_manage_insights" in concedidas
+    if not estado["metricas_confirmadas"]:
         alertas.append("métricas indisponíveis: adicione instagram_manage_insights (não impede publicar)")
+    if not conta.get("id"):
+        alertas.append("nenhuma conta do Instagram compartilhada com o app")
+        if "instagram_basic" not in estado["permissoes_faltando"]:
+            estado["permissoes_faltando"].append("conta @planetia.contato não compartilhada")
+        return estado, alertas
+    if "instagram_content_publish" in concedidas:
+        try:
+            cliente.ig_limite(conta["id"])
+            estado["publicar_confirmado"] = True
+        except ErroMeta as e:
+            if e.tipo != "permissao":
+                raise
+            estado["permissoes_faltando"].append("instagram_content_publish")
+            alertas.append("a cota de publicação recusou: confira instagram_content_publish")
+    return estado, alertas
+
+
+def _monitorar_pagina_unificado(cliente, armazenamento, relogio):
+    """Página Planet-ia pelo mesmo login unificado: autorização própria, conferida à parte do Instagram."""
+    concedidas = cliente.permissoes_concedidas()
+    exigidas = ("pages_show_list", "pages_read_engagement", "pages_manage_posts")
+    estado = {"verificado_em": iso(relogio()), "login": "unificado", "valido": True, "invalido": False,
+              "permissoes_concedidas": sorted(p for p in concedidas if p.startswith("pages_") or p == "read_insights"),
+              "permissoes_faltando": [p for p in exigidas if p not in concedidas]}
+    alertas = []
+    if estado["permissoes_faltando"]:
+        alertas.append("permissões da Página faltando: " + ", ".join(estado["permissoes_faltando"]))
+    if "read_insights" not in concedidas:
+        alertas.append("métricas da Página indisponíveis: adicione read_insights (não impede publicar)")
+    pagina = cliente.carregar_pagina_unificado(PAGINA_FACEBOOK_ESPERADA) if "pages_show_list" in concedidas else {}
+    if pagina.get("id"):
+        estado["pagina_id"], estado["pagina_compartilhada"] = pagina["id"], True
+        armazenamento.gravar_estado("fb_page_id", pagina["id"])
+        if pagina.get("token_carregado"):
+            # O token da Página fica só na memória; entra na lista de segredos que nunca são gravados.
+            armazenamento.segredos = tuple(armazenamento.segredos) + (cliente.token,)
+    else:
+        estado["pagina_compartilhada"] = False
+        estado["permissoes_faltando"].append(f"Página {PAGINA_FACEBOOK_ESPERADA} não compartilhada com o app")
+        alertas.append(f"a Página {PAGINA_FACEBOOK_ESPERADA} não está entre os ativos do token")
     return estado, alertas
 
 
@@ -206,7 +235,9 @@ def monitorar(cliente, armazenamento, relogio, config=None, rede=None):
     estados, todos = {}, []
     for r in redes:
         try:
-            if r == "instagram" and cliente.ig_unificado:
+            if r == "facebook" and cliente.ig_unificado:
+                estado, alertas = _monitorar_pagina_unificado(cliente, armazenamento, relogio)
+            elif r == "instagram" and cliente.ig_unificado:
                 estado, alertas = _monitorar_unificado(cliente, armazenamento, relogio,
                                                        config.ig_user_id if config else None)
             elif r == "instagram" and cliente.ig_login:
@@ -320,14 +351,17 @@ def verificar(cliente, config, armazenamento, relogio):
         item("instagram", "consulta à conta do Instagram", False, f"{e.tipo}: {e}")
 
     # Facebook (conferido à parte; desligado não reprova o Instagram)
-    if "facebook" in config.redes or token_de_pagina(config) or config.page_token:
+    if "facebook" in config.redes or token_de_pagina(config) or config.page_token or cliente.ig_unificado:
         estado_fb, alertas_fb = monitorar(cliente, armazenamento, relogio, config, "facebook")
         item("facebook", "token da Página", not estado_fb.get("invalido") and not estado_fb.get("erro"),
              "; ".join(alertas_fb))
         item("facebook", "permissões da Página", not estado_fb.get("permissoes_faltando") and not estado_fb.get("erro"),
              ", ".join(estado_fb.get("permissoes_faltando", [])) or "pages_manage_posts")
         try:
-            pagina = cliente.pagina(config.fb_page_id)
+            page_id = str(config.fb_page_id or armazenamento.ler_estado("fb_page_id") or "")
+            if cliente.ig_unificado and not estado_fb.get("pagina_compartilhada"):
+                raise ErroMeta("permissao", "Página não compartilhada com o app (login unificado)")
+            pagina = cliente.pagina(page_id)
             item("facebook", "Página Planet-ia", pagina.get("name", "").lower() == PAGINA_FACEBOOK_ESPERADA.lower(),
                  f"nome: {pagina.get('name')}")
         except ErroMeta as e:

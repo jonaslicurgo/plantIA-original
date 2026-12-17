@@ -51,6 +51,7 @@ TOKEN_NO_PROXY = "injetado-pelo-proxy"
 PERMISSOES = {
     # Login unificado (documentação oficial, "Permissions for the Instagram API with Unified Login").
     ("instagram", "unificado"): ("instagram_basic", "instagram_content_publish", "instagram_manage_insights"),
+    ("facebook", "unificado"): ("pages_show_list", "pages_read_engagement", "pages_manage_posts", "read_insights"),
     ("instagram", "instagram"): ("instagram_business_basic", "instagram_business_content_publish",
                                  "instagram_business_manage_insights"),
     ("instagram", "facebook"): ("instagram_basic", "instagram_content_publish", "instagram_manage_insights",

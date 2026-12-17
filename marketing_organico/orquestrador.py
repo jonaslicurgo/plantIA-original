@@ -114,12 +114,19 @@ class Central:
 
     # ---- operação -------------------------------------------------------------------------
     def publicar(self):
+        if self.cliente.ig_unificado and "facebook" in self.config.redes and not self.cliente.token:
+            # Página pelo login unificado: token da Página obtido na hora e mantido só na memória.
+            tokens.monitorar(self.cliente, self.db, self.relogio, self.config, "facebook")
+        if not self.config.fb_page_id and self.db.ler_estado("fb_page_id"):
+            self.config = replace(self.config, fb_page_id=str(self.db.ler_estado("fb_page_id")))
         return Publicador(self.config, self.db, self.cliente, self.url_midia, self.relogio).processar()
 
     def verificar(self):
         relatorio = tokens.verificar(self.cliente, self.config, self.db, self.relogio)
         if not self.config.ig_user_id and self.db.ler_estado("ig_user_id"):
             self.config = replace(self.config, ig_user_id=self.db.ler_estado("ig_user_id"))
+        if not self.config.fb_page_id and self.db.ler_estado("fb_page_id"):
+            self.config = replace(self.config, fb_page_id=str(self.db.ler_estado("fb_page_id")))
         return relatorio
 
     def monitorar_token(self, rede=None):

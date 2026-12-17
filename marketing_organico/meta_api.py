@@ -148,6 +148,23 @@ class ClienteMeta:
                     "account_type": corpo.get("account_type")}
         return self._ig("GET", ig_id, {"fields": "id,username,name"})
 
+    def permissoes_concedidas(self):
+        """Login unificado: GET /me/permissions (somente leitura). Devolve o conjunto das concedidas."""
+        corpo = self._ig("GET", "me/permissions")
+        return {p.get("permission") for p in corpo.get("data") or [] if p.get("status") == "granted"}
+
+    def carregar_pagina_unificado(self, nome_esperado):
+        """Login unificado: acha a Página compartilhada e guarda o token dela SÓ na memória deste processo."""
+        corpo = self._ig("GET", "me/accounts", {"fields": "id,name,access_token,tasks"})
+        for pagina in corpo.get("data") or []:
+            if (pagina.get("name") or "").lower() == nome_esperado.lower():
+                if pagina.get("access_token"):
+                    self.token = pagina["access_token"]
+                return {"id": str(pagina.get("id")), "name": pagina.get("name"), "tasks": pagina.get("tasks") or [],
+                        "token_carregado": bool(pagina.get("access_token"))}
+        return {"id": "", "name": None, "tasks": [], "token_carregado": False,
+                "paginas_visiveis": len(corpo.get("data") or [])}
+
     def negocio_cliente(self):
         """Login unificado: valida o token e devolve o ID do portfólio empresarial (client_business_id)."""
         return self._ig("GET", "me", {"fields": "client_business_id"})

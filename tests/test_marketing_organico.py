@@ -773,12 +773,15 @@ class LoginUnificado(unittest.TestCase):
         self.sim.suat = "EAG1" + "q9Zt" * 12
 
     def proxy(self, metodo, url, parametros, cabecalhos):
-        """Imita o cofre de rede: injeta o token só em graph.facebook.com; o processo nunca o vê."""
-        self.assertNotIn("access_token", parametros)
-        self.assertNotIn("appsecret_proof", parametros)
+        """Imita o cofre de rede: injeta o token só em graph.facebook.com; o processo nunca o vê.
+        O token da Página (obtido em /me/accounts, só em memória) segue no parâmetro, como na API."""
+        self.assertIn(parametros.get("access_token"), {None, self.sim.token})
+        self.assertNotIn(self.sim.suat, str(parametros))
         self.assertFalse(url.startswith("https://graph.instagram.com/"), "login unificado não usa graph.instagram.com")
         if url.startswith("https://graph.facebook.com/"):
             cabecalhos = {**cabecalhos, "Authorization": f"Bearer {self.sim.suat}"}
+            if parametros.get("access_token"):  # parâmetro explícito prevalece sobre o cabeçalho injetado
+                cabecalhos = {k: v for k, v in cabecalhos.items() if k != "Authorization"}
         return self.sim(metodo, url, parametros, cabecalhos)
 
     def central(self, **env):
@@ -832,3 +835,43 @@ class LoginUnificado(unittest.TestCase):
             self.relogio.avancar(minutes=20)
         self.assertEqual({p["status"] for p in central.db.publicacoes()}, {"publicado"})
         self.assertTrue(self.sim.ig_publicadas)
+
+
+class PaginaPeloLoginUnificado(LoginUnificado):
+    """Página Planet-ia selecionada junto com o Instagram: autorização conferida à parte."""
+
+    def setUp(self):
+        super().setUp()
+        self.sim.token = "EAAP" + "w3Rt" * 12  # token da Página devolvido por /me/accounts
+
+    def test_sem_permissoes_da_pagina_instagram_segue_ok(self):
+        central = self.central(PLANET_MKT_REDES="instagram,facebook")
+        relatorio = central.verificar()
+        self.assertTrue(all(i["ok"] for i in relatorio["instagram"]), relatorio["instagram"])
+        self.assertFalse(relatorio["ok"], "Página ativa sem permissão reprova só a Página")
+        self.assertIn("pages_manage_posts", str(relatorio["facebook"]))
+
+    def test_pagina_compartilhada_e_conferida_sem_gravar_o_token(self):
+        self.sim.escopos_unificado += ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "read_insights"]
+        central = self.central(PLANET_MKT_REDES="instagram,facebook")
+        relatorio = central.verificar()
+        self.assertTrue(relatorio["ok"], relatorio)
+        self.assertEqual(str(central.config.fb_page_id), str(self.sim.page_id))
+        self.assertIn("Planet-ia", str(relatorio["facebook"]))
+        self.assertFalse([c for c in self.sim.chamadas if c[0] == "POST"], "verificação é só leitura")
+        for arquivo in self.dir.rglob("*"):
+            if arquivo.is_file():
+                dados = arquivo.read_bytes()
+                self.assertNotIn(self.sim.token.encode(), dados, arquivo)
+                self.assertNotIn(self.sim.suat.encode(), dados, arquivo)
+
+    def test_pagina_nao_compartilhada_e_apontada(self):
+        self.sim.escopos_unificado += ["pages_show_list", "pages_read_engagement", "pages_manage_posts"]
+        self.sim.pagina_compartilhada = False
+        relatorio = self.central(PLANET_MKT_REDES="instagram,facebook").verificar()
+        self.assertFalse(relatorio["ok"])
+        self.assertIn("não compartilhada", str(relatorio["facebook"]))
+
+    def test_pagina_desligada_nao_reprova_o_instagram(self):
+        relatorio = self.central().verificar()
+        self.assertTrue(relatorio["ok"], relatorio)
