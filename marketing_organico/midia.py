@@ -4,6 +4,8 @@ Provedores autorizados:
 - `cartoes_locais`: artes geradas localmente (Pillow + ffmpeg), sem custo, a partir das fotos licenciadas do
   banco botânico e da identidade visual do app;
 - `biblioteca_aprovada`: peças já aprovadas em `campanha/` (vídeo de 18 s e imagens), usadas sem alteração.
+- `banco_fotos` (banco_imagens.py): fotografias com licença comercial gratuita pela API oficial do Unsplash,
+  com download registrado e manifesto de licença por foto (LICENCAS-FOTOS.json). Sem custo.
 - Provedores pagos ou externos (geração de imagem/vídeo por IA) ficam DESLIGADOS: exigem autorização e orçamento.
 """
 

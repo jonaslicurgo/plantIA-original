@@ -19,6 +19,33 @@ def _dia(texto):
     return date.fromisoformat(texto)
 
 
+def _fotos(args):
+    """Banco de fotos: não depende da Central nem das redes sociais; nunca publica nada."""
+    from pathlib import Path
+
+    from .banco_imagens import BancoFotos, ErroFotos
+    banco = BancoFotos.from_env()
+    try:
+        if args.acao == "status":
+            saida = {"configurado": banco.configurado, "modo": "cofre de rede" if banco.proxy else "variável de ambiente",
+                     "limite": "50/h (demonstração) ou 5.000/h (produção)"}
+        elif args.acao == "buscar":
+            fotos = banco.buscar(" ".join(args.termos), None if args.orientacao == "qualquer" else args.orientacao,
+                                 args.cor, args.quantidade)
+            saida = {"limite_restante": banco.limite_restante,
+                     "fotos": [{"id": f.id, "descricao": f.descricao, "autor": f.autor, "dimensoes": f"{f.largura}x{f.altura}",
+                                "cor": f.cor, "pagina": f.pagina, "previa": f.url_regular} for f in fotos]}
+        else:
+            destino = Path(args.destino or banco.cache / "fotos")
+            saida = {"arquivos": [str(banco.baixar(i, destino, args.largura)) for i in args.termos],
+                     "manifesto": str(destino / "LICENCAS-FOTOS.json"), "limite_restante": banco.limite_restante}
+    except ErroFotos as e:
+        print(json.dumps({"erro": e.tipo, "mensagem": str(e)}, ensure_ascii=False, indent=2))
+        return 2
+    print(json.dumps(saida, ensure_ascii=False, indent=2))
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="marketing_organico", description=__doc__)
     sub = p.add_subparsers(dest="comando", required=True)
@@ -56,8 +83,18 @@ def main(argv=None):
     at.add_argument("--autoaprovar", action="store_true")
     de = sub.add_parser("desativar", help="interrompe a publicação real imediatamente")
     de.add_argument("--por", required=True)
+    fo = sub.add_parser("fotos", help="banco de fotos licenciadas (API oficial gratuita): status, buscar, baixar")
+    fo.add_argument("acao", choices=("status", "buscar", "baixar"))
+    fo.add_argument("termos", nargs="*", help="buscar: palavras da busca; baixar: IDs das fotos")
+    fo.add_argument("--orientacao", default="portrait", choices=("portrait", "landscape", "squarish", "qualquer"))
+    fo.add_argument("--cor", default=None)
+    fo.add_argument("--quantidade", type=int, default=20)
+    fo.add_argument("--destino", default=None)
+    fo.add_argument("--largura", type=int, default=2160)
     args = p.parse_args(argv)
 
+    if args.comando == "fotos":
+        return _fotos(args)
     central = Central(Config.from_env())
     saida = None
     if args.comando == "planejar":
