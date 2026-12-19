@@ -171,13 +171,22 @@
     <article><h2>Novos pagantes</h2><strong>{{ m.new }}</strong></article>
     <article><h2>Custo de aquisição (CAC)</h2><strong>{{ brl(m.cac|round|int) if m.cac is not none else "—" }}</strong>{% if m.cac is not none %}{{ tag("estimado") }}{% endif %}</article>
     <article><h2>Retorno sobre investimento</h2><strong>{{ pct(m.roi) }}</strong><p>(faturamento bruto − publicidade) ÷ publicidade</p></article>
-    <article><h2>Origem dos clientes</h2><strong>—</strong><p>Indisponível: o aplicativo não registra a origem do cadastro.</p></article>
+    <article><h2>Origem dos clientes</h2><strong>{{ m.origin.totals.signups if m.origin_enabled else "—" }}</strong><p>{% if m.origin_enabled %}cadastros com origem identificada no período.{% else %}Medição de origem desligada neste ambiente.{% endif %}</p></article>
 </section>
 <section class="owner-panel"><h2>Campanhas</h2><div class="owner-table"><table>
     <thead><tr><th>Campanha</th><th>Investimento</th></tr></thead>
     <tbody>{% for name, value in m.campaigns %}<tr><td>{{ name }}</td><td>{{ brl(value) }}</td></tr>{% else %}<tr><td colspan="2">Nenhuma campanha no período.</td></tr>{% endfor %}</tbody>
 </table></div>
 <p class="owner-note">Para registrar uma campanha, adicione uma despesa na categoria "Publicidade" com o nome da campanha em <a href="/admin/central/financeiro#despesas">Financeiro → Despesas</a>.</p></section>
+
+<section class="owner-panel" id="origem"><h2>Origem</h2>
+{% if m.origin_enabled %}<div class="owner-table"><table>
+    <thead><tr><th>Campanha</th><th>Conteúdo</th><th>Fonte</th><th>Visitas</th><th>Cadastros</th><th>Assinantes ativos hoje (desses cadastros)</th></tr></thead>
+    <tbody>{% for r in m.origin.rows %}<tr><td>{{ r.campaign }}</td><td>{{ r.content }}</td><td>{{ r.source }}</td><td>{{ r.visits }}</td><td>{{ r.signups }}</td><td>{{ r.subscribers }}</td></tr>{% else %}<tr><td colspan="6">Nenhuma origem registrada no período.</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><th colspan="3">Total</th><th>{{ m.origin.totals.visits }}</th><th>{{ m.origin.totals.signups }}</th><th>{{ m.origin.totals.subscribers }}</th></tr></tfoot>
+</table></div>
+<p class="owner-note">Medição interna automática, agregada e sem cookies, a partir dos parâmetros do link (utm_*, ref). Quem desativou em "Preferências de privacidade" não é contado. Cada chegada por link de campanha conta uma visita (recarregar conta de novo), sem identificação pessoal. Cadastros por e-mail levam a campanha do link; cadastros pelo Google não.</p>
+{% else %}<p class="owner-empty">Medição de origem desligada neste ambiente (variável PLANET_ORIGIN_TRACKING=0).</p>{% endif %}</section>
 
 {% elif section == "suporte" %}
 <section class="owner-cards">

@@ -1092,10 +1092,16 @@
   "ads.notice": "Mit Ihrer Einwilligung nutzen wir eine Technologie zur Werbemessung einer Partner-Werbeplattform, um zu erfahren, welche Anzeigen Besuche, Registrierungen und Abonnements bringen. Sie kann die besuchten Seiten und diese Ereignisse erfassen und, wenn Sie ein Konto haben, eine verschlüsselt geschützte Kennung. Wir verkaufen Ihre Daten nicht. Wenn Sie ablehnen, wird nichts davon geladen und die App funktioniert genauso.",
   "ads.accept": "Akzeptieren",
   "ads.reject": "Ablehnen",
-  "ads.footer_link": "Werbeeinstellungen",
   "ads.status.accepted": "Sie haben der Werbemessung zugestimmt.",
   "ads.status.refused": "Sie haben die Werbemessung abgelehnt. Es wird nichts geladen.",
   "ads.status.undecided": "Sie haben noch nicht gewählt. Bis zu Ihrer Zustimmung wird nichts geladen.",
   "ads.revoke_note": "Sie können Ihre Meinung jederzeit ändern. Bei Ablehnung endet die Messung auf diesem Gerät und wird, wenn Sie angemeldet sind, für Ihr Konto nicht mehr verwendet.",
-  "ads.signup_optin": "Optional: Ich stimme der Anzeigenmessung durch eine Partner-Werbeplattform zu, um zu erfahren, welche Anzeigen Registrierungen und Abonnements bringen. Sie ist weder für das Konto noch für die Installation der App nötig und kann jederzeit unter Werbeeinstellungen geändert werden."
+  "privacy_prefs.title": "Datenschutzeinstellungen",
+  "privacy_prefs.intro": "Hier steuern Sie die Messungen von PLANET-IA. Die Einzelheiten stehen in der Datenschutzerklärung.",
+  "origin.title": "Interne Kampagnenmessung",
+  "origin.auto_notice": "PLANET-IA misst intern und zusammengefasst, aus welchen Kampagnen und Links Besuche, Registrierungen und Abonnements kommen, anhand der Parameter des Links selbst. Dafür werden keine Cookies verwendet, weder IP-Adressen noch Browserdaten gespeichert und nichts an Dritte weitergegeben. Wenn Sie über einen Kampagnenlink ein Konto erstellen, wird die Kampagne dem Konto zugeordnet. Sie können die Messung jederzeit ausschalten.",
+  "origin.status.on": "Die interne Messung ist auf diesem Gerät aktiv.",
+  "origin.status.off": "Sie haben die interne Messung auf diesem Gerät ausgeschaltet.",
+  "origin.turn_on": "Einschalten",
+  "origin.turn_off": "Ausschalten"
 }

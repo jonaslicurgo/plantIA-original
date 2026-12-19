@@ -19,7 +19,7 @@ from fastapi import APIRouter, Form, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import text
 
-from plantia import commercial as billing, refunds
+from plantia import commercial as billing, origin, refunds
 from plantia.database import get_engine
 from plantia.services import pix, stripe_billing as stripe
 
@@ -292,7 +292,9 @@ def marketing_view(db, start, end, fin):
     new = sum(1 for r in _first_paid(db) if start <= r["at"] < end)
     return {"campaigns": sorted(campaigns.items(), key=lambda x: -x[1]), "spend": spend, "new": new,
             "cac": spend / new if new and spend else None,
-            "roi": (fin["gross"] - spend) / spend if spend else None, "ads": ads}
+            "roi": (fin["gross"] - spend) / spend if spend else None, "ads": ads,
+            "origin_enabled": origin.enabled(),
+            "origin": origin.report(db, start, end, {r["account_id"] for r in _active(db, int(time()))})}
 
 
 def support_view(db):

@@ -5,6 +5,7 @@ Rutas FastAPI: páginas HTML y API REST.
 from __future__ import annotations
 
 import os
+from urllib.parse import urlencode
 import asyncio
 from contextlib import asynccontextmanager, suppress
 import hashlib
@@ -21,8 +22,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import text
 
-from plantia import accounts, ads_pixel, commercial, markets, refunds, support
+from plantia import accounts, ads_pixel, commercial, markets, origin, refunds, support
 from plantia.admin_auth import router as admin_router
+from plantia.api.origin import router as origin_router
 from plantia.api.ads import router as ads_router
 from plantia.api.owner import router as owner_router
 from plantia.api.auth import router as auth_router
@@ -87,12 +89,22 @@ def quota_context(request):
         }}
 
 
+def origin_context(request):
+    """Footer link and, on the sign-up form, the campaign of the link (no notice, no cookie)."""
+    if getattr(request.state, "admin_site", False):
+        return {}
+    context = {"privacy_prefs": origin.enabled() or ads_pixel.enabled()}
+    if origin.active(request) and (found := origin.from_request(request)):
+        context["origin_carry"] = urlencode([(f, found[f]) for f in origin.FIELDS if f in found])
+    return context
+
+
 def ads_context(request):
-    """Advertising consent notice and pixel; empty (page unchanged) while the feature is off."""
+    """Advertising pixel after a valid consent; empty (page unchanged) while the feature is off."""
     return ads_pixel.context(request)
 
 
-templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations, quota_context, navigation_context, install_context, ads_context])
+templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations, quota_context, navigation_context, install_context, origin_context, ads_context])
 templates.env.globals["image_url"] = lambda path: f"/uploads/{Path(path).name}"
 
 
@@ -462,6 +474,7 @@ def create_app():
     pix.init()
     support.init()
     refunds.init()
+    origin.init()
     ads_pixel.init()
     accounts.clean_deleted_photos()
     async def retry_support_mail():
@@ -554,10 +567,12 @@ def create_app():
     app.add_exception_handler(StarletteHTTPException, error_handler)
     app.add_exception_handler(RequestValidationError, error_handler)
     app.middleware("http")(enforce_security)
+    app.middleware("http")(origin.middleware)
     app.middleware("http")(ads_pixel.middleware)
     app.include_router(admin_router)
     app.include_router(owner_router)
     app.include_router(auth_router)
+    app.include_router(origin_router)
     app.include_router(ads_router)
     app.include_router(commercial_router)
     app.include_router(support_router)

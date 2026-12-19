@@ -1,40 +1,40 @@
-/* PLANET-IA — página de vendas — nome do link "Preferências de publicidade" nos 12 idiomas.
-   Mesmo texto do aplicativo (chave ads.footer_link em plantia/locales). Só aparece se config.js ligar adsPixel. */
+/* PLANET-IA — página de vendas — nome do link "Preferências de privacidade" do rodapé nos 12 idiomas.
+   Mesmo texto do aplicativo (chave privacy_prefs.title em plantia/locales). */
 window.PLANET_ADS_I18N = {
  "pt-BR": {
-  "link": "Preferências de publicidade"
+  "link": "Preferências de privacidade"
  },
  "en": {
-  "link": "Advertising preferences"
+  "link": "Privacy preferences"
  },
  "es": {
-  "link": "Preferencias de publicidad"
+  "link": "Preferencias de privacidad"
  },
  "fr": {
-  "link": "Préférences publicitaires"
+  "link": "Préférences de confidentialité"
  },
  "de": {
-  "link": "Werbeeinstellungen"
+  "link": "Datenschutzeinstellungen"
  },
  "it": {
-  "link": "Preferenze pubblicitarie"
+  "link": "Preferenze sulla privacy"
  },
  "ja": {
-  "link": "広告の設定"
+  "link": "プライバシー設定"
  },
  "ko": {
-  "link": "광고 설정"
+  "link": "개인정보 설정"
  },
  "zh-Hans": {
-  "link": "广告偏好"
+  "link": "隐私偏好"
  },
  "hi": {
-  "link": "विज्ञापन प्राथमिकताएँ"
+  "link": "गोपनीयता प्राथमिकताएँ"
  },
  "id": {
-  "link": "Preferensi iklan"
+  "link": "Preferensi privasi"
  },
  "ar": {
-  "link": "تفضيلات الإعلانات"
+  "link": "تفضيلات الخصوصية"
  }
 };

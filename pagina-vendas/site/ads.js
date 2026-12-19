@@ -1,20 +1,36 @@
 /* PLANET-IA — página de vendas — medição de publicidade com consentimento.
    Desligada enquanto config.js não tiver adsPixel.enabled = true.
-   Sem banner: o consentimento é uma caixa facultativa, desmarcada por padrão, no cadastro do
-   aplicativo, e a escolha fica num cookie comum à página e ao aplicativo (adsPixel.cookieDomain).
-   Esta página só lê a escolha: o pixel é carregado apenas se o visitante já aceitou; sem aceite,
-   nada é carregado nem gravado. "Preferências de publicidade", no rodapé, abre a página de
-   preferências do aplicativo (aceitar, recusar ou retirar a qualquer momento).
+   Sem banner, caixa ou texto de consentimento: a escolha é feita só nas "Preferências de
+   privacidade" do aplicativo (link no rodapé, aqui e lá) e fica num cookie comum à página e ao
+   aplicativo (adsPixel.cookieDomain). Esta página só lê a escolha: o pixel é carregado apenas se
+   o visitante aceitou; sem aceite, nada é carregado nem gravado.
    Eventos desta página: visita (page). Cadastro, início de checkout e compra são
    medidos no aplicativo, com a mesma escolha. */
 (function () {
   "use strict";
   var cfg = (window.PLANET_CONFIG || {}).adsPixel || {};
   var texts = window.PLANET_ADS_I18N || {};
-  if (!cfg.enabled || !/^[A-Z0-9]{20}$/.test(cfg.id || "")) return;
   var KEY = "planet_ads_consent", VERSION = "v1";
   var root = document.documentElement, loaded = false;
   var app = (window.PLANET_CONFIG || {}).appUrl || "";
+
+  /* Rodapé: "Preferências de privacidade" fica sempre visível e abre a página do aplicativo
+     (medição interna e publicidade). Os detalhes estão na Política de Privacidade. */
+  function tr(k) {
+    var l = texts[root.lang] || texts["pt-BR"] || {};
+    return l[k] || (texts["pt-BR"] || {})[k] || "";
+  }
+  var link = document.getElementById("foot-ads");
+  if (link && app) {
+    link.href = (location.origin === app ? "" : app) + "/preferencias-privacidade";
+    if (location.origin !== app) { link.target = "_blank"; link.rel = "noopener"; }
+    link.hidden = false;
+    var relabel = function () { link.textContent = tr("link"); };
+    new MutationObserver(relabel).observe(root, { attributes: true, attributeFilter: ["lang"] });
+    relabel();
+  }
+
+  if (!cfg.enabled || !/^[A-Z0-9]{20}$/.test(cfg.id || "")) return;
 
   function cookie(name) {
     var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
@@ -26,11 +42,6 @@
     if (v[1] !== VERSION) return null;
     return v[0] === "1" ? true : (v[0] === "0" ? false : null);
   }
-  function tr(k) {
-    var l = texts[root.lang] || texts["pt-BR"] || {};
-    return l[k] || (texts["pt-BR"] || {})[k] || "";
-  }
-
   function load() {
     if (loaded) return; loaded = true;
     !function (w, d, t) {
@@ -72,17 +83,6 @@
     }, true);
   }
   carryClick();
-
-  /* Rodapé: a página de preferências fica no aplicativo (mesma escolha para os dois). */
-  var link = document.getElementById("foot-ads");
-  if (link) {
-    link.href = (location.origin === app ? "" : app) + "/publicidade";
-    if (location.origin !== app) { link.target = "_blank"; link.rel = "noopener"; }
-    link.hidden = false;
-  }
-  function relabel() { if (link) link.textContent = tr("link"); }
-  new MutationObserver(relabel).observe(root, { attributes: true, attributeFilter: ["lang"] });
-  relabel();
 
   var choice = read();
   if (choice === true) load();

@@ -1092,10 +1092,16 @@
   "ads.notice": "With your consent, we use advertising measurement technology from a partner ad platform to learn which ads bring visits, sign-ups and subscriptions. It may record the pages you visit and these events and, if you have an account, an identifier protected by encryption. We do not sell your data. If you decline, none of this is loaded and the app works the same.",
   "ads.accept": "Accept",
   "ads.reject": "Decline",
-  "ads.footer_link": "Advertising preferences",
   "ads.status.accepted": "You accepted advertising measurement.",
   "ads.status.refused": "You declined advertising measurement. Nothing is loaded.",
   "ads.status.undecided": "You have not chosen yet. Nothing is loaded until you accept.",
   "ads.revoke_note": "You can change your mind at any time. If you decline, measurement stops on this device and, if you are signed in, is no longer used for your account.",
-  "ads.signup_optin": "Optional: I agree to ad measurement by a partner advertising platform, to learn which ads bring sign-ups and subscriptions. It is not required to create the account or install the app, and can be changed at any time in Advertising preferences."
+  "privacy_prefs.title": "Privacy preferences",
+  "privacy_prefs.intro": "Here you control PLANET-IA's measurements. The details are in the Privacy Policy.",
+  "origin.title": "Internal campaign measurement",
+  "origin.auto_notice": "PLANET-IA measures, internally and in aggregate, which campaigns and links bring visits, sign-ups and subscriptions, using the link's own parameters. It uses no cookies for this, does not store IP addresses or browser data, and shares nothing with third parties. If you create an account from a campaign link, the campaign is linked to the account. You can turn it off at any time.",
+  "origin.status.on": "Internal measurement is on for this device.",
+  "origin.status.off": "You turned internal measurement off for this device.",
+  "origin.turn_on": "Turn on",
+  "origin.turn_off": "Turn off"
 }
