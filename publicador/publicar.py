@@ -110,24 +110,56 @@ def esperar_container(cid, limite=420):
 
 
 # ---------- Instagram ----------
-def ig_existente(p, desde):
+def _ts(v):
+    if isinstance(v, (int, float)) or (isinstance(v, str) and v.isdigit()):
+        return datetime.datetime.fromtimestamp(int(v), datetime.timezone.utc)
+    return datetime.datetime.strptime(v.replace("Z", "+0000"), "%Y-%m-%dT%H:%M:%S%z")
+
+
+def _janela(p):
+    """Stories não têm legenda: considera publicado qualquer Story criado a partir de 5 min antes do horário."""
+    return p["_quando"] - ANTECEDENCIA
+
+
+def _mesmo_texto(a, b):
+    return bool(a) and (a or "").strip()[:60] == (b or "").strip()[:60]
+
+
+def ig_existente(p):
     if p["formato"] == "story":
         for s in call("GET", f"/{IG_ID}/stories", {"fields": "id,timestamp,permalink"}).get("data", []):
-            ts = datetime.datetime.strptime(s["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
-            if ts >= desde:
+            if _ts(s["timestamp"]) >= _janela(p):
                 return s
         return None
-    alvo = (p.get("legenda") or "").strip()[:60]
-    for m in call("GET", f"/{IG_ID}/media", {"fields": "id,caption,permalink", "limit": 20}).get("data", []):
-        if alvo and (m.get("caption") or "").strip()[:60] == alvo:
+    for m in call("GET", f"/{IG_ID}/media", {"fields": "id,caption,permalink", "limit": 25}).get("data", []):
+        if _mesmo_texto(p.get("legenda"), m.get("caption")):
             return m
     return None
 
 
+def fb_existente(p, pt):
+    legenda = p.get("legenda_facebook") or p.get("legenda")
+    if p["formato"] == "story":
+        for s in call("GET", f"/{PAGE_ID}/stories", {}, pt).get("data", []):
+            t = s.get("creation_time") or s.get("created_time")
+            if t and _ts(t) >= _janela(p):
+                return {"id": s.get("post_id") or s.get("id")}
+        return None
+    if p["formato"] == "reel":
+        itens = call("GET", f"/{PAGE_ID}/video_reels", {"fields": "id,description,permalink_url", "limit": 25}, pt)
+        campo = "description"
+    else:
+        itens = call("GET", f"/{PAGE_ID}/published_posts", {"fields": "id,message,permalink_url", "limit": 25}, pt)
+        campo = "message"
+    for m in itens.get("data", []):
+        if _mesmo_texto(legenda, m.get(campo)):
+            return {"id": m["id"], "permalink": m.get("permalink_url")}
+    return None
+
+
 def publicar_ig(p, url, teste, est):
-    if not teste and (est.get("tentou_em") or p["formato"] != "story"):
-        desde = datetime.datetime.fromisoformat(est["tentou_em"]) if est.get("tentou_em") else agora()
-        ja = ig_existente(p, desde - datetime.timedelta(minutes=2))
+    if not teste:
+        ja = ig_existente(p)
         if ja:
             return {"id": ja["id"], "permalink": ja.get("permalink"), "obs": "já estava publicado"}
     f = p["formato"]
@@ -159,7 +191,11 @@ def fb_reel(pt, p, url, estado_video):
     call("POST", f"/{PAGE_ID}/video_reels", {"upload_phase": "finish", "video_id": vid, "video_state": estado_video,
                                              "description": p.get("legenda_facebook") or p["legenda"]}, pt)
     for _ in range(40):
-        s = call("GET", f"/{vid}", {"fields": "status"}, pt).get("status", {})
+        try:
+            s = call("GET", f"/{vid}", {"fields": "status"}, pt, tentativas=1).get("status", {})
+        except ErroMeta:
+            time.sleep(10)  # o vídeo pode demorar alguns segundos para aparecer
+            continue
         if s.get("video_status") == "error":
             raise ErroMeta(f"Reel com erro: {s}", False)
         if s.get("video_status") in ("ready", "published") or s.get("publishing_phase", {}).get("status") == "complete":
@@ -171,6 +207,10 @@ def fb_reel(pt, p, url, estado_video):
 def publicar_fb(p, url, teste, est):
     pt = token_pagina()
     f, legenda = p["formato"], p.get("legenda_facebook") or p.get("legenda")
+    if not teste:
+        ja = fb_existente(p, pt)
+        if ja:
+            return {**ja, "obs": "já estava publicado"}
     if f == "feed":
         if teste:
             r = call("POST", f"/{PAGE_ID}/photos", {"url": url(p["imagem"]), "published": "false"}, pt)
@@ -188,8 +228,11 @@ def publicar_fb(p, url, teste, est):
     else:
         vid = fb_reel(pt, p, url, "DRAFT" if teste else "PUBLISHED")
         if teste:
-            call("DELETE", f"/{vid}", token=pt)
-            return {"teste": "Reel enviado como rascunho e apagado"}
+            try:
+                call("DELETE", f"/{vid}", token=pt)
+                return {"teste": "Reel enviado como rascunho e apagado"}
+            except ErroMeta:
+                return {"teste": f"Reel enviado como rascunho (id {vid}); rascunho não visível ao público"}
         pid = vid
     out = {"id": pid}
     try:
@@ -228,7 +271,8 @@ def processar(p, teste):
     url = lambda nome: RAW + rel + "/" + urllib.parse.quote(nome)
     erros = validar(p)
     if erros or not p.get("aprovada"):
-        if not est.get("bloqueio_avisado"):
+        perto = abs(agora() - p["_quando"]) <= datetime.timedelta(minutes=20)
+        if (teste or perto) and not est.get("bloqueio_avisado"):
             alerta(f"{p['_chave']}: não publicada ({'; '.join(erros) or 'peça não aprovada'})")
             est["bloqueio_avisado"] = True
             if not teste:
@@ -270,7 +314,7 @@ def pendentes(teste, base=None):
         if feito or p["_quando"] > t + ANTECEDENCIA:
             continue
         if p["_quando"] < t - ATRASO_MAX:
-            if not est.get("atraso_avisado"):
+            if not est.get("atraso_avisado") and p["_quando"] >= t - ATRASO_MAX - datetime.timedelta(minutes=31):
                 alerta(f"{p['_chave']}: horário {p['hora']} de {p['data']} passou há mais de 6 h sem publicação; não publicada automaticamente")
                 est["atraso_avisado"] = True
                 arq.write_text(json.dumps(est, ensure_ascii=False, indent=1))
