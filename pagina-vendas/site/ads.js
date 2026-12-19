@@ -90,6 +90,7 @@
     /* Recusou depois de ter aceitado: apaga o identificador da plataforma também aqui. */
     var shared = (cfg.cookieDomain || "").replace(/^\./, "");
     document.cookie = "_ttp=; Max-Age=0; Path=/";
+    document.cookie = "_ttp=; Max-Age=0; Path=/; Domain=" + location.hostname;
     if (shared) document.cookie = "_ttp=; Max-Age=0; Path=/; Domain=" + shared;
   }
 }());
