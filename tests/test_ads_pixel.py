@@ -273,3 +273,28 @@ class CrossDomain(Base):
         page = self.client.get("/conta/cadastro?ttclid=ClickFromSalesPage1&ttp=TtpFromSalesPage01")
         self.assertNotIn("planet_ttclid", page.headers.get("set-cookie", ""))
         self.assertNotIn("planet_ttp", page.headers.get("set-cookie", ""))
+
+
+class ClickBeforeChoice(Base):
+    token = "test-token"
+
+    def test_click_id_survives_accepting_on_the_app(self):
+        page = self.client.get("/conta/cadastro?ttclid=ArrivedBeforeChoice1&ttp=TtpBeforeChoice01")
+        self.assertIn('name="ttclid" value="ArrivedBeforeChoice1"', page.text)
+        r = self.client.post("/publicidade", data={"choice": "accept", "next": "/conta/cadastro",
+                                                   "ttclid": "ArrivedBeforeChoice1", "ttp": "TtpBeforeChoice01"},
+                             follow_redirects=False)
+        self.assertIn("planet_ttclid=ArrivedBeforeChoice1", r.headers.get("set-cookie", ""))
+        self.signup()
+        (event,) = self.events()
+        self.assertEqual((event["user"]["ttclid"], event["user"]["ttp"]), ("ArrivedBeforeChoice1", "TtpBeforeChoice01"))
+
+    def test_refusing_keeps_nothing(self):
+        r = self.client.post("/publicidade", data={"choice": "reject", "ttclid": "ArrivedBeforeChoice1"},
+                             follow_redirects=False)
+        self.assertNotIn("planet_ttclid=ArrivedBeforeChoice1", r.headers.get("set-cookie", ""))
+
+    def test_malformed_ids_are_dropped(self):
+        page = self.client.get('/conta/cadastro?ttclid=<script>&ttp=x')
+        self.assertNotIn('name="ttclid"', page.text)
+        self.assertNotIn('name="ttp"', page.text)

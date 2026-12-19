@@ -115,7 +115,7 @@ def safe_next(value):
 
 # ---- consent -----------------------------------------------------------------------------------
 
-def decide(response, request, accepted):
+def decide(response, request, accepted, click="", ttp=""):
     """Register the choice. Refusing erases the click id and the account link."""
     stamp = datetime.now(TZ).strftime("%Y%m%d")
     value = f"{'1' if accepted else '0'}.{NOTICE_VERSION}.{stamp}"
@@ -127,6 +127,10 @@ def decide(response, request, accepted):
         response.delete_cookie(CONSENT_COOKIE, secure=secure_cookie(), samesite="lax")
     owner = getattr(request.state, "account_id", None)
     if accepted:
+        if _CLICK.fullmatch(click or ""):
+            _cookie(response, CLICK_COOKIE, click, CLICK_AGE)
+        if _TTP.fullmatch(ttp or "") and not request.cookies.get("_ttp"):
+            _cookie(response, TTP_COOKIE, ttp, CLICK_AGE)
         if owner:
             link_account(request, owner)
     else:
@@ -175,7 +179,10 @@ def context(request):
     choice = consent(request)
     data = {"ads_enabled": True}
     if choice is None:
-        data["ads_notice"] = {"next": request.url.path}
+        # Ad ids that arrived before the choice travel with the form, so accepting keeps the attribution.
+        carried = {name: value for name, pattern in (("ttclid", _CLICK), ("ttp", _TTP))
+                   if pattern.fullmatch(value := request.query_params.get(name, ""))}
+        data["ads_notice"] = {"next": request.url.path, "carried": carried}
     elif choice is True:
         pending = request.cookies.get(PENDING_COOKIE, "")
         data["ads_pixel"] = {"id": PIXEL_ID,
