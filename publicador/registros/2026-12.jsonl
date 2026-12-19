@@ -1,0 +1,9 @@
+{"em": "2026-12-18T23:29:15-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "cota": {"quota_usage": 0, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
+{"em": "2026-12-18T23:29:19-03:00", "evento": "teste_ok", "chave": "2026-12-19_0800_story_bom-dia", "rede": "instagram", "teste": "container 18115410286923496 FINISHED (não publicado)"}
+{"em": "2026-12-18T23:29:24-03:00", "evento": "teste_ok", "chave": "2026-12-19_0800_story_bom-dia", "rede": "facebook", "teste": "foto do Story enviada sem publicar e apagada"}
+{"em": "2026-12-18T23:29:56-03:00", "evento": "teste_ok", "chave": "2026-12-19_0900_reel_hibisco", "rede": "instagram", "teste": "container 18115410304923496 FINISHED (não publicado)"}
+{"em": "2026-12-18T23:30:27-03:00", "evento": "teste_ok", "chave": "2026-12-19_0900_reel_hibisco", "rede": "facebook", "teste": "Reel enviado como rascunho e apagado"}
+{"em": "2026-12-18T23:30:32-03:00", "evento": "teste_ok", "chave": "2026-12-19_1200_feed_jiboia", "rede": "instagram", "teste": "container 18115410316923496 FINISHED (não publicado)"}
+{"em": "2026-12-18T23:30:37-03:00", "evento": "teste_ok", "chave": "2026-12-19_1200_feed_jiboia", "rede": "facebook", "teste": "foto enviada sem publicar e apagada"}
+{"em": "2026-12-18T23:30:37-03:00", "evento": "execucao", "modo": "teste", "pecas": 3, "alertas": 0}
+{"em": "2026-12-18T23:30:49-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
