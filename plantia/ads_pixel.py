@@ -46,6 +46,7 @@ CONSENT_AGE = 180 * 86400
 PENDING_COOKIE = "planet_ads_event"      # one-shot sign-up event for the next page (event_id only)
 CHECKOUT_COOKIE = "planet_ads_checkout"  # event_id the page generated for InitiateCheckout
 CLICK_COOKIE = "planet_ttclid"           # ad click id, kept only with consent
+TTP_COOKIE = "planet_ttp"                # platform browser id carried from the sales page (fallback for _ttp)
 CLICK_AGE = 30 * 86400
 CHECKOUT_PATHS = {"/assinatura/checkout", "/assinatura/pix"}
 WEBHOOK_PATHS = {"/api/stripe/webhook", "/api/stripe/webhook/live"}
@@ -78,6 +79,17 @@ def _cookie(response, name, value, age, httponly=True):
     response.set_cookie(name, value, max_age=age, httponly=httponly, secure=secure_cookie(), samesite="lax")
 
 
+def cookie_domain(request):
+    """Parent domain shared by the sales page and the app (PLANET_ADS_COOKIE_DOMAIN, e.g. "meuqi.ia.br").
+
+    Only used when the current host is that domain or one of its subdomains; otherwise None (host-only)."""
+    domain = os.getenv("PLANET_ADS_COOKIE_DOMAIN", "").strip().lower().lstrip(".")
+    host = (request.url.hostname or "").lower()
+    if domain and re.fullmatch(r"[a-z0-9.-]{3,253}", domain) and (host == domain or host.endswith("." + domain)):
+        return domain
+    return None
+
+
 def _drop(response, name, httponly=True):
     response.delete_cookie(name, secure=secure_cookie(), httponly=httponly, samesite="lax")
 
@@ -106,20 +118,27 @@ def safe_next(value):
 def decide(response, request, accepted):
     """Register the choice. Refusing erases the click id and the account link."""
     stamp = datetime.now(TZ).strftime("%Y%m%d")
-    _cookie(response, CONSENT_COOKIE, f"{'1' if accepted else '0'}.{NOTICE_VERSION}.{stamp}", CONSENT_AGE)
+    value = f"{'1' if accepted else '0'}.{NOTICE_VERSION}.{stamp}"
+    domain = cookie_domain(request)
+    # Not HttpOnly: the sales page reads the same choice, so the visitor is asked only once.
+    response.set_cookie(CONSENT_COOKIE, value, max_age=CONSENT_AGE, httponly=False, secure=secure_cookie(),
+                        samesite="lax", domain=domain)
+    if domain:  # an older host-only copy must not shadow the shared one
+        response.delete_cookie(CONSENT_COOKIE, secure=secure_cookie(), samesite="lax")
     owner = getattr(request.state, "account_id", None)
     if accepted:
         if owner:
             link_account(request, owner)
     else:
         _drop(response, CLICK_COOKIE)
+        _drop(response, TTP_COOKIE)
         _drop(response, PENDING_COOKIE)
         if owner:
             withdraw(owner)
 
 
 def _identifiers(request):
-    ttp = request.cookies.get("_ttp", "")[:128]
+    ttp = (request.cookies.get("_ttp") or request.cookies.get(TTP_COOKIE) or "")[:128]
     click = request.cookies.get(CLICK_COOKIE, "")[:512]
     return (ttp if _TTP.fullmatch(ttp) else ""), (click if _CLICK.fullmatch(click) else "")
 
@@ -328,6 +347,9 @@ async def middleware(request, call_next):
             click = request.query_params.get("ttclid", "")
             if _CLICK.fullmatch(click):
                 _cookie(response, CLICK_COOKIE, click, CLICK_AGE)
+            carried = request.query_params.get("ttp", "")
+            if _TTP.fullmatch(carried) and not request.cookies.get("_ttp"):
+                _cookie(response, TTP_COOKIE, carried, CLICK_AGE)
             ctype = response.headers.get("content-type", "")
             if (request.cookies.get(PENDING_COOKIE) and response.status_code == 200 and ctype.startswith("text/html")):
                 _drop(response, PENDING_COOKIE)

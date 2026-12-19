@@ -231,3 +231,45 @@ class PrivacyPolicy(unittest.TestCase):
             self.assertEqual(len(found), 1, path.name)
             for needle in ("TikTok", "SHA-256", "180", "30"):
                 self.assertIn(needle, found[0], path.name)
+
+
+class CrossDomain(Base):
+    """Sales page and app share one choice through the parent domain; ad ids survive the jump."""
+    token = "test-token"
+
+    def setUp(self):
+        super().setUp()
+        domain = patch.dict(os.environ, {"PLANET_ADS_COOKIE_DOMAIN": "testserver"})
+        domain.start()
+        self.addCleanup(domain.stop)
+
+    def test_choice_is_written_on_the_parent_domain_and_readable_by_the_sales_page(self):
+        cookie = self.choose("accept").headers.get_list("set-cookie")
+        shared = [c for c in cookie if c.startswith("planet_ads_consent=1.v1.")]
+        self.assertEqual(len(shared), 1)
+        self.assertIn("Domain=testserver", shared[0])
+        self.assertNotIn("HttpOnly", shared[0])
+
+    def test_other_hosts_keep_a_host_only_cookie(self):
+        with patch.dict(os.environ, {"PLANET_ADS_COOKIE_DOMAIN": "meuqi.ia.br"}):
+            cookie = self.choose("accept").headers.get("set-cookie", "")
+        self.assertNotIn("Domain=", cookie.split("planet_ads_consent=")[1].split(",")[0])
+
+    def test_choice_made_on_the_sales_page_is_honoured(self):
+        self.client.cookies.set("planet_ads_consent", "1.v1.20261219")
+        page = self.client.get("/conta/cadastro")
+        self.assertIn("ads-pixel.js", page.text)
+        self.assertNotIn('action="/publicidade"', page.text)
+
+    def test_click_and_browser_ids_from_the_sales_page_reach_server_events(self):
+        self.client.cookies.set("planet_ads_consent", "1.v1.20261219")
+        self.client.get("/conta/cadastro?ttclid=ClickFromSalesPage1&ttp=TtpFromSalesPage01")
+        account, _ = self.signup()
+        (event,) = self.events()
+        self.assertEqual((event["user"]["ttclid"], event["user"]["ttp"]), ("ClickFromSalesPage1", "TtpFromSalesPage01"))
+        self.assertEqual(event["event_id"], f"reg-{account}")
+
+    def test_ids_are_not_kept_without_consent(self):
+        page = self.client.get("/conta/cadastro?ttclid=ClickFromSalesPage1&ttp=TtpFromSalesPage01")
+        self.assertNotIn("planet_ttclid", page.headers.get("set-cookie", ""))
+        self.assertNotIn("planet_ttp", page.headers.get("set-cookie", ""))
