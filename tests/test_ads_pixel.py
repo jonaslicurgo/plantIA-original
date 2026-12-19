@@ -15,8 +15,9 @@ from plantia import accounts, ads_pixel
 from plantia.database import get_engine
 
 OFFICIAL = "DCJ72KBC77U59480G8R0"
-KEYS = ("ads.title", "ads.notice", "ads.accept", "ads.reject", "ads.footer_link",
-        "ads.status.accepted", "ads.status.refused", "ads.status.undecided", "ads.revoke_note", "ads.signup_optin")
+KEYS = ("ads.title", "ads.notice", "ads.accept", "ads.reject",
+        "ads.status.accepted", "ads.status.refused", "ads.status.undecided", "ads.revoke_note")
+SCREENS = ("/conta/cadastro", "/conta/entrar", "/instalar", "/assinatura")
 LOCALES = Path(__file__).resolve().parents[1] / "plantia" / "locales"
 VENDOR = re.compile(r"\b(tiktok|meta|facebook|google|pixel|stripe|railway)\b", re.I)
 
@@ -45,15 +46,11 @@ class Base(unittest.TestCase):
         return (client or self.client).post("/publicidade", data={"choice": choice, "next": next_path},
                                             follow_redirects=False)
 
-    def signup(self, client=None, box=None, **extra):
-        """box None: a client without the optional box (API); True/False: the web form, ticked or not."""
+    def signup(self, client=None, query=""):
         email = f"ads-{time.time_ns()}@example.com"
-        data = {"email": email, "password": fixture.PASSWORD, **extra}
-        if box is not None:
-            data["publicidade_campo"] = "1"
-            if box:
-                data["publicidade"] = "1"
-        r = (client or self.client).post("/conta/cadastro", data=data, follow_redirects=False)
+        data = {"email": email, "password": fixture.PASSWORD}
+        r = (client or self.client).post("/conta/cadastro" + (f"?{query}" if query else ""), data=data,
+                                         follow_redirects=False)
         self.assertEqual(r.status_code, 303, r.text)
         self.last = r
         with get_engine().connect() as db:
@@ -70,47 +67,49 @@ class Disabled(Base):
         for path in ("/", "/conta/cadastro", "/privacidade"):
             page = self.client.get(path)
             self.assertNotIn("ads-pixel.js", page.text)
-            self.assertNotIn("/publicidade", page.text)
+            self.assertNotIn('action="/publicidade"', page.text)
             self.assertNotIn("planet_ads", page.headers.get("set-cookie", ""))
-        self.assertEqual(self.client.get("/publicidade").status_code, 404)
+        self.assertNotIn('action="/publicidade"', self.client.get("/preferencias-privacidade").text)
         self.assertEqual(self.choose("accept").status_code, 404)
         self.signup()
         self.assertEqual(self.posted, [])
 
 
 class Consent(Base):
-    def test_no_banner_only_an_optional_unchecked_box_in_sign_up(self):
-        for path in ("/", "/conta/cadastro", "/conta/entrar", "/instalar", "/privacidade"):
-            page = self.client.get(path)
-            self.assertNotIn('action="/publicidade"', page.text, path)   # no banner anywhere
-            self.assertNotIn("ads-pixel.js", page.text, path)
-            self.assertNotIn(OFFICIAL, page.text, path)
-        page = self.client.get("/conta/cadastro")
-        box = re.search(r'<input type="checkbox" name="publicidade"[^>]*>', page.text).group(0)
-        self.assertNotIn("checked", box)
-        self.assertNotIn("required", box)
-        self.assertIn('href="/publicidade"', page.text)               # preferences in the footer
-        self.assertNotIn('name="publicidade"', self.client.get("/conta/entrar").text)
+    def test_no_consent_ui_on_sign_up_login_install_or_checkout(self):
+        for lang in ("pt-BR", "en", "ar", "ja"):
+            messages = json.loads((LOCALES / f"{lang}.json").read_text(encoding="utf-8"))
+            for path in SCREENS:
+                page = self.client.get(f"{path}?lang={lang}&ttclid=ArrivedFromTheAd01")
+                for marker in ('action="/publicidade"', 'name="publicidade"', 'type="checkbox" name="publicidade',
+                               "medicao-aviso", messages["ads.notice"][:40], messages["ads.accept"] + "</button>"):
+                    self.assertNotIn(marker, page.text, (lang, path, marker))
+                self.assertNotIn("ads-pixel.js", page.text, path)
+                self.assertNotIn(OFFICIAL, page.text, path)
+                self.assertNotIn("planet_ttclid", page.headers.get("set-cookie", ""), path)
+        self.assertIn('href="/preferencias-privacidade"', self.client.get("/conta/cadastro").text)
 
-    def test_sign_up_works_the_same_without_the_box(self):
-        account, _ = self.signup(box=False)
-        self.assertTrue(account)
+    def test_sign_up_alone_is_never_consent(self):
+        self.signup()
         self.assertNotIn("planet_ads_consent", self.last.headers.get("set-cookie", ""))
         self.assertNotIn("ads-pixel.js", self.client.get("/conta/verificar?conta=nova").text)
 
-    def test_ticking_the_box_is_the_consent(self):
-        self.signup(box=True)
-        self.assertIn("planet_ads_consent=1.v1.", self.last.headers.get("set-cookie", ""))
-        page = self.client.get("/conta/cadastro")
-        self.assertIn("ads-pixel.js", page.text)
-        self.assertRegex(page.text, r'name="publicidade" value="1" data-ads-optin checked')
+    def test_accepting_in_the_privacy_preferences_is_the_consent(self):
+        page = self.client.get("/preferencias-privacidade?lang=pt-BR")
+        self.assertIn('action="/publicidade"', page.text)
+        self.assertIn("ainda não escolheu", page.text)
+        r = self.client.post("/publicidade", data={"choice": "accept"}, follow_redirects=False)
+        self.assertEqual(r.headers["location"], "/preferencias-privacidade")
+        self.assertIn("planet_ads_consent=1.v1.", r.headers.get("set-cookie", ""))
+        self.assertIn("ads-pixel.js", self.client.get("/conta/cadastro").text)
+        self.assertIn("Você aceitou", self.client.get("/preferencias-privacidade?lang=pt-BR").text)
 
     def test_refuse_never_loads_pixel(self):
         self.assertEqual(self.choose("reject").status_code, 303)
         page = self.client.get("/conta/cadastro")
         self.assertNotIn("ads-pixel.js", page.text)
         self.assertNotIn('action="/publicidade"', page.text)
-        self.assertIn('href="/publicidade"', page.text)  # revocation stays one click away
+        self.assertIn('href="/preferencias-privacidade"', page.text)  # revocation stays one click away
 
     def test_accept_loads_only_the_official_pixel(self):
         self.choose("accept")
@@ -164,26 +163,18 @@ class ServerEvents(Base):
 
     def test_no_consent_no_server_event(self):
         self.signup()
-        self.signup(box=False)
         self.choose("reject")
         self.signup()
-        self.signup(box=False)
         self.assertEqual(self.posted, [])
 
-    def test_box_ticked_counts_the_sign_up_once_with_shared_event_id(self):
-        account, email = self.signup(box=True)
-        (event,) = self.events()
-        self.assertEqual((event["event"], event["event_id"]), ("CompleteRegistration", f"reg-{account}"))
-        self.assertIn(f"planet_ads_event=reg-{account}", self.last.headers.get("set-cookie", ""))
-        self.assertIn(f"reg-{account}", self.client.get("/conta/verificar?conta=nova").text)
+    def test_refusing_in_the_preferences_while_signed_in_unlinks_the_account(self):
+        self.choose("accept")
+        account, _ = self.signup()
         with get_engine().connect() as db:
             self.assertTrue(ads_pixel.account_consented(db, account))
-
-    def test_unticking_after_accepting_withdraws(self):
-        self.choose("accept")
-        account, _ = self.signup(box=False)
-        self.assertEqual(self.posted, [])
-        self.assertIn("planet_ads_consent=0.v1.", self.last.headers.get("set-cookie", ""))
+        r = self.choose("reject")
+        self.assertIn("planet_ads_consent=0.v1.", r.headers.get("set-cookie", ""))
+        self.assertIn('_ttp=""', r.headers.get("set-cookie", ""))
         with get_engine().connect() as db:
             self.assertFalse(ads_pixel.account_consented(db, account))
 
@@ -260,18 +251,6 @@ class GoogleSignup(Base):
         self.assertEqual(self.google(subject, email).status_code, 303)  # signing in again is not a sign-up
         self.assertEqual(len(self.posted), 1)
 
-    def test_box_ticked_before_google_counts_the_sign_up(self):
-        subject, email = f"ads-gb-{time.time_ns()}", f"ads-gb-{time.time_ns()}@example.com"
-        state, nonce = self.helper.open_google(params={"publicidade": "1", "ttclid": "GoogleClick001"})
-        r = self.helper.callback(state, nonce, subject, email)
-        self.assertEqual(r.status_code, 303)
-        (event,) = self.events()
-        self.assertEqual(event["event"], "CompleteRegistration")
-        self.assertEqual(event["user"]["ttclid"], "GoogleClick001")
-        cookies = r.headers.get_list("set-cookie")
-        self.assertTrue(any(c.startswith("planet_ads_consent=1.v1.") for c in cookies))
-        self.assertTrue(any(c.startswith("planet_ads_google=") and "Max-Age=0" in c for c in cookies))
-
     def test_google_signup_without_consent_sends_nothing(self):
         self.assertEqual(self.google(f"ads-n-{time.time_ns()}", f"ads-n-{time.time_ns()}@example.com").status_code, 303)
         self.assertEqual(self.posted, [])
@@ -335,24 +314,24 @@ class CrossDomain(Base):
 class ClickBeforeChoice(Base):
     token = "test-token"
 
-    def test_click_id_from_the_ad_reaches_the_sign_up_when_ticked(self):
-        # Sales page CTA -> plan choice -> sign-up: the id rides in the address, never in a cookie.
+    def test_click_id_rides_in_the_address_and_is_never_stored_without_consent(self):
         r = self.client.get("/assinatura/escolher?plano=free&ttclid=ArrivedBeforeChoice1&ttp=TtpBeforeChoice01",
                             follow_redirects=False)
         self.assertEqual(r.headers["location"], "/conta/cadastro?ttclid=ArrivedBeforeChoice1&ttp=TtpBeforeChoice01")
         self.assertNotIn("planet_ttclid", r.headers.get("set-cookie", ""))
         page = self.client.get(r.headers["location"])
-        self.assertIn('name="ttclid" value="ArrivedBeforeChoice1"', page.text)
         self.assertNotIn("planet_ttclid", page.headers.get("set-cookie", ""))
-        self.signup(box=True, ttclid="ArrivedBeforeChoice1", ttp="TtpBeforeChoice01")
-        self.assertIn("planet_ttclid=ArrivedBeforeChoice1", self.last.headers.get("set-cookie", ""))
-        (event,) = self.events()
-        self.assertEqual((event["user"]["ttclid"], event["user"]["ttp"]), ("ArrivedBeforeChoice1", "TtpBeforeChoice01"))
-
-    def test_unticked_keeps_nothing(self):
-        self.signup(box=False, ttclid="ArrivedBeforeChoice1", ttp="TtpBeforeChoice01")
-        self.assertNotIn("planet_ttclid", self.last.headers.get("set-cookie", ""))
+        self.signup()
         self.assertEqual(self.posted, [])
+
+    def test_with_valid_consent_the_click_id_reaches_the_sign_up_event(self):
+        self.choose("accept")
+        r = self.client.get("/assinatura/escolher?plano=free&ttclid=ArrivedAfterChoice01&ttp=TtpAfterChoice001",
+                            follow_redirects=False)
+        self.assertIn("planet_ttclid=ArrivedAfterChoice01", r.headers.get("set-cookie", ""))
+        self.signup()
+        (event,) = self.events()
+        self.assertEqual((event["user"]["ttclid"], event["user"]["ttp"]), ("ArrivedAfterChoice01", "TtpAfterChoice001"))
 
     def test_refusing_keeps_nothing(self):
         r = self.client.post("/publicidade", data={"choice": "reject", "ttclid": "ArrivedBeforeChoice1"},
@@ -360,6 +339,5 @@ class ClickBeforeChoice(Base):
         self.assertNotIn("planet_ttclid=ArrivedBeforeChoice1", r.headers.get("set-cookie", ""))
 
     def test_malformed_ids_are_dropped(self):
-        page = self.client.get('/conta/cadastro?ttclid=<script>&ttp=x')
-        self.assertNotIn('name="ttclid"', page.text)
-        self.assertNotIn('name="ttp"', page.text)
+        r = self.client.get("/assinatura/escolher?plano=free&ttclid=<script>&ttp=x", follow_redirects=False)
+        self.assertEqual(r.headers["location"], "/conta/cadastro")

@@ -1104,10 +1104,16 @@
   "ads.notice": "Avec votre consentement, nous utilisons une technologie de mesure publicitaire d’une plateforme publicitaire partenaire pour savoir quelles annonces apportent des visites, des inscriptions et des abonnements. Elle peut enregistrer les pages visitées et ces événements et, si vous avez un compte, un identifiant protégé par chiffrement. Nous ne vendons pas vos données. Si vous refusez, rien de tout cela n’est chargé et l’application fonctionne de la même façon.",
   "ads.accept": "Accepter",
   "ads.reject": "Refuser",
-  "ads.footer_link": "Préférences publicitaires",
   "ads.status.accepted": "Vous avez accepté la mesure publicitaire.",
   "ads.status.refused": "Vous avez refusé la mesure publicitaire. Rien n’est chargé.",
   "ads.status.undecided": "Vous n’avez pas encore choisi. Rien n’est chargé tant que vous n’acceptez pas.",
   "ads.revoke_note": "Vous pouvez changer d’avis à tout moment. En refusant, la mesure s’arrête sur cet appareil et, si vous êtes connecté, n’est plus utilisée pour votre compte.",
-  "ads.signup_optin": "Facultatif : j'accepte la mesure des annonces par une plateforme publicitaire partenaire, pour savoir quelles annonces apportent des inscriptions et des abonnements. Elle n'est pas nécessaire pour créer le compte ni pour installer l'application, et peut être modifiée à tout moment dans Préférences publicitaires."
+  "privacy_prefs.title": "Préférences de confidentialité",
+  "privacy_prefs.intro": "Ici, vous contrôlez les mesures de PLANET-IA. Les détails figurent dans la Politique de confidentialité.",
+  "origin.title": "Mesure interne des campagnes",
+  "origin.auto_notice": "PLANET-IA mesure, en interne et de façon agrégée, de quelles campagnes et de quels liens proviennent les visites, les inscriptions et les abonnements, à partir des paramètres du lien lui-même. Aucun cookie n’est utilisé pour cela, aucune adresse IP ni donnée du navigateur n’est conservée et rien n’est partagé avec des tiers. Si vous créez un compte depuis un lien de campagne, la campagne est associée au compte. Vous pouvez la désactiver à tout moment.",
+  "origin.status.on": "La mesure interne est active sur cet appareil.",
+  "origin.status.off": "Vous avez désactivé la mesure interne sur cet appareil.",
+  "origin.turn_on": "Activer",
+  "origin.turn_off": "Désactiver"
 }

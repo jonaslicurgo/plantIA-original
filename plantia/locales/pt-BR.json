@@ -1104,10 +1104,16 @@
   "ads.notice": "Com o seu consentimento, usamos uma tecnologia de medição de publicidade de uma plataforma de anúncios parceira para saber quais anúncios trazem visitas, cadastros e assinaturas. Ela pode registrar as páginas visitadas e esses eventos e, se você tiver conta, um identificador protegido por criptografia. Não vendemos seus dados. Se recusar, nada disso é carregado e o aplicativo funciona igual.",
   "ads.accept": "Aceitar",
   "ads.reject": "Recusar",
-  "ads.footer_link": "Preferências de publicidade",
   "ads.status.accepted": "Você aceitou a medição de publicidade.",
   "ads.status.refused": "Você recusou a medição de publicidade. Nada é carregado.",
   "ads.status.undecided": "Você ainda não escolheu. Nada é carregado até você aceitar.",
   "ads.revoke_note": "Você pode mudar de ideia quando quiser. Ao recusar, a medição para neste aparelho e, se a sessão estiver iniciada, deixa de ser usada na sua conta.",
-  "ads.signup_optin": "Opcional: aceito a medição de anúncios por uma plataforma de anúncios parceira, para saber quais anúncios trazem cadastros e assinaturas. Não é necessária para criar a conta nem para instalar o aplicativo, e pode ser alterada a qualquer momento em Preferências de publicidade."
+  "privacy_prefs.title": "Preferências de privacidade",
+  "privacy_prefs.intro": "Aqui você controla as medições do PLANET-IA. Os detalhes estão na Política de Privacidade.",
+  "origin.title": "Medição interna de campanhas",
+  "origin.auto_notice": "O PLANET-IA mede de forma interna e agregada de quais campanhas e links vêm as visitas, os cadastros e as assinaturas, a partir dos parâmetros do próprio link. Não usa cookies para isso, não guarda endereço IP nem dados do navegador e não compartilha nada com terceiros. Se você criar uma conta a partir de um link de campanha, a campanha fica associada à conta. Você pode desativar quando quiser.",
+  "origin.status.on": "A medição interna está ativa neste aparelho.",
+  "origin.status.off": "Você desativou a medição interna neste aparelho.",
+  "origin.turn_on": "Ativar",
+  "origin.turn_off": "Desativar"
 }
