@@ -1099,5 +1099,14 @@
   "atd.error": "Tidak dapat mengirim sekarang. Coba lagi sebentar lagi.",
   "atd.human": "Percakapan Anda diteruskan ke tim layanan. Balasan akan muncul di sini.",
   "atd.typing": "Sedang mengetik…",
-  "atd.team": "Tim PLANET-IA"
+  "atd.team": "Tim PLANET-IA",
+  "ads.title": "Iklan",
+  "ads.notice": "Dengan persetujuan Anda, kami menggunakan teknologi pengukuran iklan dari platform iklan mitra untuk mengetahui iklan mana yang mendatangkan kunjungan, pendaftaran, dan langganan. Teknologi ini dapat mencatat halaman yang dikunjungi dan peristiwa tersebut serta, jika Anda memiliki akun, sebuah pengenal yang dilindungi enkripsi. Kami tidak menjual data Anda. Jika Anda menolak, tidak ada yang dimuat dan aplikasi tetap berfungsi sama.",
+  "ads.accept": "Terima",
+  "ads.reject": "Tolak",
+  "ads.footer_link": "Preferensi iklan",
+  "ads.status.accepted": "Anda menerima pengukuran iklan.",
+  "ads.status.refused": "Anda menolak pengukuran iklan. Tidak ada yang dimuat.",
+  "ads.status.undecided": "Anda belum memilih. Tidak ada yang dimuat sampai Anda menerima.",
+  "ads.revoke_note": "Anda dapat berubah pikiran kapan saja. Jika menolak, pengukuran berhenti di perangkat ini dan, jika Anda masuk, tidak lagi digunakan untuk akun Anda."
 }

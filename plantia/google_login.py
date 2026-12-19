@@ -1,6 +1,7 @@
 """Google OpenID Connect for web and Android. Provider tokens are never stored."""
 
 import base64
+import contextvars
 import hashlib
 import os
 import secrets
@@ -15,6 +16,10 @@ from sqlalchemy import text
 
 from plantia import accounts
 from plantia.database import get_engine
+
+# Account id created by the last sign_in in this context (None when it signed in an existing one).
+# Read only by the sign-up measurement; never changes who is signed in.
+NEW_ACCOUNT = contextvars.ContextVar("planet_google_new_account", default=None)
 
 FLOW_AGE = 600
 CALLBACK = "/conta/google/callback"
@@ -143,6 +148,7 @@ def claims(token, nonce):
 
 
 def sign_in(subject, email, owner=None):
+    NEW_ACCOUNT.set(None)
     with get_engine().begin() as db:
         db.exec_driver_sql("BEGIN IMMEDIATE")
         linked = db.execute(text("""SELECT a.id, a.suspended FROM google_identities g
@@ -169,6 +175,7 @@ def sign_in(subject, email, owner=None):
             else:
                 account_id = db.execute(text("""INSERT INTO accounts(email,password,email_verified)
                     VALUES (:email,:password,1)"""), {"email": email, "password": accounts.DUMMY_HASH}).lastrowid
+                NEW_ACCOUNT.set(account_id)
             db.execute(text("INSERT INTO google_identities VALUES (:subject,:id)"),
                        {"subject": subject, "id": account_id})
         token = accounts._issue(db, account_id, "session", accounts.SESSION_AGE)

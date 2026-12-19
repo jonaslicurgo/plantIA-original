@@ -52,6 +52,7 @@
             }
         })();
     </script>
+    {% if ads_pixel %}<script src="/static/js/ads-pixel.js" data-pixel="{{ ads_pixel.id }}" data-events='{{ ads_pixel.events|tojson }}'></script>{% endif %}
 </head>
 <body{% if request.state.admin_site %} class="admin-site"{% endif %}{% if request.state.account_id %} data-private-page{% endif %}{% if mensaje %} data-flash="{{ tr(mensaje) }}" data-flash-type="success"{% elif error %} data-flash="{{ error }}" data-flash-type="error"{% endif %}>
     {% block header %}
@@ -116,7 +117,7 @@
     </header>
     {% endblock %}
 
-    <main class="container main">
+    {% if ads_notice %}{% include "partials/ads_notice.html" %}{% endif %}<main class="container main">
         {% block quota_notice %}
         {% if ai_quota and ai_quota.warning and request.url.path != '/assinatura' %}
         {% set quota = ai_quota %}
@@ -133,7 +134,7 @@
     <footer class="footer">
         <div class="container">
             <p>{{ tr("AI results are for guidance") }} · <a href="https://github.com/entreunosyceros/plantIA">{{ tr("Original project") }}</a> · GPL v3</p>
-            {% if not request.state.admin_site %}<p><a href="/privacidade">{{ tr("privacy.title") }}</a>{% if request.url.path not in ("/", "/instalar") %} · <a href="/instalar" data-pwa-browser-only data-pwa-install>{{ tr("install.footer_link") }}</a>{% endif %}</p>{% endif %}
+            {% if not request.state.admin_site %}<p><a href="/privacidade">{{ tr("privacy.title") }}</a>{% if request.url.path not in ("/", "/instalar") %} · <a href="/instalar" data-pwa-browser-only data-pwa-install>{{ tr("install.footer_link") }}</a>{% endif %}{% if ads_enabled %} · <a href="/publicidade">{{ tr("ads.footer_link") }}</a>{% endif %}</p>{% endif %}
         </div>
     </footer>
     {% endblock %}

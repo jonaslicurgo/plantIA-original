@@ -1099,5 +1099,14 @@
   "atd.error": "No se pudo enviar ahora. Inténtalo de nuevo en unos instantes.",
   "atd.human": "Tu conversación fue enviada al equipo de atención. La respuesta aparecerá aquí.",
   "atd.typing": "Escribiendo…",
-  "atd.team": "Equipo PLANET-IA"
+  "atd.team": "Equipo PLANET-IA",
+  "ads.title": "Publicidad",
+  "ads.notice": "Con tu consentimiento, usamos una tecnología de medición publicitaria de una plataforma de anuncios asociada para saber qué anuncios traen visitas, registros y suscripciones. Puede registrar las páginas visitadas y estos eventos y, si tienes cuenta, un identificador protegido con cifrado. No vendemos tus datos. Si lo rechazas, nada de esto se carga y la aplicación funciona igual.",
+  "ads.accept": "Aceptar",
+  "ads.reject": "Rechazar",
+  "ads.footer_link": "Preferencias de publicidad",
+  "ads.status.accepted": "Aceptaste la medición publicitaria.",
+  "ads.status.refused": "Rechazaste la medición publicitaria. No se carga nada.",
+  "ads.status.undecided": "Aún no has elegido. No se carga nada hasta que aceptes.",
+  "ads.revoke_note": "Puedes cambiar de opinión cuando quieras. Al rechazar, la medición se detiene en este dispositivo y, si has iniciado sesión, deja de usarse en tu cuenta."
 }

@@ -1099,5 +1099,14 @@
   "atd.error": "Envoi impossible pour le moment. Réessayez dans un instant.",
   "atd.human": "Votre conversation a été transmise à l'équipe d'assistance. La réponse s'affichera ici.",
   "atd.typing": "Saisie en cours…",
-  "atd.team": "Équipe PLANET-IA"
+  "atd.team": "Équipe PLANET-IA",
+  "ads.title": "Publicité",
+  "ads.notice": "Avec votre consentement, nous utilisons une technologie de mesure publicitaire d’une plateforme publicitaire partenaire pour savoir quelles annonces apportent des visites, des inscriptions et des abonnements. Elle peut enregistrer les pages visitées et ces événements et, si vous avez un compte, un identifiant protégé par chiffrement. Nous ne vendons pas vos données. Si vous refusez, rien de tout cela n’est chargé et l’application fonctionne de la même façon.",
+  "ads.accept": "Accepter",
+  "ads.reject": "Refuser",
+  "ads.footer_link": "Préférences publicitaires",
+  "ads.status.accepted": "Vous avez accepté la mesure publicitaire.",
+  "ads.status.refused": "Vous avez refusé la mesure publicitaire. Rien n’est chargé.",
+  "ads.status.undecided": "Vous n’avez pas encore choisi. Rien n’est chargé tant que vous n’acceptez pas.",
+  "ads.revoke_note": "Vous pouvez changer d’avis à tout moment. En refusant, la mesure s’arrête sur cet appareil et, si vous êtes connecté, n’est plus utilisée pour votre compte."
 }

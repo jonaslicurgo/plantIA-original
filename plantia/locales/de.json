@@ -1099,5 +1099,14 @@
   "atd.error": "Senden gerade nicht möglich. Bitte gleich erneut versuchen.",
   "atd.human": "Ihre Unterhaltung wurde an unser Support-Team weitergeleitet. Die Antwort erscheint hier.",
   "atd.typing": "Schreibt…",
-  "atd.team": "PLANET-IA-Team"
+  "atd.team": "PLANET-IA-Team",
+  "ads.title": "Werbung",
+  "ads.notice": "Mit Ihrer Einwilligung nutzen wir eine Technologie zur Werbemessung einer Partner-Werbeplattform, um zu erfahren, welche Anzeigen Besuche, Registrierungen und Abonnements bringen. Sie kann die besuchten Seiten und diese Ereignisse erfassen und, wenn Sie ein Konto haben, eine verschlüsselt geschützte Kennung. Wir verkaufen Ihre Daten nicht. Wenn Sie ablehnen, wird nichts davon geladen und die App funktioniert genauso.",
+  "ads.accept": "Akzeptieren",
+  "ads.reject": "Ablehnen",
+  "ads.footer_link": "Werbeeinstellungen",
+  "ads.status.accepted": "Sie haben der Werbemessung zugestimmt.",
+  "ads.status.refused": "Sie haben die Werbemessung abgelehnt. Es wird nichts geladen.",
+  "ads.status.undecided": "Sie haben noch nicht gewählt. Bis zu Ihrer Zustimmung wird nichts geladen.",
+  "ads.revoke_note": "Sie können Ihre Meinung jederzeit ändern. Bei Ablehnung endet die Messung auf diesem Gerät und wird, wenn Sie angemeldet sind, für Ihr Konto nicht mehr verwendet."
 }

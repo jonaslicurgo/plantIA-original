@@ -1099,5 +1099,14 @@
   "atd.error": "Couldn't send right now. Please try again in a moment.",
   "atd.human": "Your conversation was forwarded to our support team. The reply will appear here.",
   "atd.typing": "Typing…",
-  "atd.team": "PLANET-IA team"
+  "atd.team": "PLANET-IA team",
+  "ads.title": "Advertising",
+  "ads.notice": "With your consent, we use advertising measurement technology from a partner ad platform to learn which ads bring visits, sign-ups and subscriptions. It may record the pages you visit and these events and, if you have an account, an identifier protected by encryption. We do not sell your data. If you decline, none of this is loaded and the app works the same.",
+  "ads.accept": "Accept",
+  "ads.reject": "Decline",
+  "ads.footer_link": "Advertising preferences",
+  "ads.status.accepted": "You accepted advertising measurement.",
+  "ads.status.refused": "You declined advertising measurement. Nothing is loaded.",
+  "ads.status.undecided": "You have not chosen yet. Nothing is loaded until you accept.",
+  "ads.revoke_note": "You can change your mind at any time. If you decline, measurement stops on this device and, if you are signed in, is no longer used for your account."
 }
