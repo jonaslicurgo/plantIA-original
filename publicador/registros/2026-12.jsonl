@@ -29,3 +29,4 @@
 {"em": "2026-12-18T23:55:37-03:00", "evento": "execucao", "modo": "teste", "pecas": 8, "alertas": 4}
 {"em": "2026-12-18T23:55:48-03:00", "evento": "alerta", "mensagem": "link da bio do Instagram aponta para https://plantia-original-production.up.railway.app, e não para a página de vendas https://planet.meuqi.ia.br"}
 {"em": "2026-12-18T23:55:50-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "bio": "https://plantia-original-production.up.railway.app", "cota": {"quota_usage": 0, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
+{"em": "2026-12-19T00:17:52-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "bio": "https://planet.meuqi.ia.br", "cota": {"quota_usage": 0, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
