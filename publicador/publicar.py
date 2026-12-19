@@ -268,10 +268,14 @@ def link_vendas_ok():
 
 def regra_link(p):
     """Feed/Reel: Instagram com chamada para o link da bio; Facebook com o link de vendas clicável.
-    Story: a Meta não permite figurinha de link por API, então Story é sempre publicação manual."""
+    Story: a Meta não permite figurinha de link por API; exige a chamada para o link da bio aplicada na arte."""
     erros = []
     if p.get("formato") == "story":
-        return ["Story exige figurinha de link clicável, que a API da Meta não permite: publicar manualmente"]
+        # A API da Meta não permite figurinha de link: a chamada para o link da bio vai na arte
+        # (publicador/cta_story.py) e o link da bio aponta para a página de vendas.
+        if not p.get("cta_na_arte"):
+            erros.append("Story sem a chamada para o link da bio na arte (aplique publicador/cta_story.py)")
+        return erros
     ig = (p.get("legenda") or "").lower()
     fb = p.get("legenda_facebook") or p.get("legenda") or ""
     if not any(c in ig for c in CTA_BIO):

@@ -7,7 +7,7 @@
  "aprovada": true,
  "hora": "16:30",
  "formato": "story",
- "publicacao": "manual",
- "link_figurinha": "https://planet.meuqi.ia.br",
- "imagem": "arte.jpg"
+ "imagem": "story.jpg",
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)"
 }

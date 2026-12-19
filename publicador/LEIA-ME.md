@@ -9,8 +9,11 @@ Esta branch (`publicador`) não é a `main`: nada aqui dispara deploy do aplicat
 Página de vendas oficial: **https://planet.meuqi.ia.br** (nunca use o endereço técnico do aplicativo).
 - **Feed e Reels (Instagram):** a legenda precisa ter a chamada para o link da bio (ex.: "👉 Acesse pelo link na bio.").
 - **Facebook:** `legenda_facebook` precisa ter o link clicável https://planet.meuqi.ia.br.
-- **Stories:** precisam de figurinha de link clicável. A API da Meta não permite figurinhas, então Stories
-  ficam na fila só como lembrete (`"publicacao": "manual"`) e devem ser publicados à mão, com a figurinha.
+- **Stories:** publicados automaticamente nas duas redes. A API da Meta não permite figurinha de link, então
+  cada Story leva na arte a chamada "Acesse o link da bio · planet.meuqi.ia.br", aplicada com
+  `python3 publicador/cta_story.py arte.jpg story.jpg` (faixa entre y=1440 e y=1650, dentro da área segura),
+  e o `peca.json` precisa ter `"cta_na_arte": true`. O link da bio do Instagram aponta para a página de vendas.
+  (Regra anterior de figurinha obrigatória substituída por autorização do proprietário em 19/12/2026.)
 - O publicador **recusa** peças fora da regra e **confere se a página de vendas está no ar** antes de cada envio.
 - A verificação diária alerta se o link da bio do Instagram não apontar para a página de vendas.
 
