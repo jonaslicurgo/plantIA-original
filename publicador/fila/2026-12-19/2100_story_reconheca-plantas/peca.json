@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-19",
+ "hora": "21:00",
+ "formato": "story",
+ "titulo": "Reconheça plantas por foto",
+ "imagem": "story.jpg",
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "obs": "chamada para o link da bio já faz parte da arte enviada",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true
+}
