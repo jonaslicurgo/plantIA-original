@@ -6,6 +6,8 @@
     </div>
     <form class="medicao-acoes" method="post" action="/publicidade">
         <input type="hidden" name="next" value="{{ ads_notice.next }}">
+        {% for name, value in ads_notice.carried.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}
         <button class="btn btn-outline" name="choice" value="reject">{{ tr("ads.reject") }}</button>
         <button class="btn btn-outline" name="choice" value="accept">{{ tr("ads.accept") }}</button>
     </form>

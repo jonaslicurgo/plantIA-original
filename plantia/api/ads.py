@@ -20,9 +20,10 @@ def preferences(request: Request):
 
 
 @router.post("/publicidade")
-def choose(request: Request, choice: Literal["accept", "reject"] = Form(...), next: str = Form("/")):
+def choose(request: Request, choice: Literal["accept", "reject"] = Form(...), next: str = Form("/"),
+           ttclid: str = Form("", max_length=512), ttp: str = Form("", max_length=128)):
     if not ads_pixel.enabled() or request.state.admin_site:
         raise HTTPException(404, "Not found")
     response = RedirectResponse(ads_pixel.safe_next(next), 303)
-    ads_pixel.decide(response, request, choice == "accept")
+    ads_pixel.decide(response, request, choice == "accept", ttclid, ttp)
     return response
