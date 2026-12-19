@@ -175,6 +175,7 @@ class ServerEvents(Base):
         r = self.choose("reject")
         self.assertIn("planet_ads_consent=0.v1.", r.headers.get("set-cookie", ""))
         self.assertIn('_ttp=""', r.headers.get("set-cookie", ""))
+        self.assertTrue(any(c.startswith('_ttp=""') and "Domain=testserver" in c for c in r.headers.get_list("set-cookie")))
         with get_engine().connect() as db:
             self.assertFalse(ads_pixel.account_consented(db, account))
 

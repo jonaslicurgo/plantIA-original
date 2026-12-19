@@ -142,9 +142,10 @@ def decide(response, request, accepted, click="", ttp="", owner=None):
         _drop(response, TTP_COOKIE)
         _drop(response, PENDING_COOKIE)
         # The platform's own browser id (set by the pixel on this host or the shared domain).
+        # The pixel writes it with an explicit Domain (this host, or the shared parent domain).
         response.delete_cookie("_ttp", secure=secure_cookie(), samesite="lax")
-        if domain:
-            response.delete_cookie("_ttp", secure=secure_cookie(), samesite="lax", domain=domain)
+        for where in {domain, (request.url.hostname or "").lower()} - {None, ""}:
+            response.delete_cookie("_ttp", secure=secure_cookie(), samesite="lax", domain=where)
         if owner:
             withdraw(owner)
 
