@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "点按“添加到主屏幕”。如果没有看到，请点按“查看更多”。",
   "install.ios_safari_26.s3": "保持“作为网页 App 打开”开启，然后点按“添加”。",
   "install.ios_browser.s1": "点按“共享”：Chrome 中位于地址栏，Edge 和 Firefox 中位于菜单内。",
-  "install.ios_browser.s2": "点按“添加到主屏幕”（如有需要，先点按“查看更多”）。"
+  "install.ios_browser.s2": "点按“添加到主屏幕”（如有需要，先点按“查看更多”）。",
+  "ads.title": "广告",
+  "ads.notice": "经您同意后，我们会使用合作广告平台的广告衡量技术，了解哪些广告带来了访问、注册和订阅。它可能记录您访问的页面和这些事件，如果您有账户，还会记录一个经加密保护的标识符。我们不会出售您的数据。如果您拒绝，这些内容都不会加载，应用照常运行。",
+  "ads.accept": "接受",
+  "ads.reject": "拒绝",
+  "ads.footer_link": "广告偏好",
+  "ads.status.accepted": "您已接受广告衡量。",
+  "ads.status.refused": "您已拒绝广告衡量。不会加载任何内容。",
+  "ads.status.undecided": "您尚未选择。在您接受之前不会加载任何内容。",
+  "ads.revoke_note": "您可以随时改变主意。拒绝后，此设备上的衡量将停止；如果您已登录，也不会再用于您的账户。"
 }

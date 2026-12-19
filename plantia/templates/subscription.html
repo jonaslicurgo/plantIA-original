@@ -195,7 +195,7 @@
                 </form>
                 {% elif not price.is_current %}
                 {% if price.checkout %}
-                <form class="plan-card-action" method="post" action="/assinatura/checkout">
+                <form class="plan-card-action" method="post" action="/assinatura/checkout" data-ads-value="{{ amount }}" data-ads-currency="{{ price.currency }}">
                     <input type="hidden" name="price" value="{{ price.id }}">
                     {% if price.premium_intro and price.checkout %}
                     <label><input type="checkbox" name="accept_intro" value="true" aria-describedby="premium-offer-{{ price.id }}" required> {{ tr("commercial.intro_accept") }}</label>
@@ -225,7 +225,7 @@
                 {% endif %}
                 {% endif %}
                 {% if price.pix_checkout %}
-                <form class="plan-card-pix" method="post" action="/assinatura/pix">
+                <form class="plan-card-pix" method="post" action="/assinatura/pix" data-ads-value="{{ price.amount / 100 }}" data-ads-currency="BRL">
                     <input type="hidden" name="price" value="{{ price.id }}">
                     <button class="btn btn-primary" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="4.5" width="15" height="15" rx="3" transform="rotate(45 12 12)"/><path d="M3 12h3l4.6 4.6a2 2 0 0 0 2.8 0L18 12h3M6 12l4.6-4.6a2 2 0 0 1 2.8 0L18 12"/></svg>{{ tr("pix.pay") }} ·
                         <span data-currency="BRL" data-money="{{ price.amount / 100 }}">R$ {{ "%.2f"|format(price.amount / 100)|replace(".", ",") }}</span>

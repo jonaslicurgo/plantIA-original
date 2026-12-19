@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "Toque em “Adicionar à Tela de Início”. Se não aparecer, toque em “Ver mais”.",
   "install.ios_safari_26.s3": "Deixe “Abrir como App Web” ativado e toque em “Adicionar”.",
   "install.ios_browser.s1": "Toque em Compartilhar: no Chrome, fica na barra de endereço; no Edge e no Firefox, dentro do menu.",
-  "install.ios_browser.s2": "Toque em “Adicionar à Tela de Início” (se necessário, em “Ver mais”)."
+  "install.ios_browser.s2": "Toque em “Adicionar à Tela de Início” (se necessário, em “Ver mais”).",
+  "ads.title": "Publicidade",
+  "ads.notice": "Com o seu consentimento, usamos uma tecnologia de medição de publicidade de uma plataforma de anúncios parceira para saber quais anúncios trazem visitas, cadastros e assinaturas. Ela pode registrar as páginas visitadas e esses eventos e, se você tiver conta, um identificador protegido por criptografia. Não vendemos seus dados. Se recusar, nada disso é carregado e o aplicativo funciona igual.",
+  "ads.accept": "Aceitar",
+  "ads.reject": "Recusar",
+  "ads.footer_link": "Preferências de publicidade",
+  "ads.status.accepted": "Você aceitou a medição de publicidade.",
+  "ads.status.refused": "Você recusou a medição de publicidade. Nada é carregado.",
+  "ads.status.undecided": "Você ainda não escolheu. Nada é carregado até você aceitar.",
+  "ads.revoke_note": "Você pode mudar de ideia quando quiser. Ao recusar, a medição para neste aparelho e, se a sessão estiver iniciada, deixa de ser usada na sua conta."
 }

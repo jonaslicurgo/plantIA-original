@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "Touchez « Sur l’écran d’accueil ». Si l’option n’apparaît pas, touchez « Plus ».",
   "install.ios_safari_26.s3": "Laissez « Ouvrir en tant qu’app web » activé et touchez « Ajouter ».",
   "install.ios_browser.s1": "Touchez Partager : dans Chrome, dans la barre d’adresse ; dans Edge et Firefox, dans le menu.",
-  "install.ios_browser.s2": "Touchez « Sur l’écran d’accueil » (si besoin, touchez d’abord « Plus »)."
+  "install.ios_browser.s2": "Touchez « Sur l’écran d’accueil » (si besoin, touchez d’abord « Plus »).",
+  "ads.title": "Publicité",
+  "ads.notice": "Avec votre consentement, nous utilisons une technologie de mesure publicitaire d’une plateforme publicitaire partenaire pour savoir quelles annonces apportent des visites, des inscriptions et des abonnements. Elle peut enregistrer les pages visitées et ces événements et, si vous avez un compte, un identifiant protégé par chiffrement. Nous ne vendons pas vos données. Si vous refusez, rien de tout cela n’est chargé et l’application fonctionne de la même façon.",
+  "ads.accept": "Accepter",
+  "ads.reject": "Refuser",
+  "ads.footer_link": "Préférences publicitaires",
+  "ads.status.accepted": "Vous avez accepté la mesure publicitaire.",
+  "ads.status.refused": "Vous avez refusé la mesure publicitaire. Rien n’est chargé.",
+  "ads.status.undecided": "Vous n’avez pas encore choisi. Rien n’est chargé tant que vous n’acceptez pas.",
+  "ads.revoke_note": "Vous pouvez changer d’avis à tout moment. En refusant, la mesure s’arrête sur cet appareil et, si vous êtes connecté, n’est plus utilisée pour votre compte."
 }

@@ -1,0 +1,14 @@
+<link rel="stylesheet" href="/static/css/medicao.css">
+<section class="medicao-aviso container" role="region" aria-label="{{ tr("ads.title") }}">
+    <div class="medicao-texto">
+        <strong>{{ tr("ads.title") }}</strong>
+        <p>{{ tr("ads.notice") }} <a href="/privacidade">{{ tr("privacy.title") }}</a> · <a href="/publicidade">{{ tr("ads.footer_link") }}</a></p>
+    </div>
+    <form class="medicao-acoes" method="post" action="/publicidade">
+        <input type="hidden" name="next" value="{{ ads_notice.next }}">
+        {% for name, value in ads_notice.carried.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}
+        <button class="btn btn-outline" name="choice" value="reject">{{ tr("ads.reject") }}</button>
+        <button class="btn btn-outline" name="choice" value="accept">{{ tr("ads.accept") }}</button>
+    </form>
+</section>

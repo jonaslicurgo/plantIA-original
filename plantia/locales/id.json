@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "Ketuk “Tambah ke Layar Utama”. Jika tidak terlihat, ketuk “Lihat Lainnya”.",
   "install.ios_safari_26.s3": "Biarkan “Buka sebagai App Web” aktif dan ketuk “Tambah”.",
   "install.ios_browser.s1": "Ketuk Bagikan: di Chrome ada di bilah alamat; di Edge dan Firefox ada di dalam menu.",
-  "install.ios_browser.s2": "Ketuk “Tambah ke Layar Utama” (jika perlu, ketuk “Lihat Lainnya” dulu)."
+  "install.ios_browser.s2": "Ketuk “Tambah ke Layar Utama” (jika perlu, ketuk “Lihat Lainnya” dulu).",
+  "ads.title": "Iklan",
+  "ads.notice": "Dengan persetujuan Anda, kami menggunakan teknologi pengukuran iklan dari platform iklan mitra untuk mengetahui iklan mana yang mendatangkan kunjungan, pendaftaran, dan langganan. Teknologi ini dapat mencatat halaman yang dikunjungi dan peristiwa tersebut serta, jika Anda memiliki akun, sebuah pengenal yang dilindungi enkripsi. Kami tidak menjual data Anda. Jika Anda menolak, tidak ada yang dimuat dan aplikasi tetap berfungsi sama.",
+  "ads.accept": "Terima",
+  "ads.reject": "Tolak",
+  "ads.footer_link": "Preferensi iklan",
+  "ads.status.accepted": "Anda menerima pengukuran iklan.",
+  "ads.status.refused": "Anda menolak pengukuran iklan. Tidak ada yang dimuat.",
+  "ads.status.undecided": "Anda belum memilih. Tidak ada yang dimuat sampai Anda menerima.",
+  "ads.revoke_note": "Anda dapat berubah pikiran kapan saja. Jika menolak, pengukuran berhenti di perangkat ini dan, jika Anda masuk, tidak lagi digunakan untuk akun Anda."
 }
