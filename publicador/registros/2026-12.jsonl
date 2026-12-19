@@ -49,3 +49,7 @@
 {"em": "2026-12-19T01:25:05-03:00", "evento": "teste_ok", "chave": "2026-12-19_1930_reel_tres-plantas", "rede": "instagram", "teste": "container 18115423717923496 FINISHED (não publicado)"}
 {"em": "2026-12-19T01:25:38-03:00", "evento": "teste_ok", "chave": "2026-12-19_1930_reel_tres-plantas", "rede": "facebook", "teste": "Reel enviado como rascunho e apagado"}
 {"em": "2026-12-19T01:25:38-03:00", "evento": "execucao", "modo": "teste", "pecas": 8, "alertas": 0}
+{"em": "2026-12-19T02:41:14-03:00", "evento": "teste_ok", "chave": "2026-12-19_1800_feed_descubra-a-planta", "rede": "instagram", "teste": "container 18115433284923496 FINISHED (não publicado)"}
+{"em": "2026-12-19T02:41:19-03:00", "evento": "teste_ok", "chave": "2026-12-19_1800_feed_descubra-a-planta", "rede": "facebook", "teste": "foto enviada sem publicar e apagada"}
+{"em": "2026-12-19T02:41:24-03:00", "evento": "teste_ok", "chave": "2026-12-19_2100_story_reconheca-plantas", "rede": "instagram", "teste": "container 18115433347923496 FINISHED (não publicado)"}
+{"em": "2026-12-19T02:41:29-03:00", "evento": "teste_ok", "chave": "2026-12-19_2100_story_reconheca-plantas", "rede": "facebook", "teste": "foto do Story enviada sem publicar e apagada"}
