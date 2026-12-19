@@ -96,3 +96,6 @@
 {"em": "2026-12-19T19:30:23-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-19T19:58:44-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-19T20:28:37-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-19T20:58:54-03:00", "evento": "publicado", "chave": "2026-12-19_2100_story_reconheca-plantas", "rede": "instagram", "id": "18119530102843304", "permalink": "https://www.instagram.com/stories/planetia.contato/4055931358790115972"}
+{"em": "2026-12-19T20:59:01-03:00", "evento": "publicado", "chave": "2026-12-19_2100_story_reconheca-plantas", "rede": "facebook", "id": "1918213502653901"}
+{"em": "2026-12-19T20:59:01-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
