@@ -15,31 +15,34 @@ async function setup(ctx, counter) {
 }
 const queue = p => p.evaluate(() => (window.ttq || []).filter(x => Array.isArray(x)).map(x => JSON.parse(JSON.stringify(x))));
 const events = () => fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map(l => JSON.parse(l).data[0]) : [];
+const signup = async (p, tick) => {
+  await p.fill('input[name="email"]', `funil-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`);
+  await p.fill('input[name="password"]', 'senha-de-teste-123456');
+  if (tick) await p.check('input[name="publicidade"]');
+  await Promise.all([p.waitForNavigation(), p.click('form[action="/conta/cadastro"] button.btn-primary')]);
+  await p.waitForLoadState('networkidle'); await p.waitForTimeout(400);
+};
 (async () => {
   const b = await chromium.launch(); const R = {};
-  // ---------- aceitar na página de vendas ----------
+  // ---------- A: visitante que marca a caixa no cadastro ----------
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } }); const c = { n: 0 }; await setup(ctx, c);
   const sp = await ctx.newPage();
   await sp.goto(`${PAGE}/?ttclid=E2EclickID000001&utm_source=tiktok&utm_medium=paid&utm_campaign=lancamento`, { waitUntil: 'networkidle' });
-  R.vendas_aviso_visivel = await sp.isVisible('.ads-bar'); R.vendas_pixel_antes_aceite = c.n;
-  await sp.click('[data-c="accept"]'); await sp.waitForTimeout(500);
-  R.vendas_pixel_depois_aceite = c.n; R.vendas_fila = await queue(sp);
-  R.cookie_consentimento = (await ctx.cookies()).filter(k => k.name === 'planet_ads_consent').map(k => k.domain + '=' + k.value.split('.')[0]);
+  R.vendas_sem_banner = (await sp.locator('.ads-bar, [data-c="accept"]').count()) === 0;
+  R.vendas_pixel_sem_consentimento = c.n;
+  R.vendas_link_preferencias = await sp.getAttribute('#foot-ads', 'href');
   const [ap] = await Promise.all([ctx.waitForEvent('page'), sp.click('a[href*="/assinatura/escolher?plano=free"]:visible >> nth=0')]);
   await ap.waitForLoadState('networkidle');
-  const u = new URL(ap.url()); R.app_chegada = ap.url().replace(APP, '');
-  R.chegou_com = { ttclid: !!(await ctx.cookies(APP)).find(k => k.name === 'planet_ttclid'), utm: u.search.includes('utm_campaign') || 'via redirecionamento' };
-  // ---------- aplicativo: consentimento compartilhado ----------
-  await ap.goto(`${APP}/conta/cadastro`, { waitUntil: 'networkidle' });
-  R.app_aviso_repetido = await ap.isVisible('section.medicao-aviso'); R.app_pixel_carregado = (await ap.content()).includes('ads-pixel.js');
-  R.app_fila_visita = (await queue(ap)).map(x => x[0]);
-  // ---------- cadastro ----------
-  const email = `funil-${Date.now()}@example.com`;
-  await ap.fill('input[name="email"]', email); await ap.fill('input[name="password"]', 'senha-de-teste-123456');
-  await Promise.all([ap.waitForNavigation(), ap.click('form[action="/conta/cadastro"] button.btn-primary')]);
-  await ap.waitForLoadState('networkidle'); await ap.waitForTimeout(400);
+  R.app_chegada = ap.url().replace(APP, '');
+  R.app_caixa_desmarcada = !(await ap.isChecked('input[name="publicidade"]'));
+  R.app_pixel_antes = (await ap.content()).includes('ads-pixel.js') || c.n > 0;
+  R.app_cookies_antes = (await ctx.cookies()).map(k => k.name).filter(n => /ads|ttclid|ttp/.test(n));
+  await signup(ap, true);
   R.cadastro_navegador = (await queue(ap)).filter(x => x[0] === 'track').map(x => [x[1], x[3] && x[3].event_id]);
-  R.cadastro_servidor = events().filter(e => e.event === 'CompleteRegistration').map(e => [e.event_id, !!e.user.ttclid, e.user.ttp, !!e.user.email && e.user.email.length]);
+  R.cadastro_servidor = events().filter(e => e.event === 'CompleteRegistration').map(e => [e.event_id, e.user.ttclid, !!e.user.email && e.user.email.length]);
+  R.cookie_consentimento = (await ctx.cookies()).filter(k => k.name === 'planet_ads_consent').map(k => k.domain + '=' + k.value.split('.')[0]);
+  await sp.reload({ waitUntil: 'networkidle' }); await sp.waitForTimeout(300);
+  R.vendas_pixel_depois_do_aceite = (await queue(sp)).map(x => x[0]);
   // ---------- início do checkout ----------
   await ap.goto(`${APP}/assinatura`, { waitUntil: 'networkidle' });
   await ap.evaluate(() => { const f = document.createElement('form'); f.method = 'post'; f.action = '/assinatura/checkout';
@@ -49,7 +52,7 @@ const events = () => fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim().sp
     f.requestSubmit(); });
   await ap.waitForURL(/checkout=simulado/); await ap.waitForTimeout(600);
   R.checkout_navegador = JSON.parse(await ap.evaluate(() => sessionStorage.getItem('fila'))).filter(x => x[1] === 'InitiateCheckout').map(x => [x[3].event_id, x[2].value, x[2].currency]);
-  R.checkout_servidor = events().filter(e => e.event === 'InitiateCheckout').map(e => [e.event_id, !!e.user.ttclid]);
+  R.checkout_servidor = events().filter(e => e.event === 'InitiateCheckout').map(e => [e.event_id, !!e.user.ttclid, !!e.user.ttp]);
   // ---------- pagamento confirmado ----------
   const owner = Number(R.cadastro_servidor[0][0].slice(4));
   const ev = { id: 'evt_e2e_1', type: 'invoice.paid', data: { object: { id: 'in_e2eFunil1', account: owner, amount_paid: 1990 } } };
@@ -58,15 +61,21 @@ const events = () => fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim().sp
   R.compra_servidor = events().filter(e => e.event === 'CompletePayment').map(e => [e.event_id, e.properties.value, e.properties.currency, !!e.user.ttclid]);
   const ids = events().map(e => e.event_id); R.duplicados = ids.filter((x, i) => ids.indexOf(x) !== i);
   await ap.screenshot({ path: `${OUT}/funil-app.png` });
+  // ---------- retirada nas preferências (rodapé) ----------
+  await ap.goto(`${APP}/publicidade`, { waitUntil: 'networkidle' });
+  await Promise.all([ap.waitForNavigation(), ap.click('button[value="reject"]')]);
+  const n0 = c.n; await sp.reload({ waitUntil: 'networkidle' }); await sp.waitForTimeout(300);
+  R.retirada = { pixel_na_pagina: c.n - n0, ttp: (await ctx.cookies()).some(k => k.name === '_ttp'), ttclid: (await ctx.cookies()).some(k => k.name === 'planet_ttclid') };
   await ctx.close();
-  // ---------- recusar na página de vendas ----------
+  // ---------- B: visitante que não marca a caixa ----------
   const before = events().length;
-  const ctx2 = await b.newContext(); const c2 = { n: 0 }; await setup(ctx2, c2); const p2 = await ctx2.newPage();
-  await p2.goto(`${PAGE}/?ttclid=E2EclickRefuse01`, { waitUntil: 'networkidle' }); await p2.click('[data-c="reject"]');
-  await p2.goto(`${APP}/conta/cadastro`, { waitUntil: 'networkidle' });
-  R.recusa = { aviso_no_app: await p2.isVisible('section.medicao-aviso'), pixel_no_app: (await p2.content()).includes('ads-pixel.js'), requisicoes_pixel: c2.n };
-  await p2.fill('input[name="email"]', `recusa-${Date.now()}@example.com`); await p2.fill('input[name="password"]', 'senha-de-teste-123456');
-  await Promise.all([p2.waitForNavigation(), p2.click('form[action="/conta/cadastro"] button.btn-primary')]); await p2.waitForTimeout(500);
-  R.recusa.eventos_servidor_novos = events().length - before;
+  const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 } }); const c2 = { n: 0 }; await setup(ctx2, c2); const p2 = await ctx2.newPage();
+  await p2.goto(`${PAGE}/?ttclid=E2EclickRefuse01`, { waitUntil: 'networkidle' });
+  await p2.goto(`${APP}/assinatura/escolher?plano=free&ttclid=E2EclickRefuse01`, { waitUntil: 'networkidle' });
+  await p2.screenshot({ path: `${OUT}/cadastro-390.png`, fullPage: true });
+  await signup(p2, false);
+  await p2.goto(`${PAGE}/`, { waitUntil: 'networkidle' });
+  R.sem_caixa = { requisicoes_pixel: c2.n, eventos_servidor_novos: events().length - before,
+    cookies: (await ctx2.cookies()).map(k => k.name).filter(n => /ads|ttclid|ttp/.test(n)) };
   console.log(JSON.stringify(R, null, 1)); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });
