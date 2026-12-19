@@ -68,3 +68,6 @@
 {"em": "2026-12-19T10:29:00-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-19T10:58:41-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-19T11:28:40-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-19T11:59:01-03:00", "evento": "publicado", "chave": "2026-12-19_1200_feed_jiboia", "rede": "instagram", "id": "18105654557415379", "permalink": "https://www.instagram.com/p/DhImPFKDY4c/"}
+{"em": "2026-12-19T11:59:07-03:00", "evento": "publicado", "chave": "2026-12-19_1200_feed_jiboia", "rede": "facebook", "id": "1415332478340400_122107420509578106", "permalink": "https://www.facebook.com/122107069401578106/posts/122107420509578106"}
+{"em": "2026-12-19T11:59:07-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
