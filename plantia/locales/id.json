@@ -1096,5 +1096,6 @@
   "ads.status.accepted": "Anda menerima pengukuran iklan.",
   "ads.status.refused": "Anda menolak pengukuran iklan. Tidak ada yang dimuat.",
   "ads.status.undecided": "Anda belum memilih. Tidak ada yang dimuat sampai Anda menerima.",
-  "ads.revoke_note": "Anda dapat berubah pikiran kapan saja. Jika menolak, pengukuran berhenti di perangkat ini dan, jika Anda masuk, tidak lagi digunakan untuk akun Anda."
+  "ads.revoke_note": "Anda dapat berubah pikiran kapan saja. Jika menolak, pengukuran berhenti di perangkat ini dan, jika Anda masuk, tidak lagi digunakan untuk akun Anda.",
+  "ads.signup_optin": "Opsional: saya setuju dengan pengukuran iklan oleh platform iklan mitra, untuk mengetahui iklan mana yang menghasilkan pendaftaran dan langganan. Ini tidak diperlukan untuk membuat akun atau memasang aplikasi, dan dapat diubah kapan saja di Preferensi iklan."
 }

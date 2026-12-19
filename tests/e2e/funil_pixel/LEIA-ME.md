@@ -1,9 +1,10 @@
 # Teste ponta a ponta do funil do pixel (local, sem gastos)
 
 O teste refaz o caminho completo do visitante, num navegador de verdade:
-- página de vendas → aceite → aplicativo (escolha compartilhada pelo domínio comum);
+- página de vendas (sem banner) → escolha do plano → cadastro com a caixa facultativa marcada;
 - cadastro, início do checkout e pagamento confirmado;
-- recusa.
+- retirada em "Preferências de publicidade";
+- outro visitante, que não marca a caixa.
 
 Nada externo é contactado:
 - o pagamento é simulado;
@@ -20,9 +21,10 @@ cd /tmp && LOG=/tmp/eventos.log OUT=/tmp node /caminho/para/tests/e2e/funil_pixe
 Os dois endereços usados, `planet.meuqi.localhost:8765` e `app.meuqi.localhost:8000`, imitam `planet.meuqi.ia.br` e `app-planet.meuqi.ia.br`.
 
 Resultado esperado:
-- **Antes do aceite:** nenhuma chamada ao pixel.
-- **Escolha única:** o aplicativo não pergunta de novo.
+- **Sem banner:** nenhuma chamada ao pixel antes do cadastro; a caixa vem desmarcada.
+- **Escolha única:** a caixa marcada vale também para a página de vendas (cookie no domínio comum).
 - **Mesmo event_id:** navegador e servidor usam o mesmo identificador no cadastro (`reg-<conta>`) e no checkout (`chk-…`).
 - **Compra:** `pay-<fatura>` é enviada uma só vez, mesmo com o aviso de pagamento repetido 3 vezes.
 - **Atribuição:** `ttclid` e `ttp` estão presentes nos eventos do servidor.
-- **Recusa:** zero eventos.
+- **Caixa desmarcada:** zero eventos, zero chamadas e nenhum cookie de publicidade.
+- **Retirada:** o pixel deixa de carregar e os identificadores são apagados.

@@ -9,15 +9,17 @@ Estado em 19/12/2026: implementado e testado **somente em desenvolvimento**. Est
 
 ## Consentimento (LGPD)
 - **Consentimento próprio:** "Publicidade", separado da medição de origem de primeira parte (`docs/RASTREAMENTO-ORIGEM.md`). Base legal: consentimento (art. 7º, I).
-- **Antes do aceite:** nada é carregado. Sem script, sem cookie de terceiros, sem evento.
-- **Botões:** "Recusar" e "Aceitar" têm o mesmo destaque, com Recusar primeiro. A recusa não muda o uso do serviço.
-- **Revogação:**
-  - no aplicativo, pelo link "Preferências de publicidade" no rodapé, que leva a `/publicidade`;
-  - na página de vendas, pelo mesmo link no rodapé, que reabre o aviso.
-  - Recusar apaga o vínculo da conta (`ads_consent`) e o identificador de clique guardado.
+- **Sem banner (decisão do proprietário, 19/12):** o consentimento é uma **caixa facultativa, desmarcada por padrão**, no formulário de cadastro do aplicativo (e-mail ou "Continuar com o Google"). Desmarcada, nada muda: a conta é criada do mesmo jeito, e a instalação nunca depende disso.
+  - Caixa marcada: grava a escolha, liga o pixel nas páginas seguintes e conta o cadastro (`reg-<conta>`).
+  - Caixa desmarcada, sem escolha anterior: continua sem escolha (não grava cookie).
+  - Caixa desmarcada por quem tinha aceitado antes (ela aparece marcada para essa pessoa): vale como retirada.
+  - Google: `ads-optin.js` acrescenta `publicidade=1` ao link do Google só com a caixa marcada; sem JavaScript, nada é medido.
+  - Clientes sem a caixa (API do app Android): vale a escolha anterior, se houver.
+- **Antes do aceite:** nada é carregado nem gravado. Sem script, sem cookie de terceiros, sem evento. O `ttclid` do anúncio só viaja no endereço (página de vendas → escolha do plano → cadastro) e só é guardado se a caixa for marcada.
+- **Preferências e revogação:** link "Preferências de publicidade" no rodapé do aplicativo e da página de vendas, que leva a `/publicidade` no aplicativo ("Recusar" e "Aceitar" com o mesmo destaque). Recusar apaga o vínculo da conta (`ads_consent`), o identificador de clique guardado e o cookie `_ttp` da plataforma.
 - **Textos públicos:** nos 12 idiomas, sem citar o fornecedor ("plataforma de anúncios parceira").
   - Aplicativo: chaves `ads.*` em `plantia/locales/`.
-  - Página de vendas: `pagina-vendas/site/i18n/publicidade.js`, gerado das mesmas chaves.
+  - Página de vendas: `pagina-vendas/site/i18n/publicidade.js` (só o nome do link do rodapé). A página de vendas não tem banner: só lê a escolha e carrega o pixel se o visitante já aceitou.
 - **Política de privacidade (19/12, autorizada pelo proprietário):** seção "Medição de publicidade (TikTok)" nos 12 idiomas (`plantia/locales/legal/*.json`), que nomeia o TikTok por decisão expressa do proprietário. O documento continua marcado como minuta até a revisão profissional. A seção diz:
   - que, com consentimento, a medição usa uma plataforma de anúncios parceira;
   - quais dados vão para ela: páginas visitadas, eventos (visita, cadastro, início de checkout, compra), e-mail e id da conta **criptografados (SHA-256)**, IP, navegador e identificadores do clique e do cookie da plataforma;
@@ -69,13 +71,14 @@ Estado em 19/12/2026: implementado e testado **somente em desenvolvimento**. Est
 
 ## Limites conhecidos
 - O cadastro pelo login do Google no navegador gera `CompleteRegistration` (19/12). O login do Google no aplicativo Android não gera, porque não usa cookies do navegador.
-- A página de vendas e o aplicativo estão em endereços diferentes, então o visitante escolhe nos dois.
+- A visita à página de vendas só é medida para quem já aceitou (num cadastro anterior ou nas preferências): sem banner, a primeira visita de um visitante novo não é medida.
 - A compra só é medida pelo servidor. Sem o token, compras não são medidas.
 
 ## Arquivos
 - **Aplicativo:**
   - `plantia/ads_pixel.py`, `plantia/api/ads.py`;
-  - `plantia/templates/partials/ads_notice.html`, `plantia/templates/ads_preferences.html`;
+  - `plantia/templates/ads_preferences.html` e a caixa em `plantia/templates/account.html`;
+  - `plantia/static/js/ads-optin.js` (caixa → link do Google), estilo em `plantia/static/css/medicao.css`;
   - `plantia/static/js/ads-pixel.js`;
   - ganchos em `plantia/api/routes.py`, `plantia/api/auth.py`, `plantia/security.py` (página pública) e `plantia/templates/base.html`;
   - valores nos formulários de `subscription.html`.
