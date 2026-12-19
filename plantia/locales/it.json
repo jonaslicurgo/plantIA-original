@@ -1108,5 +1108,6 @@
   "ads.status.accepted": "Hai accettato la misurazione pubblicitaria.",
   "ads.status.refused": "Hai rifiutato la misurazione pubblicitaria. Non viene caricato nulla.",
   "ads.status.undecided": "Non hai ancora scelto. Non viene caricato nulla finché non accetti.",
-  "ads.revoke_note": "Puoi cambiare idea in qualsiasi momento. Rifiutando, la misurazione si interrompe su questo dispositivo e, se hai effettuato l’accesso, non viene più usata per il tuo account."
+  "ads.revoke_note": "Puoi cambiare idea in qualsiasi momento. Rifiutando, la misurazione si interrompe su questo dispositivo e, se hai effettuato l’accesso, non viene più usata per il tuo account.",
+  "ads.signup_optin": "Facoltativo: accetto la misurazione degli annunci da parte di una piattaforma pubblicitaria partner, per sapere quali annunci portano registrazioni e abbonamenti. Non è necessaria per creare l'account né per installare l'app e può essere modificata in qualsiasi momento in Preferenze pubblicitarie."
 }

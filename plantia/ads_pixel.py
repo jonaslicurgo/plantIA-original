@@ -2,7 +2,10 @@
 
 Off by default (PLANET_TIKTOK_PIXEL=1) and consent-based: the pixel script is only
 written into the page, and server events are only sent, after the visitor accepts
-"publicidade" (a choice separate from the first-party origin measurement).
+"publicidade" (a choice separate from the first-party origin measurement). There is no
+banner: the choice is an optional box, unchecked by default, in the sign-up form, and
+the preferences page linked in the footer (/publicidade). Neither sign-up nor install
+depends on it.
 
 Events and deduplication
 - Visit: ``ttq.page()`` in the browser (browser only).
@@ -48,6 +51,8 @@ CHECKOUT_COOKIE = "planet_ads_checkout"  # event_id the page generated for Initi
 CLICK_COOKIE = "planet_ttclid"           # ad click id, kept only with consent
 TTP_COOKIE = "planet_ttp"                # platform browser id carried from the sales page (fallback for _ttp)
 CLICK_AGE = 30 * 86400
+INTENT_COOKIE = "planet_ads_google"      # box ticked before a Google sign-up: "1~<ttclid>~<ttp>", 10 minutes
+CARRY_FROM = {"/assinatura/escolher", "/conta/entrar", "/conta/cadastro"}
 CHECKOUT_PATHS = {"/assinatura/checkout", "/assinatura/pix"}
 WEBHOOK_PATHS = {"/api/stripe/webhook", "/api/stripe/webhook/live"}
 SWEEP_WINDOW = 7 * 86400
@@ -115,8 +120,8 @@ def safe_next(value):
 
 # ---- consent -----------------------------------------------------------------------------------
 
-def decide(response, request, accepted, click="", ttp=""):
-    """Register the choice. Refusing erases the click id and the account link."""
+def decide(response, request, accepted, click="", ttp="", owner=None):
+    """Register the choice. Refusing erases the click id, the platform cookie and the account link."""
     stamp = datetime.now(TZ).strftime("%Y%m%d")
     value = f"{'1' if accepted else '0'}.{NOTICE_VERSION}.{stamp}"
     domain = cookie_domain(request)
@@ -125,32 +130,63 @@ def decide(response, request, accepted, click="", ttp=""):
                         samesite="lax", domain=domain)
     if domain:  # an older host-only copy must not shadow the shared one
         response.delete_cookie(CONSENT_COOKIE, secure=secure_cookie(), samesite="lax")
-    owner = getattr(request.state, "account_id", None)
+    owner = owner or getattr(request.state, "account_id", None)
     if accepted:
         if _CLICK.fullmatch(click or ""):
             _cookie(response, CLICK_COOKIE, click, CLICK_AGE)
         if _TTP.fullmatch(ttp or "") and not request.cookies.get("_ttp"):
             _cookie(response, TTP_COOKIE, ttp, CLICK_AGE)
         if owner:
-            link_account(request, owner)
+            link_account(request, owner, click, ttp)
     else:
         _drop(response, CLICK_COOKIE)
         _drop(response, TTP_COOKIE)
         _drop(response, PENDING_COOKIE)
+        # The platform's own browser id (set by the pixel on this host or the shared domain).
+        response.delete_cookie("_ttp", secure=secure_cookie(), samesite="lax")
+        if domain:
+            response.delete_cookie("_ttp", secure=secure_cookie(), samesite="lax", domain=domain)
         if owner:
             withdraw(owner)
 
 
-def _identifiers(request):
-    ttp = (request.cookies.get("_ttp") or request.cookies.get(TTP_COOKIE) or "")[:128]
-    click = request.cookies.get(CLICK_COOKIE, "")[:512]
+def signup_choice(response, request, owner, ticked, shown, click="", ttp=""):
+    """The optional box of the sign-up form. Unticked never counts as consent.
+
+    ticked: accept (and count the sign-up). Unticked with the box shown: a visitor who had
+    accepted before and now unticked it withdraws; an undecided one stays undecided.
+    Without the box (API clients): the earlier choice, if any, applies."""
+    if not enabled() or not owner:
+        return
+    try:
+        if ticked:
+            decide(response, request, True, click, ttp, owner=owner)
+            registered(response, request, owner, accepted=True, click=click, ttp=ttp)
+        elif shown and consent(request) is True:
+            decide(response, request, False, owner=owner)
+        elif not shown:
+            registered(response, request, owner)
+    except Exception:  # noqa: BLE001 - a sign-up must never depend on this
+        log.warning("PLANET-IA ads sign-up choice failed")
+
+
+def _identifiers(request, click="", ttp=""):
+    """Ids from the cookies, or the ones just carried by the form when the cookies are not there yet."""
+    ttp = (request.cookies.get("_ttp") or request.cookies.get(TTP_COOKIE) or ttp or "")[:128]
+    click = (request.cookies.get(CLICK_COOKIE) or click or "")[:512]
     return (ttp if _TTP.fullmatch(ttp) else ""), (click if _CLICK.fullmatch(click) else "")
 
 
-def link_account(request, owner):
+def carried(request):
+    """Ad ids in the address (from the sales page or the ad), before any choice. Never stored."""
+    return {name: value for name, pattern in (("ttclid", _CLICK), ("ttp", _TTP))
+            if pattern.fullmatch(value := request.query_params.get(name, ""))}
+
+
+def link_account(request, owner, click="", ttp=""):
     """Remember, for the account, that it accepted (needed by server-only purchase events)."""
     try:
-        ttp, click = _identifiers(request)
+        ttp, click = _identifiers(request, click, ttp)
         with get_engine().begin() as db:
             db.execute(text("""INSERT INTO ads_consent(account_id,accepted_at,ttp,ttclid) VALUES (:id,:now,:ttp,:click)
                 ON CONFLICT(account_id) DO UPDATE SET ttp=CASE WHEN :ttp<>'' THEN :ttp ELSE ttp END,
@@ -177,13 +213,10 @@ def context(request):
     if not enabled() or getattr(request.state, "admin_site", False):
         return {}
     choice = consent(request)
-    data = {"ads_enabled": True}
-    if choice is None:
-        # Ad ids that arrived before the choice travel with the form, so accepting keeps the attribution.
-        carried = {name: value for name, pattern in (("ttclid", _CLICK), ("ttp", _TTP))
-                   if pattern.fullmatch(value := request.query_params.get(name, ""))}
-        data["ads_notice"] = {"next": request.url.path, "carried": carried}
-    elif choice is True:
+    # No banner. The sign-up form shows the optional box (ticked only if already accepted);
+    # ad ids that arrived before the choice travel with the form, so ticking keeps the attribution.
+    data = {"ads_enabled": True, "ads_signup": {"checked": choice is True, "carried": carried(request)}}
+    if choice is True:
         pending = request.cookies.get(PENDING_COOKIE, "")
         data["ads_pixel"] = {"id": PIXEL_ID,
                              "events": [{"name": "CompleteRegistration", "event_id": pending}]
@@ -264,9 +297,9 @@ def send(event, event_id, owner, *, release_on_failure=False, **fields):
         return False
 
 
-def _from_request(request):
+def _from_request(request, click="", ttp=""):
     from plantia import accounts
-    ttp, click = _identifiers(request)
+    ttp, click = _identifiers(request, click, ttp)
     return {"ttp": ttp, "click": click, "ip": accounts.CLIENT_IP.get() or "",
             "agent": request.headers.get("user-agent", ""), "url": str(request.url).split("?", 1)[0]}
 
@@ -312,17 +345,57 @@ def sweep_payments(now=None):
         _sweeping.release()
 
 
-def registered(response, request, owner):
-    """Called right after a new account is created (email sign-up)."""
+def google_intent(response, request):
+    """Before a Google sign-up: remember for the callback that the box was ticked (and the ad ids)."""
+    if not enabled() or request.query_params.get("publicidade") != "1":
+        return
+    ids = carried(request)
+    response.set_cookie(INTENT_COOKIE, "~".join(("1", ids.get("ttclid", ""), ids.get("ttp", ""))), max_age=600,
+                        path="/", httponly=True, secure=secure_cookie(), samesite="lax")
+
+
+def google_choice(response, request, owner, new):
+    """Google callback: apply a ticked box; a new account also counts as a sign-up."""
+    value = request.cookies.get(INTENT_COOKIE, "")
+    if not value:
+        return
+    response.delete_cookie(INTENT_COOKIE, path="/", secure=secure_cookie(), httponly=True, samesite="lax")
+    parts = (value.split("~") + ["", ""])[:3]
+    if not enabled() or parts[0] != "1" or not owner:
+        return
     try:
-        if not enabled() or consent(request) is not True or not owner:
+        decide(response, request, True, parts[1], parts[2], owner=owner)
+        if new:
+            registered(response, request, owner, accepted=True, click=parts[1], ttp=parts[2])
+    except Exception:  # noqa: BLE001 - signing in must never depend on this
+        log.warning("PLANET-IA ads Google choice failed")
+
+
+def registered(response, request, owner, accepted=None, click="", ttp=""):
+    """Called right after a new account is created (email or Google sign-up)."""
+    try:
+        if accepted is None:
+            accepted = consent(request) is True
+        if not enabled() or not accepted or not owner:
             return
         event_id = f"reg-{owner}"
         _cookie(response, PENDING_COOKIE, event_id, 600)
-        link_account(request, owner)
-        _background(send, "CompleteRegistration", event_id, owner, **_from_request(request))
+        link_account(request, owner, click, ttp)
+        _background(send, "CompleteRegistration", event_id, owner, **_from_request(request, click, ttp))
     except Exception:  # noqa: BLE001 - a sign-up must never depend on this
         log.warning("PLANET-IA ads registration hook failed")
+
+
+def _carry(request, response):
+    """A redirect from the plan choice to sign-up keeps the ad ids in the address (no cookie)."""
+    if request.method != "GET" or request.url.path not in CARRY_FROM or response.status_code not in (302, 303, 307):
+        return
+    ids = carried(request)
+    location = response.headers.get("location", "")
+    if not ids or not location.startswith("/conta/") or location.startswith("//"):
+        return
+    from urllib.parse import urlencode
+    response.headers["location"] = location + ("&" if "?" in location else "?") + urlencode(ids)
 
 
 async def middleware(request, call_next):
@@ -340,6 +413,7 @@ async def middleware(request, call_next):
             return response
         choice = consent(request)
         if choice is not True:
+            _carry(request, response)
             return response
         owner = getattr(request.state, "account_id", None)
         if request.method == "POST" and path in CHECKOUT_PATHS and response.status_code == 303 and owner:

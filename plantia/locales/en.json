@@ -1108,5 +1108,6 @@
   "ads.status.accepted": "You accepted advertising measurement.",
   "ads.status.refused": "You declined advertising measurement. Nothing is loaded.",
   "ads.status.undecided": "You have not chosen yet. Nothing is loaded until you accept.",
-  "ads.revoke_note": "You can change your mind at any time. If you decline, measurement stops on this device and, if you are signed in, is no longer used for your account."
+  "ads.revoke_note": "You can change your mind at any time. If you decline, measurement stops on this device and, if you are signed in, is no longer used for your account.",
+  "ads.signup_optin": "Optional: I agree to ad measurement by a partner advertising platform, to learn which ads bring sign-ups and subscriptions. It is not required to create the account or install the app, and can be changed at any time in Advertising preferences."
 }

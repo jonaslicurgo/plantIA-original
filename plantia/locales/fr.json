@@ -1108,5 +1108,6 @@
   "ads.status.accepted": "Vous avez accepté la mesure publicitaire.",
   "ads.status.refused": "Vous avez refusé la mesure publicitaire. Rien n’est chargé.",
   "ads.status.undecided": "Vous n’avez pas encore choisi. Rien n’est chargé tant que vous n’acceptez pas.",
-  "ads.revoke_note": "Vous pouvez changer d’avis à tout moment. En refusant, la mesure s’arrête sur cet appareil et, si vous êtes connecté, n’est plus utilisée pour votre compte."
+  "ads.revoke_note": "Vous pouvez changer d’avis à tout moment. En refusant, la mesure s’arrête sur cet appareil et, si vous êtes connecté, n’est plus utilisée pour votre compte.",
+  "ads.signup_optin": "Facultatif : j'accepte la mesure des annonces par une plateforme publicitaire partenaire, pour savoir quelles annonces apportent des inscriptions et des abonnements. Elle n'est pas nécessaire pour créer le compte ni pour installer l'application, et peut être modifiée à tout moment dans Préférences publicitaires."
 }

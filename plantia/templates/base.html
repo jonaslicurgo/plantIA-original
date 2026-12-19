@@ -117,7 +117,7 @@
     </header>
     {% endblock %}
 
-    {% if ads_notice %}{% include "partials/ads_notice.html" %}{% endif %}<main class="container main">
+    <main class="container main">
         {% block quota_notice %}
         {% if ai_quota and ai_quota.warning and request.url.path != '/assinatura' %}
         {% set quota = ai_quota %}

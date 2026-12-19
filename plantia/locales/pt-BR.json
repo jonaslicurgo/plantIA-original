@@ -1108,5 +1108,6 @@
   "ads.status.accepted": "Você aceitou a medição de publicidade.",
   "ads.status.refused": "Você recusou a medição de publicidade. Nada é carregado.",
   "ads.status.undecided": "Você ainda não escolheu. Nada é carregado até você aceitar.",
-  "ads.revoke_note": "Você pode mudar de ideia quando quiser. Ao recusar, a medição para neste aparelho e, se a sessão estiver iniciada, deixa de ser usada na sua conta."
+  "ads.revoke_note": "Você pode mudar de ideia quando quiser. Ao recusar, a medição para neste aparelho e, se a sessão estiver iniciada, deixa de ser usada na sua conta.",
+  "ads.signup_optin": "Opcional: aceito a medição de anúncios por uma plataforma de anúncios parceira, para saber quais anúncios trazem cadastros e assinaturas. Não é necessária para criar a conta nem para instalar o aplicativo, e pode ser alterada a qualquer momento em Preferências de publicidade."
 }
