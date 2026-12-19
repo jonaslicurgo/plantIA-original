@@ -5,6 +5,15 @@ sozinho, pelas tarefas agendadas da nuvem. Não depende de computador ligado nem
 
 Esta branch (`publicador`) não é a `main`: nada aqui dispara deploy do aplicativo.
 
+## REGRA OBRIGATÓRIA: toda publicação leva para a página de vendas
+Página de vendas oficial: **https://planet.meuqi.ia.br** (nunca use o endereço técnico do aplicativo).
+- **Feed e Reels (Instagram):** a legenda precisa ter a chamada para o link da bio (ex.: "👉 Acesse pelo link na bio.").
+- **Facebook:** `legenda_facebook` precisa ter o link clicável https://planet.meuqi.ia.br.
+- **Stories:** precisam de figurinha de link clicável. A API da Meta não permite figurinhas, então Stories
+  ficam na fila só como lembrete (`"publicacao": "manual"`) e devem ser publicados à mão, com a figurinha.
+- O publicador **recusa** peças fora da regra e **confere se a página de vendas está no ar** antes de cada envio.
+- A verificação diária alerta se o link da bio do Instagram não apontar para a página de vendas.
+
 ## Como funciona
 - Duas tarefas agendadas rodam todo dia às **hh:58 (07:58 a 21:58)** e **hh:28 (08:28 a 22:28)**, horário de Brasília.
   Cada execução publica o que estiver na fila com horário até 5 minutos à frente.

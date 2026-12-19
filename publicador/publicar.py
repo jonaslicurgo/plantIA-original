@@ -32,6 +32,11 @@ TZ = ZoneInfo("America/Sao_Paulo")
 RAIZ = pathlib.Path(__file__).resolve().parent
 FILA, ESTADO, REG = RAIZ / "fila", RAIZ / "estado", RAIZ / "registros"
 RAW = "https://raw.githubusercontent.com/jonaslicurgo/plantIA-original/publicador/publicador/"
+# REGRA OBRIGATÓRIA DA CAMPANHA: toda publicação leva o público para a página de vendas.
+LINK_VENDAS = "https://planet.meuqi.ia.br"
+LINKS_PROIBIDOS = ("plantia-original-production.up.railway.app", "app-planet.meuqi.ia.br",
+                   "pagina-vendas-production-cddf3a5a.up.railway.app")
+CTA_BIO = ("link na bio", "link do perfil", "link no perfil")
 ANTECEDENCIA = datetime.timedelta(minutes=5)
 ATRASO_MAX = datetime.timedelta(hours=6)
 MAX_RODADAS = 4
@@ -252,8 +257,35 @@ def carregar_fila(base=None):
         yield p
 
 
-def validar(p):
+def link_vendas_ok():
+    try:
+        req = urllib.request.Request(LINK_VENDAS, headers={"User-Agent": "PlanetIA-publicador/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status == 200 and b"PLANET-IA" in r.read(200000)
+    except Exception:
+        return False
+
+
+def regra_link(p):
+    """Feed/Reel: Instagram com chamada para o link da bio; Facebook com o link de vendas clicável.
+    Story: a Meta não permite figurinha de link por API, então Story é sempre publicação manual."""
     erros = []
+    if p.get("formato") == "story":
+        return ["Story exige figurinha de link clicável, que a API da Meta não permite: publicar manualmente"]
+    ig = (p.get("legenda") or "").lower()
+    fb = p.get("legenda_facebook") or p.get("legenda") or ""
+    if not any(c in ig for c in CTA_BIO):
+        erros.append("legenda do Instagram sem chamada para o link da bio")
+    if LINK_VENDAS not in fb:
+        erros.append(f"legenda do Facebook sem o link de vendas {LINK_VENDAS}")
+    for proibido in LINKS_PROIBIDOS:
+        if proibido in ig or proibido in fb:
+            erros.append(f"legenda com endereço técnico proibido ({proibido})")
+    return erros
+
+
+def validar(p):
+    erros = regra_link(p)
     if p.get("formato") not in ("feed", "story", "reel"):
         erros.append("formato inválido")
     for campo in ("imagem",) + (("video",) if p.get("formato") == "reel" else ()):
@@ -277,6 +309,9 @@ def processar(p, teste):
             est["bloqueio_avisado"] = True
             if not teste:
                 arq.write_text(json.dumps(est, ensure_ascii=False, indent=1))
+        return
+    if not teste and not link_vendas_ok():
+        alerta(f"{p['_chave']}: página de vendas {LINK_VENDAS} fora do ar; publicação adiada para a próxima execução")
         return
     for rede, fn in (("instagram", publicar_ig), ("facebook", publicar_fb)):
         if rede not in p.get("redes", ["instagram", "facebook"]):
@@ -329,14 +364,19 @@ def saude():
     perms = {x["permission"] for x in call("GET", "/me/permissions").get("data", []) if x["status"] == "granted"}
     faltam = {"instagram_basic", "instagram_content_publish", "pages_manage_posts", "pages_read_engagement",
               "pages_show_list"} - perms
-    ig = call("GET", f"/{IG_ID}", {"fields": "username"}).get("username")
+    perfil = call("GET", f"/{IG_ID}", {"fields": "username,website"})
+    ig = perfil.get("username")
+    if "planet.meuqi.ia.br" not in (perfil.get("website") or ""):
+        alerta(f"link da bio do Instagram aponta para {perfil.get('website')}, e não para a página de vendas {LINK_VENDAS}")
+    if not link_vendas_ok():
+        alerta(f"página de vendas {LINK_VENDAS} não respondeu")
     cota = call("GET", f"/{IG_ID}/content_publishing_limit", {"fields": "quota_usage,config"}).get("data", [{}])[0]
     token_pagina()
     if faltam:
         alerta(f"token sem permissões: {sorted(faltam)}")
     if ig != "planetia.contato":
         alerta(f"conta do Instagram inesperada: {ig}")
-    res = {"usuario": me.get("name"), "instagram": ig, "cota": cota, "permissoes_faltando": sorted(faltam)}
+    res = {"usuario": me.get("name"), "instagram": ig, "bio": perfil.get("website"), "cota": cota, "permissoes_faltando": sorted(faltam)}
     log("saude", **res)
     return res
 

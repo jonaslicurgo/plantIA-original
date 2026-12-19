@@ -3,7 +3,7 @@
  "hora": "09:00",
  "formato": "reel",
  "titulo": "Você sabe o nome desta planta?",
- "legenda": "🌺 Você reconhece esta flor? É um hibisco! Conheça a PLANET-IA e descubra mais sobre o mundo das plantas. #PlanetIA #Hibisco #Natureza",
+ "legenda": "🌺 Você reconhece esta flor? É um hibisco! Conheça a PLANET-IA e descubra mais sobre o mundo das plantas. #PlanetIA #Hibisco #Natureza\n\n👉 Acesse pelo link na bio.",
  "imagem": "02_reel_0900.jpg",
  "redes": [
   "instagram",
@@ -11,5 +11,6 @@
  ],
  "aprovada": true,
  "origem": "exemplo de teste — NÃO fica na fila",
- "video": "02_reel_0900.mp4"
+ "video": "02_reel_0900.mp4",
+ "legenda_facebook": "🌺 Você reconhece esta flor? É um hibisco! Conheça a PLANET-IA e descubra mais sobre o mundo das plantas. #PlanetIA #Hibisco #Natureza\n\n👉 Conheça: https://planet.meuqi.ia.br"
 }
