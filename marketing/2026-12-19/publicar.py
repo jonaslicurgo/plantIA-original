@@ -92,6 +92,30 @@ def publish_ig(p, teste):
     return {"id": mid, "permalink": info.get("permalink"), "timestamp": info.get("timestamp")}
 
 
+def fb_reel(pt, p, state):
+    """Reel da Página: início, envio por URL (rupload) e finalização."""
+    vid = call("POST", f"/{PAGE_ID}/video_reels", {"upload_phase": "start"}, pt)["video_id"]
+    req = urllib.request.Request(f"https://rupload.facebook.com/video-upload/v26.0/{vid}", data=b"", method="POST",
+                                 headers={"Authorization": "OAuth " + pt, "file_url": RAW + p["video"]})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            up = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"rupload HTTP {e.code}: {e.read().decode(errors='replace')[:300]}")
+    if not up.get("success"):
+        raise RuntimeError(f"rupload: {up}")
+    call("POST", f"/{PAGE_ID}/video_reels", {"upload_phase": "finish", "video_id": vid, "video_state": state,
+                                             "description": p["legenda"]}, pt)
+    for _ in range(30):  # aguarda o processamento
+        s = call("GET", f"/{vid}", {"fields": "status"}, pt).get("status", {})
+        if s.get("video_status") in ("ready", "published") or s.get("publishing_phase", {}).get("status") == "complete":
+            break
+        if s.get("video_status") == "error":
+            raise RuntimeError(f"Reel com erro: {s}")
+        time.sleep(10)
+    return vid
+
+
 def publish_fb(p, teste):
     pt = page_token()
     fmt = p["formato"]
@@ -110,15 +134,18 @@ def publish_fb(p, teste):
         r = call("POST", f"/{PAGE_ID}/photo_stories", {"photo_id": ph}, pt)
         pid = r.get("post_id") or r.get("id")
     elif fmt == "reel":
+        try:
+            vid = fb_reel(pt, p, "DRAFT" if teste else "PUBLISHED")
+        except Exception as e:  # sem o servidor de envio: publica como vídeo comum
+            if teste:
+                raise
+            r = call("POST", f"/{PAGE_ID}/videos", {"file_url": RAW + p["video"], "description": p["legenda"],
+                                                    "title": p["titulo"]}, pt)
+            return {"id": r["id"], "obs": f"publicado como vídeo comum (Reel falhou: {str(e)[:200]})"}
         if teste:
-            r = call("POST", f"/{PAGE_ID}/videos", {"file_url": RAW + p["video"], "published": "false",
-                                                    "description": "teste"}, pt)
-            time.sleep(5)
-            call("DELETE", f"/{r['id']}", token=pt)
-            return {"teste": "vídeo não publicado aceito e apagado"}
-        r = call("POST", f"/{PAGE_ID}/videos", {"file_url": RAW + p["video"], "description": p["legenda"],
-                                                "title": p["titulo"]}, pt)
-        pid = r["id"]
+            call("DELETE", f"/{vid}", token=pt)
+            return {"teste": "Reel enviado como rascunho e apagado"}
+        pid = vid
     out = {"id": pid}
     try:
         info = call("GET", f"/{pid}", {"fields": "permalink_url,created_time"}, pt)
