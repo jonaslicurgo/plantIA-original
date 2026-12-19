@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Publicador permanente da PLANET-IA (Instagram + Facebook).
+
+Roda em tarefas agendadas na nuvem (sem computador ligado e sem sessão aberta).
+Lê a fila em publicador/fila/AAAA-MM-DD/<peça>/peca.json e publica o que venceu.
+
+Uso:
+  python3 publicador/publicar.py --pendentes        publica o que venceu (uso normal)
+  python3 publicador/publicar.py --pendentes --teste valida tudo SEM publicar
+  python3 publicador/publicar.py --saude             confere token, permissões e contas
+  python3 publicador/publicar.py --pendentes --teste --dir exemplo   testa as peças de exemplo
+
+Regras:
+- Publica peças com horário <= agora + 5 min e no máximo ATRASO_MAX depois do horário.
+- Cada rede é independente; o estado fica em publicador/estado/<chave>.json.
+- Nunca duplica: rede marcada como publicada é pulada; antes de publicar,
+  confere as mídias recentes (legenda no Feed/Reel, horário nos Stories).
+- Falhas temporárias: até 3 tentativas imediatas; falhas restantes são retomadas
+  nas execuções seguintes (até MAX_RODADAS).
+- Tudo vai para publicador/registros/AAAA-MM.jsonl. Linhas "ALERTA" na saída
+  indicam algo que precisa de atenção humana.
+- O token não fica em arquivo: o proxy do ambiente injeta o cabeçalho
+  Authorization em graph.facebook.com. O token da Página é pedido na hora.
+"""
+import datetime, json, pathlib, sys, time, urllib.error, urllib.parse, urllib.request
+from zoneinfo import ZoneInfo
+
+API = "https://graph.facebook.com/v26.0"
+IG_ID = "17841427704855348"
+PAGE_ID = "1415332478340400"
+TZ = ZoneInfo("America/Sao_Paulo")
+RAIZ = pathlib.Path(__file__).resolve().parent
+FILA, ESTADO, REG = RAIZ / "fila", RAIZ / "estado", RAIZ / "registros"
+RAW = "https://raw.githubusercontent.com/jonaslicurgo/plantIA-original/publicador/publicador/"
+ANTECEDENCIA = datetime.timedelta(minutes=5)
+ATRASO_MAX = datetime.timedelta(hours=6)
+MAX_RODADAS = 4
+TEMPORARIOS = {1, 2, 4, 17, 32, 341, 368, 613, 9004, 9007, -1}
+ALERTAS = []
+
+
+def agora():
+    return datetime.datetime.now(TZ)
+
+
+def log(evento, **dados):
+    REG.mkdir(parents=True, exist_ok=True)
+    linha = {"em": agora().isoformat(timespec="seconds"), "evento": evento, **dados}
+    with open(REG / f"{agora():%Y-%m}.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(linha, ensure_ascii=False) + "\n")
+
+
+def alerta(msg):
+    ALERTAS.append(msg)
+    log("alerta", mensagem=msg)
+
+
+class ErroMeta(RuntimeError):
+    def __init__(self, msg, temporario):
+        super().__init__(msg)
+        self.temporario = temporario
+
+
+def call(method, path, params=None, token=None, host=API, headers=None, tentativas=3):
+    params = dict(params or {})
+    if token:
+        params["access_token"] = token
+    data = urllib.parse.urlencode(params).encode()
+    url = host + path
+    if method == "GET":
+        url += ("?" + data.decode()) if data else ""
+        data = None
+    for i in range(tentativas):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return json.loads(r.read() or b"{}")
+        except urllib.error.HTTPError as e:
+            corpo = e.read().decode(errors="replace")
+            try:
+                err = json.loads(corpo).get("error", {})
+            except Exception:
+                err = {}
+            temp = e.code >= 500 or e.code == 429 or err.get("code") in TEMPORARIOS or err.get("is_transient")
+            erro = ErroMeta(f"{method} {path} -> HTTP {e.code}: {corpo[:500]}", bool(temp))
+        except (urllib.error.URLError, TimeoutError) as e:
+            erro = ErroMeta(f"{method} {path} -> rede: {e}", True)
+        if not erro.temporario or i == tentativas - 1:
+            raise erro
+        time.sleep(15 * (i + 1))
+
+
+def token_pagina():
+    t = call("GET", f"/{PAGE_ID}", {"fields": "access_token"}).get("access_token")
+    if not t:
+        raise ErroMeta("token da Página indisponível", False)
+    return t
+
+
+def esperar_container(cid, limite=420):
+    t0 = time.time()
+    while time.time() - t0 < limite:
+        s = call("GET", f"/{cid}", {"fields": "status_code,status"})
+        if s.get("status_code") == "FINISHED":
+            return
+        if s.get("status_code") in ("ERROR", "EXPIRED"):
+            raise ErroMeta(f"container {cid}: {s}", False)
+        time.sleep(10)
+    raise ErroMeta(f"container {cid} não terminou em {limite}s", True)
+
+
+# ---------- Instagram ----------
+def ig_existente(p, desde):
+    if p["formato"] == "story":
+        for s in call("GET", f"/{IG_ID}/stories", {"fields": "id,timestamp,permalink"}).get("data", []):
+            ts = datetime.datetime.strptime(s["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+            if ts >= desde:
+                return s
+        return None
+    alvo = (p.get("legenda") or "").strip()[:60]
+    for m in call("GET", f"/{IG_ID}/media", {"fields": "id,caption,permalink", "limit": 20}).get("data", []):
+        if alvo and (m.get("caption") or "").strip()[:60] == alvo:
+            return m
+    return None
+
+
+def publicar_ig(p, url, teste, est):
+    if not teste and (est.get("tentou_em") or p["formato"] != "story"):
+        desde = datetime.datetime.fromisoformat(est["tentou_em"]) if est.get("tentou_em") else agora()
+        ja = ig_existente(p, desde - datetime.timedelta(minutes=2))
+        if ja:
+            return {"id": ja["id"], "permalink": ja.get("permalink"), "obs": "já estava publicado"}
+    f = p["formato"]
+    if f == "feed":
+        params = {"image_url": url(p["imagem"]), "caption": p["legenda"]}
+    elif f == "story":
+        params = {"image_url": url(p["imagem"]), "media_type": "STORIES"}
+    else:
+        params = {"video_url": url(p["video"]), "media_type": "REELS", "caption": p["legenda"], "share_to_feed": "true"}
+        if p.get("imagem"):
+            params["cover_url"] = url(p["imagem"])
+    cid = call("POST", f"/{IG_ID}/media", params)["id"]
+    esperar_container(cid)
+    if teste:
+        return {"teste": f"container {cid} FINISHED (não publicado)"}
+    est["tentou_em"] = agora().isoformat()
+    mid = call("POST", f"/{IG_ID}/media_publish", {"creation_id": cid}, tentativas=1)["id"]
+    info = call("GET", f"/{mid}", {"fields": "permalink,timestamp"})
+    return {"id": mid, "permalink": info.get("permalink")}
+
+
+# ---------- Facebook ----------
+def fb_reel(pt, p, url, estado_video):
+    vid = call("POST", f"/{PAGE_ID}/video_reels", {"upload_phase": "start"}, pt)["video_id"]
+    up = call("POST", f"/video-upload/v26.0/{vid}", host="https://rupload.facebook.com",
+              headers={"Authorization": "OAuth " + pt, "file_url": url(p["video"])})
+    if not up.get("success"):
+        raise ErroMeta(f"envio do vídeo: {up}", True)
+    call("POST", f"/{PAGE_ID}/video_reels", {"upload_phase": "finish", "video_id": vid, "video_state": estado_video,
+                                             "description": p.get("legenda_facebook") or p["legenda"]}, pt)
+    for _ in range(40):
+        s = call("GET", f"/{vid}", {"fields": "status"}, pt).get("status", {})
+        if s.get("video_status") == "error":
+            raise ErroMeta(f"Reel com erro: {s}", False)
+        if s.get("video_status") in ("ready", "published") or s.get("publishing_phase", {}).get("status") == "complete":
+            break
+        time.sleep(10)
+    return vid
+
+
+def publicar_fb(p, url, teste, est):
+    pt = token_pagina()
+    f, legenda = p["formato"], p.get("legenda_facebook") or p.get("legenda")
+    if f == "feed":
+        if teste:
+            r = call("POST", f"/{PAGE_ID}/photos", {"url": url(p["imagem"]), "published": "false"}, pt)
+            call("DELETE", f"/{r['id']}", token=pt)
+            return {"teste": "foto enviada sem publicar e apagada"}
+        r = call("POST", f"/{PAGE_ID}/photos", {"url": url(p["imagem"]), "message": legenda}, pt, tentativas=1)
+        pid = r.get("post_id") or r["id"]
+    elif f == "story":
+        foto = call("POST", f"/{PAGE_ID}/photos", {"url": url(p["imagem"]), "published": "false"}, pt)["id"]
+        if teste:
+            call("DELETE", f"/{foto}", token=pt)
+            return {"teste": "foto do Story enviada sem publicar e apagada"}
+        r = call("POST", f"/{PAGE_ID}/photo_stories", {"photo_id": foto}, pt, tentativas=1)
+        pid = r.get("post_id") or r.get("id")
+    else:
+        vid = fb_reel(pt, p, url, "DRAFT" if teste else "PUBLISHED")
+        if teste:
+            call("DELETE", f"/{vid}", token=pt)
+            return {"teste": "Reel enviado como rascunho e apagado"}
+        pid = vid
+    out = {"id": pid}
+    try:
+        out["permalink"] = call("GET", f"/{pid}", {"fields": "permalink_url"}, pt).get("permalink_url")
+    except Exception:
+        pass
+    return out
+
+
+# ---------- fila ----------
+def carregar_fila(base=None):
+    for arq in sorted((base or FILA).glob("*/*/peca.json")):
+        p = json.loads(arq.read_text(encoding="utf-8"))
+        p["_pasta"] = arq.parent
+        p["_chave"] = f"{arq.parent.parent.name}_{arq.parent.name}"
+        p["_quando"] = datetime.datetime.fromisoformat(f"{p['data']}T{p['hora']}").replace(tzinfo=TZ)
+        yield p
+
+
+def validar(p):
+    erros = []
+    if p.get("formato") not in ("feed", "story", "reel"):
+        erros.append("formato inválido")
+    for campo in ("imagem",) + (("video",) if p.get("formato") == "reel" else ()):
+        if not p.get(campo) or not (p["_pasta"] / p[campo]).exists():
+            erros.append(f"arquivo ausente: {campo}")
+    if p.get("formato") != "story" and not p.get("legenda"):
+        erros.append("legenda ausente")
+    return erros
+
+
+def processar(p, teste):
+    arq = ESTADO / f"{p['_chave']}.json"
+    est = json.loads(arq.read_text()) if arq.exists() else {}
+    rel = p["_pasta"].relative_to(RAIZ).as_posix()
+    url = lambda nome: RAW + rel + "/" + urllib.parse.quote(nome)
+    erros = validar(p)
+    if erros or not p.get("aprovada"):
+        if not est.get("bloqueio_avisado"):
+            alerta(f"{p['_chave']}: não publicada ({'; '.join(erros) or 'peça não aprovada'})")
+            est["bloqueio_avisado"] = True
+            if not teste:
+                arq.write_text(json.dumps(est, ensure_ascii=False, indent=1))
+        return
+    for rede, fn in (("instagram", publicar_ig), ("facebook", publicar_fb)):
+        if rede not in p.get("redes", ["instagram", "facebook"]):
+            continue
+        r = est.setdefault(rede, {})
+        if r.get("publicado") and not teste:
+            continue
+        if r.get("rodadas", 0) >= MAX_RODADAS and not teste:
+            continue
+        try:
+            res = fn(p, url, teste, r)
+            r.update(res, publicado=not teste, erro=None)
+            log("teste_ok" if teste else "publicado", chave=p["_chave"], rede=rede, **res)
+        except Exception as e:
+            r["rodadas"] = r.get("rodadas", 0) + (0 if teste else 1)
+            r["erro"] = str(e)[:600]
+            log("falha", chave=p["_chave"], rede=rede, erro=r["erro"], rodada=r["rodadas"])
+            if teste or r["rodadas"] >= MAX_RODADAS or not getattr(e, "temporario", True):
+                alerta(f"{p['_chave']} / {rede}: {r['erro'][:300]}")
+        if not teste:
+            arq.write_text(json.dumps(est, ensure_ascii=False, indent=1))
+
+
+def pendentes(teste, base=None):
+    t = agora()
+    n = 0
+    for p in carregar_fila(base):
+        arq = ESTADO / f"{p['_chave']}.json"
+        est = json.loads(arq.read_text()) if arq.exists() else {}
+        redes = p.get("redes", ["instagram", "facebook"])
+        feito = all(est.get(r, {}).get("publicado") for r in redes)
+        if teste:
+            processar(p, True); n += 1
+            continue
+        if feito or p["_quando"] > t + ANTECEDENCIA:
+            continue
+        if p["_quando"] < t - ATRASO_MAX:
+            if not est.get("atraso_avisado"):
+                alerta(f"{p['_chave']}: horário {p['hora']} de {p['data']} passou há mais de 6 h sem publicação; não publicada automaticamente")
+                est["atraso_avisado"] = True
+                arq.write_text(json.dumps(est, ensure_ascii=False, indent=1))
+            continue
+        processar(p, False); n += 1
+    log("execucao", modo="teste" if teste else "real", pecas=n, alertas=len(ALERTAS))
+    return n
+
+
+def saude():
+    me = call("GET", "/me", {"fields": "id,name"})
+    perms = {x["permission"] for x in call("GET", "/me/permissions").get("data", []) if x["status"] == "granted"}
+    faltam = {"instagram_basic", "instagram_content_publish", "pages_manage_posts", "pages_read_engagement",
+              "pages_show_list"} - perms
+    ig = call("GET", f"/{IG_ID}", {"fields": "username"}).get("username")
+    cota = call("GET", f"/{IG_ID}/content_publishing_limit", {"fields": "quota_usage,config"}).get("data", [{}])[0]
+    token_pagina()
+    if faltam:
+        alerta(f"token sem permissões: {sorted(faltam)}")
+    if ig != "planetia.contato":
+        alerta(f"conta do Instagram inesperada: {ig}")
+    res = {"usuario": me.get("name"), "instagram": ig, "cota": cota, "permissoes_faltando": sorted(faltam)}
+    log("saude", **res)
+    return res
+
+
+def main():
+    a = sys.argv[1:]
+    teste = "--teste" in a
+    try:
+        if "--saude" in a:
+            print(json.dumps(saude(), ensure_ascii=False))
+        elif "--item" in a:
+            caminho = a[a.index("--item") + 1]
+            p = next(x for x in carregar_fila() if x["_chave"] == caminho or str(x["_pasta"]).endswith(caminho))
+            processar(p, teste)
+        else:
+            base = RAIZ / a[a.index("--dir") + 1] if "--dir" in a else None
+            print(f"peças processadas: {pendentes(teste, base)}")
+    except Exception as e:
+        alerta(f"execução falhou: {str(e)[:400]}")
+    for m in ALERTAS:
+        print("ALERTA:", m)
+    return 1 if ALERTAS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
