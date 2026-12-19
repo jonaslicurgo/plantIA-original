@@ -15,34 +15,36 @@ async function setup(ctx, counter) {
 }
 const queue = p => p.evaluate(() => (window.ttq || []).filter(x => Array.isArray(x)).map(x => JSON.parse(JSON.stringify(x))));
 const events = () => fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map(l => JSON.parse(l).data[0]) : [];
-const signup = async (p, tick) => {
+const signup = async (p) => {
   await p.fill('input[name="email"]', `funil-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`);
   await p.fill('input[name="password"]', 'senha-de-teste-123456');
-  if (tick) await p.check('input[name="publicidade"]');
-  await Promise.all([p.waitForNavigation(), p.click('form[action="/conta/cadastro"] button.btn-primary')]);
+  await Promise.all([p.waitForNavigation(), p.click('form[action^="/conta/cadastro"] button.btn-primary')]);
   await p.waitForLoadState('networkidle'); await p.waitForTimeout(400);
 };
 (async () => {
   const b = await chromium.launch(); const R = {};
-  // ---------- A: visitante que marca a caixa no cadastro ----------
+  // ---------- A: visitante que aceita nas Preferências de privacidade (rodapé) ----------
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } }); const c = { n: 0 }; await setup(ctx, c);
   const sp = await ctx.newPage();
   await sp.goto(`${PAGE}/?ttclid=E2EclickID000001&utm_source=tiktok&utm_medium=paid&utm_campaign=lancamento`, { waitUntil: 'networkidle' });
   R.vendas_sem_banner = (await sp.locator('.ads-bar, [data-c="accept"]').count()) === 0;
   R.vendas_pixel_sem_consentimento = c.n;
-  R.vendas_link_preferencias = await sp.getAttribute('#foot-ads', 'href');
+  R.vendas_link_rodape = [await sp.getAttribute('#foot-ads', 'href'), await sp.textContent('#foot-ads')];
+  const [pref] = await Promise.all([ctx.waitForEvent('page'), sp.click('#foot-ads')]);
+  await pref.waitForLoadState('networkidle');
+  R.preferencias = await pref.locator('h2').allTextContents();
+  await Promise.all([pref.waitForNavigation(), pref.click('form[action="/publicidade"] button[value="accept"]')]);
+  R.cookie_consentimento = (await ctx.cookies()).filter(k => k.name === 'planet_ads_consent').map(k => k.domain + '=' + k.value.split('.')[0]);
+  await pref.close();
+  await sp.reload({ waitUntil: 'networkidle' }); await sp.waitForTimeout(300);
+  R.vendas_pixel_depois_do_aceite = (await queue(sp)).map(x => x[0]);
   const [ap] = await Promise.all([ctx.waitForEvent('page'), sp.click('a[href*="/assinatura/escolher?plano=free"]:visible >> nth=0')]);
   await ap.waitForLoadState('networkidle');
   R.app_chegada = ap.url().replace(APP, '');
-  R.app_caixa_desmarcada = !(await ap.isChecked('input[name="publicidade"]'));
-  R.app_pixel_antes = (await ap.content()).includes('ads-pixel.js') || c.n > 0;
-  R.app_cookies_antes = (await ctx.cookies()).map(k => k.name).filter(n => /ads|ttclid|ttp/.test(n));
-  await signup(ap, true);
+  R.cadastro_sem_caixa_nem_aviso = (await ap.locator('input[name="publicidade"], form[action="/publicidade"], .medicao-aviso').count()) === 0;
+  await signup(ap);
   R.cadastro_navegador = (await queue(ap)).filter(x => x[0] === 'track').map(x => [x[1], x[3] && x[3].event_id]);
   R.cadastro_servidor = events().filter(e => e.event === 'CompleteRegistration').map(e => [e.event_id, e.user.ttclid, !!e.user.email && e.user.email.length]);
-  R.cookie_consentimento = (await ctx.cookies()).filter(k => k.name === 'planet_ads_consent').map(k => k.domain + '=' + k.value.split('.')[0]);
-  await sp.reload({ waitUntil: 'networkidle' }); await sp.waitForTimeout(300);
-  R.vendas_pixel_depois_do_aceite = (await queue(sp)).map(x => x[0]);
   // ---------- início do checkout ----------
   await ap.goto(`${APP}/assinatura`, { waitUntil: 'networkidle' });
   await ap.evaluate(() => { const f = document.createElement('form'); f.method = 'post'; f.action = '/assinatura/checkout';
@@ -62,20 +64,26 @@ const signup = async (p, tick) => {
   const ids = events().map(e => e.event_id); R.duplicados = ids.filter((x, i) => ids.indexOf(x) !== i);
   await ap.screenshot({ path: `${OUT}/funil-app.png` });
   // ---------- retirada nas preferências (rodapé) ----------
-  await ap.goto(`${APP}/publicidade`, { waitUntil: 'networkidle' });
+  await ap.goto(`${APP}/preferencias-privacidade`, { waitUntil: 'networkidle' });
   await Promise.all([ap.waitForNavigation(), ap.click('button[value="reject"]')]);
   const n0 = c.n; await sp.reload({ waitUntil: 'networkidle' }); await sp.waitForTimeout(300);
   R.retirada = { pixel_na_pagina: c.n - n0, ttp: (await ctx.cookies()).some(k => k.name === '_ttp'), ttclid: (await ctx.cookies()).some(k => k.name === 'planet_ttclid') };
   await ctx.close();
-  // ---------- B: visitante que não marca a caixa ----------
+  // ---------- B: visitante que não escolhe nada ----------
   const before = events().length;
   const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 } }); const c2 = { n: 0 }; await setup(ctx2, c2); const p2 = await ctx2.newPage();
   await p2.goto(`${PAGE}/?ttclid=E2EclickRefuse01`, { waitUntil: 'networkidle' });
   await p2.goto(`${APP}/assinatura/escolher?plano=free&ttclid=E2EclickRefuse01`, { waitUntil: 'networkidle' });
   await p2.screenshot({ path: `${OUT}/cadastro-390.png`, fullPage: true });
-  await signup(p2, false);
+  R.sem_escolha_telas = {};
+  for (const path of ['/conta/cadastro', '/conta/entrar', '/instalar']) {
+    await p2.goto(`${APP}${path}?ttclid=E2EclickRefuse01`, { waitUntil: 'networkidle' });
+    R.sem_escolha_telas[path] = await p2.locator('input[name="publicidade"], form[action="/publicidade"], .medicao-aviso').count();
+  }
+  await p2.goto(`${APP}/assinatura/escolher?plano=free&ttclid=E2EclickRefuse01`, { waitUntil: 'networkidle' });
+  await signup(p2);
   await p2.goto(`${PAGE}/`, { waitUntil: 'networkidle' });
-  R.sem_caixa = { requisicoes_pixel: c2.n, eventos_servidor_novos: events().length - before,
+  R.sem_escolha = { requisicoes_pixel: c2.n, eventos_servidor_novos: events().length - before,
     cookies: (await ctx2.cookies()).map(k => k.name).filter(n => /ads|ttclid|ttp/.test(n)) };
   console.log(JSON.stringify(R, null, 1)); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });

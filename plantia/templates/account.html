@@ -23,7 +23,7 @@
         {% if google_enabled %}<a class="btn btn-outline" href="{{ google_start_url }}">{{ tr("google.continue") }}</a>{% endif %}
     </div>
     {% else %}
-    <form method="post" action="/conta/{{ action }}">
+    <form method="post" action="/conta/{{ action }}{% if action == "cadastro" and origin_carry %}?{{ origin_carry }}{% endif %}">
         {% if action not in ("redefinir", "verificar") %}
         <label>{{ tr("Email") }}
             <input type="email" name="email" autocomplete="email" maxlength="254" value="{{ typed_email }}" required>
@@ -43,19 +43,12 @@
             <input type="password" data-password-toggle="{{ tr('auth.show_password') }}" data-password-hide="{{ tr('auth.hide_password') }}" name="password" autocomplete="{{ 'current-password' if action in ('entrar', 'verificar') else 'new-password' }}" maxlength="128" {% if action in ("cadastro", "redefinir") %}minlength="12"{% endif %} required>
         </label>
         {% endif %}
-        {% if action == "cadastro" and ads_signup %}
-        <label class="ads-optin"><input type="checkbox" name="publicidade" value="1" data-ads-optin{% if ads_signup.checked %} checked{% endif %}>
-            <span>{{ tr("ads.signup_optin") }} <a href="/privacidade" target="_blank" rel="noopener">{{ tr("privacy.title") }}</a></span></label>
-        <input type="hidden" name="publicidade_campo" value="1">
-        {% for name, value in ads_signup.carried.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">
-        {% endfor %}
-        {% endif %}
         <button class="btn btn-primary">{{ tr("commercial.confirm_and_pay" if action == "verificar" and purchase and offer_plan else heading) }}</button>
     </form>
     {% endif %}
     {% if google_enabled and action in ("entrar", "cadastro") and not existing_account %}
     {% if not google_link %}
-    <a class="btn btn-outline" href="{{ google_start_url }}"{% if action == "cadastro" and ads_signup %} data-ads-google="{{ ads_signup.carried|tojson|forceescape }}"{% endif %}>{{ tr("google.continue") }}</a>
+    <a class="btn btn-outline" href="{{ google_start_url }}">{{ tr("google.continue") }}</a>
     {% endif %}
     {% if not google_canonical %}
     <a href="{{ google_login_url }}">{{ tr("google.link") }}</a>
@@ -99,5 +92,4 @@
 </section>
 {% endblock %}
 
-{% block styles %}{% if action == "cadastro" and ads_signup %}<link rel="stylesheet" href="/static/css/medicao.css">{% endif %}{% endblock %}
-{% block scripts %}<script src="/static/js/password-visibility.js" defer></script>{% if action == "cadastro" and ads_signup %}<script src="/static/js/ads-optin.js" defer></script>{% endif %}{% endblock %}
+{% block scripts %}<script src="/static/js/password-visibility.js" defer></script>{% endblock %}

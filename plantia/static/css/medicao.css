@@ -8,8 +8,5 @@
 .medicao-acoes .btn { flex: 1 1 auto; white-space: normal; }
 .medicao-pagina { max-width: 40rem; overflow-wrap: anywhere; }
 .medicao-estado { font-weight: 600; }
-/* Caixa facultativa do cadastro (medição de anúncios): discreta, desmarcada por padrão. */
-.account-panel .ads-optin, .ads-optin { display: flex; align-items: flex-start; gap: .5rem; font-size: .85rem; line-height: 1.45;
-    color: var(--text-muted); font-weight: 400; overflow-wrap: anywhere; min-width: 0; }
-.account-panel .ads-optin input[type="checkbox"] { flex: 0 0 auto; width: 1.05rem; height: 1.05rem; min-height: 0; margin: .15rem 0 0; padding: 0; }
-.ads-optin span { flex: 1 1 auto; min-width: 0; }
+.medicao-bloco { margin-block-start: 1.5rem; padding-block-start: 1rem; border-top: 1px solid var(--border); }
+.medicao-bloco h2 { margin-block: 0 .5rem; font-size: 1.15rem; }

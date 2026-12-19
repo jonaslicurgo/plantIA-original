@@ -1092,10 +1092,16 @@
   "ads.notice": "Dengan persetujuan Anda, kami menggunakan teknologi pengukuran iklan dari platform iklan mitra untuk mengetahui iklan mana yang mendatangkan kunjungan, pendaftaran, dan langganan. Teknologi ini dapat mencatat halaman yang dikunjungi dan peristiwa tersebut serta, jika Anda memiliki akun, sebuah pengenal yang dilindungi enkripsi. Kami tidak menjual data Anda. Jika Anda menolak, tidak ada yang dimuat dan aplikasi tetap berfungsi sama.",
   "ads.accept": "Terima",
   "ads.reject": "Tolak",
-  "ads.footer_link": "Preferensi iklan",
   "ads.status.accepted": "Anda menerima pengukuran iklan.",
   "ads.status.refused": "Anda menolak pengukuran iklan. Tidak ada yang dimuat.",
   "ads.status.undecided": "Anda belum memilih. Tidak ada yang dimuat sampai Anda menerima.",
   "ads.revoke_note": "Anda dapat berubah pikiran kapan saja. Jika menolak, pengukuran berhenti di perangkat ini dan, jika Anda masuk, tidak lagi digunakan untuk akun Anda.",
-  "ads.signup_optin": "Opsional: saya setuju dengan pengukuran iklan oleh platform iklan mitra, untuk mengetahui iklan mana yang menghasilkan pendaftaran dan langganan. Ini tidak diperlukan untuk membuat akun atau memasang aplikasi, dan dapat diubah kapan saja di Preferensi iklan."
+  "privacy_prefs.title": "Preferensi privasi",
+  "privacy_prefs.intro": "Di sini Anda mengatur pengukuran PLANET-IA. Detailnya ada di Kebijakan Privasi.",
+  "origin.title": "Pengukuran kampanye internal",
+  "origin.auto_notice": "PLANET-IA mengukur secara internal dan agregat dari kampanye dan tautan mana kunjungan, pendaftaran, dan langganan berasal, berdasarkan parameter tautan itu sendiri. Untuk ini tidak digunakan cookie, alamat IP maupun data peramban tidak disimpan, dan tidak ada yang dibagikan kepada pihak ketiga. Jika Anda membuat akun dari tautan kampanye, kampanye tersebut dikaitkan dengan akun. Anda dapat menonaktifkannya kapan saja.",
+  "origin.status.on": "Pengukuran internal aktif di perangkat ini.",
+  "origin.status.off": "Anda menonaktifkan pengukuran internal di perangkat ini.",
+  "origin.turn_on": "Aktifkan",
+  "origin.turn_off": "Nonaktifkan"
 }

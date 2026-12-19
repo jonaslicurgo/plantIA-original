@@ -1092,10 +1092,16 @@
   "ads.notice": "Con il tuo consenso, usiamo una tecnologia di misurazione pubblicitaria di una piattaforma pubblicitaria partner per sapere quali annunci portano visite, registrazioni e abbonamenti. Può registrare le pagine visitate e questi eventi e, se hai un account, un identificativo protetto da crittografia. Non vendiamo i tuoi dati. Se rifiuti, niente di tutto questo viene caricato e l’app funziona allo stesso modo.",
   "ads.accept": "Accetta",
   "ads.reject": "Rifiuta",
-  "ads.footer_link": "Preferenze pubblicitarie",
   "ads.status.accepted": "Hai accettato la misurazione pubblicitaria.",
   "ads.status.refused": "Hai rifiutato la misurazione pubblicitaria. Non viene caricato nulla.",
   "ads.status.undecided": "Non hai ancora scelto. Non viene caricato nulla finché non accetti.",
   "ads.revoke_note": "Puoi cambiare idea in qualsiasi momento. Rifiutando, la misurazione si interrompe su questo dispositivo e, se hai effettuato l’accesso, non viene più usata per il tuo account.",
-  "ads.signup_optin": "Facoltativo: accetto la misurazione degli annunci da parte di una piattaforma pubblicitaria partner, per sapere quali annunci portano registrazioni e abbonamenti. Non è necessaria per creare l'account né per installare l'app e può essere modificata in qualsiasi momento in Preferenze pubblicitarie."
+  "privacy_prefs.title": "Preferenze sulla privacy",
+  "privacy_prefs.intro": "Qui controlli le misurazioni di PLANET-IA. I dettagli sono nell’Informativa sulla privacy.",
+  "origin.title": "Misurazione interna delle campagne",
+  "origin.auto_notice": "PLANET-IA misura, internamente e in forma aggregata, da quali campagne e link arrivano visite, registrazioni e abbonamenti, usando i parametri del link stesso. Non usa cookie per questo, non conserva indirizzi IP né dati del browser e non condivide nulla con terzi. Se crei un account da un link di campagna, la campagna viene associata all’account. Puoi disattivarla quando vuoi.",
+  "origin.status.on": "La misurazione interna è attiva su questo dispositivo.",
+  "origin.status.off": "Hai disattivato la misurazione interna su questo dispositivo.",
+  "origin.turn_on": "Attiva",
+  "origin.turn_off": "Disattiva"
 }

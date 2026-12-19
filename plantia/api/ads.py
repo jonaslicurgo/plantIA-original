@@ -1,26 +1,17 @@
-"""Consent and preferences for advertising measurement (only active with PLANET_TIKTOK_PIXEL=1)."""
+"""Advertising measurement choice, made on the privacy preferences page (only active with PLANET_TIKTOK_PIXEL=1)."""
 
 from typing import Literal
 
 from fastapi import APIRouter, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import RedirectResponse
 
 from plantia import ads_pixel
 
 router = APIRouter()
 
 
-@router.get("/publicidade", response_class=HTMLResponse)
-def preferences(request: Request):
-    if not ads_pixel.enabled() or request.state.admin_site:
-        raise HTTPException(404, "Not found")
-    from plantia.api.routes import templates
-    return templates.TemplateResponse(request, "ads_preferences.html", {"ads_choice": ads_pixel.consent(request)},
-                                      headers={"Cache-Control": "private, no-store"})
-
-
 @router.post("/publicidade")
-def choose(request: Request, choice: Literal["accept", "reject"] = Form(...), next: str = Form("/"),
+def choose(request: Request, choice: Literal["accept", "reject"] = Form(...), next: str = Form("/preferencias-privacidade"),
            ttclid: str = Form("", max_length=512), ttp: str = Form("", max_length=128)):
     if not ads_pixel.enabled() or request.state.admin_site:
         raise HTTPException(404, "Not found")

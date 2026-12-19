@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("privacy_prefs.title") }} · PLANET-IA{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/medicao.css">{% endblock %}
+{% block content %}
+<section class="medicao-pagina">
+    <h1>{{ tr("privacy_prefs.title") }}</h1>
+    <p>{{ tr("privacy_prefs.intro") }} <a href="/privacidade">{{ tr("privacy.title") }}</a></p>
+    {% if origin_available %}
+    <section class="medicao-bloco" id="medicao-interna" aria-labelledby="medicao-interna-titulo">
+        <h2 id="medicao-interna-titulo">{{ tr("origin.title") }}</h2>
+        <p>{{ tr("origin.auto_notice") }}</p>
+        <p class="medicao-estado" role="status">{{ tr("origin.status.on") if origin_on else tr("origin.status.off") }}</p>
+        <form class="medicao-acoes" method="post" action="/medicao-origem">
+            <input type="hidden" name="next" value="/preferencias-privacidade#medicao-interna">
+            {% if origin_on %}<button class="btn btn-outline" name="choice" value="off">{{ tr("origin.turn_off") }}</button>
+            {% else %}<button class="btn btn-outline" name="choice" value="on">{{ tr("origin.turn_on") }}</button>{% endif %}
+        </form>
+    </section>
+    {% endif %}
+    {% if ads_available %}
+    <section class="medicao-bloco" id="publicidade" aria-labelledby="publicidade-titulo">
+        <h2 id="publicidade-titulo">{{ tr("ads.title") }}</h2>
+        <p>{{ tr("ads.notice") }}</p>
+        <p class="medicao-estado" role="status">{{ tr("ads.status.accepted") if ads_choice is true else (tr("ads.status.refused") if ads_choice is false else tr("ads.status.undecided")) }}</p>
+        <p>{{ tr("ads.revoke_note") }}</p>
+        <form class="medicao-acoes" method="post" action="/publicidade">
+            <input type="hidden" name="next" value="/preferencias-privacidade#publicidade">
+            <button class="btn btn-outline" name="choice" value="reject">{{ tr("ads.reject") }}</button>
+            <button class="btn btn-outline" name="choice" value="accept">{{ tr("ads.accept") }}</button>
+        </form>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

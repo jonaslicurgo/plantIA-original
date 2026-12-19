@@ -9,17 +9,14 @@ Estado em 19/12/2026: implementado e testado **somente em desenvolvimento**. Est
 
 ## Consentimento (LGPD)
 - **Consentimento próprio:** "Publicidade", separado da medição de origem de primeira parte (`docs/RASTREAMENTO-ORIGEM.md`). Base legal: consentimento (art. 7º, I).
-- **Sem banner (decisão do proprietário, 19/12):** o consentimento é uma **caixa facultativa, desmarcada por padrão**, no formulário de cadastro do aplicativo (e-mail ou "Continuar com o Google"). Desmarcada, nada muda: a conta é criada do mesmo jeito, e a instalação nunca depende disso.
-  - Caixa marcada: grava a escolha, liga o pixel nas páginas seguintes e conta o cadastro (`reg-<conta>`).
-  - Caixa desmarcada, sem escolha anterior: continua sem escolha (não grava cookie).
-  - Caixa desmarcada por quem tinha aceitado antes (ela aparece marcada para essa pessoa): vale como retirada.
-  - Google: `ads-optin.js` acrescenta `publicidade=1` ao link do Google só com a caixa marcada; sem JavaScript, nada é medido.
-  - Clientes sem a caixa (API do app Android): vale a escolha anterior, se houver.
-- **Antes do aceite:** nada é carregado nem gravado. Sem script, sem cookie de terceiros, sem evento. O `ttclid` do anúncio só viaja no endereço (página de vendas → escolha do plano → cadastro) e só é guardado se a caixa for marcada.
-- **Preferências e revogação:** link "Preferências de publicidade" no rodapé do aplicativo e da página de vendas, que leva a `/publicidade` no aplicativo ("Recusar" e "Aceitar" com o mesmo destaque). Recusar apaga o vínculo da conta (`ads_consent`), o identificador de clique guardado e o cookie `_ttp` da plataforma.
+- **Sem aviso, banner, caixa ou texto de consentimento nas telas de cadastro, login, instalação e checkout (decisão do proprietário, 19/12).** As informações ficam na Política de Privacidade; o único controle é a página **"Preferências de privacidade"** (`/preferencias-privacidade`), no rodapé do aplicativo e da página de vendas, com a seção "Publicidade" ("Recusar" e "Aceitar" com o mesmo destaque).
+- **Autorização válida:** só o "Aceitar" nas preferências. Cadastro, login (inclusive Google), instalação e pagamento nunca valem como consentimento. Sem escolha: nada é carregado, gravado ou enviado.
+- **Antes do aceite:** o `ttclid` do anúncio só viaja no endereço (página de vendas → escolha do plano → cadastro) e não é guardado. Depois do aceite, ele é guardado ao chegar ao aplicativo e segue nos eventos.
+- **Revogação:** "Recusar" nas preferências apaga o vínculo da conta (`ads_consent`), o identificador de clique guardado e o cookie `_ttp` da plataforma. Os endereços antigos `/publicidade` e `/medicao-origem` redirecionam para as preferências.
+- **Consequência:** como não há pedido nas telas do funil, só quem abre as preferências e aceita é medido pelo TikTok; a medição interna de campanhas (`docs/RASTREAMENTO-ORIGEM.md`) cobre todos os visitantes, de forma agregada e sem cookies.
 - **Textos públicos:** nos 12 idiomas, sem citar o fornecedor ("plataforma de anúncios parceira").
   - Aplicativo: chaves `ads.*` em `plantia/locales/`.
-  - Página de vendas: `pagina-vendas/site/i18n/publicidade.js` (só o nome do link do rodapé). A página de vendas não tem banner: só lê a escolha e carrega o pixel se o visitante já aceitou.
+  - Página de vendas: `pagina-vendas/site/i18n/publicidade.js` (nome do link "Preferências de privacidade" do rodapé, sempre visível). A página de vendas só lê a escolha e carrega o pixel se o visitante aceitou.
 - **Política de privacidade (19/12, autorizada pelo proprietário):** seção "Medição de publicidade (TikTok)" nos 12 idiomas (`plantia/locales/legal/*.json`), que nomeia o TikTok por decisão expressa do proprietário. O documento continua marcado como minuta até a revisão profissional. A seção diz:
   - que, com consentimento, a medição usa uma plataforma de anúncios parceira;
   - quais dados vão para ela: páginas visitadas, eventos (visita, cadastro, início de checkout, compra), e-mail e id da conta **criptografados (SHA-256)**, IP, navegador e identificadores do clique e do cookie da plataforma;
@@ -77,8 +74,7 @@ Estado em 19/12/2026: implementado e testado **somente em desenvolvimento**. Est
 ## Arquivos
 - **Aplicativo:**
   - `plantia/ads_pixel.py`, `plantia/api/ads.py`;
-  - `plantia/templates/ads_preferences.html` e a caixa em `plantia/templates/account.html`;
-  - `plantia/static/js/ads-optin.js` (caixa → link do Google), estilo em `plantia/static/css/medicao.css`;
+  - página `plantia/templates/privacy_preferences.html` (rota em `plantia/api/origin.py`), estilo em `plantia/static/css/medicao.css`;
   - `plantia/static/js/ads-pixel.js`;
   - ganchos em `plantia/api/routes.py`, `plantia/api/auth.py`, `plantia/security.py` (página pública) e `plantia/templates/base.html`;
   - valores nos formulários de `subscription.html`.
