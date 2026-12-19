@@ -38,8 +38,25 @@ Estado em 19/12/2026: implementado e testado **somente em desenvolvimento**. Est
 - **Valor:** convertido de centavos, com a moeda real da cobrança.
 - **Falhas:** nunca quebram página, cadastro ou pagamento. Uma compra que falhar volta a ser tentada na próxima varredura.
 
+## Atribuição entre a página de vendas e o aplicativo
+- **Uma escolha só:** o cookie `planet_ads_consent` (formato `1|0.v1.AAAAMMDD`, 180 dias) fica no domínio comum `meuqi.ia.br`.
+  - Página de vendas: `config.js` → `adsPixel.cookieDomain`.
+  - Aplicativo: variável `PLANET_ADS_COOKIE_DOMAIN=meuqi.ia.br`.
+  - Quem aceita ou recusa na página não é perguntado de novo no aplicativo, e o contrário também vale.
+  - Em outros endereços (por exemplo o staging `*.up.railway.app`), o cookie fica só no próprio endereço.
+- **Identificadores no clique:** só depois do aceite, os links da página para o aplicativo levam:
+  - `ttclid`: o identificador do clique no anúncio, guardado na chegada;
+  - `ttp`: o identificador do navegador na plataforma.
+  - O aplicativo guarda os dois (30 dias) e os usa nos eventos do servidor. As UTMs continuam sendo repassadas como antes.
+- **Validação (19/12):** teste ponta a ponta local em `tests/e2e/funil_pixel/`, com o pagamento e a plataforma simulados.
+  - Resultados: nenhuma chamada antes do aceite; o aplicativo não perguntou de novo.
+  - Cadastro `reg-2` e checkout `chk-…` com o mesmo event_id no navegador e no servidor.
+  - Compra `pay-in-…` (19,90 BRL) enviada uma vez, com o aviso de pagamento repetido 3 vezes; nenhuma duplicata.
+  - `ttclid` e `ttp` presentes em todos os eventos do servidor, também quando o cookie da plataforma ficou preso ao endereço da página.
+  - Com recusa: zero eventos.
+
 ## Como ligar (depois da autorização e do texto jurídico)
-1. **Aplicativo:** variável `PLANET_TIKTOK_PIXEL=1`.
+1. **Aplicativo:** variáveis `PLANET_TIKTOK_PIXEL=1` e `PLANET_ADS_COOKIE_DOMAIN=meuqi.ia.br` (esta só na produção).
 2. **API de Eventos:** variável **secreta** `PLANET_TIKTOK_EVENTS_TOKEN`, com o token de acesso gerado no Gerenciador de Eventos do pixel oficial.
    - Sem o token, só o navegador mede.
    - Para testar, use `PLANET_TIKTOK_TEST_EVENT_CODE` (o código da aba "Testar eventos") só no staging.
