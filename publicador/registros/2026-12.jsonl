@@ -53,3 +53,4 @@
 {"em": "2026-12-19T02:41:19-03:00", "evento": "teste_ok", "chave": "2026-12-19_1800_feed_descubra-a-planta", "rede": "facebook", "teste": "foto enviada sem publicar e apagada"}
 {"em": "2026-12-19T02:41:24-03:00", "evento": "teste_ok", "chave": "2026-12-19_2100_story_reconheca-plantas", "rede": "instagram", "teste": "container 18115433347923496 FINISHED (não publicado)"}
 {"em": "2026-12-19T02:41:29-03:00", "evento": "teste_ok", "chave": "2026-12-19_2100_story_reconheca-plantas", "rede": "facebook", "teste": "foto do Story enviada sem publicar e apagada"}
+{"em": "2026-12-19T06:48:01-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "bio": "https://planet.meuqi.ia.br", "cota": {"quota_usage": 0, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
