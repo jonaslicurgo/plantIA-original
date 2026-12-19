@@ -91,3 +91,6 @@
 {"em": "2026-12-19T17:59:05-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-19T18:28:35-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-19T18:58:39-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-19T19:30:03-03:00", "evento": "publicado", "chave": "2026-12-19_1930_reel_tres-plantas", "rede": "instagram", "id": "18142315879632653", "permalink": "https://www.instagram.com/reel/DhJZzs9haIJ/"}
+{"em": "2026-12-19T19:30:23-03:00", "evento": "publicado", "chave": "2026-12-19_1930_reel_tres-plantas", "rede": "facebook", "id": "1896118204899893", "permalink": "/reel/1896118204899893/"}
+{"em": "2026-12-19T19:30:23-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
