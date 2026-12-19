@@ -1087,5 +1087,14 @@
   "install.ios_safari_26.s2": "Tocca «Aggiungi alla schermata Home». Se non compare, tocca «Mostra altro».",
   "install.ios_safari_26.s3": "Lascia attivo «Apri come app web» e tocca «Aggiungi».",
   "install.ios_browser.s1": "Tocca Condividi: in Chrome è nella barra degli indirizzi; in Edge e Firefox è nel menu.",
-  "install.ios_browser.s2": "Tocca «Aggiungi alla schermata Home» (se serve, prima «Mostra altro»)."
+  "install.ios_browser.s2": "Tocca «Aggiungi alla schermata Home» (se serve, prima «Mostra altro»).",
+  "ads.title": "Pubblicità",
+  "ads.notice": "Con il tuo consenso, usiamo una tecnologia di misurazione pubblicitaria di una piattaforma pubblicitaria partner per sapere quali annunci portano visite, registrazioni e abbonamenti. Può registrare le pagine visitate e questi eventi e, se hai un account, un identificativo protetto da crittografia. Non vendiamo i tuoi dati. Se rifiuti, niente di tutto questo viene caricato e l’app funziona allo stesso modo.",
+  "ads.accept": "Accetta",
+  "ads.reject": "Rifiuta",
+  "ads.footer_link": "Preferenze pubblicitarie",
+  "ads.status.accepted": "Hai accettato la misurazione pubblicitaria.",
+  "ads.status.refused": "Hai rifiutato la misurazione pubblicitaria. Non viene caricato nulla.",
+  "ads.status.undecided": "Non hai ancora scelto. Non viene caricato nulla finché non accetti.",
+  "ads.revoke_note": "Puoi cambiare idea in qualsiasi momento. Rifiutando, la misurazione si interrompe su questo dispositivo e, se hai effettuato l’accesso, non viene più usata per il tuo account."
 }

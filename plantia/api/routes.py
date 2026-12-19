@@ -21,8 +21,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import text
 
-from plantia import accounts, commercial, markets, refunds, support
+from plantia import accounts, ads_pixel, commercial, markets, refunds, support
 from plantia.admin_auth import router as admin_router
+from plantia.api.ads import router as ads_router
 from plantia.api.owner import router as owner_router
 from plantia.api.auth import router as auth_router
 from plantia.api.commercial import router as commercial_router
@@ -86,7 +87,12 @@ def quota_context(request):
         }}
 
 
-templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations, quota_context, navigation_context, install_context])
+def ads_context(request):
+    """Advertising consent notice and pixel; empty (page unchanged) while the feature is off."""
+    return ads_pixel.context(request)
+
+
+templates = Jinja2Templates(directory=str(TEMPLATES_DIR), context_processors=[translations, quota_context, navigation_context, install_context, ads_context])
 templates.env.globals["image_url"] = lambda path: f"/uploads/{Path(path).name}"
 
 
@@ -456,6 +462,7 @@ def create_app():
     pix.init()
     support.init()
     refunds.init()
+    ads_pixel.init()
     accounts.clean_deleted_photos()
     async def retry_support_mail():
         while True:
@@ -547,9 +554,11 @@ def create_app():
     app.add_exception_handler(StarletteHTTPException, error_handler)
     app.add_exception_handler(RequestValidationError, error_handler)
     app.middleware("http")(enforce_security)
+    app.middleware("http")(ads_pixel.middleware)
     app.include_router(admin_router)
     app.include_router(owner_router)
     app.include_router(auth_router)
+    app.include_router(ads_router)
     app.include_router(commercial_router)
     app.include_router(support_router)
     app.include_router(health_router)

@@ -11,7 +11,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from starlette.background import BackgroundTask
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from plantia import accounts, commercial, google_login, verification_outbox
+from plantia import accounts, ads_pixel, commercial, google_login, verification_outbox
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from plantia.database import get_engine
@@ -113,6 +113,7 @@ def register(request: Request, email: str = Form(...), password: str = Form(...)
         response = RedirectResponse("/conta/verificar?conta=nova" + ("&enviado=1" if job else ""), 303)
         response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
                             httponly=True, secure=secure_cookie(), samesite="lax")
+    ads_pixel.registered(response, request, owner)
     if job:
         response.background = BackgroundTask(verification_outbox.process, job)
     return response
@@ -250,6 +251,8 @@ def google_callback(request: Request):
         response = _after_authentication(request)
         response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
                             httponly=True, secure=True, samesite="lax")
+        if google_login.NEW_ACCOUNT.get() is not None:
+            ads_pixel.registered(response, request, google_login.NEW_ACCOUNT.get())
     except google_login.GoogleLoginError as error:
         _log_google_failure("callback", error)
         response = render(request, "entrar", "google.failed", 400,
