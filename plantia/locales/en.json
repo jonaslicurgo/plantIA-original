@@ -1089,7 +1089,7 @@
   "install.ios_browser.s1": "Tap Share: in Chrome it is in the address bar; in Edge and Firefox it is in the menu.",
   "install.ios_browser.s2": "Tap “Add to Home Screen” (if needed, tap “View More” first).",
   "ads.title": "Advertising",
-  "ads.notice": "With your consent, we use advertising measurement technology from a partner ad platform to learn which ads bring visits, sign-ups and subscriptions. It may record the pages you visit and these events and, if you have an account, an identifier protected by encryption. We do not sell your data. If you decline, none of this is loaded and the app works the same.",
+  "ads.notice": "With your consent, we use advertising measurement technologies from partner ad platforms to learn which ads bring visits, sign-ups and subscriptions. They may record the pages you visit and these events and, if you have an account, an identifier protected by encryption. We do not sell your data. If you decline, none of this is loaded and the app works the same.",
   "ads.accept": "Accept",
   "ads.reject": "Decline",
   "ads.status.accepted": "You accepted advertising measurement.",

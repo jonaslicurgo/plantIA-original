@@ -1089,7 +1089,7 @@
   "install.ios_browser.s1": "Tippe auf Teilen: in Chrome in der Adressleiste, in Edge und Firefox im Menü.",
   "install.ios_browser.s2": "Tippe auf „Zum Home-Bildschirm“ (falls nötig zuerst auf „Mehr anzeigen“).",
   "ads.title": "Werbung",
-  "ads.notice": "Mit Ihrer Einwilligung nutzen wir eine Technologie zur Werbemessung einer Partner-Werbeplattform, um zu erfahren, welche Anzeigen Besuche, Registrierungen und Abonnements bringen. Sie kann die besuchten Seiten und diese Ereignisse erfassen und, wenn Sie ein Konto haben, eine verschlüsselt geschützte Kennung. Wir verkaufen Ihre Daten nicht. Wenn Sie ablehnen, wird nichts davon geladen und die App funktioniert genauso.",
+  "ads.notice": "Mit Ihrer Einwilligung nutzen wir Technologien zur Werbemessung von Partner-Werbeplattformen, um zu erfahren, welche Anzeigen Besuche, Registrierungen und Abonnements bringen. Sie können die besuchten Seiten und diese Ereignisse erfassen und, wenn Sie ein Konto haben, eine verschlüsselt geschützte Kennung. Wir verkaufen Ihre Daten nicht. Wenn Sie ablehnen, wird nichts davon geladen und die App funktioniert genauso.",
   "ads.accept": "Akzeptieren",
   "ads.reject": "Ablehnen",
   "ads.status.accepted": "Sie haben der Werbemessung zugestimmt.",

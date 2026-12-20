@@ -1089,7 +1089,7 @@
   "install.ios_browser.s1": "Toque em Compartilhar: no Chrome, fica na barra de endereço; no Edge e no Firefox, dentro do menu.",
   "install.ios_browser.s2": "Toque em “Adicionar à Tela de Início” (se necessário, em “Ver mais”).",
   "ads.title": "Publicidade",
-  "ads.notice": "Com o seu consentimento, usamos uma tecnologia de medição de publicidade de uma plataforma de anúncios parceira para saber quais anúncios trazem visitas, cadastros e assinaturas. Ela pode registrar as páginas visitadas e esses eventos e, se você tiver conta, um identificador protegido por criptografia. Não vendemos seus dados. Se recusar, nada disso é carregado e o aplicativo funciona igual.",
+  "ads.notice": "Com o seu consentimento, usamos tecnologias de medição de publicidade de plataformas de anúncios parceiras para saber quais anúncios trazem visitas, cadastros e assinaturas. Elas podem registrar as páginas visitadas e esses eventos e, se você tiver conta, um identificador protegido por criptografia. Não vendemos seus dados. Se recusar, nada disso é carregado e o aplicativo funciona igual.",
   "ads.accept": "Aceitar",
   "ads.reject": "Recusar",
   "ads.status.accepted": "Você aceitou a medição de publicidade.",

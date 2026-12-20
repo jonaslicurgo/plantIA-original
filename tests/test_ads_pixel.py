@@ -25,14 +25,19 @@ VENDOR = re.compile(r"\b(tiktok|meta|facebook|google|pixel|stripe|railway)\b", r
 class Base(unittest.TestCase):
     on = True
     token = ""
+    meta = False        # Meta pixel flag
+    meta_token = ""     # Conversions API token
 
     def setUp(self):
         env = {"PLANET_TIKTOK_PIXEL": "1" if self.on else "", "PLANET_TIKTOK_EVENTS_TOKEN": self.token,
-               "PLANET_TIKTOK_TEST_EVENT_CODE": ""}
+               "PLANET_TIKTOK_TEST_EVENT_CODE": "", "PLANET_META_PIXEL": "1" if self.meta else "",
+               "PLANET_META_CAPI_TOKEN": self.meta_token, "PLANET_META_TEST_EVENT_CODE": ""}
         self.posted = []
+        self.meta_posted = []
         for item in (patch.dict(os.environ, env), patch.object(accounts, "send_verification"),
                      patch.object(accounts, "send_email"),
                      patch.object(ads_pixel, "_post", side_effect=self.posted.append),
+                     patch.object(ads_pixel, "_post_meta", side_effect=self.meta_posted.append),
                      patch.object(ads_pixel, "_background", side_effect=lambda f, *a, **k: f(*a, **k))):
             item.start()
             self.addCleanup(item.stop)
@@ -58,6 +63,9 @@ class Base(unittest.TestCase):
 
     def events(self):
         return [item["data"][0] for item in self.posted]
+
+    def meta_events(self):
+        return [item["data"][0] for item in self.meta_posted]
 
 
 class Disabled(Base):
@@ -100,7 +108,7 @@ class Consent(Base):
         self.assertIn("ainda não escolheu", page.text)
         r = self.client.post("/publicidade", data={"choice": "accept"}, follow_redirects=False)
         self.assertEqual(r.headers["location"], "/preferencias-privacidade")
-        self.assertIn("planet_ads_consent=1.v1.", r.headers.get("set-cookie", ""))
+        self.assertIn("planet_ads_consent=1.v2.", r.headers.get("set-cookie", ""))
         self.assertIn("ads-pixel.js", self.client.get("/conta/cadastro").text)
         self.assertIn("Você aceitou", self.client.get("/preferencias-privacidade?lang=pt-BR").text)
 
@@ -173,7 +181,7 @@ class ServerEvents(Base):
         with get_engine().connect() as db:
             self.assertTrue(ads_pixel.account_consented(db, account))
         r = self.choose("reject")
-        self.assertIn("planet_ads_consent=0.v1.", r.headers.get("set-cookie", ""))
+        self.assertIn("planet_ads_consent=0.v2.", r.headers.get("set-cookie", ""))
         self.assertIn('_ttp=""', r.headers.get("set-cookie", ""))
         self.assertTrue(any(c.startswith('_ttp=""') and "Domain=testserver" in c for c in r.headers.get_list("set-cookie")))
         with get_engine().connect() as db:
@@ -282,7 +290,7 @@ class CrossDomain(Base):
 
     def test_choice_is_written_on_the_parent_domain_and_readable_by_the_sales_page(self):
         cookie = self.choose("accept").headers.get_list("set-cookie")
-        shared = [c for c in cookie if c.startswith("planet_ads_consent=1.v1.")]
+        shared = [c for c in cookie if c.startswith("planet_ads_consent=1.v2.")]
         self.assertEqual(len(shared), 1)
         self.assertIn("Domain=testserver", shared[0])
         self.assertNotIn("HttpOnly", shared[0])
@@ -293,13 +301,13 @@ class CrossDomain(Base):
         self.assertNotIn("Domain=", cookie.split("planet_ads_consent=")[1].split(",")[0])
 
     def test_choice_already_made_is_honoured(self):
-        self.client.cookies.set("planet_ads_consent", "1.v1.20261219")
+        self.client.cookies.set("planet_ads_consent", "1.v2.20261219")
         page = self.client.get("/conta/cadastro")
         self.assertIn("ads-pixel.js", page.text)
         self.assertNotIn('action="/publicidade"', page.text)
 
     def test_click_and_browser_ids_from_the_sales_page_reach_server_events(self):
-        self.client.cookies.set("planet_ads_consent", "1.v1.20261219")
+        self.client.cookies.set("planet_ads_consent", "1.v2.20261219")
         self.client.get("/conta/cadastro?ttclid=ClickFromSalesPage1&ttp=TtpFromSalesPage01")
         account, _ = self.signup()
         (event,) = self.events()
@@ -342,3 +350,327 @@ class ClickBeforeChoice(Base):
     def test_malformed_ids_are_dropped(self):
         r = self.client.get("/assinatura/escolher?plano=free&ttclid=<script>&ttp=x", follow_redirects=False)
         self.assertEqual(r.headers["location"], "/conta/cadastro")
+
+
+META = "1466684915624965"
+REAL_POST_META = ads_pixel._post_meta
+JS = Path(__file__).resolve().parents[1] / "plantia" / "static" / "js" / "ads-pixel.js"
+SALES = Path(__file__).resolve().parents[1] / "pagina-vendas" / "site"
+
+
+def paid_invoice(owner, invoice, amount=1990, currency="BRL"):
+    with get_engine().begin() as db:
+        db.execute(text("""INSERT INTO card_invoices(invoice_id,account_id,subscription,event_id,amount,currency,paid_at)
+            VALUES (:i,:o,'sub_x','evt_x',:a,:c,:t)"""), {"i": invoice, "o": owner, "a": amount, "c": currency, "t": int(time.time())})
+
+
+class MetaOff(Base):
+    """TikTok alone on: the page has no trace of Meta (flags off = page identical)."""
+    token = "test-token"
+
+    def test_no_meta_in_page_or_events(self):
+        self.choose("accept")
+        page = self.client.get("/conta/cadastro")
+        self.assertIn(f'src="/static/js/ads-pixel.js" data-pixel="{OFFICIAL}" data-events=', page.text)
+        self.assertNotIn("data-meta", page.text)
+        self.assertNotIn(META, page.text)
+        self.signup()
+        self.assertEqual(self.meta_posted, [])
+        self.assertEqual(len(self.posted), 1)
+
+    def test_meta_ids_in_the_address_are_ignored(self):
+        self.choose("accept")
+        r = self.client.get("/assinatura/escolher?plano=free&fbclid=ClickFromMetaAd01", follow_redirects=False)
+        self.assertNotIn("fbclid", r.headers["location"])
+        self.assertNotIn("planet_fbclid", r.headers.get("set-cookie", ""))
+
+
+class MetaConsent(Base):
+    on = False
+    meta = True
+
+    def test_nothing_before_acceptance(self):
+        for path in ("/", "/conta/cadastro", "/assinatura", "/privacidade"):
+            page = self.client.get(path)
+            self.assertNotIn("ads-pixel.js", page.text, path)
+            self.assertNotIn(META, page.text, path)
+            self.assertNotIn("facebook", page.text.lower().replace("facebook e instagram", ""), path) if path != "/privacidade" else None
+        self.assertNotIn("planet_fbclid", self.client.get("/conta/cadastro?fbclid=ClickFromMetaAd01").headers.get("set-cookie", ""))
+        self.signup()
+        self.assertEqual((self.posted, self.meta_posted), ([], []))
+
+    def test_old_v1_choice_counts_as_not_chosen(self):
+        self.client.cookies.set("planet_ads_consent", "1.v1.20261219")
+        self.assertNotIn("ads-pixel.js", self.client.get("/conta/cadastro").text)
+        self.assertIn("ainda não escolheu", self.client.get("/preferencias-privacidade?lang=pt-BR").text)
+
+    def test_refusing_loads_nothing(self):
+        self.choose("reject")
+        self.assertNotIn("ads-pixel.js", self.client.get("/conta/cadastro").text)
+
+    def test_accepting_loads_only_the_meta_pixel_on_the_plans_page_too(self):
+        self.choose("accept")
+        for path in ("/conta/cadastro", "/assinatura"):
+            page = self.client.get(path)
+            self.assertIn(f'src="/static/js/ads-pixel.js" data-meta="{META}" data-events=', page.text, path)
+            self.assertNotIn("data-pixel=", page.text, path)
+            self.assertNotIn("<noscript><img", page.text, path)
+
+    def test_script_never_sends_purchase_and_has_no_noscript_pixel(self):
+        code = JS.read_text(encoding="utf-8")
+        self.assertNotRegex(code, r"track\(\s*[\"'](Purchase|CompletePayment)")
+        self.assertNotIn("<noscript", code)
+        self.assertIn('"autoConfig", false', code)
+        for name in ("PageView", "ViewContent", "InitiateCheckout"):
+            self.assertIn(name, code)
+
+    def test_pixel_id_is_fixed_and_valid(self):
+        self.assertEqual(ads_pixel.META_PIXEL_ID, META)
+        self.assertRegex(META, r"^\d{15,16}$")
+        self.assertIn(META, ads_pixel.META_ENDPOINT)
+        root = Path(__file__).resolve().parents[1]
+        found = set()
+        for path in list((root / "plantia").rglob("*.py")) + list((root / "pagina-vendas" / "site").glob("*.js")):
+            found |= set(re.findall(r"\b\d{15,16}\b", path.read_text(encoding="utf-8", errors="ignore")))
+        self.assertTrue(found <= {META}, found)
+
+    def test_refusing_erases_meta_cookies_on_host_and_shared_domain(self):
+        with patch.dict(os.environ, {"PLANET_ADS_COOKIE_DOMAIN": "testserver"}):
+            self.choose("accept")
+            self.client.get("/conta/cadastro?fbclid=ClickFromMetaAd01")
+            r = self.choose("reject")
+        cookies = r.headers.get_list("set-cookie")
+        for name in ("_fbp", "_fbc", "planet_fbclid", "planet_fbp"):
+            self.assertTrue(any(c.startswith(f'{name}=""') for c in cookies), name)
+        for name in ("_fbp", "_fbc"):
+            self.assertTrue(any(c.startswith(f'{name}=""') and "Domain=testserver" in c for c in cookies), name)
+
+    def test_refusing_unlinks_the_account(self):
+        self.choose("accept")
+        account, _ = self.signup()
+        with get_engine().connect() as db:
+            self.assertTrue(ads_pixel.account_consented(db, account))
+        self.choose("reject")
+        with get_engine().connect() as db:
+            self.assertFalse(ads_pixel.account_consented(db, account))
+
+    @unittest.skipUnless((Path(__file__).resolve().parents[1] / "pagina-vendas/site/config.js").exists(),
+                         "branch without the sales page (staging)")
+    def test_sales_page_config_is_off_and_reads_the_same_v2_choice(self):
+        config = (SALES / "config.js").read_text(encoding="utf-8")
+        self.assertRegex(config, r'meta:\s*\{\s*id:\s*"1466684915624965",\s*enabled:\s*false\s*\}')
+        ads = (SALES / "ads.js").read_text(encoding="utf-8")
+        self.assertIn('VERSION = "v2"', ads)
+        self.assertNotIn("<noscript", ads)
+        self.assertNotIn("facebook.com/tr", ads)
+        self.assertIn("autoConfig", ads)
+        self.assertNotRegex(ads, r"fbq\(\s*[\"']track[\"']\s*,\s*[\"'](Purchase|InitiateCheckout|CompleteRegistration)")
+
+
+class MetaServer(Base):
+    on = False
+    meta = True
+    meta_token = "meta-secret-token-123"
+
+    def setUp(self):
+        super().setUp()
+        self.fbp, self.fbc = "fb.1.1700000000000.1234567890", "fb.1.1700000000000.AbCdEfGhIjKl"
+
+    def test_registration_same_event_id_in_browser_and_server_and_hashed_payload(self):
+        self.choose("accept")
+        self.client.cookies.set("_fbp", self.fbp)
+        self.client.cookies.set("_fbc", self.fbc)
+        account, email = self.signup()
+        (event,) = self.meta_events()
+        self.assertEqual((event["event_name"], event["event_id"], event["action_source"]),
+                         ("CompleteRegistration", f"reg-{account}", "website"))
+        user = event["user_data"]
+        self.assertEqual(user["em"], [ads_pixel._sha(email)])
+        self.assertEqual(user["external_id"], [ads_pixel._sha(str(account))])
+        self.assertEqual((user["fbp"], user["fbc"]), (self.fbp, self.fbc))
+        self.assertTrue(event["event_source_url"].startswith("https://testserver/conta/cadastro"))
+        self.assertIn("client_user_agent", user)
+        body = json.dumps(self.meta_posted)
+        self.assertNotIn(email, body)
+        self.assertNotIn(self.meta_token, body)  # the token is added only at the HTTP call
+        page = self.client.get("/conta/verificar?conta=nova")
+        self.assertIn(f"reg-{account}", page.text)  # the browser fires the same id through ads-pixel.js
+        self.assertEqual(self.posted, [])           # TikTok is off: nothing for it
+
+    def test_checkout_event_same_id_as_the_browser_cookie(self):
+        self.assertTrue(ads_pixel.emit("checkout", "chk-abc123def456", None, fbp=self.fbp, fbc=self.fbc,
+                                       agent="UA", url="https://testserver/assinatura") == 1)
+        (event,) = self.meta_events()
+        self.assertEqual((event["event_name"], event["event_id"]), ("InitiateCheckout", "chk-abc123def456"))
+
+    def test_fbc_is_built_from_the_click_id_and_fbp_travels_with_the_address(self):
+        self.choose("accept")
+        r = self.client.get("/assinatura/escolher?plano=free&fbclid=ClickFromMetaAd01&fbp=" + self.fbp, follow_redirects=False)
+        self.assertEqual(r.headers["location"], "/conta/cadastro")  # with consent: kept in cookies, not in the address
+        self.assertIn("planet_fbclid=ClickFromMetaAd01", r.headers.get("set-cookie", ""))
+        self.assertIn("planet_fbp=", r.headers.get("set-cookie", ""))
+        self.signup()
+        (event,) = self.meta_events()
+        self.assertRegex(event["user_data"]["fbc"], r"^fb\.1\.\d{13}\.ClickFromMetaAd01$")
+        self.assertEqual(event["user_data"]["fbp"], self.fbp)
+
+    def test_click_id_in_the_address_is_not_stored_without_consent(self):
+        r = self.client.get("/assinatura/escolher?plano=free&fbclid=ClickFromMetaAd01&fbp=" + self.fbp, follow_redirects=False)
+        self.assertIn("fbclid=ClickFromMetaAd01", r.headers["location"])
+        self.assertNotIn("planet_fb", r.headers.get("set-cookie", ""))
+        self.signup()
+        self.assertEqual(self.meta_posted, [])
+
+    def test_malformed_meta_ids_are_dropped(self):
+        r = self.client.get("/assinatura/escolher?plano=free&fbclid=<x>&fbp=zz", follow_redirects=False)
+        self.assertEqual(r.headers["location"], "/conta/cadastro")
+
+    def test_purchase_only_after_confirmed_payment_once_even_with_repeated_sweeps(self):
+        self.choose("accept")
+        self.client.cookies.set("_fbp", self.fbp)
+        yes, _ = self.signup()
+        no, _ = self.signup(TestClient(fixture.app, base_url="https://testserver", headers=fixture.ORIGIN))
+        self.meta_posted.clear()
+        self.assertEqual(ads_pixel.sweep_payments(), 0)  # nothing paid yet: nothing sent
+        paid_invoice(yes, "in_metaYes")
+        paid_invoice(no, "in_metaNo")
+        self.assertEqual([ads_pixel.sweep_payments() for _ in range(3)], [1, 0, 0])
+        (event,) = self.meta_events()
+        self.assertEqual((event["event_name"], event["event_id"]), ("Purchase", "pay-in-metaYes"))
+        self.assertEqual(event["custom_data"], {"currency": "BRL", "value": 19.9, "content_type": "product"})
+        self.assertEqual(event["action_source"], "system_generated")  # no browser: not a "website" event
+        self.assertEqual(event["user_data"]["fbp"], self.fbp)
+        self.assertNotIn("client_user_agent", event["user_data"])
+
+    def test_pix_purchase_only_when_paid_and_zero_decimal_currency(self):
+        self.assertEqual(ads_pixel._amount(1990, "BRL"), 19.9)
+        self.assertEqual(ads_pixel._amount(1500, "JPY"), 1500)
+        self.choose("accept")
+        owner, _ = self.signup()
+        self.meta_posted.clear()
+        now = int(time.time())
+        with get_engine().begin() as db:
+            db.execute(text("""INSERT INTO pix_orders(id,account_id,plan,amount,locale,created,state,next_check)
+                VALUES ('ord-pending',:o,'plus_monthly',1990,'pt-BR',:t,'pending',:t)"""), {"o": owner, "t": now})
+        self.assertEqual(ads_pixel.sweep_payments(), 0)  # the Pix was only created, not paid
+        with get_engine().begin() as db:
+            db.execute(text("UPDATE pix_orders SET state='paid' WHERE id='ord-pending'"))
+        self.assertEqual([ads_pixel.sweep_payments(), ads_pixel.sweep_payments()], [1, 0])
+        (event,) = self.meta_events()
+        self.assertEqual((event["event_name"], event["event_id"]), ("Purchase", "pix-ord-pending"))
+        self.assertEqual(event["custom_data"]["value"], 19.9)
+
+    def test_failed_send_is_retried_by_the_next_sweep_and_then_sent_once(self):
+        self.choose("accept")
+        owner, _ = self.signup()
+        paid_invoice(owner, "in_metaRetry")
+        self.meta_posted.clear()
+        with patch.object(ads_pixel, "_post_meta", side_effect=OSError("down")):
+            self.assertEqual(ads_pixel.sweep_payments(), 0)
+        self.assertEqual([ads_pixel.sweep_payments(), ads_pixel.sweep_payments()], [1, 0])
+
+    def test_events_too_old_for_the_api_are_not_sent_and_not_blocked(self):
+        old = int(time.time()) - 6 * 86400 - 3600
+        self.assertFalse(ads_pixel.send("Purchase", "pay-old-1", None, platform="meta", at=old))
+        self.assertEqual(self.meta_posted, [])
+        with get_engine().connect() as db:
+            self.assertEqual(db.execute(text("SELECT COUNT(*) FROM ads_events_sent WHERE event_id='meta:pay-old-1'")).scalar(), 0)
+
+    def test_no_token_no_server_call(self):
+        with patch.dict(os.environ, {"PLANET_META_CAPI_TOKEN": ""}):
+            self.assertFalse(ads_pixel.send("CompleteRegistration", "reg-77777", None, platform="meta"))
+            self.assertEqual(ads_pixel.sweep_payments(), 0)
+        self.assertEqual(self.meta_posted, [])
+
+    def test_test_event_code_is_optional(self):
+        self.assertNotIn("test_event_code", ads_pixel.build_meta("Purchase", "pay-x-12345", None))
+        with patch.dict(os.environ, {"PLANET_META_TEST_EVENT_CODE": "TEST123"}):
+            self.assertEqual(ads_pixel.build_meta("Purchase", "pay-x-12345", None)["test_event_code"], "TEST123")
+
+    def test_the_token_goes_only_in_the_request_body_and_never_in_logs(self):
+        captured = []
+
+        class Reply:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, n=-1): return b'{"events_received": 1}'
+
+        def fake(request, timeout=0):
+            captured.append(request)
+            return Reply()
+
+        with patch.object(ads_pixel, "_post_meta", REAL_POST_META), \
+                patch("urllib.request.urlopen", fake):
+            self.assertTrue(ads_pixel.send("CompleteRegistration", "reg-55555", None, platform="meta"))
+        (request,) = captured
+        self.assertEqual(request.full_url, f"https://graph.facebook.com/v26.0/{META}/events")
+        self.assertNotIn(self.meta_token, request.full_url)
+        self.assertEqual(json.loads(request.data)["access_token"], self.meta_token)
+        self.assertNotIn(self.meta_token, str(request.headers))
+        with patch.object(ads_pixel, "_post_meta", REAL_POST_META), \
+                patch("urllib.request.urlopen", side_effect=OSError("boom")), self.assertLogs("plantia.ads_pixel", "WARNING") as logs:
+            self.assertFalse(ads_pixel.send("CompleteRegistration", "reg-55556", None, platform="meta"))
+        self.assertNotIn(self.meta_token, "\n".join(logs.output))
+        self.assertNotIn(self.meta_token, Path(ads_pixel.__file__).read_text(encoding="utf-8"))
+
+    def test_api_error_answers_are_failures(self):
+        class Reply:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, n=-1): return b'{"error": {"message": "x"}}'
+        with patch.object(ads_pixel, "_post_meta", REAL_POST_META), patch("urllib.request.urlopen", lambda r, timeout=0: Reply()):
+            self.assertFalse(ads_pixel.send("Purchase", "pay-err-1", None, platform="meta", release_on_failure=True))
+        self.assertTrue(ads_pixel.send("Purchase", "pay-err-1", None, platform="meta"))  # claim was released
+
+
+class TwoPlatforms(Base):
+    token = "test-token"
+    meta = True
+    meta_token = "meta-token"
+
+    def test_each_platform_dedupes_on_its_own_and_one_never_blocks_the_other(self):
+        self.assertTrue(ads_pixel.send("CompleteRegistration", "reg-4242", None))
+        self.assertTrue(ads_pixel.send("CompleteRegistration", "reg-4242", None, platform="meta"))
+        self.assertFalse(ads_pixel.send("CompleteRegistration", "reg-4242", None))
+        self.assertFalse(ads_pixel.send("CompleteRegistration", "reg-4242", None, platform="meta"))
+        with get_engine().connect() as db:
+            keys = set(db.execute(text("SELECT event_id FROM ads_events_sent WHERE event_id LIKE '%4242'")).scalars())
+        self.assertEqual(keys, {"reg-4242", "meta:reg-4242"})
+
+    def test_one_choice_loads_both_and_purchase_goes_once_to_each(self):
+        self.choose("accept")
+        page = self.client.get("/conta/cadastro")
+        self.assertIn(f'data-pixel="{OFFICIAL}" data-meta="{META}"', page.text)
+        owner, _ = self.signup()
+        self.assertEqual((len(self.posted), len(self.meta_posted)), (1, 1))
+        paid_invoice(owner, "in_both")
+        self.assertEqual(ads_pixel.sweep_payments(), 2)
+        self.assertEqual(ads_pixel.sweep_payments(), 0)
+        self.assertEqual([e["event"] for e in self.events()], ["CompleteRegistration", "CompletePayment"])
+        self.assertEqual([e["event_name"] for e in self.meta_events()], ["CompleteRegistration", "Purchase"])
+
+    def test_meta_failure_does_not_touch_tiktok(self):
+        with patch.object(ads_pixel, "_post_meta", side_effect=OSError):
+            self.assertEqual(ads_pixel.emit("purchase", "pay-split-1", None, release_on_failure=True), 1)
+        self.assertEqual(len(self.posted), 1)
+        self.assertEqual(ads_pixel.emit("purchase", "pay-split-1", None, release_on_failure=True), 1)  # only Meta retried
+        self.assertEqual((len(self.posted), len(self.meta_posted)), (1, 1))
+
+
+class MetaPolicy(unittest.TestCase):
+    def test_privacy_names_meta_in_twelve_languages(self):
+        files = sorted((LOCALES / "legal").glob("*.json"))
+        self.assertEqual(len(files), 12)
+        for path in files:
+            sections = json.loads(path.read_text(encoding="utf-8"))["privacy"]["sections"]
+            found = [body for title, body in sections if "Meta" in title]
+            self.assertEqual(len(found), 1, path.name)
+            for needle in ("Meta", "SHA-256", "180", "30", "TikTok"):
+                self.assertIn(needle, found[0], (path.name, needle))
+            self.assertEqual(len([t for t, _ in sections if "TikTok" in t]), 1, path.name)
+
+    def test_consent_notice_covers_more_than_one_platform_and_names_no_vendor(self):
+        for path in sorted(LOCALES.glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            self.assertTrue(data["ads.notice"], path.name)
+            self.assertIsNone(VENDOR.search(data["ads.notice"]), path.name)

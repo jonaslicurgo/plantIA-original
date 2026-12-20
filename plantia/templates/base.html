@@ -52,7 +52,7 @@
             }
         })();
     </script>
-    {% if ads_pixel %}<script src="/static/js/ads-pixel.js" data-pixel="{{ ads_pixel.id }}" data-events='{{ ads_pixel.events|tojson }}'></script>{% endif %}
+    {% if ads_pixel %}<script src="/static/js/ads-pixel.js"{% if ads_pixel.id %} data-pixel="{{ ads_pixel.id }}"{% endif %}{% if ads_pixel.meta %} data-meta="{{ ads_pixel.meta }}"{% endif %} data-events='{{ ads_pixel.events|tojson }}'></script>{% endif %}
 </head>
 <body{% if request.state.admin_site %} class="admin-site"{% endif %}{% if request.state.account_id %} data-private-page{% endif %}{% if mensaje %} data-flash="{{ tr(mensaje) }}" data-flash-type="success"{% elif error %} data-flash="{{ error }}" data-flash-type="error"{% endif %}>
     {% block header %}

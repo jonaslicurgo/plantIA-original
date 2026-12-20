@@ -80,3 +80,6 @@ Estado em 19/12/2026: implementado e testado **somente em desenvolvimento**. Est
   - valores nos formulários de `subscription.html`.
 - **Página de vendas:** `ads.js`, `i18n/publicidade.js`, `config.js` (`adsPixel`), link no rodapé de `index.html`.
 - **Testes:** `tests/test_ads_pixel.py`.
+
+## Segunda plataforma (Meta) — 20/12/2026
+A Meta usa a mesma escolha, as mesmas tabelas e o mesmo `ads-pixel.js` (`docs/PIXEL-META.md`). Efeitos para o TikTok: `NOTICE_VERSION` agora é `v2` (aceites `v1` contam como "não escolhido") e o cookie de consentimento passou a ser conferido por versão também no aplicativo; o registro de envios do TikTok não mudou (chave = `event_id`).
