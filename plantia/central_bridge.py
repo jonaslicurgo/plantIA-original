@@ -111,14 +111,24 @@ def _checkout_paid(account):
     return {"path": "commprefs/checkouts/paid", "auth": "bearer", "body": {"externalRef": f"co:{account}"}}
 
 
-def _metric(kind, external_id, *, source="", content="", campaign="", at=None):
-    body = {"fonte": "app", "idExterno": external_id, "quando": _iso(at), "tipo": kind, "valor": 1, "origem": "real"}
+ZERO_DECIMAL = {"JPY", "KRW", "VND", "CLP", "PYG", "UGX", "XAF", "XOF", "ISK", "HUF", "TWD"}
+
+
+def _major(amount, currency):
+    """Centavos -> unidades da moeda (moedas sem casas decimais ficam como estão)."""
+    return float(amount) if str(currency).upper() in ZERO_DECIMAL else round(int(amount) / 100, 2)
+
+
+def _metric(kind, external_id, *, source="", content="", campaign="", at=None, value=1, currency=None):
+    body = {"fonte": "app", "idExterno": external_id, "quando": _iso(at), "tipo": kind, "valor": value, "origem": "real"}
+    if currency:
+        body["detalhe"] = {"moeda": currency}
     if source:
         body["canal"] = source[:60]
     if content:
         body["conteudo"] = content[:200]
     if campaign:
-        body["detalhe"] = {"campanha": campaign[:64]}
+        body.setdefault("detalhe", {})["campanha"] = campaign[:64]
     return {"path": "dashboard/events", "auth": "bearer", "body": body}
 
 
@@ -239,13 +249,30 @@ def stats():
         return {r[0]: r[1] for r in db.exec_driver_sql("SELECT status,count(*) FROM central_outbox GROUP BY status")}
 
 
+REVENUE_EVERY = 600  # Pix confirmado por consulta (sem evento do processador) entra em até 10 min
+
+
+def sweep_revenue():
+    """Receita de cartão e Pix ainda não enfileirada. Nunca levanta exceção."""
+    try:
+        if enabled():
+            with get_engine().connect() as db:
+                _revenue_sweep(db)
+    except Exception as exc:  # noqa: BLE001
+        LOGGER.warning("PLANET-IA central_bridge revenue sweep error=%s", type(exc).__name__)
+
+
 def _loop():
+    last_sweep = 0
     while True:
         try:
             if not enabled():
                 _wake.wait(POLL)
                 _wake.clear()
                 continue
+            if time() - last_sweep >= REVENUE_EVERY:
+                last_sweep = time()
+                sweep_revenue()
             if not drain():
                 _wake.wait(POLL)
                 _wake.clear()
@@ -335,6 +362,31 @@ def _invoice_for(db, account_id):
         ORDER BY paid_at DESC LIMIT 1"""), {"id": account_id}).first()
 
 
+def _revenue(db, kind, ident, account_id, amount, currency, at):
+    """Receita (ou reembolso) em reais, uma vez por pagamento. Outras moedas não entram na soma em reais da Central:
+    ficam fora até haver conversão de câmbio auditável (nunca se soma moeda diferente)."""
+    if str(currency).upper() != "BRL" or not amount or amount <= 0:
+        return
+    origin = _origin_of(db, account_id)
+    _enqueue(f"m-{kind}:{ident}", account_ref(account_id),
+             _metric(kind, f"{kind}:{ident}", source=origin["source"], content=origin["content"], campaign=origin["campaign"],
+                     at=at, value=_major(amount, currency), currency="BRL"))
+
+
+def _revenue_sweep(db):
+    """Cartão (faturas pagas) e Pix (pedidos pagos): idempotente pelo id do job (INSERT OR IGNORE)."""
+    for r in db.execute(text("""SELECT invoice_id, account_id, amount, currency, paid_at FROM card_invoices
+                                 WHERE amount>0 AND account_id IS NOT NULL ORDER BY paid_at DESC LIMIT 200""")).mappings():
+        _revenue(db, "receita", f"inv:{r['invoice_id']}", r["account_id"], r["amount"], r["currency"], r["paid_at"])
+    try:
+        rows = db.execute(text("""SELECT id, account_id, amount, created FROM pix_orders
+                                   WHERE state='paid' AND amount>0 ORDER BY created DESC LIMIT 200""")).mappings().all()
+    except Exception:  # noqa: BLE001 - sem Pix nesta instalação
+        rows = []
+    for r in rows:
+        _revenue(db, "receita", f"pix:{r['id']}", r["account_id"], r["amount"], "BRL", r["created"])
+
+
 @_safe
 def on_stripe_event(event):
     """Chamado depois que o aplicativo processou COM SUCESSO um evento do processador de pagamentos.
@@ -345,6 +397,7 @@ def on_stripe_event(event):
     event_id = str(event.get("id", ""))
     at = event.get("created") if isinstance(event.get("created"), int) else None
     with get_engine().connect() as db:
+        _revenue_sweep(db)
         if kind == "invoice.paid":
             row = db.execute(text("SELECT account_id,subscription,amount,currency,paid_at FROM card_invoices WHERE invoice_id=:id"),
                              {"id": obj.get("id")}).mappings().first()
@@ -390,6 +443,8 @@ def on_stripe_event(event):
             if not invoice:
                 return
             account = account_ref(owner)
+            _revenue(db, "reembolso", f"inv:{invoice}", owner, obj.get("amount_refunded"),
+                     str(obj.get("currency", "")).upper(), at)
             _enqueue(f"refund:{event_id}", account, _affiliate_event("refund_issued", f"refund:{event_id}", account, at=at,
                                                                     ref=f"inv:{invoice}", amount=obj.get("amount_refunded"),
                                                                     currency=str(obj.get("currency", "")).upper() or None))

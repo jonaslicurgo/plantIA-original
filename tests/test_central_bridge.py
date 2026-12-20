@@ -175,6 +175,34 @@ class Bridge(unittest.TestCase):
         self.assertTrue(any(c["path"].endswith("referrals/event") for c in Fake.calls))
         self.assertTrue(any(c["path"].endswith("comm/checkouts/paid") for c in Fake.calls))
 
+    def test_revenue_card_and_pix_once_each_refund_and_other_currency_left_out(self):
+        with get_engine().begin() as db:
+            db.execute(text("DELETE FROM card_invoices"))
+            db.execute(text("DELETE FROM billing_customers WHERE account_id=900"))
+            db.execute(text("INSERT OR IGNORE INTO accounts(id,email,password) VALUES (900,'ponte@example.com','x')"))
+            db.execute(text("INSERT INTO billing_customers(account_id,provider,external_id) VALUES (900,'stripe','cus_ponte')"))
+            db.execute(text("INSERT INTO card_invoices VALUES ('in_r1',900,'sub_9','evt_9',1990,'BRL',2000)"))
+            db.execute(text("INSERT INTO card_invoices VALUES ('in_usd',900,'sub_9','evt_8',499,'USD',2100)"))
+            have_pix = db.execute(text("SELECT 1 FROM sqlite_master WHERE name='pix_orders'")).scalar()
+            if have_pix:
+                db.execute(text("""INSERT INTO pix_orders(id,account_id,plan,amount,locale,created,state,next_check)
+                    VALUES ('pix_r1',900,'premium',4990,'pt-BR',2200,'paid',0)"""))
+        paid = {"id": "evt_9", "type": "invoice.paid", "created": 2000,
+                "data": {"object": {"id": "in_r1", "billing_reason": "subscription_cycle"}}}
+        bridge.on_stripe_event(paid)
+        bridge.sweep_revenue()  # a varredura periódica não duplica
+        bridge.on_stripe_event({"id": "evt_rr", "type": "charge.refunded", "created": 2300, "data": {"object": {
+            "customer": "cus_ponte", "invoice": "in_r1", "refunded": True, "amount_refunded": 1990, "currency": "brl"}}})
+        bridge.drain()
+        metrics = [json.loads(c["raw"]) for c in Fake.calls if c["path"].endswith("dashboard/events")]
+        money = sorted((m["tipo"], m["idExterno"], m["valor"]) for m in metrics if m["tipo"] in ("receita", "reembolso"))
+        expected = [("receita", "receita:inv:in_r1", 19.9), ("reembolso", "reembolso:inv:in_r1", 19.9)]
+        if have_pix:
+            expected.insert(1, ("receita", "receita:pix:pix_r1", 49.9))
+        self.assertEqual(money, sorted(expected))
+        self.assertTrue(all(m["detalhe"]["moeda"] == "BRL" for m in metrics if m["tipo"] in ("receita", "reembolso")))
+        self.assertNotIn("ponte@example.com", json.dumps(metrics))
+
     def test_partial_refund_does_not_touch_commission(self):
         with get_engine().begin() as db:
             db.execute(text("SELECT 1"))

@@ -77,3 +77,11 @@ RESUMO: 26/26 verificações OK
 - Cadastro por login com Google ainda não emite evento (sem `ref` no fluxo). Pendência.
 - Pagamento de comissões: desligado (`payouts_enabled=false`) e confirmado no teste; nenhuma regra/valor da Central foi alterada fora do banco local de teste.
 - Para publicar: exige a janela de segunda 22h–23h (Brasília), backup, suíte completa, staging e autorização do proprietário.
+
+
+## Receita e reembolso (20/12/2026)
+- A cada evento do processador de pagamentos e a cada 10 minutos, a ponte envia à Central `receita` de cada fatura de
+  cartão paga e de cada pedido Pix pago, em reais (valor/100), uma única vez (id `receita:inv:<fatura>` ou `receita:pix:<pedido>`),
+  com o canal de origem (utm_source) da conta. Reembolso total envia `reembolso` com o mesmo valor.
+- Pagamentos em outra moeda não são enviados como receita (a Central soma só reais; nenhuma conversão de câmbio inventada).
+- Nenhum dado pessoal: só o pseudônimo da conta, valor, moeda, data e origem. Requer a migração 013 da Central.
