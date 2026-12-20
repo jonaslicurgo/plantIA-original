@@ -164,7 +164,11 @@ def alertas(raiz=RAIZ, agora=None, checar=checar_url):
     amanha = (agora + datetime.timedelta(days=1)).date()
     if not por_dia.get(amanha):
         add("fila_vazia", None, f"nenhuma peça programada para {amanha:%d/%m}: produzir e programar o conteúdo do dia")
-    for dia, ps in sorted(por_dia.items()):
+    dia_todo = {}  # conta o dia inteiro (não só o trecho dentro da janela de FILA_HORAS)
+    for d, p, q in _pecas(raiz):
+        if q.date() in por_dia:
+            dia_todo.setdefault(q.date(), []).append(p)
+    for dia, ps in sorted(dia_todo.items()):
         aprovadas = sum(1 for p in ps if p.get("aprovada"))
         if dia != agora.date() and aprovadas < FILA_MIN:
             add("fila_vazia", None, f"{dia:%d/%m}: {aprovadas} peça(s) aprovada(s), abaixo da meta de {FILA_MIN}")
