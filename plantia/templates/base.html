@@ -133,6 +133,7 @@
     {% block footer %}
     <footer class="footer">
         <div class="container">
+            {% if not request.state.admin_site %}{% set seller = seller_identity() %}{% if seller %}<p class="seller-identity">{{ seller.name }} · CNPJ {{ seller.cnpj }} · {{ seller.address }} · <a href="mailto:{{ official_contact() }}">{{ official_contact() }}</a></p>{% endif %}{% endif %}
             <p>{{ tr("AI results are for guidance") }} · <a href="https://github.com/entreunosyceros/plantIA">{{ tr("Original project") }}</a> · GPL v3</p>
             {% if not request.state.admin_site %}<p><a href="/privacidade">{{ tr("privacy.title") }}</a>{% if request.url.path not in ("/", "/instalar") %} · <a href="/instalar" data-pwa-browser-only data-pwa-install>{{ tr("install.footer_link") }}</a>{% endif %}{% if privacy_prefs %} · <a href="/preferencias-privacidade">{{ tr("privacy_prefs.title") }}</a>{% endif %}</p>{% endif %}
         </div>

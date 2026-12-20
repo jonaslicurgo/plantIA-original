@@ -1115,5 +1115,6 @@
   "origin.status.on": "Die interne Messung ist auf diesem Gerät aktiv.",
   "origin.status.off": "Sie haben die interne Messung auf diesem Gerät ausgeschaltet.",
   "origin.turn_on": "Einschalten",
-  "origin.turn_off": "Ausschalten"
+  "origin.turn_off": "Ausschalten",
+  "legal.seller": "Anbieter"
 }

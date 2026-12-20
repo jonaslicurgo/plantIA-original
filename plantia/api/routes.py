@@ -117,6 +117,14 @@ def _official_contact():
 templates.env.globals["official_contact"] = _official_contact
 
 
+def _seller_identity():
+    from plantia import seller as _seller
+    return _seller.identity()
+
+
+templates.env.globals["seller_identity"] = _seller_identity
+
+
 def _assistente_no_app(request, locale):
     if getattr(request.state, "admin_site", False) or not getattr(request.state, "account_id", None):
         return False

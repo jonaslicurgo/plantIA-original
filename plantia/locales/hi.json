@@ -1115,5 +1115,6 @@
   "origin.status.on": "इस डिवाइस पर आंतरिक मापन चालू है।",
   "origin.status.off": "आपने इस डिवाइस पर आंतरिक मापन बंद कर दिया है।",
   "origin.turn_on": "चालू करें",
-  "origin.turn_off": "बंद करें"
+  "origin.turn_off": "बंद करें",
+  "legal.seller": "प्रदाता"
 }

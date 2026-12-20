@@ -1115,5 +1115,6 @@
   "origin.status.on": "この端末では内部測定がオンになっています。",
   "origin.status.off": "この端末で内部測定をオフにしました。",
   "origin.turn_on": "オンにする",
-  "origin.turn_off": "オフにする"
+  "origin.turn_off": "オフにする",
+  "legal.seller": "提供者"
 }

@@ -1115,5 +1115,6 @@
   "origin.status.on": "此设备上的内部衡量已开启。",
   "origin.status.off": "您已在此设备上关闭内部衡量。",
   "origin.turn_on": "开启",
-  "origin.turn_off": "关闭"
+  "origin.turn_off": "关闭",
+  "legal.seller": "提供方"
 }

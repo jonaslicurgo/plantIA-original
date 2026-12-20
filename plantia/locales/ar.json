@@ -1115,5 +1115,6 @@
   "origin.status.on": "القياس الداخلي مفعّل على هذا الجهاز.",
   "origin.status.off": "لقد أوقفت القياس الداخلي على هذا الجهاز.",
   "origin.turn_on": "تفعيل",
-  "origin.turn_off": "إيقاف"
+  "origin.turn_off": "إيقاف",
+  "legal.seller": "المزوّد"
 }

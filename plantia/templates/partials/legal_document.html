@@ -1,5 +1,6 @@
 <h1>{{ legal[policy].title }}</h1>
 <p><strong>{{ legal.draft }}</strong></p>
+{% set seller = seller_identity() %}{% if seller %}<p class="seller-identity">{{ tr("legal.seller") }}: {{ seller.name }} · CNPJ {{ seller.cnpj }} · {{ seller.address }} · <a href="mailto:{{ official_contact() }}">{{ official_contact() }}</a></p>{% endif %}
 {% for heading, paragraph in legal[policy].sections %}
 <section>
     <h2>{{ heading }}</h2>

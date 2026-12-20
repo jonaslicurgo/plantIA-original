@@ -1115,5 +1115,6 @@
   "origin.status.on": "Internal measurement is on for this device.",
   "origin.status.off": "You turned internal measurement off for this device.",
   "origin.turn_on": "Turn on",
-  "origin.turn_off": "Turn off"
+  "origin.turn_off": "Turn off",
+  "legal.seller": "Provider"
 }

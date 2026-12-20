@@ -1115,5 +1115,6 @@
   "origin.status.on": "이 기기에서 내부 측정이 켜져 있습니다.",
   "origin.status.off": "이 기기에서 내부 측정을 껐습니다.",
   "origin.turn_on": "켜기",
-  "origin.turn_off": "끄기"
+  "origin.turn_off": "끄기",
+  "legal.seller": "제공자"
 }

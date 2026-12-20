@@ -1115,5 +1115,6 @@
   "origin.status.on": "La medición interna está activa en este dispositivo.",
   "origin.status.off": "Desactivaste la medición interna en este dispositivo.",
   "origin.turn_on": "Activar",
-  "origin.turn_off": "Desactivar"
+  "origin.turn_off": "Desactivar",
+  "legal.seller": "Proveedor"
 }

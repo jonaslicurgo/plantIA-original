@@ -1115,5 +1115,6 @@
   "origin.status.on": "Pengukuran internal aktif di perangkat ini.",
   "origin.status.off": "Anda menonaktifkan pengukuran internal di perangkat ini.",
   "origin.turn_on": "Aktifkan",
-  "origin.turn_off": "Nonaktifkan"
+  "origin.turn_off": "Nonaktifkan",
+  "legal.seller": "Penyedia"
 }
