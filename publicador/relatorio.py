@@ -11,6 +11,8 @@ Mostra o que foi publicado (por rede, com link), falhas, alertas, peças aguarda
 peças vencidas e não publicadas, e a programação seguinte. Usa só registros/ e fila/.
 """
 import argparse, collections, datetime, json, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import monitor
 from zoneinfo import ZoneInfo
 
 RAIZ = pathlib.Path(__file__).resolve().parent
@@ -111,6 +113,16 @@ def relatorio(ini, fim, titulo, agora):
     bloco("Pendências: vencidas e não publicadas", vencidas, "Nenhuma.")
     bloco("Aguardando aprovação do proprietário", aguardando, "Nenhuma.")
     bloco("Próximas no período", futuras, "Nenhuma.")
+
+    retomadas = [e for e in ev if e["evento"] == "retomada"]
+    perdidas = [e for e in ev if e["evento"] == "perdida"]
+    ignoradas = [e for e in ev if e["evento"] == "execucao_ignorada"]
+    linhas += ["## Monitoramento", "",
+               f"- Retomadas de container/vídeo sem recriar: {len(retomadas)} · Peças perdidas: {len(perdidas)} · "
+               f"Execuções ignoradas por trava ativa: {len(ignoradas)}"]
+    prob = monitor.verificar(RAIZ, agora)
+    linhas += [f"- Verificação de saúde agora: {'OK' if not prob else str(len(prob)) + ' problema(s)'}"]
+    linhas += [f"  - [{x['tipo']}] {x['chave'] or '-'} / {x['rede'] or '-'}: {x['detalhe'][:160]}" for x in prob] + [""]
 
     linhas += ["## Falhas e alertas", ""]
     if not (falhas or alertas):

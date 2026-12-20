@@ -16,13 +16,17 @@ Regras:
 - Nunca duplica: rede marcada como publicada é pulada; antes de publicar,
   confere as mídias recentes (legenda no Feed/Reel, horário nos Stories).
 - Falhas temporárias: até 3 tentativas imediatas; falhas restantes são retomadas
-  nas execuções seguintes (até MAX_RODADAS).
+  nas execuções seguintes (até MAX_RODADAS), com espera crescente (backoff) entre rodadas.
+  Falhas permanentes (validação, permissão, mídia inválida) não são repetidas: geram alerta.
+- Monitoramento (monitor.py): trava de execução (estado/publicador.lock, expira em LOCK_EXPIRA), estado
+  "em andamento" gravado antes da etapa final (container/vídeo), retomada sem criar outro, peça fora
+  da janela marcada "perdida" com alerta. Verificação: python3 publicador/monitor.py --verificar.
 - Tudo vai para publicador/registros/AAAA-MM.jsonl. Linhas "ALERTA" na saída
   indicam algo que precisa de atenção humana.
 - O token não fica em arquivo: o proxy do ambiente injeta o cabeçalho
   Authorization em graph.facebook.com. O token da Página é pedido na hora.
 """
-import datetime, json, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime, json, os, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 API = "https://graph.facebook.com/v26.0"
@@ -57,6 +61,9 @@ PROMESSAS_PROIBIDAS = (
 ANTECEDENCIA = datetime.timedelta(minutes=5)
 ATRASO_MAX = datetime.timedelta(hours=6)
 MAX_RODADAS = 4
+LOCK_EXPIRA = datetime.timedelta(minutes=30)
+BACKOFF_BASE_MIN, BACKOFF_MAX_MIN = 5, 60
+PERSISTIR = [lambda: None]  # gancho para gravar o estado da peça em andamento (definido em processar)
 TEMPORARIOS = {1, 2, 4, 17, 32, 341, 368, 613, 9004, 9007, -1}
 ALERTAS = []
 
@@ -75,6 +82,78 @@ def log(evento, **dados):
 def alerta(msg):
     ALERTAS.append(msg)
     log("alerta", mensagem=msg)
+
+
+def salvar_estado(arq, est):
+    """Gravação atômica do estado (nunca deixa arquivo pela metade)."""
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    est["atualizado_em"] = agora().isoformat(timespec="seconds")
+    tmp = arq.with_name(arq.name + f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(est, ensure_ascii=False, indent=1))
+    os.replace(tmp, arq)
+
+
+def caminho_lock():
+    return ESTADO / "publicador.lock"
+
+
+def idade_lock(lock):
+    """Idade da trava pelo horário gravado DENTRO do arquivo (o mtime muda a cada clone/checkout do git,
+    o que faria uma trava esquecida no repositório parecer sempre nova). Sem horário legível → mtime."""
+    try:
+        d = json.loads(lock.read_text())
+        ts = d.get("renovado") or d.get("desde")
+        if ts:
+            return (agora() - datetime.datetime.fromisoformat(ts)).total_seconds()
+    except ValueError:
+        pass
+    return time.time() - lock.stat().st_mtime
+
+
+def adquirir_lock():
+    """Trava de execução concorrente: cria o arquivo de forma atômica; trava velha (> LOCK_EXPIRA) é desfeita.
+    Devolve o token da trava ou None se outra execução está ativa."""
+    ESTADO.mkdir(parents=True, exist_ok=True)
+    lock, token = caminho_lock(), f"{os.getpid()}-{time.time_ns()}"
+    for _ in range(3):
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                idade = idade_lock(lock)
+            except FileNotFoundError:
+                continue
+            if idade <= LOCK_EXPIRA.total_seconds():
+                return None
+            try:  # rename é atômico: só uma execução consegue remover a trava velha
+                os.rename(lock, lock.with_name(f"publicador.lock.velha.{token}"))
+                os.unlink(lock.with_name(f"publicador.lock.velha.{token}"))
+                log("lock_expirado", idade_s=int(idade))
+            except FileNotFoundError:
+                pass
+            continue
+        with os.fdopen(fd, "w") as f:
+            json.dump({"token": token, "pid": os.getpid(), "desde": agora().isoformat(timespec="seconds")}, f)
+        return token
+    return None
+
+
+def renovar_lock():
+    try:
+        lock = caminho_lock()
+        d = json.loads(lock.read_text())
+        d["renovado"] = agora().isoformat(timespec="seconds")
+        lock.write_text(json.dumps(d))
+    except (OSError, ValueError):
+        pass
+
+
+def liberar_lock(token):
+    try:
+        if json.loads(caminho_lock().read_text()).get("token") == token:
+            caminho_lock().unlink()
+    except (OSError, ValueError):
+        pass
 
 
 class ErroMeta(RuntimeError):
@@ -193,25 +272,56 @@ def publicar_ig(p, url, teste, est):
         params = {"video_url": url(p["video"]), "media_type": "REELS", "caption": p["legenda"], "share_to_feed": "true"}
         if p.get("imagem"):
             params["cover_url"] = url(p["imagem"])
-    cid = call("POST", f"/{IG_ID}/media", params)["id"]
+    cid = None if teste else est.get("container")
+    if cid:  # retomada: reaproveita o container já criado em vez de criar outro
+        s = call("GET", f"/{cid}", {"fields": "status_code"})
+        if s.get("status_code") == "PUBLISHED":
+            # já publicado, mas a mídia ainda não apareceu na listagem: nunca criar outro container
+            raise ErroMeta(f"container {cid} já publicado; mídia ainda não localizada (nova conferência na próxima rodada)", True)
+        if s.get("status_code") in ("ERROR", "EXPIRED"):
+            log("container_descartado", chave=p["_chave"], rede="instagram", container=cid, status=s.get("status_code"))
+            cid = None
+        else:
+            log("retomada", chave=p["_chave"], rede="instagram", container=cid)
+    if not cid:
+        cid = call("POST", f"/{IG_ID}/media", params)["id"]
+        if not teste:
+            est.update(container=cid, etapa="container_criado", iniciado_em=agora().isoformat(timespec="seconds"))
+            PERSISTIR[0]()
     esperar_container(cid)
     if teste:
         return {"teste": f"container {cid} FINISHED (não publicado)"}
-    est["tentou_em"] = agora().isoformat()
+    ja = ig_existente(p)  # última conferência antes do passo irreversível
+    if ja:
+        return {"id": ja["id"], "permalink": ja.get("permalink"), "obs": "já estava publicado"}
+    est.update(etapa="publicando", tentou_em=agora().isoformat())
+    PERSISTIR[0]()
     mid = call("POST", f"/{IG_ID}/media_publish", {"creation_id": cid}, tentativas=1)["id"]
     info = call("GET", f"/{mid}", {"fields": "permalink,timestamp"})
     return {"id": mid, "permalink": info.get("permalink")}
 
 
 # ---------- Facebook ----------
-def fb_reel(pt, p, url, estado_video):
-    vid = call("POST", f"/{PAGE_ID}/video_reels", {"upload_phase": "start"}, pt)["video_id"]
-    up = call("POST", f"/video-upload/v26.0/{vid}", host="https://rupload.facebook.com",
-              headers={"Authorization": "OAuth " + pt, "file_url": url(p["video"])})
-    if not up.get("success"):
-        raise ErroMeta(f"envio do vídeo: {up}", True)
-    call("POST", f"/{PAGE_ID}/video_reels", {"upload_phase": "finish", "video_id": vid, "video_state": estado_video,
-                                             "description": p.get("legenda_facebook") or p["legenda"]}, pt)
+def fb_reel(pt, p, url, estado_video, est=None):
+    est = est if (est is not None and estado_video == "PUBLISHED") else {}
+    incerto = est.get("etapa") == "reel_finalizando"  # a finalização pode ou não ter chegado à Meta
+    if est.get("etapa") in ("reel_finalizado", "reel_finalizando") and est.get("video_id"):
+        vid = est["video_id"]  # retomada: nunca cria outro vídeo; só acompanha o processamento
+        log("retomada", chave=p["_chave"], rede="facebook", video_id=vid)
+    else:
+        vid = call("POST", f"/{PAGE_ID}/video_reels", {"upload_phase": "start"}, pt)["video_id"]
+        est.update(video_id=vid, etapa="reel_iniciado", iniciado_em=agora().isoformat(timespec="seconds"))
+        PERSISTIR[0]()
+        up = call("POST", f"/video-upload/v26.0/{vid}", host="https://rupload.facebook.com",
+                  headers={"Authorization": "OAuth " + pt, "file_url": url(p["video"])})
+        if not up.get("success"):
+            raise ErroMeta(f"envio do vídeo: {up}", True)
+        est.update(etapa="reel_finalizando", tentou_em=agora().isoformat())
+        PERSISTIR[0]()
+        call("POST", f"/{PAGE_ID}/video_reels", {"upload_phase": "finish", "video_id": vid, "video_state": estado_video,
+                                                 "description": p.get("legenda_facebook") or p["legenda"]}, pt)
+        est["etapa"] = "reel_finalizado"
+        PERSISTIR[0]()
     for _ in range(40):
         try:
             s = call("GET", f"/{vid}", {"fields": "status"}, pt, tentativas=1).get("status", {})
@@ -223,6 +333,9 @@ def fb_reel(pt, p, url, estado_video):
         if s.get("video_status") in ("ready", "published") or s.get("publishing_phase", {}).get("status") == "complete":
             break
         time.sleep(10)
+    else:
+        if incerto:
+            raise ErroMeta(f"Reel {vid} sem confirmação de publicação (nova conferência na próxima rodada)", True)
     return vid
 
 
@@ -248,7 +361,7 @@ def publicar_fb(p, url, teste, est):
         r = call("POST", f"/{PAGE_ID}/photo_stories", {"photo_id": foto}, pt, tentativas=1)
         pid = r.get("post_id") or r.get("id")
     else:
-        vid = fb_reel(pt, p, url, "DRAFT" if teste else "PUBLISHED")
+        vid = fb_reel(pt, p, url, "DRAFT" if teste else "PUBLISHED", est)
         if teste:
             try:
                 call("DELETE", f"/{vid}", token=pt)
@@ -390,7 +503,7 @@ def processar(p, teste):
             alerta(f"{p['_chave']}: não publicada ({'; '.join(erros) or 'peça não aprovada'})")
             est["bloqueio_avisado"] = True
             if not teste:
-                arq.write_text(json.dumps(est, ensure_ascii=False, indent=1))
+                salvar_estado(arq, est)
         return
     if not teste and not link_vendas_ok():
         alerta(f"{p['_chave']}: página de vendas {LINK_VENDAS} fora do ar; publicação adiada para a próxima execução")
@@ -399,22 +512,40 @@ def processar(p, teste):
         if rede not in p.get("redes", ["instagram", "facebook"]):
             continue
         r = est.setdefault(rede, {})
-        if r.get("publicado") and not teste:
-            continue
-        if r.get("rodadas", 0) >= MAX_RODADAS and not teste:
-            continue
+        if not teste:
+            if r.get("publicado") or r.get("permanente") or r.get("perdida"):
+                continue  # já publicada (nunca republicar), erro permanente ou fora da janela
+            if r.get("rodadas", 0) >= MAX_RODADAS:
+                continue
+            prox = r.get("proxima_tentativa")
+            if prox and agora() < datetime.datetime.fromisoformat(prox):
+                continue  # em espera (backoff)
+            renovar_lock()
+        PERSISTIR[0] = (lambda: None) if teste else (lambda: salvar_estado(arq, est))
         try:
             res = fn(p, url, teste, r)
             r.update(res, publicado=not teste, erro=None)
+            if not teste:
+                r.update(etapa="publicado", proxima_tentativa=None)
             log("teste_ok" if teste else "publicado", chave=p["_chave"], rede=rede, **res)
         except Exception as e:
-            r["rodadas"] = r.get("rodadas", 0) + (0 if teste else 1)
+            temp = getattr(e, "temporario", True)
             r["erro"] = str(e)[:600]
-            log("falha", chave=p["_chave"], rede=rede, erro=r["erro"], rodada=r["rodadas"])
-            if teste or r["rodadas"] >= MAX_RODADAS or not getattr(e, "temporario", True):
+            if not teste:
+                r["rodadas"] = r.get("rodadas", 0) + 1
+                if temp:
+                    espera = min(BACKOFF_MAX_MIN, BACKOFF_BASE_MIN * 2 ** (r["rodadas"] - 1))
+                    r["proxima_tentativa"] = (agora() + datetime.timedelta(minutes=espera)).isoformat(timespec="seconds")
+                else:
+                    r["permanente"] = True
+            log("falha", chave=p["_chave"], rede=rede, erro=r["erro"], rodada=r.get("rodadas", 0),
+                classe="transitoria" if temp else "permanente")
+            if teste or r["rodadas"] >= MAX_RODADAS or not temp:
                 alerta(f"{p['_chave']} / {rede}: {r['erro'][:300]}")
+        finally:
+            PERSISTIR[0] = lambda: None
         if not teste:
-            arq.write_text(json.dumps(est, ensure_ascii=False, indent=1))
+            salvar_estado(arq, est)
 
 
 def pendentes(teste, base=None):
@@ -431,10 +562,16 @@ def pendentes(teste, base=None):
         if feito or p["_quando"] > t + ANTECEDENCIA:
             continue
         if p["_quando"] < t - ATRASO_MAX:
-            if not est.get("atraso_avisado") and p["_quando"] >= t - ATRASO_MAX - datetime.timedelta(minutes=31):
-                alerta(f"{p['_chave']}: horário {p['hora']} de {p['data']} passou há mais de 6 h sem publicação; não publicada automaticamente")
+            # fora da janela: nunca publica atrasado; marca "perdida" e avisa uma única vez
+            if p.get("aprovada") and not est.get("atraso_avisado"):
+                faltam = [r for r in redes if not est.get(r, {}).get("publicado")]
+                for r in faltam:
+                    est.setdefault(r, {})["perdida"] = True
+                alerta(f"{p['_chave']}: horário {p['hora']} de {p['data']} passou há mais de {int(ATRASO_MAX.total_seconds() // 3600)} h "
+                       f"sem publicação em {', '.join(faltam)}; marcada como perdida, não publicada automaticamente")
+                log("perdida", chave=p["_chave"], redes=faltam)
                 est["atraso_avisado"] = True
-                arq.write_text(json.dumps(est, ensure_ascii=False, indent=1))
+                salvar_estado(arq, est)
             continue
         processar(p, False); n += 1
     log("execucao", modo="teste" if teste else "real", pecas=n, alertas=len(ALERTAS))
@@ -466,6 +603,13 @@ def saude():
 def main():
     a = sys.argv[1:]
     teste = "--teste" in a
+    token = None
+    if not teste and "--saude" not in a:
+        token = adquirir_lock()
+        if token is None:
+            log("execucao_ignorada", motivo="outra execução em andamento (trava ativa)")
+            print("outra execução do publicador está em andamento (trava ativa); nada a fazer")
+            return 0
     try:
         if "--saude" in a:
             print(json.dumps(saude(), ensure_ascii=False))
@@ -478,6 +622,9 @@ def main():
             print(f"peças processadas: {pendentes(teste, base)}")
     except Exception as e:
         alerta(f"execução falhou: {str(e)[:400]}")
+    finally:
+        if token:
+            liberar_lock(token)
     for m in ALERTAS:
         print("ALERTA:", m)
     return 1 if ALERTAS else 0
