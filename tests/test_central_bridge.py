@@ -204,8 +204,10 @@ class Bridge(unittest.TestCase):
         self.assertNotIn("ponte@example.com", json.dumps(metrics))
 
     def test_partial_refund_does_not_touch_commission(self):
-        with get_engine().begin() as db:
-            db.execute(text("SELECT 1"))
+        with get_engine().begin() as db:  # sem pagamentos de outros testes (a varredura de receita os enviaria)
+            db.execute(text("DELETE FROM card_invoices"))
+            if db.execute(text("SELECT 1 FROM sqlite_master WHERE name='pix_orders'")).scalar():
+                db.execute(text("DELETE FROM pix_orders"))
         bridge.on_stripe_event({"id": "evt_p", "type": "charge.refunded", "data": {"object": {
             "customer": "cus_ponte", "refunded": False, "amount_refunded": 100}}})
         self.assertEqual(bridge.stats(), {})
