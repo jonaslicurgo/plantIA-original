@@ -301,6 +301,11 @@ def main():
         txt = json.dumps(dash)
         check("Painel da Central recebe cadastro e assinatura com o conteúdo de origem (reel-jiboia)",
               "cadastro" in txt and "assinatura" in txt, txt[:160])
+        _, ads = cen.json("GET", f"{B}/dashboard/ads?origem=todas", None, auth)
+        money = [o for o in ((ads or {}).get("porOrigem") or {"x": ads}).values() if isinstance(o, dict) and (o.get("receitaBruta") or 0) > 0]
+        check("Painel recebe receita (cartão, em reais) e reembolso total; ROI usa a receita líquida",
+              bool(money) and money[0]["reembolsos"] > 0 and money[0]["receita"] == round(money[0]["receitaBruta"] - money[0]["reembolsos"], 2),
+              json.dumps(ads)[:300])
         n_app = sqlite3.connect(dbfile).execute("select status,count(*) from central_outbox group by status").fetchall()
         check("Fila de saída do app sem itens mortos", all(r[0] != "dead" for r in n_app), str(n_app))
 
