@@ -141,3 +141,6 @@
 {"em": "2026-12-20T17:59:14-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-20T18:28:47-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-20T18:58:47-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-20T19:30:22-03:00", "evento": "publicado", "chave": "2026-12-20_1930_reel_do-passeio-ao-resultado", "rede": "instagram", "id": "18158956567538164", "permalink": "https://www.instagram.com/reel/DhL-o7jpnU4/"}
+{"em": "2026-12-20T19:30:52-03:00", "evento": "publicado", "chave": "2026-12-20_1930_reel_do-passeio-ao-resultado", "rede": "facebook", "id": "1711276067018299", "permalink": "/reel/1711276067018299/"}
+{"em": "2026-12-20T19:30:52-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
