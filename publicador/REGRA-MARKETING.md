@@ -28,7 +28,12 @@ produção audiovisual, planejamento e publicação automática). **Nenhuma publ
 ## Programação
 - 10 conteúdos por dia, respeitando o formato de cada rede (referência: 5 Stories, 3 Reels, 2 Feeds:
   08:00, 09:00, 10:30, 12:00, 13:30, 15:00, 16:30, 18:00, 19:30, 21:00).
-- Peças novas entram na fila com `"aprovada": false` e só publicam após a aprovação do proprietário.
+- **Autorização permanente (proprietário, 20/12/2026):** conteúdos orgânicos dentro da estratégia aprovada
+  podem entrar na fila com `"aprovada": true` sem aprovação individual diária, desde que passem por todas as
+  verificações obrigatórias (`validar`: link, regra do aplicativo, dimensões; revisão de texto botânico e de
+  toxicidade; regras das plataformas) e registrem em `"aprovacao"` a origem: `"autorização permanente 20/12/2026"`.
+- Continuam exigindo aprovação expressa: mídia paga, preços/promoções/planos não aprovados, parcerias
+  remuneradas, conteúdo sobre saúde/consumo além do alerta de toxicidade, e qualquer rede ainda não conectada.
 
 ## Conferência automática (publicar.py → `regra_marketing`, peças com data a partir de 20/12/2026)
 - Feed e Reel: as legendas do Instagram e do Facebook precisam citar PLANET-IA, "aplicativo" ou "app", "foto" e
