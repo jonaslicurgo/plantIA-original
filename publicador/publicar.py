@@ -305,6 +305,45 @@ def regra_link(p):
     return erros
 
 
+# Dimensões exigidas por formato (largura, altura). Feed aceita 4:5 e 1:1.
+DIMENSOES = {"feed": {(1080, 1350), (1080, 1080)}, "story": {(1080, 1920)}, "reel": {(1080, 1920)}}
+
+
+def dimensoes_imagem(caminho):
+    """(largura, altura) de JPEG ou PNG sem bibliotecas externas; None se não reconhecer."""
+    dados = pathlib.Path(caminho).read_bytes()
+    if dados[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(dados[16:20], "big"), int.from_bytes(dados[20:24], "big")
+    if dados[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(dados):
+            if dados[i] != 0xFF:
+                i += 1
+                continue
+            marca = dados[i + 1]
+            if marca in (0xD8, 0x01) or 0xD0 <= marca <= 0xD7:
+                i += 2
+                continue
+            tam = int.from_bytes(dados[i + 2:i + 4], "big")
+            if marca in (0xC0, 0xC1, 0xC2):
+                return int.from_bytes(dados[i + 7:i + 9], "big"), int.from_bytes(dados[i + 5:i + 7], "big")
+            i += 2 + tam
+    return None
+
+
+def regra_dimensoes(p):
+    esperado = DIMENSOES.get(p.get("formato"))
+    arq = p.get("_pasta") and p.get("imagem") and p["_pasta"] / p["imagem"]
+    if not esperado or not arq or not arq.exists():
+        return []
+    tam = dimensoes_imagem(arq)
+    if tam is None:
+        return [f"imagem em formato não reconhecido: {p['imagem']}"]
+    if tam not in esperado:
+        return [f"imagem {p['imagem']} com {tam[0]}x{tam[1]}; esperado " + " ou ".join(f"{w}x{h}" for w, h in sorted(esperado))]
+    return []
+
+
 def regra_marketing(p):
     """Regra permanente (a partir de REGRA_APP_DESDE). Feed/Reel: conferida nas duas legendas.
     Story: a arte é conferida na revisão humana, que registra "regra_marketing": true no peca.json."""
@@ -328,7 +367,7 @@ def regra_marketing(p):
 
 
 def validar(p):
-    erros = regra_link(p) + regra_marketing(p)
+    erros = regra_link(p) + regra_marketing(p) + regra_dimensoes(p)
     if p.get("formato") not in ("feed", "story", "reel"):
         erros.append("formato inválido")
     for campo in ("imagem",) + (("video",) if p.get("formato") == "reel" else ()):

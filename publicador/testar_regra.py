@@ -46,5 +46,20 @@ class RegraMarketing(unittest.TestCase):
                 self.assertEqual(P.validar(p), [], p["_chave"])
 
 
+class Dimensoes(unittest.TestCase):
+    def test_jpeg_e_png(self):
+        import tempfile, struct, zlib
+        d = pathlib.Path(tempfile.mkdtemp())
+        png = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", 1080, 1920) + b"\x08\x02\x00\x00\x00"
+        (d / "a.png").write_bytes(png + b"\x00" * 8)
+        self.assertEqual(P.dimensoes_imagem(d / "a.png"), (1080, 1920))
+        self.assertEqual(P.regra_dimensoes({"formato": "story", "imagem": "a.png", "_pasta": d}), [])
+        self.assertTrue(P.regra_dimensoes({"formato": "feed", "imagem": "a.png", "_pasta": d}))
+
+    def test_fila_inteira_com_dimensoes_corretas(self):
+        for p in P.carregar_fila():
+            self.assertEqual(P.regra_dimensoes(p), [], p["_chave"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
