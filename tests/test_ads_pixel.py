@@ -542,6 +542,33 @@ class MetaServer(Base):
         self.assertEqual(event["user_data"]["fbp"], self.fbp)
         self.assertNotIn("client_user_agent", event["user_data"])
 
+    def test_first_payment_after_checkout_is_a_website_purchase_and_renewal_is_not(self):
+        from starlette.requests import Request
+        self.choose("accept")
+        account, _ = self.signup()
+        self.meta_posted.clear()
+        scope = {"type": "http", "method": "POST", "path": "/assinatura/checkout", "scheme": "https", "query_string": b"",
+                 "server": ("testserver", 443), "root_path": "",
+                 "headers": [(b"host", b"testserver"), (b"user-agent", b"Mozilla/5.0 Test"),
+                             (b"referer", b"https://testserver/assinatura?x=1")]}
+        ads_pixel.link_account(Request(scope), account, checkout=True)
+        paid_invoice(account, "in_first")
+        self.assertEqual(ads_pixel.sweep_payments(), 1)
+        (event,) = self.meta_events()
+        self.assertEqual(event["action_source"], "website")
+        self.assertEqual(event["event_source_url"], "https://testserver/assinatura")
+        self.assertEqual(event["user_data"]["client_user_agent"], "Mozilla/5.0 Test")
+        with get_engine().begin() as db:  # a month later, the automatic renewal
+            db.execute(text("UPDATE ads_consent SET checkout_at=checkout_at-40*86400 WHERE account_id=:a"), {"a": account})
+        self.meta_posted.clear()
+        paid_invoice(account, "in_renewal")
+        self.assertEqual(ads_pixel.sweep_payments(), 1)
+        (event,) = self.meta_events()
+        self.assertEqual(event["action_source"], "system_generated")
+        ads_pixel.withdraw(account)  # refusing erases the browser and page kept for this
+        with get_engine().connect() as db:
+            self.assertIsNone(db.execute(text("SELECT agent FROM ads_consent WHERE account_id=:a"), {"a": account}).scalar())
+
     def test_pix_purchase_only_when_paid_and_zero_decimal_currency(self):
         self.assertEqual(ads_pixel._amount(1990, "BRL"), 19.9)
         self.assertEqual(ads_pixel._amount(1500, "JPY"), 1500)
@@ -603,7 +630,7 @@ class MetaServer(Base):
                 patch("urllib.request.urlopen", fake):
             self.assertTrue(ads_pixel.send("CompleteRegistration", "reg-55555", None, platform="meta"))
         (request,) = captured
-        self.assertEqual(request.full_url, f"https://graph.facebook.com/v26.0/{META}/events")
+        self.assertEqual(request.full_url, f"https://graph.facebook.com/v27.0/{META}/events")
         self.assertNotIn(self.meta_token, request.full_url)
         self.assertEqual(json.loads(request.data)["access_token"], self.meta_token)
         self.assertNotIn(self.meta_token, str(request.headers))

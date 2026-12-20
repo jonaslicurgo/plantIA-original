@@ -53,7 +53,8 @@ ENDPOINT = "https://business-api.tiktok.com/open_api/v1.3/event/track/"
 META_PIXEL_ID = "1466684915624965"  # the only official Meta pixel
 if not re.fullmatch(r"\d{15,16}", META_PIXEL_ID):
     raise RuntimeError("invalid Meta pixel id")
-META_API_VERSION = "v26.0"
+META_API_VERSION = "v27.0"
+CHECKOUT_WINDOW = 24 * 3600  # a payment this soon after a checkout came from that checkout
 META_ENDPOINT = f"https://graph.facebook.com/{META_API_VERSION}/{META_PIXEL_ID}/events"
 META_MAX_AGE = 6 * 86400                 # the API rejects the whole request if an event is older than 7 days
 CONSENT_COOKIE = "planet_ads_consent"    # "<1|0>.<notice version>.<YYYYMMDD>"
@@ -143,7 +144,9 @@ def init():
     Meta (docs/PIXEL-META.md): two columns added to ads_consent (fbp, fbc); Meta rows of
     ads_events_sent use the key "meta:<event id>". Reverse only the Meta part:
     DELETE FROM ads_events_sent WHERE event_id LIKE 'meta:%';
-    ALTER TABLE ads_consent DROP COLUMN fbp; ALTER TABLE ads_consent DROP COLUMN fbc;"""
+    ALTER TABLE ads_consent DROP COLUMN fbp; ALTER TABLE ads_consent DROP COLUMN fbc;
+    ALTER TABLE ads_consent DROP COLUMN agent; ALTER TABLE ads_consent DROP COLUMN page; ALTER TABLE ads_consent DROP COLUMN checkout_at;
+    (agent/page: browser and page of the last checkout, so the paid Purchase goes as a website event.)"""
     with get_engine().begin() as db:
         db.exec_driver_sql("""CREATE TABLE IF NOT EXISTS ads_consent (
             account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
@@ -152,9 +155,11 @@ def init():
             event_id TEXT PRIMARY KEY, event TEXT NOT NULL,
             account_id INTEGER REFERENCES accounts(id) ON DELETE SET NULL, sent_at INTEGER NOT NULL)""")
         have = {row[1] for row in db.exec_driver_sql("PRAGMA table_info(ads_consent)")}
-        for column in ("fbp", "fbc"):
+        for column in ("fbp", "fbc", "agent", "page"):
             if column not in have:
                 db.exec_driver_sql(f"ALTER TABLE ads_consent ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+        if "checkout_at" not in have:
+            db.exec_driver_sql("ALTER TABLE ads_consent ADD COLUMN checkout_at INTEGER NOT NULL DEFAULT 0")
 
 
 def safe_next(value):
@@ -231,9 +236,14 @@ def carried(request):
     return {name: value for name, pattern in names if pattern.fullmatch(value := request.query_params.get(name, ""))}
 
 
-def link_account(request, owner, click="", ttp="", fbclid="", fbp=""):
-    """Remember, for the account, that it accepted (needed by server-only purchase events)."""
+def link_account(request, owner, click="", ttp="", fbclid="", fbp="", checkout=False):
+    """Remember, for the account, that it accepted (needed by server-only purchase events).
+
+    At checkout it also keeps the browser and the page, so Meta can take the paid Purchase as a
+    website event (action_source "website" needs both); erased with the row on refusal."""
     try:
+        agent = request.headers.get("user-agent", "")[:512] if checkout and meta_enabled() else ""
+        page = _page(request) if checkout and meta_enabled() else ""
         ttp, click = _identifiers(request, click, ttp)
         fbp, fbc = _meta_ids(request, fbclid, fbp)
         if not tiktok_enabled():
@@ -241,15 +251,28 @@ def link_account(request, owner, click="", ttp="", fbclid="", fbp=""):
         if not meta_enabled():
             fbp = fbc = ""
         with get_engine().begin() as db:
-            db.execute(text("""INSERT INTO ads_consent(account_id,accepted_at,ttp,ttclid,fbp,fbc)
-                VALUES (:id,:now,:ttp,:click,:fbp,:fbc)
+            db.execute(text("""INSERT INTO ads_consent(account_id,accepted_at,ttp,ttclid,fbp,fbc,agent,page,checkout_at)
+                VALUES (:id,:now,:ttp,:click,:fbp,:fbc,:agent,:page,CASE WHEN :page<>'' THEN :now ELSE 0 END)
                 ON CONFLICT(account_id) DO UPDATE SET ttp=CASE WHEN :ttp<>'' THEN :ttp ELSE ttp END,
                 ttclid=CASE WHEN :click<>'' THEN :click ELSE ttclid END,
                 fbp=CASE WHEN :fbp<>'' THEN :fbp ELSE fbp END,
-                fbc=CASE WHEN :fbc<>'' AND fbc='' THEN :fbc ELSE fbc END"""),
-                       {"id": owner, "now": int(time.time()), "ttp": ttp, "click": click, "fbp": fbp, "fbc": fbc})
+                fbc=CASE WHEN :fbc<>'' AND fbc='' THEN :fbc ELSE fbc END,
+                agent=CASE WHEN :agent<>'' THEN :agent ELSE agent END,
+                page=CASE WHEN :page<>'' THEN :page ELSE page END,
+                checkout_at=CASE WHEN :page<>'' THEN :now ELSE checkout_at END"""),
+                       {"id": owner, "now": int(time.time()), "ttp": ttp, "click": click, "fbp": fbp, "fbc": fbc,
+                        "agent": agent, "page": page})
     except Exception:  # noqa: BLE001 - measurement is optional
         log.warning("PLANET-IA ads consent link failed")
+
+
+def _page(request):
+    """The app page the visitor was on (same site only), without the query string."""
+    referer = request.headers.get("referer", "")
+    base = str(request.base_url).rstrip("/")
+    if referer.startswith(base + "/"):
+        return referer.split("?", 1)[0].split("#", 1)[0][:1024]
+    return base + "/assinatura"
 
 
 def withdraw(owner):
@@ -430,6 +453,14 @@ def _amount(value, currency):
     return value if currency.upper() in ZERO_DECIMAL else round(value / 100, 2)
 
 
+def _browser(row):
+    """Browser and page of the checkout that led to this payment: a first payment made right after a
+    checkout is a website Purchase; a later automatic renewal stays system_generated (Meta's own example)."""
+    if row["page"] and row["agent"] and 0 <= (row["at"] or 0) - (row["checkout_at"] or 0) <= CHECKOUT_WINDOW:
+        return {"agent": row["agent"], "url": row["page"]}
+    return {}
+
+
 def sweep_payments(now=None):
     """Purchase for confirmed payments of consenting accounts, once each and per platform."""
     live = [p for p in PLATFORMS if server_enabled(p)]
@@ -440,12 +471,12 @@ def sweep_payments(now=None):
         with get_engine().connect() as db:
             rows = db.execute(text("""
                 SELECT 'pay-' || i.invoice_id AS event_id, i.account_id, i.amount, i.currency, i.paid_at AS at,
-                       c.ttp, c.ttclid, c.fbp, c.fbc FROM card_invoices i JOIN ads_consent c ON c.account_id=i.account_id
+                       c.ttp, c.ttclid, c.fbp, c.fbc, c.agent, c.page, c.checkout_at FROM card_invoices i JOIN ads_consent c ON c.account_id=i.account_id
                 WHERE i.amount>0 AND i.paid_at>=:since
                   AND ((:tt=1 AND NOT EXISTS (SELECT 1 FROM ads_events_sent s WHERE s.event_id='pay-' || i.invoice_id))
                     OR (:mt=1 AND NOT EXISTS (SELECT 1 FROM ads_events_sent s WHERE s.event_id='meta:pay-' || i.invoice_id)))
                 UNION ALL
-                SELECT 'pix-' || o.id, o.account_id, o.amount, 'BRL', o.created, c.ttp, c.ttclid, c.fbp, c.fbc
+                SELECT 'pix-' || o.id, o.account_id, o.amount, 'BRL', o.created, c.ttp, c.ttclid, c.fbp, c.fbc, c.agent, c.page, c.checkout_at
                 FROM pix_orders o JOIN ads_consent c ON c.account_id=o.account_id
                 WHERE o.state='paid' AND o.amount>0 AND o.created>=:since
                   AND ((:tt=1 AND NOT EXISTS (SELECT 1 FROM ads_events_sent s WHERE s.event_id='pix-' || o.id))
@@ -456,6 +487,7 @@ def sweep_payments(now=None):
             event_id = re.sub(r"[^A-Za-z0-9-]", "-", r["event_id"])[:64]
             sent += emit("purchase", event_id, r["account_id"], release_on_failure=True,
                          ttp=r["ttp"], click=r["ttclid"], fbp=r["fbp"], fbc=r["fbc"], at=r["at"],
+                         **_browser(r),
                          properties={"currency": r["currency"].upper(), "value": _amount(r["amount"], r["currency"]),
                                      "content_type": "product"})
         return sent
@@ -516,7 +548,7 @@ async def middleware(request, call_next):
             if not _EVENT_ID.fullmatch(event_id):
                 event_id = "chk-" + secrets.token_hex(12)
             _drop(response, CHECKOUT_COOKIE, httponly=False)
-            link_account(request, owner)
+            link_account(request, owner, checkout=True)
             _background(emit, "checkout", event_id, owner, **_from_request(request))
             return response
         if request.method == "GET":
