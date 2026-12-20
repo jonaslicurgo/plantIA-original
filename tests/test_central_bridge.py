@@ -92,6 +92,26 @@ class Bridge(unittest.TestCase):
         affiliate = json.loads(next(c["raw"] for c in Fake.calls if c["path"].endswith("affiliates/events")))
         self.assertNotIn("attribution", affiliate)
 
+    def test_email_only_when_opted_in_for_self_referral_check(self):
+        with get_engine().begin() as db:
+            db.execute(text("INSERT OR IGNORE INTO accounts(id,email,password) VALUES (901,'optin@example.com','x')"))
+        bridge.on_signup(901, {"ref": "parceiro1"})
+        self.assertNotIn(b"optin@example.com", b"".join(c["raw"] for c in self.__class__.sent_after(self)))
+        with patch.dict(os.environ, {"PLANET_CENTRAL_SEND_EMAIL": "1"}):
+            bridge.on_signup(901, {"ref": "parceiro1"})
+        # segundo envio é duplicata (mesmo id): o e-mail só aparece se o evento for novo
+        with get_engine().begin() as db:
+            db.execute(text("DELETE FROM central_outbox"))
+        with patch.dict(os.environ, {"PLANET_CENTRAL_SEND_EMAIL": "1"}):
+            bridge.on_signup(901, {"ref": "parceiro1"})
+        bridge.drain()
+        self.assertTrue(any(b"optin@example.com" in c["raw"] for c in Fake.calls))
+
+    @staticmethod
+    def sent_after(test):
+        bridge.drain()
+        return Fake.calls
+
     def test_without_token_bearer_jobs_are_skipped(self):
         with patch.dict(os.environ, {"PLANET_CENTRAL_TOKEN": ""}):
             bridge.on_signup(9, {})

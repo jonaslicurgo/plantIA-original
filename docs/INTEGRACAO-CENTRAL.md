@@ -11,6 +11,8 @@ Módulo: `plantia/central_bridge.py`. Desligado por padrão e inerte sem as vari
 | `PLANET_CENTRAL_BUSINESS_ID` | negócio na Central (isolamento multiempresa) |
 | `PLANET_CENTRAL_TOKEN` (opcional) | token de **operador** da Central: habilita indicação, recuperação de carrinho e painel. Sem ele só os eventos de afiliados (HMAC) saem. A sessão da Central dura 14 dias: criar um usuário operador dedicado e renovar (pendência). |
 
+`PLANET_CENTRAL_SEND_EMAIL=1` (opcional, DESLIGADO por padrão): inclui o e-mail no campo `attribution.email` do evento assinado de cadastro, só para a Central checar autoindicação (ela normaliza e não grava, versão `cdd910b`). Decisão do proprietário: como e-mail é dado pessoal, o padrão continua sem enviá-lo.
+
 Reverter: remover as variáveis (ponte inerte). Opcional: `DROP TABLE central_outbox`.
 
 ## O que o app envia (e o que NUNCA envia)
@@ -38,7 +40,7 @@ Fila persistente SQLite (`central_outbox`), thread própria, timeout de 4 s, ree
 
 ## Testes
 - Unitário (servidor falso): `python -m unittest discover -s tests -p "test_central_bridge.py"` -> 10 testes.
-- Integrado LOCAL: `python3 scripts/e2e_central_local.py` (Postgres local `cv_bridge` recriado, Central e app reais em portas livres, processador de pagamentos FALSO, webhooks assinados localmente com segredo de teste, nenhum serviço externo). Última execução: **26/26 verificações OK**:
+- Integrado LOCAL: `python3 scripts/e2e_central_local.py` (Postgres local `cv_bridge` recriado, Central e app reais em portas livres, processador de pagamentos FALSO, webhooks assinados localmente com segredo de teste, nenhum serviço externo). Reexecutado contra a Central `cdd910b` (correções de segurança unidas) sem mudar contratos: **26/26 verificações OK**:
 
 - OK: Central sobe (porta 49239, banco cv_bridge)
 - OK: Afiliado aprovado, código eqmzr8bh; regra 30%; trava de pagamento desligada

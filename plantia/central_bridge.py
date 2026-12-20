@@ -297,6 +297,12 @@ def on_signup(account_id, found):
     group = account
     code = found.get("ref", "")
     attribution = {"code": code, "source": "link"} if code and not _is_referral(code) else None
+    if attribution and _env("PLANET_CENTRAL_SEND_EMAIL") == "1":
+        # Opt-in: a Central normaliza o e-mail só para checar autoindicação e NÃO o grava (cdd910b).
+        with get_engine().connect() as db:
+            email = db.execute(text("SELECT email FROM accounts WHERE id=:id"), {"id": account_id}).scalar()
+        if email:
+            attribution["email"] = email
     _enqueue(f"signup:{account}", group, _affiliate_event("signup", f"signup:{account}", account, attribution=attribution))
     if code and _is_referral(code):
         _enqueue(f"refreg:{account}", group, _referral_register(code, account))
