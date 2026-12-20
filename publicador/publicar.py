@@ -22,7 +22,7 @@ Regras:
 - O token não fica em arquivo: o proxy do ambiente injeta o cabeçalho
   Authorization em graph.facebook.com. O token da Página é pedido na hora.
 """
-import datetime, json, pathlib, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime, json, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 API = "https://graph.facebook.com/v26.0"
@@ -37,6 +37,23 @@ LINK_VENDAS = "https://planet.meuqi.ia.br"
 LINKS_PROIBIDOS = ("plantia-original-production.up.railway.app", "app-planet.meuqi.ia.br",
                    "pagina-vendas-production-cddf3a5a.up.railway.app")
 CTA_BIO = ("link na bio", "link do perfil", "link no perfil")
+# REGRA PERMANENTE DE MARKETING (proprietário, 20/12/2026): toda peça apresenta o PLANET-IA como APLICATIVO
+# de inteligência artificial que analisa fotos de plantas e convida a experimentar grátis. Ver REGRA-MARKETING.md.
+REGRA_APP_DESDE = "2026-12-20"
+REGRA_APP = (
+    (re.compile(r"planet-?ia", re.I), "sem o nome PLANET-IA"),
+    (re.compile(r"\baplicativo\b|\bapp\b", re.I), "não apresenta o PLANET-IA como aplicativo"),
+    (re.compile(r"\bfoto", re.I), "não cita a análise por foto"),
+    (re.compile(r"gr[aá]tis|gratuit", re.I), "sem convite para experimentar grátis"),
+)
+PROMESSAS_PROIBIDAS = (
+    (re.compile(r"\bcur(a|ar|am|ou|ativ[oa]s?)\b|\bcicatriza|\brem[eé]dio\b|propriedades? (medicinais|terap[eê]uticas)", re.I),
+     "alegação médica ou terapêutica"),
+    (re.compile(r"diagn[oó]stico (m[eé]dico|garantido|certo|preciso)|\bgarantid[oa]s?\b|\bgarantimos\b|\b100 ?%", re.I),
+     "promessa ou garantia de diagnóstico"),
+    (re.compile(r"seguro para (consumo|comer|ingerir)|segura para (consumo|comer|ingerir)|pode (comer|ingerir|consumir)|\bcomest[ií]ve(l|is)\b|\bsem riscos?\b", re.I),
+     "afirmação de segurança para consumo"),
+)
 ANTECEDENCIA = datetime.timedelta(minutes=5)
 ATRASO_MAX = datetime.timedelta(hours=6)
 MAX_RODADAS = 4
@@ -288,8 +305,30 @@ def regra_link(p):
     return erros
 
 
+def regra_marketing(p):
+    """Regra permanente (a partir de REGRA_APP_DESDE). Feed/Reel: conferida nas duas legendas.
+    Story: a arte é conferida na revisão humana, que registra "regra_marketing": true no peca.json."""
+    if str(p.get("data") or "") < REGRA_APP_DESDE:
+        return []
+    erros = []
+    textos = [p.get("titulo") or ""]
+    if p.get("formato") == "story":
+        if p.get("regra_marketing") is not True:
+            erros.append('Story sem a conferência da regra de marketing do aplicativo ("regra_marketing": true)')
+    else:
+        for rede, txt in (("Instagram", p.get("legenda") or ""), ("Facebook", p.get("legenda_facebook") or p.get("legenda") or "")):
+            textos.append(txt)
+            for padrao, motivo in REGRA_APP:
+                if not padrao.search(txt):
+                    erros.append(f"legenda do {rede} {motivo}")
+    for padrao, motivo in PROMESSAS_PROIBIDAS:
+        if any(padrao.search(t) for t in textos):
+            erros.append(f"texto com {motivo}")
+    return erros
+
+
 def validar(p):
-    erros = regra_link(p)
+    erros = regra_link(p) + regra_marketing(p)
     if p.get("formato") not in ("feed", "story", "reel"):
         erros.append("formato inválido")
     for campo in ("imagem",) + (("video",) if p.get("formato") == "reel" else ()):

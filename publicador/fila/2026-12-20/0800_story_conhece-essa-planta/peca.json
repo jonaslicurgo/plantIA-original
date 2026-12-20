@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-20",
+ "hora": "08:00",
+ "formato": "story",
+ "titulo": "Você conhece essa planta?",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": false,
+ "regra_marketing": true,
+ "imagem": "story.jpg",
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)"
+}

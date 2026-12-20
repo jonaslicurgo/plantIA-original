@@ -5,6 +5,11 @@ sozinho, pelas tarefas agendadas da nuvem. Não depende de computador ligado nem
 
 Esta branch (`publicador`) não é a `main`: nada aqui dispara deploy do aplicativo.
 
+## REGRA PERMANENTE DE MARKETING (20/12/2026): o PLANET-IA é um aplicativo
+Toda peça apresenta o PLANET-IA como aplicativo de IA que analisa fotos de plantas, mostra o app funcionando e
+convida a experimentar grátis. Regras completas em **`REGRA-MARKETING.md`**; o `publicar.py` recusa peças fora da
+regra (`regra_marketing`). Stories precisam de `"regra_marketing": true` no `peca.json` (arte conferida na revisão).
+
 ## REGRA OBRIGATÓRIA: toda publicação leva para a página de vendas
 Página de vendas oficial: **https://planet.meuqi.ia.br** (nunca use o endereço técnico do aplicativo).
 - **Feed e Reels (Instagram):** a legenda precisa ter a chamada para o link da bio (ex.: "👉 Acesse pelo link na bio.").
@@ -43,7 +48,8 @@ Crie `fila/AAAA-MM-DD/HHMM_formato_nome/` com a mídia e um `peca.json`:
 ```
 
 - `formato`: `feed` (1080×1350), `story` (1080×1920, sem legenda: a Meta não aceita legenda em Story por API) ou `reel` (vídeo MP4 H.264 9:16 + capa em `imagem`).
-- `aprovada: false` mantém a peça na fila sem publicar (e gera um alerta).
+- `aprovada: false` mantém a peça na fila sem publicar (e gera um alerta perto do horário).
+- `regra_marketing: true` (obrigatório nos Stories a partir de 20/12/2026): a arte foi conferida pela regra de marketing.
 - Para cancelar: apague a pasta ou mude `aprovada` para `false`.
 - Para pausar tudo: desative as tarefas agendadas "PLANET-IA publicador" no Claude (claude.ai/code → Rotinas).
 
