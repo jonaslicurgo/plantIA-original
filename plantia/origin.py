@@ -213,6 +213,10 @@ async def middleware(request, call_next):
         from starlette.concurrency import run_in_threadpool
         try:
             await run_in_threadpool(count_visit, today(), found)
+            if found.get("ref"):
+                from plantia import central_bridge  # opcional e inerte sem PLANET_CENTRAL_*
+                client = request.client.host if request.client else ""
+                await run_in_threadpool(central_bridge.on_click, found, client, request.headers.get("user-agent", ""))
         except Exception:  # noqa: BLE001 - measurement must never break a page
             pass
     return response

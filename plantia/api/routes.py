@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import text
 
-from plantia import accounts, ads_pixel, commercial, markets, origin, refunds, support
+from plantia import accounts, ads_pixel, central_bridge, commercial, markets, origin, refunds, support
 from plantia.admin_auth import router as admin_router
 from plantia.api.origin import router as origin_router
 from plantia.api.ads import router as ads_router
@@ -488,6 +488,7 @@ def create_app():
     atendimento_planet.init()
     refunds.init()
     origin.init()
+    central_bridge.init()
     ads_pixel.init()
     accounts.clean_deleted_photos()
     async def retry_support_mail():

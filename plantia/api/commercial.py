@@ -13,7 +13,7 @@ from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import RedirectResponse
 
-from plantia import accounts, commercial as billing, markets, refunds
+from plantia import accounts, central_bridge, commercial as billing, markets, refunds
 from plantia.database import get_engine
 from plantia.i18n import catalog, legal_catalog, locale_for
 from plantia.security import admin_origin, secure_cookie
@@ -368,6 +368,7 @@ async def webhook(request: Request):
             elif kind in refunds.DISPUTE_EVENTS:
                 handler = refunds.dispute_event
         await run_in_threadpool(handler, event)
+        await run_in_threadpool(central_bridge.on_stripe_event, event)  # opcional; nunca levanta exceção
     except stripe.InvalidEvent:
         raise HTTPException(400, "Invalid request") from None
     except stripe.BillingError:

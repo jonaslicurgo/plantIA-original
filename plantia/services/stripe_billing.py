@@ -599,6 +599,8 @@ def checkout(owner, price_id, accept_intro=False):
         with transaction() as db:
             db.execute(text("UPDATE checkout_pending SET url=:url, session_id=:id WHERE account_id=:owner AND request_key=:key"),
                        {"url": url, "id": _session_id(result.get("id")), "owner": owner, "key": request_key})
+        from plantia import central_bridge  # opcional; nunca levanta exceção
+        central_bridge.on_checkout_started(owner, _session_id(result.get("id")) or request_key, price["plan"])
         return url
 
 
