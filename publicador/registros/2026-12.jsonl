@@ -193,3 +193,6 @@
 {"em": "2026-12-21T17:58:59-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-21T18:28:28-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-21T18:58:35-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-21T19:29:25-03:00", "evento": "publicado", "chave": "2026-12-21_1930_reel_que-planta-e-essa", "rede": "instagram", "id": "18124697929759112", "permalink": "https://www.instagram.com/reel/DhOjVEAuSkE/"}
+{"em": "2026-12-21T19:29:57-03:00", "evento": "publicado", "chave": "2026-12-21_1930_reel_que-planta-e-essa", "rede": "facebook", "id": "1734930184818781", "permalink": "/reel/1734930184818781/"}
+{"em": "2026-12-21T19:29:57-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
