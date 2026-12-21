@@ -173,3 +173,6 @@
 {"em": "2026-12-21T11:58:47-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-21T12:28:33-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-21T12:58:35-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-21T13:28:52-03:00", "evento": "publicado", "chave": "2026-12-21_1330_story_gato-curioso", "rede": "instagram", "id": "18146111767744046", "permalink": "https://www.instagram.com/stories/planetia.contato/4057154492621056862"}
+{"em": "2026-12-21T13:28:58-03:00", "evento": "publicado", "chave": "2026-12-21_1330_story_gato-curioso", "rede": "facebook", "id": "2254903475429572"}
+{"em": "2026-12-21T13:28:58-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
