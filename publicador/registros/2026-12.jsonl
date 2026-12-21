@@ -163,3 +163,6 @@
 {"em": "2026-12-21T09:00:01-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-21T09:28:42-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-21T09:58:41-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-21T10:28:54-03:00", "evento": "publicado", "chave": "2026-12-21_1030_story_luz-ideal", "rede": "instagram", "id": "18359616091249459", "permalink": "https://www.instagram.com/stories/planetia.contato/4057063883668760686"}
+{"em": "2026-12-21T10:29:02-03:00", "evento": "publicado", "chave": "2026-12-21_1030_story_luz-ideal", "rede": "facebook", "id": "2213377595917947"}
+{"em": "2026-12-21T10:29:02-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
