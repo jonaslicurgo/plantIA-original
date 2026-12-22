@@ -258,7 +258,7 @@ class Texts(unittest.TestCase):
                 self.assertIsNone(TECH.search(messages[key]), (lang, key))
                 if lang != "pt-BR":
                     self.assertNotEqual(messages[key], base[key], (lang, key))
-            for gone in ("origin.notice", "origin.accept", "origin.footer_link", "ads.footer_link", "ads.signup_optin"):
+            for gone in ("origin.notice", "origin.accept", "origin.footer_link", "ads.footer_link"):  # ads.signup_optin: caixa facultativa do cadastro (21/12)
                 self.assertNotIn(gone, messages, (lang, gone))
 
     def test_privacy_policy_explains_the_internal_measurement_in_twelve_languages(self):
