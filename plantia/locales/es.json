@@ -1116,5 +1116,6 @@
   "origin.status.off": "Desactivaste la medición interna en este dispositivo.",
   "origin.turn_on": "Activar",
   "origin.turn_off": "Desactivar",
-  "legal.seller": "Proveedor"
+  "legal.seller": "Proveedor",
+  "ads.signup_optin": "Opcional: acepto la medición de anuncios por una plataforma de anuncios asociada, para saber qué anuncios traen registros y suscripciones. No es necesaria para crear la cuenta ni para instalar la aplicación, y puede cambiarse en cualquier momento en Preferencias de privacidad."
 }

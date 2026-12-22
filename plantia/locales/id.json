@@ -1116,5 +1116,6 @@
   "origin.status.off": "Anda menonaktifkan pengukuran internal di perangkat ini.",
   "origin.turn_on": "Aktifkan",
   "origin.turn_off": "Nonaktifkan",
-  "legal.seller": "Penyedia"
+  "legal.seller": "Penyedia",
+  "ads.signup_optin": "Opsional: saya setuju dengan pengukuran iklan oleh platform iklan mitra, untuk mengetahui iklan mana yang menghasilkan pendaftaran dan langganan. Ini tidak diperlukan untuk membuat akun atau memasang aplikasi, dan dapat diubah kapan saja di Preferensi privasi."
 }

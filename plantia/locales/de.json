@@ -1116,5 +1116,6 @@
   "origin.status.off": "Sie haben die interne Messung auf diesem Gerät ausgeschaltet.",
   "origin.turn_on": "Einschalten",
   "origin.turn_off": "Ausschalten",
-  "legal.seller": "Anbieter"
+  "legal.seller": "Anbieter",
+  "ads.signup_optin": "Optional: Ich stimme der Anzeigenmessung durch eine Partner-Werbeplattform zu, um zu erfahren, welche Anzeigen Registrierungen und Abonnements bringen. Sie ist weder für das Konto noch für die Installation der App nötig und kann jederzeit unter Datenschutzeinstellungen geändert werden."
 }
