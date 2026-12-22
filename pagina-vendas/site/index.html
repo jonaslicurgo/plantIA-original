@@ -896,6 +896,7 @@ html.no-js .rv { opacity: 1; transform: none; }
         <a href="/cancelamento-e-reembolso" data-i18n="foot.refund">Cancelamento e reembolso</a>
         <a href="/suporte" data-i18n="foot.support">Suporte</a>
         <a href="mailto:planetia.contato@gmail.com" id="foot-contact" data-i18n="foot.contact">Contato</a>
+        <a href="#preferencias-privacidade" id="foot-ads" hidden>Preferências de privacidade</a>
       </nav>
       <label class="lang"><span class="skip" data-i18n="foot.lang">Idioma</span><select class="lang-select" aria-label="Idioma"></select></label>
     </div>
@@ -1195,7 +1196,7 @@ if (CFG.siteUrl) {
 if (CFG.contactEmail) document.getElementById("foot-contact").href = "mailto:" + CFG.contactEmail;
 
 /* ---------- UTMs e eventos ---------- */
-const keep = [...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("utm_") || k === "ref");
+const keep = [...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("utm_") || k === "ref" || k === "fbclid");
 if (keep.length) document.querySelectorAll('a[href*="/assinatura"]').forEach(a => { const u = new URL(a.href); keep.forEach(([k, v]) => u.searchParams.set(k, v)); a.href = u.href; });
 document.addEventListener("click", e => { const el = e.target.closest("[data-track]"); if (el && window.dataLayer) window.dataLayer.push({ event: "planet_cta", cta: el.dataset.track, lang, edition: document.documentElement.dataset.edition }); });
 
@@ -1209,5 +1210,7 @@ renderLab("pothos", false);
 loadLang(start);
 }
 </script>
+<script src="i18n/publicidade.js"></script>
+<script src="ads.js"></script>
 </body>
 </html>

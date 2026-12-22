@@ -13,6 +13,14 @@ window.PLANET_CONFIG = {
   // Contato oficial do proprietário (rodapé "Contato").
   contactEmail: "planetia.contato@gmail.com",
 
+  /* Medição de publicidade com consentimento. Sem banner: a escolha é feita na caixa facultativa
+     do cadastro ou nas "Preferências de privacidade" (rodapé), e só depois do aceite o pixel é
+     carregado. cookieDomain: domínio comum à página e ao aplicativo, para a escolha valer nos dois
+     (o aplicativo usa o mesmo valor em PLANET_ADS_COOKIE_DOMAIN). Use exclusivamente estes ids. */
+  adsPixel: { id: "DCJ72KBC77U59480G8R0", enabled: false, cookieDomain: "meuqi.ia.br",
+              /* Pixel da Meta (id oficial único): ligado com autorização do proprietário em 21/12/2026. */
+              meta: { id: "1466684915624965", enabled: true } },
+
   /* Mercados. O mercado vem do país do visitante (fuso horário do aparelho), não do idioma,
      e o visitante pode corrigir no seletor "Preços para" (ou com ?mercado=BR|INTL).
      BR   — reais; cartão de crédito e Pix (Pix pré-pago, sem a promoção).
