@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import logging
 import os
 import secrets
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from email_validator import EmailNotValidError, validate_email
 from fastapi import APIRouter, Form, HTTPException, Request
@@ -74,7 +74,10 @@ def _after_authentication(request, owner=None):
 
 @router.post("/conta/cadastro")
 @router.post("/api/auth/register")
-def register(request: Request, email: str = Form(...), password: str = Form(...)):
+def register(request: Request, email: str = Form(...), password: str = Form(...),
+             publicidade: str = Form("", max_length=1), publicidade_campo: str = Form("", max_length=1),
+             ttclid: str = Form("", max_length=512), ttp: str = Form("", max_length=128),
+             fbclid: str = Form("", max_length=512), fbp: str = Form("", max_length=128)):
     typed, email = email, normalized(email)
     if not email:
         logging.getLogger(__name__).warning("PLANET-IA registration rejected reason=invalid_email")
@@ -114,7 +117,9 @@ def register(request: Request, email: str = Form(...), password: str = Form(...)
         response = RedirectResponse("/conta/verificar?conta=nova" + ("&enviado=1" if job else ""), 303)
         response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
                             httponly=True, secure=secure_cookie(), samesite="lax")
-    ads_pixel.registered(response, request, owner)
+    # Optional box, unchecked by default: the account is created the same way either way.
+    ads_pixel.signup_choice(response, request, owner, publicidade == "1", publicidade_campo == "1",
+                            {"ttclid": ttclid, "ttp": ttp, "fbclid": fbclid, "fbp": fbp})
     if job:
         response.background = BackgroundTask(verification_outbox.process, job)
     return response
@@ -203,8 +208,13 @@ def _log_google_failure(step, error):
 def google_start(request: Request):
     if google_login.client_id() and not _canonical_google_host(request):
         # The state cookie must be issued by the same host that receives the callback.
-        return RedirectResponse(google_login.public_origin() + "/conta/google", 303)
-    return _google_redirect(request)
+        query = urlencode({k: v for k, v in request.query_params.items()
+                           if k in ("publicidade", "ttclid", "ttp", "fbclid", "fbp")})
+        return RedirectResponse(google_login.public_origin() + "/conta/google" + ("?" + query if query else ""), 303)
+    response = _google_redirect(request)
+    if response.status_code == 303:
+        ads_pixel.google_intent(response, request)
+    return response
 
 
 @router.post("/conta/google")
@@ -247,13 +257,17 @@ def google_callback(request: Request):
         flow = google_login.consume(state, "web")
         if not 1 <= len(code) <= 4096:
             raise google_login.GoogleLoginError("authorization_denied_or_code_missing")
-        token, _ = _google_session(google_login.exchange(code, flow["verifier"]), flow)
+        token, signed = _google_session(google_login.exchange(code, flow["verifier"]), flow)
         accounts.logout(request.state.token)
         response = _after_authentication(request)
         response.set_cookie(COOKIE, token, max_age=accounts.SESSION_AGE,
                             httponly=True, secure=True, samesite="lax")
-        if google_login.NEW_ACCOUNT.get() is not None:
-            ads_pixel.registered(response, request, google_login.NEW_ACCOUNT.get())
+        new = google_login.NEW_ACCOUNT.get()
+        if request.cookies.get(ads_pixel.INTENT_COOKIE):
+            # Box ticked on the sign-up page before choosing Google.
+            ads_pixel.google_choice(response, request, signed, new is not None)
+        elif new is not None:
+            ads_pixel.registered(response, request, new)
     except google_login.GoogleLoginError as error:
         _log_google_failure("callback", error)
         response = render(request, "entrar", "google.failed", 400,

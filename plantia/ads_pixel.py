@@ -8,10 +8,11 @@ confirmed. Internal documents: docs/PIXEL-TIKTOK.md and docs/PIXEL-META.md.
 
 Consent-based: the pixel script is only
 written into the page, and server events are only sent, after the visitor accepts
-"publicidade" (a choice separate from the internal campaign measurement). No banner, box
-or text on the sign-up, login, install or checkout screens: the only control is the
-privacy preferences page linked in the footer (/preferencias-privacidade), and the
-details are in the privacy policy.
+"publicidade" (a choice separate from the internal campaign measurement). No banner and
+nothing on the login, install or checkout screens. Two discreet controls: an optional box,
+unchecked by default, in the sign-up form (also valid for "Continue with Google"), and the
+privacy preferences page linked in the footer (/preferencias-privacidade). Neither sign-up
+nor install depends on it; the details are in the privacy policy.
 
 Events and deduplication
 - Visit: ``ttq.page()`` in the browser (browser only).
@@ -68,6 +69,7 @@ CLICK_COOKIE = "planet_ttclid"           # ad click id, kept only with consent
 TTP_COOKIE = "planet_ttp"                # platform browser id carried from the sales page (fallback for _ttp)
 FBCLID_COOKIE = "planet_fbclid"          # Meta ad click id, kept only with consent
 FBP_COOKIE = "planet_fbp"                # Meta browser id carried from the sales page (fallback for _fbp)
+INTENT_COOKIE = "planet_ads_google"      # box ticked before a Google sign-up (ad ids), 10 minutes
 PLATFORM_COOKIES = ("_ttp", "_fbp", "_fbc")  # the platforms' own cookies, erased on refusal
 CLICK_AGE = 30 * 86400
 CARRY_FROM = {"/assinatura/escolher", "/conta/entrar", "/conta/cadastro"}
@@ -292,7 +294,9 @@ def context(request):
     if not enabled() or getattr(request.state, "admin_site", False):
         return {}
     choice = consent(request)
-    data = {"ads_enabled": True}
+    # The sign-up form shows the optional box (ticked only if already accepted); ad ids that arrived
+    # in the address travel with the form, so ticking it keeps the attribution.
+    data = {"ads_enabled": True, "ads_signup": {"checked": choice is True, "carried": carried(request)}}
     if choice is True:
         pending = request.cookies.get(PENDING_COOKIE, "")
         data["ads_pixel"] = {"id": PIXEL_ID if tiktok_enabled() else "", "meta": META_PIXEL_ID if meta_enabled() else "",
@@ -511,6 +515,61 @@ def registered(response, request, owner, accepted=None, click="", ttp="", fbclid
         _background(emit, "registration", event_id, owner, **_from_request(request, click, ttp, fbclid, fbp))
     except Exception:  # noqa: BLE001 - a sign-up must never depend on this
         log.warning("PLANET-IA ads registration hook failed")
+
+
+_INTENT_IDS = ("ttclid", "ttp", "fbclid", "fbp")
+
+
+def signup_choice(response, request, owner, ticked, shown, ids=None):
+    """The optional box of the sign-up form. Unticked never counts as consent.
+
+    ticked: accept (and count the sign-up). Unticked with the box shown: a visitor who had
+    accepted before and now unticked it withdraws; an undecided one stays undecided.
+    Without the box (API clients): the earlier choice, if any, applies."""
+    if not enabled() or not owner:
+        return
+    ids = ids or {}
+    click, ttp, fbclid, fbp = (ids.get(name, "") for name in _INTENT_IDS)
+    try:
+        if ticked:
+            decide(response, request, True, click, ttp, owner=owner, fbclid=fbclid, fbp=fbp)
+            registered(response, request, owner, accepted=True, click=click, ttp=ttp, fbclid=fbclid, fbp=fbp)
+        elif shown and consent(request) is True:
+            decide(response, request, False, owner=owner)
+        elif not shown:
+            registered(response, request, owner)
+    except Exception:  # noqa: BLE001 - a sign-up must never depend on this
+        log.warning("PLANET-IA ads sign-up choice failed")
+
+
+def google_intent(response, request):
+    """Before a Google sign-up: remember for the callback that the box was ticked (and the ad ids)."""
+    if not enabled() or request.query_params.get("publicidade") != "1":
+        return
+    ids = carried(request)
+    response.set_cookie(INTENT_COOKIE, "~".join(["1"] + [ids.get(name, "") for name in _INTENT_IDS]), max_age=600,
+                        path="/", httponly=True, secure=secure_cookie(), samesite="lax")
+
+
+def google_choice(response, request, owner, new):
+    """Google callback: apply a ticked box; a new account also counts as a sign-up."""
+    value = request.cookies.get(INTENT_COOKIE, "")
+    if not value:
+        return
+    response.delete_cookie(INTENT_COOKIE, path="/", secure=secure_cookie(), httponly=True, samesite="lax")
+    parts = (value.split("~") + [""] * 5)[:5]
+    if not enabled() or parts[0] != "1" or not owner:
+        return
+    patterns = {"ttclid": _CLICK, "ttp": _TTP, "fbclid": _FBCLID, "fbp": _FBP}
+    ids = {name: v for name, v in zip(_INTENT_IDS, parts[1:]) if patterns[name].fullmatch(v)}
+    try:
+        decide(response, request, True, ids.get("ttclid", ""), ids.get("ttp", ""), owner=owner,
+               fbclid=ids.get("fbclid", ""), fbp=ids.get("fbp", ""))
+        if new:
+            registered(response, request, owner, accepted=True, click=ids.get("ttclid", ""), ttp=ids.get("ttp", ""),
+                       fbclid=ids.get("fbclid", ""), fbp=ids.get("fbp", ""))
+    except Exception:  # noqa: BLE001 - signing in must never depend on this
+        log.warning("PLANET-IA ads Google choice failed")
 
 
 def _carry(request, response):

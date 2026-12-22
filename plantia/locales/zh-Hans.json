@@ -1103,5 +1103,6 @@
   "origin.status.on": "此设备上的内部衡量已开启。",
   "origin.status.off": "您已在此设备上关闭内部衡量。",
   "origin.turn_on": "开启",
-  "origin.turn_off": "关闭"
+  "origin.turn_off": "关闭",
+  "ads.signup_optin": "可选：我同意由合作广告平台进行广告效果衡量，以了解哪些广告带来了注册和订阅。创建账户或安装应用都不需要此项，并可随时在“隐私偏好”中更改。"
 }

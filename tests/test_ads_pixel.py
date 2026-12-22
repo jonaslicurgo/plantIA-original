@@ -84,18 +84,56 @@ class Disabled(Base):
 
 
 class Consent(Base):
-    def test_no_consent_ui_on_sign_up_login_install_or_checkout(self):
+    def test_no_banner_and_only_an_unchecked_optional_box_on_sign_up(self):
         for lang in ("pt-BR", "en", "ar", "ja"):
             messages = json.loads((LOCALES / f"{lang}.json").read_text(encoding="utf-8"))
             for path in SCREENS:
                 page = self.client.get(f"{path}?lang={lang}&ttclid=ArrivedFromTheAd01")
-                for marker in ('action="/publicidade"', 'name="publicidade"', 'type="checkbox" name="publicidade',
-                               "medicao-aviso", messages["ads.notice"][:40], messages["ads.accept"] + "</button>"):
+                for marker in ('action="/publicidade"', "medicao-aviso", messages["ads.notice"][:40],
+                               messages["ads.accept"] + "</button>"):
                     self.assertNotIn(marker, page.text, (lang, path, marker))
                 self.assertNotIn("ads-pixel.js", page.text, path)
                 self.assertNotIn(OFFICIAL, page.text, path)
                 self.assertNotIn("planet_ttclid", page.headers.get("set-cookie", ""), path)
+                box = re.findall(r'<input type="checkbox" name="publicidade"[^>]*>', page.text)
+                if path == "/conta/cadastro":
+                    self.assertEqual(len(box), 1, (lang, path))
+                    self.assertNotIn("checked", box[0])  # optional and unchecked by default
+                    self.assertIn(messages["ads.signup_optin"][:30], page.text)
+                    self.assertIn('name="ttclid" value="ArrivedFromTheAd01"', page.text)  # rides with the form only
+                else:
+                    self.assertEqual(box, [], (lang, path))
         self.assertIn('href="/preferencias-privacidade"', self.client.get("/conta/cadastro").text)
+
+    def test_box_left_unchecked_is_not_consent(self):
+        email = f"ads-{time.time_ns()}@example.com"
+        r = self.client.post("/conta/cadastro", data={"email": email, "password": fixture.PASSWORD,
+                                                      "publicidade_campo": "1", "ttclid": "ArrivedFromTheAd01"},
+                             follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        self.assertNotIn("planet_ads_consent", r.headers.get("set-cookie", ""))
+        self.assertNotIn("planet_ttclid", r.headers.get("set-cookie", ""))
+        self.assertEqual(self.posted, [])
+
+    def test_ticking_the_box_is_consent_and_counts_the_sign_up_once(self):
+        email = f"ads-{time.time_ns()}@example.com"
+        r = self.client.post("/conta/cadastro", data={"email": email, "password": fixture.PASSWORD, "publicidade": "1",
+                                                      "publicidade_campo": "1", "ttclid": "ArrivedFromTheAd01"},
+                             follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        self.assertIn("planet_ads_consent=1.v2.", r.headers.get("set-cookie", ""))
+        self.assertIn("planet_ads_event=reg-", r.headers.get("set-cookie", ""))  # browser event, same id as the server's
+        page = self.client.get("/conta/verificar?conta=nova").text
+        self.assertIn("ads-pixel.js", page)
+        self.assertIn("CompleteRegistration", page)
+
+    def test_unticking_after_accepting_withdraws(self):
+        self.choose("accept")
+        email = f"ads-{time.time_ns()}@example.com"
+        r = self.client.post("/conta/cadastro", data={"email": email, "password": fixture.PASSWORD,
+                                                      "publicidade_campo": "1"}, follow_redirects=False)
+        self.assertIn("planet_ads_consent=0.v2.", r.headers.get("set-cookie", ""))
+        self.assertEqual(self.posted, [])
 
     def test_sign_up_alone_is_never_consent(self):
         self.signup()
@@ -259,6 +297,16 @@ class GoogleSignup(Base):
         self.assertEqual(sent[0]["event_id"], f"reg-{account}")
         self.assertEqual(self.google(subject, email).status_code, 303)  # signing in again is not a sign-up
         self.assertEqual(len(self.posted), 1)
+
+    def test_box_ticked_before_google_counts_the_new_account(self):
+        state, nonce = self.helper.open_google(params={"publicidade": "1", "ttclid": "ArrivedFromTheAd01"})
+        self.assertTrue(self.client.cookies.get("planet_ads_google", "").startswith('"1~ArrivedFromTheAd01')
+                        or self.client.cookies.get("planet_ads_google", "").startswith("1~ArrivedFromTheAd01"))
+        subject, email = f"ads-g-{time.time_ns()}", f"ads-g-{time.time_ns()}@example.com"
+        self.assertEqual(self.helper.callback(state, nonce, subject, email).status_code, 303)
+        self.assertTrue(self.client.cookies.get("planet_ads_consent", "").startswith("1.v2."))
+        self.assertEqual([e["event"] for e in self.events()], ["CompleteRegistration"])
+        self.assertIsNone(self.client.cookies.get("planet_ads_google"))  # one-shot
 
     def test_google_signup_without_consent_sends_nothing(self):
         self.assertEqual(self.google(f"ads-n-{time.time_ns()}", f"ads-n-{time.time_ns()}@example.com").status_code, 303)
@@ -519,6 +567,28 @@ class MetaServer(Base):
         self.assertIn("fbclid=ClickFromMetaAd01", r.headers["location"])
         self.assertNotIn("planet_fb", r.headers.get("set-cookie", ""))
         self.signup()
+        self.assertEqual(self.meta_posted, [])
+
+    def test_ticking_the_sign_up_box_keeps_the_meta_click_from_the_address(self):
+        page = self.client.get("/conta/cadastro?fbclid=ClickFromMetaAd01&fbp=" + self.fbp)
+        self.assertIn('name="fbclid" value="ClickFromMetaAd01"', page.text)
+        self.assertNotIn("planet_fb", page.headers.get("set-cookie", ""))  # nothing stored before the choice
+        email = f"ads-{time.time_ns()}@example.com"
+        r = self.client.post("/conta/cadastro", data={"email": email, "password": fixture.PASSWORD, "publicidade": "1",
+                                                      "publicidade_campo": "1", "fbclid": "ClickFromMetaAd01",
+                                                      "fbp": self.fbp}, follow_redirects=False)
+        self.assertIn("planet_fbclid=ClickFromMetaAd01", r.headers.get("set-cookie", ""))
+        (event,) = self.meta_events()
+        self.assertEqual(event["event_name"], "CompleteRegistration")
+        self.assertRegex(event["user_data"]["fbc"], r"^fb\.1\.\d{13}\.ClickFromMetaAd01$")
+        self.assertEqual(event["user_data"]["fbp"], self.fbp)
+
+    def test_unticked_sign_up_box_keeps_no_meta_click(self):
+        email = f"ads-{time.time_ns()}@example.com"
+        r = self.client.post("/conta/cadastro", data={"email": email, "password": fixture.PASSWORD,
+                                                      "publicidade_campo": "1", "fbclid": "ClickFromMetaAd01"},
+                             follow_redirects=False)
+        self.assertNotIn("planet_fb", r.headers.get("set-cookie", ""))
         self.assertEqual(self.meta_posted, [])
 
     def test_malformed_meta_ids_are_dropped(self):

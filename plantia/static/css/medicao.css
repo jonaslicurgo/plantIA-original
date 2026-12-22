@@ -10,3 +10,8 @@
 .medicao-estado { font-weight: 600; }
 .medicao-bloco { margin-block-start: 1.5rem; padding-block-start: 1rem; border-top: 1px solid var(--border); }
 .medicao-bloco h2 { margin-block: 0 .5rem; font-size: 1.15rem; }
+/* Cadastro: caixa facultativa de medição de anúncios, discreta e desmarcada; sem cortes de 320 px a telas largas, RTL pelo dir. */
+.account-panel .ads-optin, .ads-optin { display: flex; align-items: flex-start; gap: .5rem; font-size: .85rem; line-height: 1.45;
+    color: var(--text-muted); font-weight: 400; overflow-wrap: anywhere; min-width: 0; }
+.account-panel .ads-optin input[type="checkbox"] { flex: 0 0 auto; width: 1.05rem; height: 1.05rem; min-height: 0; margin: .15rem 0 0; padding: 0; }
+.ads-optin span { flex: 1 1 auto; min-width: 0; }
