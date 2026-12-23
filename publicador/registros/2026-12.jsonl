@@ -301,3 +301,4 @@
 {"em": "2026-12-23T19:29:44-03:00", "evento": "publicado", "chave": "2026-12-23_1930_reel_planta-da-familia", "rede": "facebook", "id": "1536295085348164", "permalink": "/reel/1536295085348164/"}
 {"em": "2026-12-23T19:29:44-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-23T19:51:24-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "bio": "https://planet.meuqi.ia.br", "cota": {"quota_usage": 10, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
+{"em": "2026-12-23T19:58:35-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
