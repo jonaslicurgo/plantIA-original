@@ -303,3 +303,6 @@
 {"em": "2026-12-23T19:51:24-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "bio": "https://planet.meuqi.ia.br", "cota": {"quota_usage": 10, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
 {"em": "2026-12-23T19:58:35-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-23T20:28:48-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-23T20:58:55-03:00", "evento": "publicado", "chave": "2026-12-23_2100_story_slogan", "rede": "instagram", "id": "18097433744207471", "permalink": "https://www.instagram.com/stories/planetia.contato/4058830539225594352"}
+{"em": "2026-12-23T20:59:02-03:00", "evento": "publicado", "chave": "2026-12-23_2100_story_slogan", "rede": "facebook", "id": "1188838553507959"}
+{"em": "2026-12-23T20:59:02-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
