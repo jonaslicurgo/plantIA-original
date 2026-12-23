@@ -297,3 +297,6 @@
 {"em": "2026-12-23T17:59:06-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-23T18:28:37-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-23T18:58:31-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-23T19:29:16-03:00", "evento": "publicado", "chave": "2026-12-23_1930_reel_planta-da-familia", "rede": "instagram", "id": "18106392257179081", "permalink": "https://www.instagram.com/reel/DhTs504NaSD/"}
+{"em": "2026-12-23T19:29:44-03:00", "evento": "publicado", "chave": "2026-12-23_1930_reel_planta-da-familia", "rede": "facebook", "id": "1536295085348164", "permalink": "/reel/1536295085348164/"}
+{"em": "2026-12-23T19:29:44-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
