@@ -221,7 +221,8 @@ def reel(rid, out, repo, telas, fontes, trilha=None, narrar=True, plataforma="in
     Image.open(q / f"q{round(pl['capa_s'] * MV.FPS):04d}.jpg").convert("RGB").save(d / "capa.jpg", quality=93)
     qc = verificar(d / "reel.mp4", dur, pl["bpm"], fx)
     meta = json.loads((d / "peca.json").read_text()) if (d / "peca.json").exists() else {}
-    meta.update({"id": rid, "aprovada": False, "publicacao": "bloqueada até aprovação expressa do proprietário",
+    meta.pop("roteiro", None); meta.pop("creditos", None)
+    meta.update({"roteiro": [{"t": f["t"], "fala": f["texto"]} for f in roteiro["falas"]] if narrar else [], "id": rid, "aprovada": False, "publicacao": "bloqueada até aprovação expressa do proprietário",
                  "gerado_em": datetime.now().isoformat(timespec="seconds"), "duracao_s": dur, "formato": "1080x1920 H.264/AAC 30 qps",
                  "trilha": {k: v for k, v in reg.items() if k != "caminho"}, "audio": {**ajuste, **medidas, "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"},
                  "narracao": info_voz, "legendas": legendas, "fotos": pl["fotos_usadas"], "verificacao": qc,

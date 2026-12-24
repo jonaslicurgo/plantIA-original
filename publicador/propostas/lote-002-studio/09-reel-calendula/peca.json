@@ -1,0 +1,322 @@
+{
+ "id": "09-reel-calendula",
+ "formato": "1080x1920 H.264/AAC 30 qps",
+ "paleta": "rosa-vinho",
+ "fontes": "SIL Open Font License 1.1 (@fontsource)",
+ "legenda": "Essa flor laranja tem nome: calêndula, Calendula officinalis, da família Asteraceae, a mesma da camomila e do girassol. 🌼\n\nCom o PLANET-IA você tira uma foto da planta e o app sugere a identificação e mostra a ficha com as fontes citadas.\n\nExperimente grátis: link na bio.\n\n#calendula #flores #jardim #botanica #PLANETIA",
+ "cta": "Link na bio",
+ "layout": "reel(gancho+tela+gancho+final)",
+ "aprovada": false,
+ "fotos": [
+  {
+   "arquivo": "fotos/calendula-officinalis.jpg",
+   "autor": "Lauren Ware",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/161430040",
+   "foto_id": 279027215,
+   "taxon_inat": "Calendula officinalis",
+   "grau": "research",
+   "w": 1536,
+   "h": 2048
+  },
+  {
+   "autor": "Betty Cai",
+   "licenca": "CC BY-SA 4.0",
+   "fonte": "https://commons.wikimedia.org/wiki/File:Calendula_officinalis,_pot_marigold.JPG",
+   "uso": "foto dentro da tela do app"
+  }
+ ],
+ "layouts": [
+  "cena_gancho",
+  "cena_tela",
+  "cena_gancho",
+  "cena_final"
+ ],
+ "publicacao": "bloqueada até aprovação expressa do proprietário",
+ "gerado_em": "2026-12-24T20:00:50",
+ "duracao_s": 17.4,
+ "trilha": {
+  "id": "trilha-calendula",
+  "titulo": "Calêndula (tema original)",
+  "autor": "PLANET-IA (composição própria)",
+  "origem": "composicao-propria",
+  "origem_descricao": "composição própria do estúdio",
+  "licenca": "obra própria; timbres do banco FluidR3_GM (licença MIT, pacote fluid-soundfont-gm)",
+  "comprovante": "ferramentas/estudio/musica.py e trilhas/originais/*.mid (partitura no repositório)",
+  "plataformas": [
+   "instagram",
+   "facebook",
+   "tiktok",
+   "youtube",
+   "site"
+  ],
+  "uso_comercial": true,
+  "arquivo": "trilhas/originais/trilha-calendula.wav",
+  "sha256": "9c4d80240fc9afaaf142abfda5cfe41c8c3fb05456ab8888b7f589eb7a273f29",
+  "registrada_em": "2026-12-24",
+  "observacao": "regenerável a partir do MIDI",
+  "bpm": 100,
+  "primeira_batida_s": 0.0,
+  "duracao_s": 18.0
+ },
+ "audio": {
+  "razao_andamento": 1.0,
+  "inicio_na_trilha_s": 0.0,
+  "voz_sobre_musica_db": 15.4,
+  "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"
+ },
+ "narracao": {
+  "narracao": "Piper (local, gratuita)",
+  "voz": "pt_BR-cadu-medium",
+  "licenca_voz": {
+   "voz": "cadu (pt_BR, qualidade média)",
+   "programa": "Piper 1.9.2 (GPL-3.0-or-later; o áudio gerado não é coberto pela GPL)",
+   "dados_de_treino": "CC0 (https://github.com/OHF-Voice/voice-datasets)",
+   "modelo_base": "rdh (nl_BE, CC0)",
+   "fonte": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/MODEL_CARD",
+   "uso_comercial": true,
+   "credito_exigido": false,
+   "conferido_em": "2026-12-24"
+  }
+ },
+ "legendas": [
+  {
+   "k": 0,
+   "a": 0.3,
+   "b": 1.91,
+   "dur": 1.36,
+   "y": 300,
+   "txt": "Sabe o nome dessa flor?",
+   "p": [
+    {
+     "w": "Sabe",
+     "a": 0.3
+    },
+    {
+     "w": "o",
+     "a": 0.563
+    },
+    {
+     "w": "nome",
+     "a": 0.695
+    },
+    {
+     "w": "dessa",
+     "a": 0.958
+    },
+    {
+     "w": "flor?",
+     "a": 1.265
+    }
+   ]
+  },
+  {
+   "k": 1,
+   "a": 2.6,
+   "b": 4.78,
+   "dur": 1.93,
+   "y": 1430,
+   "txt": "É só apontar a câmera e fotografar.",
+   "p": [
+    {
+     "w": "É",
+     "a": 2.6
+    },
+    {
+     "w": "só",
+     "a": 2.729
+    },
+    {
+     "w": "apontar",
+     "a": 2.9
+    },
+    {
+     "w": "a",
+     "a": 3.286
+    },
+    {
+     "w": "câmera",
+     "a": 3.415
+    },
+    {
+     "w": "e",
+     "a": 3.758
+    },
+    {
+     "w": "fotografar.",
+     "a": 3.887
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "a": 5.1,
+   "b": 8.225,
+   "dur": 2.875,
+   "y": 1690,
+   "txt": "O app sugere a espécie e abre a ficha completa.",
+   "p": [
+    {
+     "w": "O",
+     "a": 5.1
+    },
+    {
+     "w": "app",
+     "a": 5.244
+    },
+    {
+     "w": "sugere",
+     "a": 5.483
+    },
+    {
+     "w": "a",
+     "a": 5.867
+    },
+    {
+     "w": "espécie",
+     "a": 6.01
+    },
+    {
+     "w": "e",
+     "a": 6.442
+    },
+    {
+     "w": "abre",
+     "a": 6.585
+    },
+    {
+     "w": "a",
+     "a": 6.873
+    },
+    {
+     "w": "ficha",
+     "a": 7.017
+    },
+    {
+     "w": "completa.",
+     "a": 7.352
+    }
+   ]
+  },
+  {
+   "k": 3,
+   "a": 9.65,
+   "b": 12.58,
+   "dur": 2.828,
+   "y": 1250,
+   "txt": "Calêndula: parente da camomila e do girassol.",
+   "p": [
+    {
+     "w": "Calêndula:",
+     "a": 9.65
+    },
+    {
+     "w": "parente",
+     "a": 10.345
+    },
+    {
+     "w": "da",
+     "a": 10.791
+    },
+    {
+     "w": "camomila",
+     "a": 10.99
+    },
+    {
+     "w": "e",
+     "a": 11.486
+    },
+    {
+     "w": "do",
+     "a": 11.635
+    },
+    {
+     "w": "girassol.",
+     "a": 11.833
+    }
+   ]
+  },
+  {
+   "k": 4,
+   "a": 12.6,
+   "b": 16.046,
+   "dur": 3.196,
+   "y": 1330,
+   "txt": "Tire uma foto e descubra. Experimente grátis.",
+   "p": [
+    {
+     "w": "Tire",
+     "a": 12.6
+    },
+    {
+     "w": "uma",
+     "a": 12.936
+    },
+    {
+     "w": "foto",
+     "a": 13.217
+    },
+    {
+     "w": "e",
+     "a": 13.553
+    },
+    {
+     "w": "descubra.",
+     "a": 13.721
+    },
+    {
+     "w": "Experimente",
+     "a": 14.45
+    },
+    {
+     "w": "grátis.",
+     "a": 15.179
+    }
+   ]
+  }
+ ],
+ "verificacao": {
+  "falhas": [],
+  "alertas": [],
+  "medidas": {
+   "duracao": 17.4,
+   "largura": 1080,
+   "altura": 1920,
+   "fps": 30.0,
+   "codec_video": "h264",
+   "pix_fmt": "yuv420p",
+   "codec_audio": "aac",
+   "tem_audio": true,
+   "trechos_pretos": [],
+   "congelamentos": [],
+   "silencios": [],
+   "lufs_integrado": -14.3,
+   "pico_dbfs": -2.3
+  },
+  "sincronia": "todos os cortes e efeitos no tempo da música",
+  "aprovado_tecnico": true
+ },
+ "efeitos": "sintetizados pelo estúdio (originais)",
+ "roteiro": [
+  {
+   "t": 0.3,
+   "fala": "Sabe o nome dessa flor?"
+  },
+  {
+   "t": 2.6,
+   "fala": "É só apontar a câmera e fotografar."
+  },
+  {
+   "t": 5.1,
+   "fala": "O app sugere a espécie e abre a ficha completa."
+  },
+  {
+   "t": 9.65,
+   "fala": "Calêndula: parente da camomila e do girassol."
+  },
+  {
+   "t": 12.6,
+   "fala": "Tire uma foto e descubra. Experimente grátis."
+  }
+ ]
+}

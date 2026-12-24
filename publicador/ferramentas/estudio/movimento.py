@@ -121,9 +121,10 @@ CSS_BASE = r"""
 .mask{overflow:hidden;display:block;padding-bottom:.08em}.mask>span{display:inline-block;will-change:transform}
 .visor i{position:absolute;width:120px;height:120px;border:9px solid #fff}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:45}
-.cartao{position:absolute;left:130px;width:820px;height:1340px;border-radius:46px;overflow:hidden;background:#fff;
+.cartao{position:absolute;left:130px;width:820px;height:1060px;border-radius:46px;overflow:hidden;background:#fff;
   box-shadow:0 40px 90px rgba(0,0,0,.35);border:10px solid #fff}
 .cartao .pg{position:absolute;left:0;top:0;width:100%}
+.ctela{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);color:#333;font-size:17px;line-height:1.3;padding:9px 20px;border-top:1px solid #ddd}
 .realce{position:absolute;border:7px solid var(--a1);border-radius:24px;opacity:0}
 .tag{display:inline-block;background:var(--a1);color:#fff;font-weight:700;padding:14px 26px;border-radius:16px;font-size:38px}
 .cred{position:absolute;left:72px;bottom:250px;font-size:20px;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.8);z-index:30}
@@ -162,9 +163,9 @@ def reel_calendula(m, b):
  <div style="position:absolute;bottom:260px;left:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;border:9px solid #fff;background:rgba(255,255,255,.25)" id=botao></div>
  <div class=flash id=flash1></div></div>
 <div class=cena id=c3 style="background:var(--bg)">
- <div style="position:absolute;top:210px;left:72px;right:72px;font-family:var(--titulo);font-weight:700;font-size:84px;line-height:1.02;letter-spacing:-2px;color:var(--ink)">
+ <div style="position:absolute;top:250px;left:72px;right:72px;font-family:var(--titulo);font-weight:700;font-size:84px;line-height:1.02;letter-spacing:-2px;color:var(--ink)">
   <span class=mask><span id=t1>O app sugere o nome</span></span><span class=mask><span id=t2 style="color:var(--a1)">e abre a ficha.</span></span></div>
- <div class=cartao id=card style="top:520px"><img class=pg id=pg src="{tl}"><div class=realce id=rl style="left:20px;top:{b['realce'][0]}px;width:760px;height:{b['realce'][1]}px"></div></div></div>
+ <div class=cartao id=card style="top:580px"><img class=pg id=pg src="{tl}"><div class=realce id=rl style="left:20px;top:{b['realce'][0]}px;width:760px;height:{b['realce'][1]}px"></div><div class=ctela>{m['tela_cred']}</div></div></div>
 <div class=cena id=c4 style="background:var(--a2)">
  <div style="position:absolute;left:72px;right:72px;top:470px;font-family:var(--titulo);font-weight:700;color:#fff;letter-spacing:-3px">
   <span class=mask style="font-size:150px;line-height:1"><span id=k1>Calêndula</span></span>
@@ -201,7 +202,7 @@ function render(t){grao(t);
  const c=mola(seg(t,4.8,5.5)); S('card',{transform:`translateY(${(1-c)*1500}px) rotate(${(1-c)*6}deg)`});
  linha('t1',t,5.1); linha('t2',t,5.4);
  S('rl',{opacity:seg(t,6.0,6.15)*(1-seg(t,7.0,7.2)),transform:`scale(${1.08-0.08*out(seg(t,6.0,6.3))})`});
- S('pg',{transform:`translateY(${-1250*inout(seg(t,7.2,9.3))}px)`});
+ S('pg',{transform:`translateY(${-1150*inout(seg(t,7.2,9.3))}px)`});
  // 4 · tipografia cinética, uma linha por tempo
  const w=out(seg(t,9.6,9.85)); S('c4',{transform:`translateX(${(1-w)*1080}px)`,filter:`blur(${(1-w)*10}px)`});
  linha('k1',t,9.75); linha('k2',t,10.2); linha('k3',t,10.8); linha('k4',t,11.1); linha('k5',t,11.4);
@@ -223,16 +224,18 @@ def reel_duas(m, b):
     T = 60 / 112; B = 4 * T
     corpo = f"""
 <div class=cena id=c1 style="background:var(--bg)">
- <div style="position:absolute;left:72px;right:72px;top:620px;font-family:var(--titulo);font-size:150px;line-height:.95;letter-spacing:-4px;color:var(--ink)">
+ <div style="position:absolute;left:72px;right:72px;top:250px;font-family:var(--titulo);font-size:140px;line-height:.95;letter-spacing:-4px;color:var(--ink)">
   <span class=mask><span id=a1>Duas plantas</span></span><span class=mask><span id=a2>comuns.</span></span>
-  <span class=mask><span id=a3 style="color:var(--a1)">Duas fichas.</span></span></div></div>
+  <span class=mask><span id=a3 style="color:var(--a1)">Duas fichas.</span></span></div>
+ <div id=pa style="position:absolute;left:90px;top:900px;width:430px;height:560px;border:12px solid #fff;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.3);background:url({fa['arquivo']}) center/cover"></div>
+ <div id=pb style="position:absolute;left:560px;top:960px;width:430px;height:560px;border:12px solid #fff;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.3);background:url({fb['arquivo']}) center/cover"></div></div>
 <div class=cena id=c2><div class=foto id=fa style="background-image:url({fa['arquivo']})"></div><div class=escuro></div><div class=vinheta></div>
  <div style="position:absolute;left:72px;right:72px;bottom:470px;font-family:var(--titulo);font-size:112px;line-height:.98;color:#fff;letter-spacing:-3px">
   <span class=mask><span id=b1>Essa, florida</span></span><span class=mask><span id=b2>no paredão…</span></span></div>
  <div id=b3 style="position:absolute;left:72px;bottom:350px"><span class=tag>Babosa</span></div><div class=cred>{cred(fa)}</div></div>
 <div class=cena id=c3><div class=foto id=fb style="background-image:url({fb['arquivo']})"></div><div class=escuro></div><div class=vinheta></div>
  <div style="position:absolute;left:72px;right:72px;bottom:470px;font-family:var(--titulo);font-size:112px;line-height:.98;color:#fff;letter-spacing:-3px">
-  <span class=mask><span id=d1>E a que nasce</span></span><span class=mask><span id=d2 style="background:var(--a1);padding:0 16px">entre as pedras?</span></span></div>
+  <span class=mask><span id=d1>E essa, que brota</span></span><span class=mask><span id=d2 style="background:var(--a1);padding:0 16px">em qualquer canto?</span></span></div>
  <div id=d3 style="position:absolute;left:72px;bottom:350px"><span class=tag>Beldroega</span></div><div class=cred>{cred(fb)}</div></div>
 <div class=cena id=cv style="pointer-events:none;z-index:20">
  <div class=visor id=visor style="position:absolute;left:150px;top:340px;width:780px;height:680px">
@@ -241,12 +244,12 @@ def reel_duas(m, b):
  <div class=flash id=flash></div></div>
 <div class=cena id=c4 style="background:var(--bg)">
  <div style="position:absolute;top:250px;left:72px;right:72px;font-family:var(--titulo);font-size:92px;line-height:1;letter-spacing:-2px;color:var(--ink)">
-  <span class=mask><span id=g1>…é <span style="color:var(--a1)">babosa.</span></span></span></div>
- <div class=cartao id=ka style="top:440px"><img class=pg src="{ta}"><div class=realce id=ra style="left:20px;top:{b['realce'][0]}px;width:760px;height:{b['realce'][1]}px"></div></div></div>
+  <span class=mask style="font-size:52px;letter-spacing:0"><span id=g0>O app sugere:</span></span><span class=mask><span id=g1><span style="color:var(--a1)">babosa.</span></span></span></div>
+ <div class=cartao id=ka style="top:480px"><img class=pg src="{ta}"><div class=realce id=ra style="left:20px;top:{b['realce'][0]}px;width:760px;height:{b['realce'][1]}px"></div><div class=ctela>{m['ta_cred']}</div></div></div>
 <div class=cena id=c5 style="background:var(--bg)">
  <div style="position:absolute;top:250px;left:72px;right:72px;font-family:var(--titulo);font-size:92px;line-height:1;letter-spacing:-2px;color:var(--ink)">
-  <span class=mask><span id=h1>…é <span style="color:var(--a1)">beldroega.</span></span></span></div>
- <div class=cartao id=kb style="top:440px"><img class=pg src="{tb}"><div class=realce id=rb style="left:20px;top:{b['realce'][0]}px;width:760px;height:{b['realce'][1]}px"></div></div></div>
+  <span class=mask style="font-size:52px;letter-spacing:0"><span id=h0>O app sugere:</span></span><span class=mask><span id=h1><span style="color:var(--a1)">beldroega.</span></span></span></div>
+ <div class=cartao id=kb style="top:480px"><img class=pg src="{tb}"><div class=realce id=rb style="left:20px;top:{b['realce'][0]}px;width:760px;height:{b['realce'][1]}px"></div><div class=ctela>{m['tb_cred']}</div></div></div>
 <div class=cena id=c6 style="background:var(--a1);text-align:center">
  <img src="assets/simbolo.png" id=logo style="position:absolute;left:50%;top:400px;width:240px;height:240px;margin-left:-120px;border-radius:40px">
  <div style="position:absolute;left:60px;right:60px;top:720px;font-family:var(--titulo);font-size:108px;line-height:.98;letter-spacing:-3px;color:#fff">
@@ -260,6 +263,8 @@ function render(t){{grao(t);
  vis('c1',t,0,B); vis('c2',t,B,3*B); vis('c4',t,3*B,4*B); vis('c3',t,4*B,6*B); vis('c5',t,6*B,7*B); vis('c6',t,7*B,99);
  vis('cv',t,2*B,3*B+0.01); if(t>=5*B&&t<6*B+0.01) S('cv',{{opacity:1}});
  S('mk',{{color:((t>=B&&t<3*B)||(t>=4*B&&t<6*B)||t>=7*B)?'#fff':'var(--ink)'}});
+ const pa=mola(seg(t,0.05,0.7)),pb=mola(seg(t,0.3,0.95));
+ S('pa',{{transform:`translateY(${{(1-pa)*900}}px) rotate(${{-6+(1-pa)*-10}}deg)`}}); S('pb',{{transform:`translateY(${{(1-pb)*900}}px) rotate(${{5+(1-pb)*10}}deg)`}});
  linha('a1',t,T); linha('a2',t,2*T); linha('a3',t,3*T);
  // babosa: revelação por cortina vertical, aproximação lenta
  const r=inout(seg(t,B,B+0.45)); S('c2',{{clipPath:`inset(${{(1-r)*100}}% 0 0 0)`}});
@@ -278,9 +283,9 @@ function render(t){{grao(t);
  linha('d1',t,4*B+T); linha('d2',t,4*B+2*T); S('d3',{{transform:`scale(${{mola(seg(t,4*B+3*T,4*B+3*T+0.5))}})`}});
  // telas reais com mola + realce no nome
  const ca=mola(seg(t,3*B,3*B+0.6)); S('ka',{{transform:`translateY(${{(1-ca)*1500}}px) rotate(${{(1-ca)*-5}}deg)`}});
- linha('g1',t,3*B+0.2); S('ra',{{opacity:seg(t,3*B+2*T,3*B+2*T+0.12),transform:`scale(${{1.08-0.08*out(seg(t,3*B+2*T,3*B+2*T+0.3))}})`}});
+ linha('g0',t,3*B+0.1); linha('g1',t,3*B+0.35); S('ra',{{opacity:seg(t,3*B+2*T,3*B+2*T+0.12),transform:`scale(${{1.08-0.08*out(seg(t,3*B+2*T,3*B+2*T+0.3))}})`}});
  const cb=mola(seg(t,6*B,6*B+0.6)); S('kb',{{transform:`translateY(${{(1-cb)*1500}}px) rotate(${{(1-cb)*5}}deg)`}});
- linha('h1',t,6*B+0.2); S('rb',{{opacity:seg(t,6*B+2*T,6*B+2*T+0.12),transform:`scale(${{1.08-0.08*out(seg(t,6*B+2*T,6*B+2*T+0.3))}})`}});
+ linha('h0',t,6*B+0.1); linha('h1',t,6*B+0.35); S('rb',{{opacity:seg(t,6*B+2*T,6*B+2*T+0.12),transform:`scale(${{1.08-0.08*out(seg(t,6*B+2*T,6*B+2*T+0.3))}})`}});
  // fecho no compasso 8, acorde final em 8B
  S('c6',{{clipPath:`circle(${{out(seg(t,7*B,7*B+0.5))*150}}% at 50% 50%)`}});
  S('logo',{{transform:`scale(${{mola(seg(t,7*B+0.1,7*B+0.7))}}) translateY(${{-14*Math.sin((t-7*B)*Math.PI/(2*T))}}px) rotate(${{2*Math.sin((t-7*B)*Math.PI/(4*T))}}deg)`}});
@@ -338,8 +343,16 @@ def preparar(rid, out, repo, telas, fontes):
     for k, arq in pl["telas"].items():
         im = Image.open(telas / arq).convert("RGB"); im = im.crop((0, 0, 1170, min(im.height, 4200)))
         im.resize((800, int(im.height * 800 / 1170))).save(d / f"assets/{k}.png"); m[k] = f"assets/{k}.png"
-    corpo, js, fx, dur = pl["fn"](m, {"realce": [400, 220]})
-    return d, corpo, js, fx, dur, dict(pl, fotos_usadas=[reg[s] for s in pl["fotos"].values()])
+    cat = json.loads((repo / "plantia/data/botanical_catalog.json").read_text())
+    cat = {p["id"]: p for p in (cat if isinstance(cat, list) else next(iter(cat.values())))}
+    creditos_telas = []
+    for k, arq in pl["telas"].items():
+        f = cat[arq.split("_")[0]]["photo"]
+        aut = f["author"] if len(f["author"]) < 70 else "MidgleyDJ e outros (Wikimedia Commons)"
+        m[k + "_cred"] = ID.e(f"Foto da ficha: {aut} · {f['license']}")
+        creditos_telas.append({"autor": f["author"], "licenca": f["license"], "fonte": f["source"], "uso": "foto dentro da tela do app"})
+    corpo, js, fx, dur = pl["fn"](m, {"realce": [392, 262]})
+    return d, corpo, js, fx, dur, dict(pl, fotos_usadas=[reg[s] for s in pl["fotos"].values()] + creditos_telas)
 
 
 def quadros(d, corpo, js, dur, pl, extra=None):
@@ -386,7 +399,7 @@ def main():
         for k, arq in telas.items():
             im = Image.open(a.telas / arq).convert("RGB"); im = im.crop((0, 0, 1170, min(im.height, 4200)))
             im.resize((800, int(im.height * 800 / 1170))).save(d / f"assets/{k}.png"); m[k] = f"assets/{k}.png"
-        corpo, js, fx, dur = fn(m, {"realce": [400, 220]})
+        corpo, js, fx, dur = fn(m, {"realce": [392, 262]})
         h = d / "reel.html"; h.write_text(html_reel(par, pal, corpo, js))
         js_r = d / "_render.js"; js_r.write_text(RENDER_JS)
         subprocess.run(["node", str(js_r), str(h), str(q), str(dur), str(FPS)], check=True); js_r.unlink()

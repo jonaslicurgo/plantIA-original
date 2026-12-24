@@ -16,12 +16,12 @@
   ],
   "uso_comercial": true,
   "arquivo": "trilhas/originais/trilha-calendula.wav",
-  "sha256": "d1c8c161fb5be8fce01900f16117a261a60651c2faad638eadc796534484d218",
+  "sha256": "9c4d80240fc9afaaf142abfda5cfe41c8c3fb05456ab8888b7f589eb7a273f29",
   "registrada_em": "2026-12-24",
   "observacao": "regenerável a partir do MIDI",
   "bpm": 100,
   "primeira_batida_s": 0.0,
-  "duracao_s": 15.6
+  "duracao_s": 18.0
  },
  {
   "id": "trilha-duas-fichas",

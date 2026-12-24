@@ -1,0 +1,343 @@
+{
+ "id": "10-reel-duas-fichas",
+ "formato": "1080x1920 H.264/AAC 30 qps",
+ "paleta": "lilas-violeta",
+ "fontes": "SIL Open Font License 1.1 (@fontsource)",
+ "legenda": "A florida no paredão é a babosa (Aloe vera). A que nasce entre as pedras é a beldroega (Portulaca oleracea). 🪴\n\nE a planta da sua casa? Tire uma foto com o PLANET-IA: o app sugere a identificação e mostra a ficha com as informações e as fontes.\n\nTeste grátis: link na bio.\n\n#babosa #beldroega #plantas #suculentas #PLANETIA",
+ "cta": "Teste grátis no link",
+ "layout": "reel(gancho+gancho+tela+gancho+tela+final)",
+ "aprovada": false,
+ "fotos": [
+  {
+   "arquivo": "fotos/aloe-vera.jpg",
+   "autor": "Jacek Pietruszewski",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/106550388",
+   "foto_id": 179012203,
+   "taxon_inat": "Aloe vera",
+   "grau": "research",
+   "w": 1536,
+   "h": 2048
+  },
+  {
+   "arquivo": "fotos/portulaca-oleracea.jpg",
+   "autor": "iNaturalist",
+   "licenca": "CC0 (domínio público)",
+   "fonte": "https://www.inaturalist.org/observations/210634425",
+   "foto_id": 372539790,
+   "taxon_inat": "Portulaca oleracea",
+   "grau": "research",
+   "w": 2048,
+   "h": 2048
+  },
+  {
+   "autor": "Collage by en:User:MidgleyDJ, original images from Wikimedia commons (Image:Aloe_vera_offsets.jpg and Image:Aloe_vera_C.jpg)",
+   "licenca": "CC BY-SA 3.0",
+   "fonte": "https://commons.wikimedia.org/wiki/File:Aloe_vera_flower_inset.png",
+   "uso": "foto dentro da tela do app"
+  },
+  {
+   "autor": "(c) Tyler Ekholm, some rights reserved (CC BY)",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://commons.wikimedia.org/wiki/File:Common_Purslane,_United_States_imported_from_iNaturalist_photo_541953905.jpg",
+   "uso": "foto dentro da tela do app"
+  }
+ ],
+ "layouts": [
+  "cena_gancho",
+  "cena_gancho",
+  "cena_tela",
+  "cena_gancho",
+  "cena_tela",
+  "cena_final"
+ ],
+ "publicacao": "bloqueada até aprovação expressa do proprietário",
+ "gerado_em": "2026-12-24T20:03:14",
+ "duracao_s": 18.8,
+ "trilha": {
+  "id": "trilha-duas-fichas",
+  "titulo": "Duas fichas (tema original)",
+  "autor": "PLANET-IA (composição própria)",
+  "origem": "composicao-propria",
+  "origem_descricao": "composição própria do estúdio",
+  "licenca": "obra própria; timbres do banco FluidR3_GM (licença MIT, pacote fluid-soundfont-gm)",
+  "comprovante": "ferramentas/estudio/musica.py e trilhas/originais/*.mid (partitura no repositório)",
+  "plataformas": [
+   "instagram",
+   "facebook",
+   "tiktok",
+   "youtube",
+   "site"
+  ],
+  "uso_comercial": true,
+  "arquivo": "trilhas/originais/trilha-duas-fichas.wav",
+  "sha256": "60716252ae20e31e93c7bbe7f3c8765759cf5d27399096b525c10be110204185",
+  "registrada_em": "2026-12-24",
+  "observacao": "regenerável a partir do MIDI",
+  "bpm": 112,
+  "primeira_batida_s": 0.0,
+  "duracao_s": 18.75
+ },
+ "audio": {
+  "razao_andamento": 1.0,
+  "inicio_na_trilha_s": 0.0,
+  "voz_sobre_musica_db": 16.0,
+  "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"
+ },
+ "narracao": {
+  "narracao": "Piper (local, gratuita)",
+  "voz": "pt_BR-cadu-medium",
+  "licenca_voz": {
+   "voz": "cadu (pt_BR, qualidade média)",
+   "programa": "Piper 1.9.2 (GPL-3.0-or-later; o áudio gerado não é coberto pela GPL)",
+   "dados_de_treino": "CC0 (https://github.com/OHF-Voice/voice-datasets)",
+   "modelo_base": "rdh (nl_BE, CC0)",
+   "fonte": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/MODEL_CARD",
+   "uso_comercial": true,
+   "credito_exigido": false,
+   "conferido_em": "2026-12-24"
+  }
+ },
+ "legendas": [
+  {
+   "k": 0,
+   "a": 0.25,
+   "b": 2.373,
+   "dur": 1.873,
+   "y": 1560,
+   "txt": "Você conhece essas duas plantas?",
+   "p": [
+    {
+     "w": "Você",
+     "a": 0.25
+    },
+    {
+     "w": "conhece",
+     "a": 0.531
+    },
+    {
+     "w": "essas",
+     "a": 0.953
+    },
+    {
+     "w": "duas",
+     "a": 1.28
+    },
+    {
+     "w": "plantas?",
+     "a": 1.561
+    }
+   ]
+  },
+  {
+   "k": 1,
+   "a": 2.45,
+   "b": 4.299,
+   "dur": 1.599,
+   "y": 250,
+   "txt": "Essa, florida no paredão…",
+   "p": [
+    {
+     "w": "Essa,",
+     "a": 2.45
+    },
+    {
+     "w": "florida",
+     "a": 2.873
+    },
+    {
+     "w": "no",
+     "a": 3.297
+    },
+    {
+     "w": "paredão…",
+     "a": 3.485
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "a": 6.65,
+   "b": 8.613,
+   "dur": 1.713,
+   "y": 1590,
+   "txt": "O app sugere: babosa.",
+   "p": [
+    {
+     "w": "O",
+     "a": 6.65
+    },
+    {
+     "w": "app",
+     "a": 6.821
+    },
+    {
+     "w": "sugere:",
+     "a": 7.107
+    },
+    {
+     "w": "babosa.",
+     "a": 7.735
+    }
+   ]
+  },
+  {
+   "k": 3,
+   "a": 8.85,
+   "b": 11.215,
+   "dur": 2.115,
+   "y": 250,
+   "txt": "E essa, que brota em qualquer canto?",
+   "p": [
+    {
+     "w": "E",
+     "a": 8.85
+    },
+    {
+     "w": "essa,",
+     "a": 8.982
+    },
+    {
+     "w": "que",
+     "a": 9.379
+    },
+    {
+     "w": "brota",
+     "a": 9.599
+    },
+    {
+     "w": "em",
+     "a": 9.908
+    },
+    {
+     "w": "qualquer",
+     "a": 10.084
+    },
+    {
+     "w": "canto?",
+     "a": 10.525
+    }
+   ]
+  },
+  {
+   "k": 4,
+   "a": 13.05,
+   "b": 15.038,
+   "dur": 1.738,
+   "y": 1590,
+   "txt": "O app sugere: beldroega.",
+   "p": [
+    {
+     "w": "O",
+     "a": 13.05
+    },
+    {
+     "w": "app",
+     "a": 13.208
+    },
+    {
+     "w": "sugere:",
+     "a": 13.471
+    },
+    {
+     "w": "beldroega.",
+     "a": 14.051
+    }
+   ]
+  },
+  {
+   "k": 5,
+   "a": 15.3,
+   "b": 18.426,
+   "dur": 2.876,
+   "y": 1440,
+   "txt": "Qual é a planta da sua casa? Teste grátis.",
+   "p": [
+    {
+     "w": "Qual",
+     "a": 15.3
+    },
+    {
+     "w": "é",
+     "a": 15.608
+    },
+    {
+     "w": "a",
+     "a": 15.762
+    },
+    {
+     "w": "planta",
+     "a": 15.916
+    },
+    {
+     "w": "da",
+     "a": 16.327
+    },
+    {
+     "w": "sua",
+     "a": 16.533
+    },
+    {
+     "w": "casa?",
+     "a": 16.789
+    },
+    {
+     "w": "Teste",
+     "a": 17.252
+    },
+    {
+     "w": "grátis.",
+     "a": 17.611
+    }
+   ]
+  }
+ ],
+ "verificacao": {
+  "falhas": [],
+  "alertas": [],
+  "medidas": {
+   "duracao": 18.8,
+   "largura": 1080,
+   "altura": 1920,
+   "fps": 30.0,
+   "codec_video": "h264",
+   "pix_fmt": "yuv420p",
+   "codec_audio": "aac",
+   "tem_audio": true,
+   "trechos_pretos": [],
+   "congelamentos": [],
+   "silencios": [],
+   "lufs_integrado": -15.4,
+   "pico_dbfs": -2.3
+  },
+  "sincronia": "todos os cortes e efeitos no tempo da música",
+  "aprovado_tecnico": true
+ },
+ "efeitos": "sintetizados pelo estúdio (originais)",
+ "roteiro": [
+  {
+   "t": 0.25,
+   "fala": "Você conhece essas duas plantas?"
+  },
+  {
+   "t": 2.45,
+   "fala": "Essa, florida no paredão…"
+  },
+  {
+   "t": 6.65,
+   "fala": "O app sugere: babosa."
+  },
+  {
+   "t": 8.85,
+   "fala": "E essa, que brota em qualquer canto?"
+  },
+  {
+   "t": 13.05,
+   "fala": "O app sugere: beldroega."
+  },
+  {
+   "t": 15.3,
+   "fala": "Qual é a planta da sua casa? Teste grátis."
+  }
+ ]
+}

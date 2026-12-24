@@ -68,7 +68,7 @@ def calendula(saida):
         b0 = c * 4; r, t3, q5 = ACORDES[ac]; ult = c == len(prog) - 1
         dur = 2 if ult else 4
         for x, o in ((r, 3), (t3, 4), (q5, 4)):
-            pad.n(b0, dur + (2 if ult else 0), nota(x, o), 58 if c == 0 else 66)
+            pad.n(b0, dur + (3.5 if ult else 0), nota(x, o), 58 if c == 0 else 66)
         arp = [nota(r, 5), nota(q5, 5), nota(t3, 6), nota(q5, 5), nota(r, 6), nota(q5, 5), nota(t3, 6), nota(q5, 5)]
         if not ult:
             for i, a in enumerate(arp):
@@ -91,13 +91,13 @@ def calendula(saida):
             bat.n(b0 + 3, 0.2, 50, 96); bat.n(b0 + 3.25, 0.2, 48, 96); bat.n(b0 + 3.5, 0.2, 45, 100); bat.n(b0 + 3.75, 0.2, 41, 104)
         if c in (1, 5):
             bat.n(b0, 1.5, 49, 88)                           # prato de ataque
-        if ult:
+        if ult:  # acorde final sustentado até o fim do Reel (~5 tempos)
             for x, o in ((r, 3), (t3, 4), (q5, 4), (r, 5)):
-                pia.n(b0, 2.5, nota(x, o), 82)
-            bai.n(b0, 2.5, nota(r, 2), 100); bat.n(b0, 0.3, 36, 112); bat.n(b0, 2.5, 49, 96)
+                pia.n(b0, 5, nota(x, o), 82)
+            bai.n(b0, 5, nota(r, 2), 100); bat.n(b0, 0.3, 36, 112); bat.n(b0, 4, 49, 96)
             cel.n(b0 + 0.5, 1.5, nota("F#", 6), 80); cel.n(b0 + 1, 1.5, nota("A", 6), 80); cel.n(b0 + 1.5, 2, nota("D", 7), 86)
     cel.n(3, 1, nota("A", 6), 70); cel.n(3.5, 1, nota("D", 7), 76)  # brilho antes da entrada da batida
-    salvar("trilha-calendula", bpm, [pad, mar, pia, bai, cel, bat], 26, saida)
+    salvar("trilha-calendula", bpm, [pad, mar, pia, bai, cel, bat], 30, saida)
 
 
 def duas_fichas(saida):

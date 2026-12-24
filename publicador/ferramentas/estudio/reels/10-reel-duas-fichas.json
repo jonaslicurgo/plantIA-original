@@ -4,11 +4,35 @@
  "velocidade": 1.05,
  "observacao": "112 BPM: tempo 0,536 s, compasso 2,143 s. Cenas: abertura 0–2,14 · babosa 2,14–6,43 · ficha 6,43–8,57 · beldroega 8,57–12,86 · ficha 12,86–15 · fecho 15–18,8.",
  "falas": [
-  {"t": 0.25, "texto": "Você conhece essas duas plantas?", "y": 1330},
-  {"t": 2.45, "texto": "Essa aqui, florida no paredão…", "y": 250},
-  {"t": 6.65, "texto": "É a babosa, Aloe vera.", "y": 1580},
-  {"t": 8.85, "texto": "E essa, que nasce entre as pedras?", "y": 250},
-  {"t": 13.05, "texto": "É a beldroega.", "y": 1580},
-  {"t": 15.3, "texto": "Qual é a planta da sua casa? Teste grátis.", "y": 1440}
+  {
+   "t": 0.25,
+   "texto": "Você conhece essas duas plantas?",
+   "y": 1560
+  },
+  {
+   "t": 2.45,
+   "texto": "Essa, florida no paredão…",
+   "y": 250
+  },
+  {
+   "t": 6.65,
+   "texto": "O app sugere: babosa.",
+   "y": 1590
+  },
+  {
+   "t": 8.85,
+   "texto": "E essa, que brota em qualquer canto?",
+   "y": 250
+  },
+  {
+   "t": 13.05,
+   "texto": "O app sugere: beldroega.",
+   "y": 1590
+  },
+  {
+   "t": 15.3,
+   "texto": "Qual é a planta da sua casa? Teste grátis.",
+   "y": 1440
+  }
  ]
 }
