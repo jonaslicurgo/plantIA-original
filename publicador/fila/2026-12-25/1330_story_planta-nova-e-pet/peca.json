@@ -7,10 +7,11 @@
   "instagram",
   "facebook"
  ],
- "aprovada": true,
+ "aprovada": false,
  "aprovacao": "autorização permanente 20/12/2026 (orgânico dentro da estratégia; verificações obrigatórias aprovadas)",
  "regra_marketing": true,
  "imagem": "story.jpg",
  "cta_na_arte": true,
- "link_destino": "https://planet.meuqi.ia.br (link da bio)"
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "cancelada": "ordem de parada do proprietário em 24/12/2026 12h48 (Brasília); não republicar sem autorização expressa"
 }
