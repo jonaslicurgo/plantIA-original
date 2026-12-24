@@ -1,0 +1,238 @@
+{
+  "campanha": "B",
+  "nome": "De Mão em Mão",
+  "linha": "Toda muda chega sem nome.",
+  "ideia_central": "No Brasil, planta passa de mão em mão: a vizinha dá um pedaço por cima do muro, embrulhado em jornal, num pote de margarina, e quase sempre sem nome. O filme acompanha uma dessas mudas: ela chega, sofre no lugar errado, o PLANET-IA sugere o que ela é e como cuidar, e a muda vinga a ponto de virar presente para o próximo vizinho, agora com nome.",
+  "insight": "Quem tem planta em casa conhece a cena: ganhou uma muda, ouviu \"pega fácil\" e ninguém lembrava o nome. Sem saber o que ela é, ninguém sabe quanto sol ou quanta água ela quer. O PLANET-IA é o elo que faltava nessa tradição brasileira de trocar mudas.",
+  "tom": "Crônica de bairro: calorosa, bem-humorada e observadora, sem pieguice. Ritmo de filme, não de anúncio; o silêncio e o som ambiente fazem a emoção. Nada de luto, doença ou drama pesado: o conflito é uma planta murchando no sol errado.",
+  "publico": "Brasileiros de 30 anos ou mais que têm plantas em casa, na varanda, no quintal ou na horta e trocam mudas com vizinhos, mães, tias e amigos; gente que reconhece o pote de margarina, o jornal e o muro baixo como parte da própria vida.",
+  "por_que_nao_e_slide": "É uma história filmada com pessoas reais, ação contínua e causa e efeito (ganha a muda, põe no sol, ela murcha, fotografa, muda de lugar, ela vinga, passa adiante). Não há foto parada: todos os planos são vídeo com movimento real (mãos, vento, água, pessoas andando). O texto não conduz: são só 3 inserções curtas, e a história se entende sem elas. O som é desenhado plano a plano (jornal, panela de pressão, cigarra, gota do regador, porta de tela, bem-te-vi). O app aparece em uso dentro da cena, por cima do ombro e em gravação de tela real, não como imagem colada.",
+  "personagens": [
+    "Cida (40 a 50 anos): prática e bem-humorada, de avental florido, cozinha em casa. Protagonista.",
+    "Dona Lurdes (70 e poucos): vizinha de muro, generosa e esquecida; dá a muda que \"pega fácil\".",
+    "Vizinho novo (30 e poucos): recém-mudado, caixas de mudança ao fundo; recebe a muda no final e fecha o ciclo.",
+    "O gato da casa: figurante silencioso na varanda (opcional, só se a família tiver um)."
+  ],
+  "musica_e_som": {
+    "estilo": "Quase sem música. Até 23 s, só som ambiente e efeitos diegéticos; nos últimos 7 s, um tema sutil de violão dedilhado (3 ou 4 acordes) que resolve no logo.",
+    "ambiente": "Gravado no local, com o celular: rua de bairro (moto distante, cachorro), bem-te-vi, cigarra de verão, panela de pressão, ventilador, porta de tela rangendo, chinelo no piso, regador, água entrando na terra, papel de jornal, vento nas folhas.",
+    "fonte_licenca": "Caminho principal: gravação própria (direito do PLANET-IA e das pessoas gravadas, sem licença de terceiros). Violão: composição original tocada e gravada por alguém da família ou por um amigo, com cessão de direitos por escrito (termo simples e gratuito) para uso comercial em redes sociais. Complemento, só se faltar algum som: Freesound filtrado só por CC0 (Creative Commons Zero, uso comercial sem atribuição; evitar CC BY-NC e, se usar CC BY, creditar o autor), https://freesound.org/help/faq/ ; ou efeitos sonoros do Pixabay (a licença de conteúdo permite uso comercial sem atribuição e proíbe revender ou distribuir o arquivo isolado), https://pixabay.com/service/license/ . Proibido: rádio ou TV ao fundo com música comercial, carro de som com gravação conhecida, qualquer música popular sem licença.",
+    "efeitos": "Só efeitos reais e diegéticos, em volume natural: estalo do jornal (gancho), apito da panela (corte), gota do regador (silêncio antes da virada), obturador do celular, porta de tela. Nada de whoosh, ding ou sons de interface inventados.",
+    "voz": "Vozes humanas reais, gravadas no set pelos próprios personagens (microfone de lapela com fio no celular ou um segundo celular perto, fora de quadro). Só três falas curtas: Lurdes (\"Pega fácil, viu? O nome... ih, esqueci.\"), Cida (\"Pega fácil. E o nome eu te passo.\") e Cida em off no final (\"Tira uma foto que ele te conta tudo.\"). Sem voz sintética."
+  },
+  "filme_30s": {
+    "planos": [
+      {
+        "n": 1,
+        "inicio_s": 0.0,
+        "fim_s": 2.0,
+        "enquadramento": "macro",
+        "movimento": "câmera na mão, leve aproximação acompanhando o gesto",
+        "acao": "Mãos de mulher desembrulham um jornal amassado e revelam uma muda num pote de margarina reaproveitado, com terra úmida.",
+        "luz": "sol da tarde atravessando o muro, contraluz quente",
+        "som": "papel de jornal estalando bem perto; bem-te-vi canta ao longe",
+        "texto_tela": "",
+        "transicao": "corte seco no último estalo do papel",
+        "desenho": "Close de mãos abrindo jornal; muda verde dentro de pote de margarina."
+      },
+      {
+        "n": 2,
+        "inicio_s": 2.0,
+        "fim_s": 4.5,
+        "enquadramento": "medio",
+        "movimento": "na altura do muro, câmera na mão com pequena correção",
+        "acao": "Por cima do muro baixo, Dona Lurdes (70 e poucos) entrega a muda para Cida (45). Lurdes: \"Pega fácil, viu? O nome... ih, esqueci.\" Cida ri.",
+        "luz": "luz natural de fim de tarde, rua de bairro",
+        "som": "rua de bairro: moto passando longe, cachorro latindo, risada curta das duas",
+        "texto_tela": "",
+        "transicao": "corte no movimento das mãos",
+        "desenho": "Duas mulheres conversando por cima de um muro de bairro; uma entrega a muda."
+      },
+      {
+        "n": 3,
+        "inicio_s": 4.5,
+        "fim_s": 6.5,
+        "enquadramento": "close",
+        "movimento": "fixo, de dentro da cozinha para a janela",
+        "acao": "Cida coloca o pote no parapeito da janela da cozinha, em pleno sol, e volta para o fogão.",
+        "luz": "sol duro e direto batendo na planta, cozinha na penumbra",
+        "som": "panela de pressão chiando, colher batendo na panela",
+        "texto_tela": "Toda muda chega sem nome.",
+        "transicao": "corte seco quando a panela apita",
+        "desenho": "Muda no parapeito da janela da cozinha sob sol forte; mulher de costas no fogão."
+      },
+      {
+        "n": 4,
+        "inicio_s": 6.5,
+        "fim_s": 8.5,
+        "enquadramento": "macro",
+        "movimento": "fixo; mesmo enquadramento em dois momentos (tarde e dia seguinte) unidos por fusão curta",
+        "acao": "As folhas da muda, antes firmes, aparecem caídas e opacas sob o sol forte.",
+        "luz": "sol a pino, sombra curta e dura",
+        "som": "cigarra de verão crescendo; ventilador ao fundo",
+        "texto_tela": "",
+        "transicao": "fusão curta de 6 quadros entre os dois momentos",
+        "desenho": "Macro de folhas murchas no parapeito, sol forte estourando ao fundo."
+      },
+      {
+        "n": 5,
+        "inicio_s": 8.5,
+        "fim_s": 10.5,
+        "enquadramento": "close",
+        "movimento": "câmera na mão, aproximação lenta do rosto",
+        "acao": "Cida, de avental, segura o regador sobre o vaso e hesita: não sabe se a planta quer mais água ou menos sol.",
+        "luz": "contraluz da janela, rosto com luz rebatida da parede",
+        "som": "gota pingando do bico do regador; o ambiente baixa até quase o silêncio",
+        "texto_tela": "",
+        "transicao": "corte no som da gota",
+        "desenho": "Rosto de mulher pensativa segurando um regador diante da janela."
+      },
+      {
+        "n": 6,
+        "inicio_s": 10.5,
+        "fim_s": 12.5,
+        "enquadramento": "maos",
+        "movimento": "acompanha as mãos do bolso até a altura do peito",
+        "acao": "Ela pousa o regador, tira o celular do bolso do avental e abre o PLANET-IA.",
+        "luz": "luz da cozinha, a tela ilumina levemente os dedos",
+        "som": "regador apoiado na pia (som metálico), toque na tela, cigarra distante",
+        "texto_tela": "",
+        "transicao": "corte de movimento: o celular sobe e entra no plano seguinte",
+        "desenho": "Mãos tirando o celular do bolso de um avental florido."
+      },
+      {
+        "n": 7,
+        "inicio_s": 12.5,
+        "fim_s": 15.0,
+        "enquadramento": "pov-celular",
+        "movimento": "por cima do ombro, enquadrando a tela e a planta real atrás dela",
+        "acao": "A câmera do app enquadra a folha; Cida toca para fotografar.",
+        "luz": "sol da janela, planta real nítida atrás do celular",
+        "som": "obturador do celular, natural e discreto; respiração curta de expectativa",
+        "texto_tela": "",
+        "transicao": "corte no clique do obturador",
+        "desenho": "Por cima do ombro: celular apontado para a muda, planta real ao fundo."
+      },
+      {
+        "n": 8,
+        "inicio_s": 15.0,
+        "fim_s": 18.5,
+        "enquadramento": "tela-app",
+        "movimento": "gravação de tela real, rolagem lenta feita pelo dedo",
+        "acao": "O PLANET-IA mostra a espécie sugerida e a ficha: luz, rega, cultivo e toxicidade. A rolagem para em luz e rega.",
+        "luz": "tela limpa, brilho alto, sem reflexos",
+        "som": "ambiente quase mudo: só a cigarra bem longe e o leve toque do dedo",
+        "texto_tela": "",
+        "transicao": "corte para a ação de Cida",
+        "desenho": "Tela real do app com o resultado e a ficha de cuidados rolando."
+      },
+      {
+        "n": 9,
+        "inicio_s": 18.5,
+        "fim_s": 20.5,
+        "enquadramento": "medio",
+        "movimento": "câmera na mão seguindo Cida pela porta",
+        "acao": "Cida tira o pote do sol, leva para a varanda na meia-sombra e o põe numa prateleira alta. O gato da casa observa da cadeira.",
+        "luz": "passagem do sol duro da cozinha para a sombra fresca e verde da varanda",
+        "som": "chinelo no piso, porta de tela rangendo, bem-te-vi mais perto",
+        "texto_tela": "",
+        "transicao": "corte seco quando o pote toca a prateleira",
+        "desenho": "Mulher levando o vaso para uma varanda sombreada; gato olhando da cadeira."
+      },
+      {
+        "n": 10,
+        "inicio_s": 20.5,
+        "fim_s": 23.0,
+        "enquadramento": "macro",
+        "movimento": "fixo, bem baixo, na altura da terra",
+        "acao": "Rega na medida: um fio de água entra na terra seca e escurece o solo.",
+        "luz": "luz suave e difusa da varanda",
+        "som": "água penetrando na terra, chiado leve; vento nas folhas",
+        "texto_tela": "Agora ela tem nome.",
+        "transicao": "corte por correspondência: da terra molhada para as folhas viçosas",
+        "desenho": "Macro de água sendo absorvida pela terra do pote."
+      },
+      {
+        "n": 11,
+        "inicio_s": 23.0,
+        "fim_s": 26.5,
+        "enquadramento": "aberto",
+        "movimento": "fixo no muro, depois pequeno avanço",
+        "acao": "Semanas depois (outra roupa, luz da manhã), a planta está cheia. Cida corta um galho, embrulha em jornal e entrega por cima do muro a um vizinho novo (30 e poucos, caixas de mudança atrás). Cida: \"Pega fácil. E o nome eu te passo.\" E mostra o celular.",
+        "luz": "manhã clara, luz lateral dourada",
+        "som": "pássaros da manhã, rua acordando, papel de jornal; entra um violão dedilhado bem baixo",
+        "texto_tela": "",
+        "transicao": "corte para as mãos do vizinho",
+        "desenho": "Mulher entregando muda embrulhada em jornal a um vizinho jovem por cima do muro."
+      },
+      {
+        "n": 12,
+        "inicio_s": 26.5,
+        "fim_s": 30.0,
+        "enquadramento": "maos",
+        "movimento": "aproximação lenta sobre filmagem real (sem congelar)",
+        "acao": "As mãos do vizinho seguram a muda embrulhada; ao fundo, desfocada, Cida acena. A assinatura do PLANET-IA (logo + slogan oficial) surge sobre a imagem em movimento. Voz de Cida, fora de quadro: \"Tira uma foto que ele te conta tudo.\"",
+        "luz": "manhã, fundo verde desfocado",
+        "som": "violão dedilhado resolve num acorde; pássaros; vento",
+        "texto_tela": "Experimente grátis. Link na bio.",
+        "transicao": "fim no acorde do violão; meio segundo final só com ambiente",
+        "desenho": "Mãos segurando muda em jornal; logo PLANET-IA e chamada sobre a cena."
+      }
+    ]
+  },
+  "versao_15s": "A mesma história comprimida em 8 planos: 1 (0 a 1,5 s, gancho do jornal), 3 (1,5 a 3 s, sol na janela, com \"Toda muda chega sem nome.\"), 4 (3 a 4,5 s, folhas murchas), 7 (4,5 a 6,5 s, foto pelo app por cima do ombro), 8 (6,5 a 9,5 s, tela real do resultado e da ficha), 9 (9,5 a 11 s, muda levada para a meia-sombra), 11 (11 a 13 s, planta viçosa entregue ao vizinho, só o gesto, sem fala) e 12 (13 a 15 s, assinatura e \"Experimente grátis. Link na bio.\"). Saem a fala de Lurdes, a hesitação com o regador, a rega em macro e o texto \"Agora ela tem nome.\" O violão entra em 11 s; a fala final em off continua.",
+  "ganchos_alternativos": [
+    "Abrir nas folhas murchas ao sol, com a cigarra alta e a voz de Lurdes em off: \"Pega fácil, viu?\" (ironia imediata).",
+    "Abrir com o vizinho novo recebendo a muda em jornal e contar tudo em flashback; Cida: \"Essa aqui também chegou sem nome.\"",
+    "Abrir no rosto de Cida com o regador, em silêncio total, só a gota pingando: a dúvida \"quanto de água?\" que todo mundo já teve."
+  ],
+  "legenda_instagram": "Toda muda chega sem nome. 🌱\n\nA vizinha dá por cima do muro, embrulhada em jornal: \"pega fácil\". E o nome? Ninguém lembra.\n\nNo PLANET-IA, você tira uma foto da planta e o aplicativo sugere a espécie e mostra a ficha: características, cuidados, cultivo, luz, rega, possíveis pragas e doenças, toxicidade e usos.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\nExperimente grátis: link na bio.\n\nE você, tem alguma planta que chegou sem nome? Conta aqui. 👇\n\n#plantas #plantasemcasa #mudas #jardinagem #varanda #PLANETIA",
+  "producao": {
+    "custo_zero": "Filmagem em um fim de semana com família ou amigos do proprietário como elenco, numa casa com muro baixo, cozinha com janela e varanda. Celular próprio (4K ou 1080p, 30 qps), luz natural, som gravado no próprio celular. Montagem e mixagem na central com ffmpeg, que já está instalado e não precisa de placa de vídeo. Violão gravado por alguém próximo. Nenhuma despesa.",
+    "elenco": "Três pessoas reais e conhecidas (Cida, Dona Lurdes, vizinho novo), cada uma com termo de autorização de uso de imagem e voz assinado (gratuito, modelo simples). Sem atores profissionais no caminho gratuito; não usar crianças nem quem não autorizar.",
+    "locacoes": [
+      "Muro baixo entre duas casas ou portão de bairro (planos 2 e 11)",
+      "Cozinha com janela que pegue sol da tarde (planos 3 a 6)",
+      "Parapeito da janela (planos 4, 7 e 8)",
+      "Varanda ou área com meia-sombra e prateleira alta (planos 9 e 10)"
+    ],
+    "equipamento": "Um celular para filmar (vídeo com exposição e foco travados, 30 qps; 60 qps nos macros para uma leve câmera lenta); um segundo celular com o PLANET-IA para a gravação de tela; microfone de lapela com fio (só se já tiver) ou um segundo celular gravando o áudio perto da cena; isopor ou cartolina branca como rebatedor; livros como apoio fixo; uma muda real num pote de margarina sem rótulo, jornal e regador.",
+    "lista_para_filmar": [
+      "Gancho: mãos desembrulhando o jornal (3 tomadas, contraluz)",
+      "Entrega por cima do muro com a fala de Lurdes (5 tomadas, variando o jeito de falar)",
+      "Pote na janela ao sol; Cida no fogão com panela de pressão de verdade",
+      "Folhas ao sol, mesmo enquadramento em dois momentos (câmera apoiada em livros)",
+      "Rosto de Cida com o regador, hesitando",
+      "Mãos tirando o celular do avental e abrindo o app",
+      "Por cima do ombro: app fotografando a planta real",
+      "Gravação de tela do resultado real (ver gravacao_de_tela)",
+      "Caminhada da cozinha até a varanda; pote na prateleira; gato, se estiver por perto",
+      "Macro da água entrando na terra",
+      "Final \"semanas depois\": outra roupa, luz da manhã, planta-mãe viçosa; corte do galho, embrulho, entrega ao vizinho com a fala",
+      "Mãos do vizinho com a muda (fundo para a assinatura)",
+      "Sons isolados, 30 s cada e sem fala: rua, bem-te-vi, cigarra, panela de pressão, porta de tela, regador, jornal, chinelo, vento",
+      "Falas regravadas perto do microfone, em cômodo silencioso (segurança para a mixagem)"
+    ],
+    "gravacao_de_tela": "Gravar a tela real do celular (gravador nativo do Android ou do iPhone) enquanto o PLANET-IA analisa a foto da mesma muda usada no filme. Usar o resultado que o app devolver, sem tela falsa e sem editar o texto do resultado. Se a sugestão não corresponder à planta, repetir com outra foto ou outra planta, nunca falsificar. Ligar o modo não perturbe, esconder notificações, brilho no máximo. Rolar devagar até luz e rega, passando pela toxicidade.",
+    "sons_ambientes": "Gravação própria no local (direito próprio). Complemento só se necessário: Freesound com filtro CC0 (https://freesound.org/help/faq/) ou efeitos sonoros do Pixabay, de uso comercial gratuito e sem atribuição, com redistribuição isolada proibida (https://pixabay.com/service/license/). Registrar cada arquivo numa planilha: nome, autor, URL, licença e data do download.",
+    "opcional_pago": "SÓ COM AUTORIZAÇÃO EXPRESSA DO PROPRIETÁRIO: três atores profissionais com cachê e termo de cessão; diretor de fotografia ou pequena produtora por uma diária (câmera, lente macro, luz, som direto); violonista ou compositor com cessão comercial; mixagem de som e correção de cor profissionais. Nada disso é necessário para o caminho gratuito.",
+    "tempo_estimado": "Pré-produção: 1 dia (escolher muda, locais e elenco; assinar autorizações). Filmagem: uma tarde de sol e uma manhã, de 5 a 7 h no total. Gravação de tela e sons: 1 h. Montagem, som e legendas na central: 1 dia. Depois, prévia obrigatória para o proprietário antes de qualquer publicação.",
+    "riscos": [
+      "O app pode sugerir outra espécie: filmar a tela com o resultado real e, se preciso, trocar de planta; nunca encenar a tela.",
+      "Imagem e voz: obter autorização por escrito de cada pessoa que aparece ou fala, inclusive quem passar ao fundo.",
+      "Marcas: o pote não pode ter rótulo e o jornal não pode mostrar marca nem manchete legível.",
+      "A planta viçosa do final é a planta-mãe real; o filme não diz que o app \"salvou\" a planta, só mostra que ela foi para o lugar certo.",
+      "Vazamento de música de rádio, TV ou carro de som no áudio: regravar.",
+      "Dependência do sol: tarde para os planos de sol forte e manhã para o final; ter um dia reserva.",
+      "Não atores travados: falas curtas, várias tomadas e liberdade para dizer do próprio jeito."
+    ]
+  },
+  "conformidade": "1) Aplicativo de IA para plantas: o PLANET-IA aparece como app no celular, em uso, e é nomeado na assinatura e na legenda. 2) Identificação por foto: os planos 7 e 8 mostram a foto e o resultado; a fala final e a legenda reforçam \"tire uma foto\". 3) Funcionalidades: a ficha mostra espécie sugerida, luz, rega, cultivo e toxicidade; a legenda cita características, cuidados, pragas, doenças, toxicidade e usos. 4) Nome e identidade visual: logo e slogan oficial no plano final. 5) Convite grátis: \"Experimente grátis. Link na bio.\" na tela e na legenda. 6) Link validado: \"link na bio\" (planet.meuqi.ia.br) no Instagram; link clicável no Facebook. 7) App funcionando: gravação de tela real, sem tela falsa. 8) Não é página genérica de jardinagem: o app é a virada da história. Proibições: sem promessa médica, cura ou uso como remédio; o app \"sugere\", sem acerto garantido e sem \"100%\"; ninguém fala em comer a planta nem em segurança para consumo; nenhuma menção a fornecedor, modelo de IA ou tecnologia; sem preço, plano ou promoção. A legenda tem PLANET-IA, \"aplicativo\", \"foto\" e \"grátis\" (conferência automática do publicar.py). Licenças: imagem e voz próprias com autorização; som próprio, CC0 ou Pixabay; violão original com cessão; nenhuma música popular. Textos na tela: 3, cada um com até 6 palavras (a assinatura com logo e slogan é a marca obrigatória). Sem luto e sem tom piegas.",
+  "fontes_pesquisa": [
+    "Pexels, só como reserva de b-roll (não serve para os personagens): https://help.pexels.com/hc/en-us/articles/360042295214-Can-I-use-the-photos-and-videos-for-a-commercial-project , https://help.pexels.com/hc/en-us/articles/360042295174-What-is-the-license-of-the-photos-and-videos-on-Pexels e https://pexels.com/terms-of-service : uso pessoal e comercial gratuito, sem atribuição; pessoas identificáveis podem exigir consentimento; é proibido retratá-las de forma ofensiva ou negativa e usá-las em propaganda política.",
+    "Pixabay, resumo da licença de conteúdo: https://pixabay.com/service/license/ (fotos, vídeos, música e efeitos sonoros para uso comercial, sem atribuição; proibido vender o arquivo isolado, usar conteúdo com marcas reconhecíveis em produtos e serviços ou usar de forma enganosa).",
+    "Freesound, FAQ: https://freesound.org/help/faq/ (filtrar por CC0 para uso comercial sem atribuição; CC BY exige crédito; CC BY-NC proíbe uso comercial).",
+    "Referência de linguagem: formato micro-movie de 15 a 30 s, com arquitetura de história em vez de arquitetura de venda, e filmes de produto premium sem música, apoiados no desenho de som. Referência só indicativa, sem copiar peça específica.",
+    "Observação: as licenças foram conferidas pelos resultados de busca das páginas oficiais, porque o acesso direto a pexels.com, pixabay.com e freesound.org está bloqueado na rede desta sessão. Reconfirmar a licença na página de cada arquivo no momento do download."
+  ]
+}
