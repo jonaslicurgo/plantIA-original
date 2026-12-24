@@ -1,0 +1,23 @@
+{
+ "id": "02-feed-ervas-mosaico",
+ "formato": "feed",
+ "layout": "mosaico",
+ "paleta": "limao-tinta",
+ "fontes": "dmserif+bricolage",
+ "legenda": "Manjericão, alecrim e sálvia: três ervas de cozinha e uma só família botânica, a Lamiaceae. 🌿\n\nO alecrim, aliás, hoje é classificado no gênero Salvia (Salvia rosmarinus), o mesmo da sálvia.\n\nQuer saber de que família é a planta da sua horta? Tire uma foto com o PLANET-IA e veja nome, família e a ficha completa.\n\nTeste grátis: link na bio.\n\n#ervas #horta #botanica #manjericao #alecrim #PLANETIA",
+ "cta": "Descubra a sua",
+ "aprovada": false,
+ "creditos": [
+  "Alecrim (salvia-rosmarinus): Margalob, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Rosemary_in_bloom.JPG",
+  "Manjericão (ocimum-basilicum): Photo by David J. Stang, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ocimum_basilicum_8zz.jpg",
+  "Sálvia (salvia-officinalis): Didier Descouens, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:(MHNT)_Salvia_officinalis_flowers.jpg"
+ ],
+ "fotos": [
+  "ocimum-basilicum",
+  "salvia-officinalis",
+  "salvia-rosmarinus"
+ ],
+ "layouts": [
+  "mosaico"
+ ]
+}

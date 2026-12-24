@@ -1,0 +1,15 @@
+{
+ "id": "05-story-ficha-zoom",
+ "formato": "story",
+ "layout": "ficha_zoom",
+ "paleta": "branco-vermelho",
+ "fontes": "archivo+plexmono",
+ "legenda": "Story explicativo com tela real da ficha da flor-da-fortuna + figurinha de link.",
+ "cta": "Abra o app grátis",
+ "aprovada": false,
+ "creditos": [],
+ "fotos": [],
+ "layouts": [
+  "ficha_zoom"
+ ]
+}

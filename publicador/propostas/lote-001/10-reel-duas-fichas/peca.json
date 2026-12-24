@@ -1,0 +1,35 @@
+{
+ "id": "10-reel-duas-fichas",
+ "formato": "reel",
+ "paleta": "lilas-violeta",
+ "fontes": "archivo+space",
+ "legenda": "A do vaso é a babosa (Aloe vera). A que nasce entre as pedras é a beldroega (Portulaca oleracea). 🪴\n\nE a planta da sua casa? Tire uma foto com o PLANET-IA: o app sugere a identificação e mostra a ficha com as informações e as fontes.\n\nTeste grátis: link na bio.\n\n#babosa #beldroega #plantas #suculentas #PLANETIA",
+ "cta": "Teste grátis no link",
+ "layout": "reel(gancho+gancho+tela+gancho+tela+final)",
+ "aprovada": false,
+ "creditos": [
+  "Babosa (aloe-vera): Collage by en:User:MidgleyDJ, original images from Wikimedia commons (Image:Aloe_vera_offsets.jpg and Image:Aloe_vera_C.jpg), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Aloe_vera_flower_inset.png",
+  "Beldroega (portulaca-oleracea): (c) Tyler Ekholm, some rights reserved (CC BY), CC BY 4.0, https://commons.wikimedia.org/wiki/File:Common_Purslane,_United_States_imported_from_iNaturalist_photo_541953905.jpg"
+ ],
+ "fotos": [
+  "aloe-vera",
+  "portulaca-oleracea"
+ ],
+ "layouts": [
+  "cena_gancho",
+  "cena_gancho",
+  "cena_tela",
+  "cena_gancho",
+  "cena_tela",
+  "cena_final"
+ ],
+ "roteiro": [
+  "0–2,4 s · GANCHO · cartela lilás: \"Duas plantas comuns. Duas fichas.\"",
+  "2,4–4,6 s · PLANTA 1 · foto da babosa · \"A do vaso…\" + selo \"Babosa\"",
+  "4,6–7,4 s · TELA REAL · ficha Babosa / Aloe vera com destaque no nome · \"…é Aloe vera.\"",
+  "7,4–9,8 s · PLANTA 2 · foto da beldroega · \"E a que nasce entre as pedras?\" + selo \"Beldroega\"",
+  "9,8–12,6 s · TELA REAL · ficha Beldroega / Portulaca oleracea · \"…é Portulaca oleracea.\"",
+  "12,6–15 s · CHAMADA · \"Qual é a planta da sua casa?\" + \"Tire uma foto e descubra com o PLANET-IA.\" + \"Teste grátis no link\"",
+  "Áudio: sem trilha no arquivo; música da biblioteca liberada da plataforma na publicação manual."
+ ]
+}

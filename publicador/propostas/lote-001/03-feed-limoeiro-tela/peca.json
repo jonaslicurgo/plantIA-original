@@ -1,0 +1,19 @@
+{
+ "id": "03-feed-limoeiro-tela",
+ "formato": "feed",
+ "layout": "tela_diagonal",
+ "paleta": "ceu-marinho",
+ "fontes": "syne+space",
+ "legenda": "Uma foto do limoeiro e, no app, a ficha: Limoeiro, Citrus × limon, família Rutaceae. 🍋\n\nO PLANET-IA analisa a foto da planta com inteligência artificial, sugere a identificação e reúne as informações da ficha com as fontes citadas.\n\nA identificação por foto é uma sugestão: em caso de dúvida, confirme com um profissional.\n\nExperimente grátis: link na bio.\n\n#limoeiro #plantas #jardinagem #PLANETIA",
+ "cta": "Fotografe uma planta",
+ "aprovada": false,
+ "creditos": [
+  "Limoeiro (citrus-limon): Elena Chochkova, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:P1030323.JPG"
+ ],
+ "fotos": [
+  "citrus-limon"
+ ],
+ "layouts": [
+  "tela_diagonal"
+ ]
+}

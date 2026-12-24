@@ -1,0 +1,19 @@
+{
+ "id": "08-story-cha-enquete",
+ "formato": "story",
+ "layout": "enquete",
+ "paleta": "noite-dourado",
+ "fontes": "fraunces+space",
+ "legenda": "Story com enquete nativa (Sim/Não); a resposta entra no story seguinte ou na mesma arte, conforme a publicação manual.",
+ "cta": "Descubra mais no PLANET-IA",
+ "aprovada": false,
+ "creditos": [
+  "Planta-do-chá (camellia-sinensis): AxelBoldt at en.wikipedia, Public domain, https://commons.wikimedia.org/wiki/File:Csinensis.jpg"
+ ],
+ "fotos": [
+  "camellia-sinensis"
+ ],
+ "layouts": [
+  "enquete"
+ ]
+}

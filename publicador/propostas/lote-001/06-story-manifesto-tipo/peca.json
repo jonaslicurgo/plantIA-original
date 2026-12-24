@@ -1,0 +1,15 @@
+{
+ "id": "06-story-manifesto-tipo",
+ "formato": "story",
+ "layout": "tipografico",
+ "paleta": "amarelo-preto",
+ "fontes": "bricolage+caveat",
+ "legenda": "Story só tipográfico com a mensagem central + figurinha de link.",
+ "cta": "Teste grátis no link",
+ "aprovada": false,
+ "creditos": [],
+ "fotos": [],
+ "layouts": [
+  "tipografico"
+ ]
+}

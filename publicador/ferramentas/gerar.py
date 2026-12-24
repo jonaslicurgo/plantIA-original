@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUBSTITUÍDO em 24/12/2026 por ferramentas/estudio/ (molde único causava repetição). Mantido só como histórico.
 """Gera as 10 peças de 20/12/2026 (posicionamento: PLANET-IA é um APLICATIVO de IA para plantas).
 
 Usa só telas reais do aplicativo capturadas localmente (pasta demo) e imagens já aprovadas da página de vendas.

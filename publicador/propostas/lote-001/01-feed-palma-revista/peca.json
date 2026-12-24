@@ -1,0 +1,19 @@
+{
+ "id": "01-feed-palma-revista",
+ "formato": "feed",
+ "layout": "revista",
+ "paleta": "areia-petroleo",
+ "fontes": "playfair+space",
+ "legenda": "Palma-forrageira, nome científico Opuntia ficus-indica, da família Cactaceae. 🌵\n\nCruzou com um cacto e ficou na dúvida? Tire uma foto: o PLANET-IA sugere a identificação e mostra nome popular, nome científico, família e as informações da ficha, com as fontes citadas.\n\nExperimente grátis pelo link da bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#plantas #cactos #botanica #identificarplantas #PLANETIA",
+ "cta": "Experimente grátis",
+ "aprovada": false,
+ "creditos": [
+  "Palma-forrageira (opuntia-ficus-indica): YG01, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Dikenli_%C4%B0ncir_(Opuntia_ficus-indica)_Gaziantep_Turkey.IMG_1104.jpg"
+ ],
+ "fotos": [
+  "opuntia-ficus-indica"
+ ],
+ "layouts": [
+  "revista"
+ ]
+}
