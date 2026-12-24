@@ -103,7 +103,7 @@ def rms(x):
 
 def mixar(musica, efeitos, voz, legendas, dur, destino):
     n = int(SR * dur)
-    mus = musica / rms(musica) * 0.07  # cama musical
+    mus = musica / rms(musica) * 0.07 if musica is not None else np.zeros((n, 2), np.float32)  # cama musical (None = versão sem música)
     fx = np.zeros((n, 2), np.float32)
     gerar = {"whoosh": MV.whoosh, "obturador": MV.obturador, "toque": MV.toque, "brilho": MV.brilho}
     for t, nome, ganho, *arg in efeitos:
@@ -123,7 +123,8 @@ def mixar(musica, efeitos, voz, legendas, dur, destino):
             d = alvo[i] - ganho[i - 1]
             ganho[i] = ganho[i - 1] + d / (sobe if d < 0 else desce)
         mus *= ganho[:, None]
-        medidas["voz_sobre_musica_db"] = round(float(20 * np.log10(rms(v[ativo]) / rms(mus[ativo].mean(axis=1)))), 1)
+        if musica is not None:
+            medidas["voz_sobre_musica_db"] = round(float(20 * np.log10(rms(v[ativo]) / rms(mus[ativo].mean(axis=1)))), 1)
         mix = mus + fx + v[:, None]
     else:
         mix = mus + fx
@@ -237,16 +238,44 @@ def reel(rid, out, repo, telas, fontes, trilha=None, narrar=True, plataforma="in
     return qc["aprovado_tecnico"]
 
 
+def comparar(pasta, saida):
+    """Duas versões do mesmo Reel já gerado: COM e SEM música. O vídeo é copiado sem recompressão (imagem idêntica);
+    narração (uma única síntese), efeitos e legendas iguais; só a trilha muda."""
+    meta = json.loads((pasta / "peca.json").read_text()); rid = meta["id"]
+    roteiro = json.loads((AQUI / "reels" / f"{rid}.json").read_text()); pl = MV.PLANOS[rid]; dur = meta["duracao_s"]
+    _, _, fx, _ = MV.PLANOS[rid]["fn"]({"foto": {"arquivo": "", "autor": "", "licenca": ""}, "tela": "", "tela_cred": "",
+        "fa": {"arquivo": "", "autor": "", "licenca": ""}, "fb": {"arquivo": "", "autor": "", "licenca": ""}, "ta": "", "tb": "",
+        "ta_cred": "", "tb_cred": ""}, {"realce": [392, 262]})
+    voz, legendas, info = NR.narrar(roteiro["falas"], saida / "_falas", roteiro.get("velocidade", 1.0))
+    for l_novo, l_video in zip(legendas, meta["legendas"]):  # as legendas já estão gravadas na imagem: a fala tem de coincidir
+        if abs(l_novo["a"] - l_video["a"]) > 0.001 or abs(l_novo["dur"] - l_video["dur"]) > 0.08:
+            raise SystemExit(f"a narração ressintetizada não coincide com a legenda gravada ('{l_video['txt']}'): gere o Reel de novo")
+    reg = TR.obter(meta["trilha"]["id"]); musica, _ = trilha_no_andamento(reg, pl["bpm"], dur, roteiro.get("inicio_compassos", 0))
+    saida.mkdir(parents=True, exist_ok=True); out = {}
+    for nome, mus in (("com-musica", musica), ("sem-musica", None)):
+        a = saida / f"_{nome}.wav"; mixar(mus, fx, voz, legendas, dur, a)
+        v = saida / f"{rid}-{nome}.mp4"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(pasta / "reel.mp4"), "-i", str(a), "-map", "0:v", "-map", "1:a",
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", str(v)], check=True)
+        a.unlink(); out[nome] = verificar(v, dur, pl["bpm"], fx)
+        print(nome, "técnico", "OK" if out[nome]["aprovado_tecnico"] else "REPROVADO", out[nome].get("medidas", {}).get("lufs_integrado"), "LUFS", out[nome]["falhas"] + out[nome]["alertas"])
+    shutil.rmtree(saida / "_falas", ignore_errors=True)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = ap.add_subparsers(dest="cmd", required=True)
     s.add_parser("auditar")
+    x = s.add_parser("comparar"); x.add_argument("pasta", type=Path); x.add_argument("saida", type=Path)
     x = s.add_parser("verificar"); x.add_argument("video")
     x = s.add_parser("reel"); x.add_argument("ids", nargs="+"); x.add_argument("--saida", type=Path, required=True)
     x.add_argument("--repo", type=Path, required=True); x.add_argument("--telas", type=Path, required=True)
     x.add_argument("--fontes", type=Path, required=True); x.add_argument("--trilha"); x.add_argument("--sem-narracao", action="store_true")
     x.add_argument("--plataforma", default="instagram", choices=["instagram", "facebook", "tiktok", "youtube"])
     a = ap.parse_args()
+    if a.cmd == "comparar":
+        r = comparar(a.pasta, a.saida); sys.exit(0 if all(x["aprovado_tecnico"] for x in r.values()) else 1)
     if a.cmd == "auditar":
         sys.exit(0 if auditar() else 1)
     if a.cmd == "verificar":
