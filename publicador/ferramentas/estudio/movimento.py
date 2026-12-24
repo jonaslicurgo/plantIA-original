@@ -130,10 +130,13 @@ CSS_BASE = r"""
 """
 
 
-def html_reel(par, paleta, corpo, js):
+def html_reel(par, paleta, corpo, js, extra=None):
+    """extra = (css, html, js) de camadas adicionais, como as legendas; o JS extra pode definir legenda(t)."""
+    ec, eh, ej = extra or ("", "", "")
     return (f"<!doctype html><html lang=pt-BR><head><meta charset=utf-8><style>{ID.css_fontes(par)}\n{ID.css_paleta(paleta)}\n"
-            f"{ID.BASE.replace('{W}', '1080').replace('{H}', '1920')}\n{CSS_BASE}</style></head><body>{corpo}"
-            f"<div id=grao></div><script>{JS_BASE}\n{js}\nwindow.render=render;</script></body></html>")
+            f"{ID.BASE.replace('{W}', '1080').replace('{H}', '1920')}\n{CSS_BASE}\n{ec}</style></head><body>{corpo}{eh}"
+            f"<div id=grao></div><script>{JS_BASE}\n{js}\n{ej}\n"
+            f"const _base=render;window.render=(t)=>{{_base(t);if(typeof legenda==='function')legenda(t)}};</script></body></html>")
 
 
 def cred(ft):
@@ -203,7 +206,7 @@ function render(t){grao(t);
  const w=out(seg(t,9.6,9.85)); S('c4',{transform:`translateX(${(1-w)*1080}px)`,filter:`blur(${(1-w)*10}px)`});
  linha('k1',t,9.75); linha('k2',t,10.2); linha('k3',t,10.8); linha('k4',t,11.1); linha('k5',t,11.4);
  // 5 · fecho: logo com mola, frases no tempo, botão pulsa nos tempos fortes
- S('logo',{transform:`scale(${mola(seg(t,12.0,12.6))})`});
+ S('logo',{transform:`scale(${mola(seg(t,12.0,12.6))}) translateY(${-14*Math.sin((t-12)*Math.PI/1.2)}px) rotate(${2*Math.sin((t-12)*Math.PI/2.4)}deg)`});
  linha('e1',t,12.6); linha('e2',t,13.2); S('e3',{opacity:seg(t,13.8,14.1)});
  const p=t>14.4?0.06*Math.max(0,Math.cos(((t-14.4)%1.2)/1.2*Math.PI*2)):0;
  S('e4',{opacity:seg(t,13.8,14.0),transform:`translateX(-50%) scale(${mola(seg(t,13.8,14.3))*(1+p)})`});
@@ -280,7 +283,7 @@ function render(t){{grao(t);
  linha('h1',t,6*B+0.2); S('rb',{{opacity:seg(t,6*B+2*T,6*B+2*T+0.12),transform:`scale(${{1.08-0.08*out(seg(t,6*B+2*T,6*B+2*T+0.3))}})`}});
  // fecho no compasso 8, acorde final em 8B
  S('c6',{{clipPath:`circle(${{out(seg(t,7*B,7*B+0.5))*150}}% at 50% 50%)`}});
- S('logo',{{transform:`scale(${{mola(seg(t,7*B+0.1,7*B+0.7))}})`}});
+ S('logo',{{transform:`scale(${{mola(seg(t,7*B+0.1,7*B+0.7))}}) translateY(${{-14*Math.sin((t-7*B)*Math.PI/(2*T))}}px) rotate(${{2*Math.sin((t-7*B)*Math.PI/(4*T))}}deg)`}});
  linha('z1',t,7*B+T); linha('z2',t,7*B+2*T); S('z3',{{opacity:seg(t,7*B+3*T,7*B+3*T+0.3)}});
  const p=t>8*B?0.06*Math.max(0,Math.cos(((t-8*B)%(2*T))/(2*T)*Math.PI*2)):0;
  S('z4',{{opacity:seg(t,8*B-0.1,8*B),transform:`translateX(-50%) scale(${{mola(seg(t,8*B-0.1,8*B+0.4))*(1+p)}})`}});
@@ -305,6 +308,53 @@ const { chromium } = require('playwright');
   await b.close();
 })();
 """
+
+
+PLANOS = {
+    "09-reel-calendula": {"par": "syne+bricolage", "paleta": "rosa-vinho", "fn": reel_calendula, "trilha": "trilha-calendula",
+                          "bpm": 100, "capa_s": 2.25, "fotos": {"foto": "calendula-officinalis"},
+                          "telas": {"tela": "calendula-officinalis_full.png"}},
+    "10-reel-duas-fichas": {"par": "archivo+space", "paleta": "lilas-violeta", "fn": reel_duas, "trilha": "trilha-duas-fichas",
+                            "bpm": 112, "capa_s": 3.9, "fotos": {"fa": "aloe-vera", "fb": "portulaca-oleracea"},
+                            "telas": {"ta": "aloe-vera_full.png", "tb": "portulaca-oleracea_full.png"}},
+}
+
+
+def preparar(rid, out, repo, telas, fontes):
+    """Monta a pasta do Reel (fontes, fotos, telas). Devolve (pasta, corpo, js, efeitos, duração, plano)."""
+    pl = PLANOS[rid]; reg = json.loads((AQUI / "fotos/fotos.json").read_text())
+    d = out / rid; (d / "assets").mkdir(parents=True, exist_ok=True); (d / "fontes").mkdir(exist_ok=True)
+    t1, x1, m1 = ID.FONTES[pl["par"]]
+    for fam in {t1, x1, m1} - {None}:
+        for arq in (fontes / fam / "files").glob(f"{fam}-latin-*-*.woff2"):
+            shutil.copy(arq, d / "fontes" / arq.name)
+    shutil.copy(repo / "plantia/static/pwa/planet-ia-512.png", d / "assets/simbolo.png")
+    rng = np.random.default_rng(5)
+    Image.fromarray(rng.integers(0, 255, (300, 300), dtype=np.uint8), "L").save(d / "assets/grao.png")
+    m = {}
+    for k, sid in pl["fotos"].items():
+        shutil.copy(AQUI / reg[sid]["arquivo"], d / f"assets/{sid}.jpg")
+        m[k] = dict(reg[sid], arquivo=f"assets/{sid}.jpg")
+    for k, arq in pl["telas"].items():
+        im = Image.open(telas / arq).convert("RGB"); im = im.crop((0, 0, 1170, min(im.height, 4200)))
+        im.resize((800, int(im.height * 800 / 1170))).save(d / f"assets/{k}.png"); m[k] = f"assets/{k}.png"
+    corpo, js, fx, dur = pl["fn"](m, {"realce": [400, 220]})
+    return d, corpo, js, fx, dur, dict(pl, fotos_usadas=[reg[s] for s in pl["fotos"].values()])
+
+
+def quadros(d, corpo, js, dur, pl, extra=None):
+    """Escreve reel.html e gera os quadros JPEG (30 qps) com o navegador."""
+    q = d / "quadros-video"; shutil.rmtree(q, ignore_errors=True); q.mkdir()
+    h = d / "reel.html"; h.write_text(html_reel(pl["par"], pl["paleta"], corpo, js, extra))
+    js_r = d / "_render.js"; js_r.write_text(RENDER_JS)
+    subprocess.run(["node", str(js_r), str(h), str(q), str(dur), str(FPS)], check=True); js_r.unlink()
+    return q
+
+
+def exportar(q, audio, destino):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(q / "q%04d.jpg"), "-i", str(audio),
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-profile:v", "high",
+                    "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", str(destino)], check=True)
 
 
 def main():

@@ -1,0 +1,3 @@
+{"voz": "jeff (pt_BR, qualidade média)", "programa": "Piper 1.9.2 (GPL-3.0-or-later; o áudio gerado não é coberto pela GPL)",
+ "dados_de_treino": "CC0 (https://github.com/OHF-Voice/voice-datasets)", "modelo_base": "rdh (nl_BE, CC0)",
+ "fonte": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/jeff/medium/MODEL_CARD", "uso_comercial": true, "credito_exigido": false, "conferido_em": "2026-12-24"}

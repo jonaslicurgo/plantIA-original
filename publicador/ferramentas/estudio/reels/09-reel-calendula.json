@@ -1,0 +1,13 @@
+{
+ "id": "09-reel-calendula",
+ "trilha": "trilha-calendula",
+ "velocidade": 1.05,
+ "observacao": "100 BPM: tempo 0,6 s. Cenas: gancho 0–2,4 · visor 2,4–4,8 · tela 4,8–9,6 · família 9,6–12 · fecho 12–17,4. 'y' = topo da legenda em px.",
+ "falas": [
+  {"t": 0.3, "texto": "Sabe o nome dessa flor?", "y": 300},
+  {"t": 2.6, "texto": "É só apontar a câmera e fotografar.", "y": 1430},
+  {"t": 5.1, "texto": "O app sugere a espécie e abre a ficha completa.", "y": 1560},
+  {"t": 9.65, "texto": "Calêndula: parente da camomila e do girassol.", "y": 1250},
+  {"t": 12.6, "texto": "Tire uma foto e descubra. Experimente grátis.", "y": 1330}
+ ]
+}

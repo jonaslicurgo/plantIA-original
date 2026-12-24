@@ -1,0 +1,5 @@
+# faixas de bibliotecas externas (ex.: Meta Sound Collection) não podem ser redistribuídas num repositório público
+entrada/*
+!entrada/.gitkeep
+# trilhas originais: regeneráveis pelo musica.py (o MIDI e o registro ficam no git)
+originais/*.wav

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "trilha-calendula",
+  "titulo": "Calêndula (tema original)",
+  "autor": "PLANET-IA (composição própria)",
+  "origem": "composicao-propria",
+  "origem_descricao": "composição própria do estúdio",
+  "licenca": "obra própria; timbres do banco FluidR3_GM (licença MIT, pacote fluid-soundfont-gm)",
+  "comprovante": "ferramentas/estudio/musica.py e trilhas/originais/*.mid (partitura no repositório)",
+  "plataformas": [
+   "instagram",
+   "facebook",
+   "tiktok",
+   "youtube",
+   "site"
+  ],
+  "uso_comercial": true,
+  "arquivo": "trilhas/originais/trilha-calendula.wav",
+  "sha256": "d1c8c161fb5be8fce01900f16117a261a60651c2faad638eadc796534484d218",
+  "registrada_em": "2026-12-24",
+  "observacao": "regenerável a partir do MIDI",
+  "bpm": 100,
+  "primeira_batida_s": 0.0,
+  "duracao_s": 15.6
+ },
+ {
+  "id": "trilha-duas-fichas",
+  "titulo": "Duas fichas (tema original)",
+  "autor": "PLANET-IA (composição própria)",
+  "origem": "composicao-propria",
+  "origem_descricao": "composição própria do estúdio",
+  "licenca": "obra própria; timbres do banco FluidR3_GM (licença MIT, pacote fluid-soundfont-gm)",
+  "comprovante": "ferramentas/estudio/musica.py e trilhas/originais/*.mid (partitura no repositório)",
+  "plataformas": [
+   "instagram",
+   "facebook",
+   "tiktok",
+   "youtube",
+   "site"
+  ],
+  "uso_comercial": true,
+  "arquivo": "trilhas/originais/trilha-duas-fichas.wav",
+  "sha256": "60716252ae20e31e93c7bbe7f3c8765759cf5d27399096b525c10be110204185",
+  "registrada_em": "2026-12-24",
+  "observacao": "regenerável a partir do MIDI",
+  "bpm": 112,
+  "primeira_batida_s": 0.0,
+  "duracao_s": 18.75
+ }
+]
