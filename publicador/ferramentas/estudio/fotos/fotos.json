@@ -1,0 +1,123 @@
+{
+ "helianthus-annuus": {
+  "arquivo": "fotos/helianthus-annuus.jpg",
+  "autor": "Philippe Hornus",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/344471449",
+  "foto_id": 644651587,
+  "taxon_inat": "Helianthus annuus",
+  "grau": "research",
+  "w": 1503,
+  "h": 2000
+ },
+ "ocimum-basilicum": {
+  "arquivo": "fotos/ocimum-basilicum.jpg",
+  "autor": "iNaturalist",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/68201605",
+  "foto_id": 110372060,
+  "taxon_inat": "Ocimum basilicum",
+  "grau": "research",
+  "w": 2048,
+  "h": 1536
+ },
+ "salvia-rosmarinus": {
+  "arquivo": "fotos/salvia-rosmarinus.jpg",
+  "autor": "iNaturalist",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/106603616",
+  "foto_id": 179113899,
+  "taxon_inat": "Salvia rosmarinus",
+  "grau": "research",
+  "w": 1500,
+  "h": 1500
+ },
+ "salvia-officinalis": {
+  "arquivo": "fotos/salvia-officinalis.jpg",
+  "autor": "Diego Rodríguez Hernández",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/216577400",
+  "foto_id": 383039617,
+  "taxon_inat": "Salvia officinalis lavandulifolia",
+  "grau": "research",
+  "w": 1536,
+  "h": 2048
+ },
+ "opuntia-ficus-indica": {
+  "arquivo": "fotos/opuntia-ficus-indica.jpg",
+  "autor": "iNaturalist",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/261461072",
+  "foto_id": 469728811,
+  "taxon_inat": "Opuntia ficus-indica",
+  "grau": "research",
+  "w": 2048,
+  "h": 1542
+ },
+ "matricaria-chamomilla": {
+  "arquivo": "fotos/matricaria-chamomilla.jpg",
+  "autor": "Chris Taklis",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/75327720",
+  "foto_id": 123220951,
+  "taxon_inat": "Matricaria chamomilla",
+  "grau": "research",
+  "w": 2048,
+  "h": 1536
+ },
+ "kalanchoe-blossfeldiana": {
+  "arquivo": "fotos/kalanchoe-blossfeldiana.jpg",
+  "autor": "birdzilla",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/149770683",
+  "foto_id": 258127638,
+  "taxon_inat": "Kalanchoe blossfeldiana",
+  "grau": "research",
+  "w": 1536,
+  "h": 2048
+ },
+ "camellia-sinensis": {
+  "arquivo": "fotos/camellia-sinensis.jpg",
+  "autor": "iNaturalist",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/35671396",
+  "foto_id": 56275191,
+  "taxon_inat": "Camellia sinensis",
+  "grau": "research",
+  "w": 2048,
+  "h": 1536
+ },
+ "calendula-officinalis": {
+  "arquivo": "fotos/calendula-officinalis.jpg",
+  "autor": "Lauren Ware",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/161430040",
+  "foto_id": 279027215,
+  "taxon_inat": "Calendula officinalis",
+  "grau": "research",
+  "w": 1536,
+  "h": 2048
+ },
+ "aloe-vera": {
+  "arquivo": "fotos/aloe-vera.jpg",
+  "autor": "Jacek Pietruszewski",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/106550388",
+  "foto_id": 179012203,
+  "taxon_inat": "Aloe vera",
+  "grau": "research",
+  "w": 1536,
+  "h": 2048
+ },
+ "portulaca-oleracea": {
+  "arquivo": "fotos/portulaca-oleracea.jpg",
+  "autor": "iNaturalist",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/210634425",
+  "foto_id": 372539790,
+  "taxon_inat": "Portulaca oleracea",
+  "grau": "research",
+  "w": 2048,
+  "h": 2048
+ }
+}

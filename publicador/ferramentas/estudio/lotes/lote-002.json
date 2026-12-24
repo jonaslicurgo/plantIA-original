@@ -1,0 +1,332 @@
+{
+ "lote": "002 — revisão premium (24/12/2026): fotos em alta resolução e composições corrigidas",
+ "pecas": [
+  {
+   "id": "01-feed-girassol-revista",
+   "formato": "feed",
+   "layout": "revista",
+   "paleta": "noite-dourado",
+   "fontes": "playfair+space",
+   "foto": "helianthus-annuus",
+   "foco": "center 30%",
+   "kicker": "Guia de espécies",
+   "titulo_html": "Toda flor tem nome. <i>Descubra o dela.</i>",
+   "fatos": [
+    "Helianthus annuus",
+    "Família Asteraceae",
+    "Girassol"
+   ],
+   "apoio": "Fotografe e veja a ficha da planta.",
+   "cta": "Experimente grátis",
+   "legenda": "Girassol, nome científico Helianthus annuus, da família Asteraceae. 🌻\n\nToda planta tem um nome, e o PLANET-IA ajuda a descobrir. Tire uma foto: o aplicativo analisa a imagem, sugere a identificação e mostra nome popular, nome científico, família e a ficha com as fontes citadas.\n\nExperimente grátis pelo link da bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#girassol #flores #botanica #identificarplantas #PLANETIA"
+  },
+  {
+   "id": "02-feed-ervas-mosaico",
+   "formato": "feed",
+   "layout": "mosaico",
+   "paleta": "limao-tinta",
+   "fontes": "dmserif+bricolage",
+   "fotos": [
+    "salvia-officinalis",
+    "ocimum-basilicum",
+    "salvia-rosmarinus"
+   ],
+   "nomes": [
+    [
+     "Sálvia",
+     "Salvia officinalis"
+    ],
+    [
+     "Manjericão",
+     "Ocimum basilicum"
+    ],
+    [
+     "Alecrim",
+     "Salvia rosmarinus"
+    ]
+   ],
+   "kicker": "Família Lamiaceae",
+   "titulo_html": "Três ervas, <em>uma só família.</em>",
+   "apoio": "O PLANET-IA mostra a família botânica de cada planta que você fotografa.",
+   "cta": "Descubra a sua",
+   "legenda": "Sálvia, manjericão e alecrim: três ervas de cozinha e uma só família botânica, a Lamiaceae. 🌿 Repare nas flores: todas têm o formato de \"lábios\" típico da família.\n\nO alecrim, aliás, hoje é classificado no gênero Salvia (Salvia rosmarinus), o mesmo da sálvia.\n\nQuer saber de que família é a planta da sua horta? Tire uma foto com o PLANET-IA e veja nome, família e a ficha completa.\n\nTeste grátis: link na bio.\n\n#ervas #horta #botanica #alecrim #salvia #PLANETIA"
+  },
+  {
+   "id": "03-feed-palma-tela",
+   "formato": "feed",
+   "layout": "tela_diagonal",
+   "paleta": "areia-petroleo",
+   "fontes": "syne+space",
+   "foto": "opuntia-ficus-indica",
+   "tela": {
+    "arquivo": "opuntia-ficus-indica_full.png",
+    "recorte": [
+     0,
+     0,
+     1170,
+     2400
+    ]
+   },
+   "titulo_html": "Da foto à <em>ficha completa.</em>",
+   "apoio": "Nome popular, nome científico, família botânica e fontes citadas, numa tela só.",
+   "rotulo_tela": "Tela real do app",
+   "cta": "Fotografe uma planta",
+   "legenda": "Uma foto da palma e, no app, a ficha: Palma-forrageira, Opuntia ficus-indica, família Cactaceae. 🌵\n\nO PLANET-IA analisa a foto da planta com inteligência artificial, sugere a identificação e reúne as informações da ficha com as fontes citadas.\n\nA identificação por foto é uma sugestão: em caso de dúvida, confirme com um profissional.\n\nExperimente grátis: link na bio.\n\n#cactos #palma #plantas #PLANETIA"
+  },
+  {
+   "id": "04-story-camomila-polaroid",
+   "formato": "story",
+   "layout": "polaroid",
+   "paleta": "papel-kraft",
+   "fontes": "fraunces+caveat",
+   "foto": "matricaria-chamomilla",
+   "titulo": "Margarida ou camomila?",
+   "legenda_mao": "Matricaria chamomilla",
+   "resposta_titulo": "É camomila!",
+   "resposta": "Ela é da família Asteraceae, a mesma das margaridas. Fotografe a sua e veja a ficha no PLANET-IA.",
+   "cta": "Fotografe a sua",
+   "legenda": "Story com enquete: \"Margarida ou camomila?\" → resposta e figurinha de link para a página do PLANET-IA."
+  },
+  {
+   "id": "05-story-ficha-zoom",
+   "formato": "story",
+   "layout": "ficha_zoom",
+   "paleta": "branco-vermelho",
+   "fontes": "archivo+plexmono",
+   "tela": {
+    "arquivo": "citrus-limon_full.png",
+    "recorte": [
+     0,
+     520,
+     1170,
+     2525
+    ]
+   },
+   "kicker": "Tela real",
+   "titulo_html": "O que a ficha <em>mostra.</em>",
+   "notas": [
+    [
+     500,
+     "Nome popular, científico e família"
+    ],
+    [
+     940,
+     "Foto com autor e licença"
+    ],
+    [
+     1330,
+     "Avisos de segurança com as fontes"
+    ]
+   ],
+   "apoio": "A foto não confirma a espécie: o PLANET-IA sugere a identificação e mostra o que as fontes dizem.",
+   "cta": "Abra o app grátis",
+   "legenda": "Story explicativo com a tela real da ficha do limoeiro + figurinha de link."
+  },
+  {
+   "id": "06-story-manifesto-tipo",
+   "formato": "story",
+   "layout": "tipografico",
+   "paleta": "amarelo-preto",
+   "fontes": "bricolage+caveat",
+   "linhas": [
+    "Fotografe.",
+    "Descubra.",
+    "Cuide."
+   ],
+   "apoio": "Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA.",
+   "cta": "Teste grátis no link",
+   "legenda": "Story tipográfico com visor de câmera (foto real da flor-da-fortuna) + figurinha de link.",
+   "foto": "kalanchoe-blossfeldiana",
+   "foco": "center 45%",
+   "rotulo_visor": "Flor-da-fortuna · Kalanchoe blossfeldiana"
+  },
+  {
+   "id": "07-story-passos-inicio",
+   "formato": "story",
+   "layout": "passos_tela",
+   "paleta": "menta-ameixa",
+   "fontes": "dmserif+space",
+   "tela": {
+    "arquivo": "inicio.png",
+    "recorte": [
+     0,
+     0,
+     1170,
+     2514
+    ]
+   },
+   "titulo_html": "Como funciona<br><em>em 3 passos</em>",
+   "passos": [
+    [
+     "Tire a foto",
+     "Pela câmera ou da galeria."
+    ],
+    [
+     "Veja a sugestão",
+     "Nome popular, científico e família."
+    ],
+    [
+     "Abra a ficha",
+     "Informações e fontes citadas."
+    ]
+   ],
+   "nota": "Tela inicial real do aplicativo.",
+   "cta": "Comece grátis",
+   "legenda": "Story tutorial com a tela inicial real + figurinha de link."
+  },
+  {
+   "id": "08-story-cha-enquete",
+   "formato": "story",
+   "layout": "enquete",
+   "paleta": "ceu-marinho",
+   "fontes": "fraunces+space",
+   "foto": "camellia-sinensis",
+   "titulo": "Chá verde e chá preto vêm da mesma planta?",
+   "opcoes": [
+    "Sim",
+    "Não"
+   ],
+   "certa": 0,
+   "resposta": "Sim: os dois vêm da Camellia sinensis. Muda o processamento das folhas.",
+   "cta": "Descubra mais no PLANET-IA",
+   "legenda": "Story com enquete nativa (Sim/Não); a resposta entra no story seguinte ou na mesma arte, conforme a publicação manual.",
+   "foco": "22% center"
+  },
+  {
+   "id": "09-reel-calendula",
+   "formato": "reel",
+   "paleta": "rosa-vinho",
+   "fontes": "syne+bricolage",
+   "cenas": [
+    {
+     "layout": "cena_gancho",
+     "foto": "calendula-officinalis",
+     "titulo_html": "Essa flor laranja <em>tem nome.</em>",
+     "tag": "Qual é?",
+     "duracao": 2.8
+    },
+    {
+     "layout": "cena_tela",
+     "tela": {
+      "arquivo": "calendula-officinalis_full.png",
+      "recorte": [
+       0,
+       0,
+       1170,
+       1950
+      ]
+     },
+     "titulo_html": "Uma foto e o app <em>sugere o nome.</em>",
+     "destaque": [
+      830,
+      260
+     ],
+     "duracao": 3.4
+    },
+    {
+     "layout": "cena_gancho",
+     "titulo_html": "Calêndula é da família <em>Asteraceae</em>, a mesma da camomila e do girassol.",
+     "duracao": 3.4
+    },
+    {
+     "layout": "cena_final",
+     "titulo": "Tire uma foto. Descubra a planta.",
+     "apoio": "Experimente grátis o PLANET-IA.",
+     "cta": "Link na bio",
+     "duracao": 2.8
+    }
+   ],
+   "cta": "Link na bio",
+   "roteiro": [
+    "0–3 s · GANCHO · foto da calêndula em tela cheia · texto: \"Essa flor laranja tem nome.\" + selo \"Qual é?\"",
+    "3–6 s · DEMONSTRAÇÃO · tela real da ficha (Calêndula · Calendula officinalis · Asteraceae) com destaque no nome · texto: \"Uma foto e o app sugere o nome.\"",
+    "6–9,5 s · CURIOSIDADE VERIFICADA · cartela: \"Calêndula é da família Asteraceae, a mesma da camomila e do girassol.\"",
+    "9,5–12 s · CHAMADA · símbolo + \"Tire uma foto. Descubra a planta.\" + \"Experimente grátis o PLANET-IA.\" + \"Link na bio\"",
+    "Áudio: sem trilha no arquivo; na publicação manual, escolher uma música da biblioteca liberada da própria plataforma. Narração opcional (mesmo texto da tela)."
+   ],
+   "legenda": "Essa flor laranja tem nome: calêndula, Calendula officinalis, da família Asteraceae, a mesma da camomila e do girassol. 🌼\n\nCom o PLANET-IA você tira uma foto da planta e o app sugere a identificação e mostra a ficha com as fontes citadas.\n\nExperimente grátis: link na bio.\n\n#calendula #flores #jardim #botanica #PLANETIA"
+  },
+  {
+   "id": "10-reel-duas-fichas",
+   "formato": "reel",
+   "paleta": "lilas-violeta",
+   "fontes": "archivo+space",
+   "cenas": [
+    {
+     "layout": "cena_gancho",
+     "titulo_html": "Duas plantas comuns. <em>Duas fichas.</em>",
+     "duracao": 2.4
+    },
+    {
+     "layout": "cena_gancho",
+     "foto": "aloe-vera",
+     "titulo_html": "Essa, florida no paredão…",
+     "tag": "Babosa",
+     "duracao": 2.2
+    },
+    {
+     "layout": "cena_tela",
+     "tela": {
+      "arquivo": "aloe-vera_full.png",
+      "recorte": [
+       0,
+       0,
+       1170,
+       1950
+      ]
+     },
+     "titulo_html": "…é <em>Aloe vera.</em>",
+     "destaque": [
+      830,
+      260
+     ],
+     "duracao": 2.8
+    },
+    {
+     "layout": "cena_gancho",
+     "foto": "portulaca-oleracea",
+     "titulo_html": "E a que nasce <em>entre as pedras?</em>",
+     "tag": "Beldroega",
+     "duracao": 2.4
+    },
+    {
+     "layout": "cena_tela",
+     "tela": {
+      "arquivo": "portulaca-oleracea_full.png",
+      "recorte": [
+       0,
+       0,
+       1170,
+       1950
+      ]
+     },
+     "titulo_html": "…é <em>Portulaca oleracea.</em>",
+     "destaque": [
+      830,
+      260
+     ],
+     "duracao": 2.8
+    },
+    {
+     "layout": "cena_final",
+     "titulo": "Qual é a planta da sua casa?",
+     "apoio": "Tire uma foto e descubra com o PLANET-IA.",
+     "cta": "Teste grátis no link",
+     "duracao": 2.6
+    }
+   ],
+   "cta": "Teste grátis no link",
+   "roteiro": [
+    "0–2,4 s · GANCHO · cartela lilás: \"Duas plantas comuns. Duas fichas.\"",
+    "2,4–4,6 s · PLANTA 1 · babosa florida (inflorescências amarelas) · \"Essa, florida no paredão…\" + selo \"Babosa\"",
+    "4,6–7,4 s · TELA REAL · ficha Babosa / Aloe vera com destaque no nome · \"…é Aloe vera.\"",
+    "7,4–9,8 s · PLANTA 2 · foto da beldroega · \"E a que nasce entre as pedras?\" + selo \"Beldroega\"",
+    "9,8–12,6 s · TELA REAL · ficha Beldroega / Portulaca oleracea · \"…é Portulaca oleracea.\"",
+    "12,6–15 s · CHAMADA · \"Qual é a planta da sua casa?\" + \"Tire uma foto e descubra com o PLANET-IA.\" + \"Teste grátis no link\"",
+    "Áudio: sem trilha no arquivo; música da biblioteca liberada da plataforma na publicação manual."
+   ],
+   "legenda": "A florida no paredão é a babosa (Aloe vera). A que nasce entre as pedras é a beldroega (Portulaca oleracea). 🪴\n\nE a planta da sua casa? Tire uma foto com o PLANET-IA: o app sugere a identificação e mostra a ficha com as informações e as fontes.\n\nTeste grátis: link na bio.\n\n#babosa #beldroega #plantas #suculentas #PLANETIA",
+   "capa_cena": 2
+  }
+ ]
+}

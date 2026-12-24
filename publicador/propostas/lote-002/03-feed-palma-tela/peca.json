@@ -1,0 +1,19 @@
+{
+ "id": "03-feed-palma-tela",
+ "formato": "feed",
+ "layout": "tela_diagonal",
+ "paleta": "areia-petroleo",
+ "fontes": "syne+space",
+ "legenda": "Uma foto da palma e, no app, a ficha: Palma-forrageira, Opuntia ficus-indica, família Cactaceae. 🌵\n\nO PLANET-IA analisa a foto da planta com inteligência artificial, sugere a identificação e reúne as informações da ficha com as fontes citadas.\n\nA identificação por foto é uma sugestão: em caso de dúvida, confirme com um profissional.\n\nExperimente grátis: link na bio.\n\n#cactos #palma #plantas #PLANETIA",
+ "cta": "Fotografe uma planta",
+ "aprovada": false,
+ "creditos": [
+  "Palma-forrageira (opuntia-ficus-indica): iNaturalist, CC0 (domínio público), https://www.inaturalist.org/observations/261461072"
+ ],
+ "fotos": [
+  "opuntia-ficus-indica"
+ ],
+ "layouts": [
+  "tela_diagonal"
+ ]
+}

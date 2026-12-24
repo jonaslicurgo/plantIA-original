@@ -1,0 +1,19 @@
+{
+ "id": "06-story-manifesto-tipo",
+ "formato": "story",
+ "layout": "tipografico",
+ "paleta": "amarelo-preto",
+ "fontes": "bricolage+caveat",
+ "legenda": "Story tipográfico com visor de câmera (foto real da flor-da-fortuna) + figurinha de link.",
+ "cta": "Teste grátis no link",
+ "aprovada": false,
+ "creditos": [
+  "Flor-da-fortuna (kalanchoe-blossfeldiana): birdzilla, CC BY 4.0, https://www.inaturalist.org/observations/149770683"
+ ],
+ "fotos": [
+  "kalanchoe-blossfeldiana"
+ ],
+ "layouts": [
+  "tipografico"
+ ]
+}

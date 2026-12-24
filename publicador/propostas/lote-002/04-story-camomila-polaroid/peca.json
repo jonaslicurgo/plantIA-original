@@ -1,0 +1,19 @@
+{
+ "id": "04-story-camomila-polaroid",
+ "formato": "story",
+ "layout": "polaroid",
+ "paleta": "papel-kraft",
+ "fontes": "fraunces+caveat",
+ "legenda": "Story com enquete: \"Margarida ou camomila?\" → resposta e figurinha de link para a página do PLANET-IA.",
+ "cta": "Fotografe a sua",
+ "aprovada": false,
+ "creditos": [
+  "Camomila (matricaria-chamomilla): Chris Taklis, CC BY 4.0, https://www.inaturalist.org/observations/75327720"
+ ],
+ "fotos": [
+  "matricaria-chamomilla"
+ ],
+ "layouts": [
+  "polaroid"
+ ]
+}

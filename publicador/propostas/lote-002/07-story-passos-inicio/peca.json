@@ -1,0 +1,15 @@
+{
+ "id": "07-story-passos-inicio",
+ "formato": "story",
+ "layout": "passos_tela",
+ "paleta": "menta-ameixa",
+ "fontes": "dmserif+space",
+ "legenda": "Story tutorial com a tela inicial real + figurinha de link.",
+ "cta": "Comece grátis",
+ "aprovada": false,
+ "creditos": [],
+ "fotos": [],
+ "layouts": [
+  "passos_tela"
+ ]
+}

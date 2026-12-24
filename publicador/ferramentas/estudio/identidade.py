@@ -35,6 +35,7 @@ FONTES = {
     "archivo+space":      ("archivo-black", "space-grotesk", None),
     "dmserif+plexmono":   ("dm-serif-display", "ibm-plex-mono", None),
     "syne+space":         ("syne", "space-grotesk", None),
+    "dmserif+space":      ("dm-serif-display", "space-grotesk", None),
 }
 PESOS = {"fraunces": (400, 700), "dm-serif-display": (400,), "space-grotesk": (400, 700),
          "bricolage-grotesque": (400, 700, 800), "caveat": (400, 700), "archivo-black": (400,),
@@ -58,7 +59,7 @@ def css_paleta(nome):
     return f":root{{--bg:{bg};--ink:{ink};--a1:{a1};--a2:{a2};--pap:{pap}}}"
 
 
-e = lambda s: escape(str(s or ""))
+e = lambda s: escape(str(s or "")).replace("PLANET-IA", '<span style="white-space:nowrap">PLANET-IA</span>')  # a marca nunca quebra no hífen
 
 
 def marca(cor="var(--ink)"):
@@ -78,7 +79,7 @@ body{width:{W}px;height:{H}px;overflow:hidden;position:relative;background:var(-
 .marca img{width:56px;height:56px}
 .cred{font-family:var(--texto),FreeSerif,sans-serif;font-size:17px;opacity:.85}
 .cta{display:inline-block;background:var(--a1);color:var(--bg);font-weight:700;font-size:32px;padding:20px 34px;border-radius:60px}
-.foto{background-size:cover;background-position:center}
+.foto{background-size:cover;background-position:center;filter:contrast(1.05) saturate(1.06)}
 .tela{background-size:100% auto;background-position:top center;background-repeat:no-repeat}
 """
 
@@ -111,22 +112,23 @@ def mosaico(p, f):
     fs = f["fotos"]
     cel = lambda i, cls: (f'<div class="t {cls} foto" style="background-image:url({fs[i]["arquivo"]})">'
                           f'<div class=n><b>{e(p["nomes"][i][0])}</b><span>{e(p["nomes"][i][1])}</span></div>'
-                          f'{credito(fs[i])}</div>')
+                          '</div>')
     return f"""<style>
 .topo{{position:absolute;top:56px;left:60px;right:60px;display:flex;justify-content:space-between;align-items:flex-start}}
 h1{{position:absolute;top:150px;left:60px;right:60px;font-family:var(--titulo);font-size:76px;line-height:1;letter-spacing:-1px}}
-h1 em{{color:var(--a2);font-style:normal;background:linear-gradient(transparent 62%,var(--a1) 0)}}
+h1 em{{color:var(--a2);font-style:italic}}
 .g{{position:absolute;top:350px;left:60px;right:60px;height:780px;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;gap:18px}}
 .t{{border-radius:26px;position:relative;overflow:hidden}}.a{{grid-row:1/3}}
-.n{{position:absolute;left:18px;bottom:44px;background:var(--pap);border-radius:16px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.18)}}
+.n{{position:absolute;left:18px;bottom:18px;background:var(--pap);border-radius:16px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.18)}}
 .n b{{display:block;font-size:30px}}.n span{{font-size:21px;opacity:.75;font-style:italic}}
-.t .cred{{position:absolute;left:20px;bottom:12px;font-size:14px}}
+.fc{{position:absolute;left:60px;right:60px;top:1142px;font-size:16px;opacity:.75}}
 .base{{position:absolute;left:60px;right:60px;bottom:52px;display:flex;justify-content:space-between;align-items:center;font-size:28px}}
 .cta{{background:var(--ink);color:var(--bg)}}
 </style>
 <div class=topo>{marca()}<span style="font-size:26px;letter-spacing:3px;text-transform:uppercase;color:var(--a2)">{e(p['kicker'])}</span></div>
 <h1>{p['titulo_html']}</h1>
 <div class=g>{cel(0,'a')}{cel(1,'b')}{cel(2,'c')}</div>
+<div class=fc>Fotos: {' · '.join(e(x['autor']) + ' (' + e(x['licenca']) + ')' for x in fs)}</div>
 <div class=base><span style="max-width:520px">{e(p['apoio'])}</span><span class=cta>{e(p['cta'])}</span></div>"""
 
 
@@ -142,8 +144,8 @@ h1 em{{color:var(--a1);font-style:normal}}
 .card{{position:absolute;right:70px;top:120px;width:420px;height:860px;border-radius:34px;transform:rotate(4deg);
 box-shadow:0 40px 80px rgba(0,0,0,.35);border:10px solid #fff;background-color:#fff}}
 .lbl{{position:absolute;right:90px;top:1000px;transform:rotate(4deg);background:var(--a2);color:var(--ink);font-weight:700;font-size:24px;padding:10px 18px;border-radius:10px}}
-.circ{{position:absolute;left:60px;top:820px;width:300px;height:300px;border-radius:50%;border:12px solid var(--pap)}}
-.cred{{position:absolute;left:380px;top:1080px;color:var(--ink)}}
+.circ{{position:absolute;left:60px;top:700px;width:400px;height:400px;border-radius:50%;border:12px solid var(--pap)}}
+.cred{{position:absolute;left:70px;top:664px;color:var(--ink)}}
 .base{{position:absolute;left:60px;right:60px;bottom:50px;display:flex;justify-content:space-between;align-items:center}}
 .cta{{background:var(--ink);color:var(--pap);font-size:28px}}
 </style><div class=diag></div><div class=marcaw>{marca()}</div>
@@ -160,14 +162,14 @@ def polaroid(p, f):
 body{{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 60%),var(--bg)}}
 .marcaw{{position:absolute;top:70px;left:70px}}
 h1{{position:absolute;top:180px;left:70px;right:70px;font-family:var(--titulo);font-size:96px;line-height:1;letter-spacing:-1px}}
-.pol{{position:absolute;top:470px;left:120px;width:840px;background:var(--pap);padding:34px 34px 140px;transform:rotate(-3deg);box-shadow:0 30px 60px rgba(0,0,0,.3)}}
-.pol .im{{width:100%;height:760px}}
+.pol{{position:absolute;top:430px;left:120px;width:840px;background:var(--pap);padding:34px 34px 130px;transform:rotate(-3deg);box-shadow:0 30px 60px rgba(0,0,0,.3)}}
+.pol .im{{width:100%;height:700px}}
 .pol .mao{{position:absolute;left:40px;right:40px;bottom:36px;font-family:var(--mao);font-size:64px;color:var(--a1);text-align:center}}
-.fita{{position:absolute;top:440px;left:430px;width:220px;height:60px;background:rgba(255,255,255,.55);transform:rotate(-6deg)}}
-.cred{{position:absolute;left:130px;top:1440px;color:var(--ink)}}
-.resp{{position:absolute;left:70px;right:70px;top:1500px;background:var(--a2);color:var(--pap);border-radius:28px;padding:34px 40px;font-size:36px;line-height:1.3}}
+.fita{{position:absolute;top:400px;left:430px;width:220px;height:60px;background:rgba(255,255,255,.55);transform:rotate(-6deg)}}
+.cred{{position:absolute;left:130px;top:1350px;color:var(--ink)}}
+.resp{{position:absolute;left:70px;right:70px;top:1410px;background:var(--a2);color:var(--pap);border-radius:28px;padding:34px 40px;font-size:36px;line-height:1.3}}
 .resp b{{font-family:var(--mao);font-size:52px;color:var(--pap);display:block}}
-.cta{{position:absolute;left:70px;bottom:70px;background:var(--a1);color:var(--pap)}}
+.cta{{position:absolute;left:70px;bottom:80px;background:var(--a1);color:var(--pap)}}
 </style><div class=marcaw>{marca()}</div><h1>{e(p['titulo'])}</h1>
 <div class=pol><div class="im foto" style="background-image:url({ft['arquivo']})"></div><div class=mao>{e(p['legenda_mao'])}</div></div>
 <div class=fita></div>{credito(ft,'var(--ink)',False)}
@@ -183,11 +185,12 @@ def ficha_zoom(p, f):
 .k{{position:absolute;top:80px;right:70px;font-family:var(--texto);font-size:24px;letter-spacing:3px;color:var(--a1);text-transform:uppercase}}
 h1{{position:absolute;top:180px;left:70px;right:70px;font-family:var(--titulo);font-size:84px;line-height:1;letter-spacing:-1px}}
 h1 em{{color:var(--a1);font-style:italic}}
-.z{{position:absolute;top:470px;left:70px;width:700px;height:1080px;border-radius:24px;border:3px solid var(--ink);background-color:#fff}}
-.nota{{position:absolute;left:800px;width:220px;font-size:25px;line-height:1.25}}
+.z{{position:absolute;top:440px;left:70px;width:700px;height:1200px;border-radius:24px;border:3px solid var(--ink);background-color:#fff;overflow:hidden}}
+.z::after{{content:'';position:absolute;left:0;right:0;bottom:0;height:240px;background:linear-gradient(rgba(255,255,255,0),#fff)}}
+.nota{{position:absolute;left:800px;width:220px;font-size:27px;line-height:1.28}}
 .nota span{{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--a1);color:#fff;font-weight:700;margin-bottom:10px}}
-.rod{{position:absolute;left:70px;right:70px;top:1600px;font-size:30px;line-height:1.35;border-top:3px solid var(--ink);padding-top:26px}}
-.cta{{position:absolute;left:70px;bottom:80px;background:var(--a1);color:#fff}}
+.rod{{position:absolute;left:70px;right:70px;top:1664px;font-size:26px;line-height:1.35;border-top:3px solid var(--ink);padding-top:16px}}
+.cta{{position:absolute;left:70px;bottom:44px;background:var(--a1);color:#fff;font-size:30px;padding:16px 30px}}
 </style><div class=marcaw>{marca()}</div><div class=k>{e(p['kicker'])}</div><h1>{p['titulo_html']}</h1>
 <div class="z tela" style="background-image:url({tl})"></div>{notas}
 <div class=rod>{e(p['apoio'])}</div><span class=cta>{e(p['cta'])}</span>"""
@@ -196,17 +199,28 @@ h1 em{{color:var(--a1);font-style:italic}}
 def tipografico(p, f):
     """Só tipografia em blocos de cor, sem foto: a mensagem central em três linhas."""
     linhas = "".join(f'<div class="l l{i}">{e(t)}</div>' for i, t in enumerate(p["linhas"]))
+    ft = f.get("foto")
+    visor = (f'<div class="visor foto" style="background-image:url({ft["arquivo"]});background-position:{p.get("foco","center")}">'
+             '<i class=c1></i><i class=c2></i><i class=c3></i><i class=c4></i>'
+             f'<span class=tag>{e(p.get("rotulo_visor",""))}</span></div>'
+             f'<span class="cred vcred" style="color:var(--ink)">Foto: {e(ft["autor"])} · {e(ft["licenca"])}</span>') if ft else ""
     return f"""<style>
 .marcaw{{position:absolute;top:70px;left:70px}}
-.ls{{position:absolute;top:260px;left:70px;right:70px}}
-.l{{font-family:var(--titulo);font-weight:800;font-size:150px;line-height:.92;letter-spacing:-4px;margin-bottom:26px}}
+.ls{{position:absolute;top:180px;left:70px;right:70px}}
+.l{{font-family:var(--titulo);font-weight:800;font-size:128px;line-height:.92;letter-spacing:-4px;margin-bottom:18px}}
+.visor{{position:absolute;top:720px;left:70px;right:70px;height:700px;border-radius:8px}}
+.visor i{{position:absolute;width:90px;height:90px;border:8px solid var(--ink)}}
+.visor .c1{{top:-18px;left:-18px;border-right:0;border-bottom:0}}.visor .c2{{top:-18px;right:-18px;border-left:0;border-bottom:0}}
+.visor .c3{{bottom:-18px;left:-18px;border-right:0;border-top:0}}.visor .c4{{bottom:-18px;right:-18px;border-left:0;border-top:0}}
+.visor .tag{{position:absolute;left:24px;bottom:24px;background:var(--ink);color:var(--bg);font-family:var(--texto);font-weight:700;font-size:26px;padding:10px 18px;border-radius:8px}}
+.vcred{{position:absolute;right:70px;top:1440px;font-size:17px}}
 .l1{{background:var(--ink);color:var(--bg);display:inline-block;padding:6px 24px 16px;transform:rotate(-2deg)}}
 .l2{{color:transparent;-webkit-text-stroke:4px var(--ink)}}
-.sub{{position:absolute;left:70px;right:70px;top:900px;font-size:44px;line-height:1.3;font-weight:700}}
-.seta{{position:absolute;right:70px;bottom:40px;font-size:190px;line-height:1}}
+.sub{{position:absolute;left:70px;right:70px;top:1500px;font-size:42px;line-height:1.3;font-weight:700}}
 .cta{{position:absolute;left:70px;bottom:90px;background:var(--ink);color:var(--bg);font-size:36px}}
 .rodape{{position:absolute;left:70px;right:70px;bottom:40px;font-size:20px}}
-</style><div class=marcaw>{marca()}</div><div class=ls>{linhas}</div><div class=seta>↗</div>
+</style><div class=marcaw>{marca()}</div><div class=ls>{linhas}</div>
+{visor}
 <div class=sub>{e(p['apoio'])}</div><span class=cta>{e(p['cta'])}</span>"""
 
 
@@ -216,13 +230,13 @@ def passos_tela(p, f):
     passos = "".join(f'<div class=ps><b>{i+1}</b><div><h3>{e(a)}</h3><p>{e(b)}</p></div></div>' for i, (a, b) in enumerate(p["passos"]))
     return f"""<style>
 .marcaw{{position:absolute;top:70px;left:70px}}
-h1{{position:absolute;top:170px;left:70px;right:70px;font-family:var(--titulo);font-size:92px;line-height:.98;letter-spacing:-2px;color:var(--ink)}}
+h1{{position:absolute;top:160px;left:70px;right:70px;font-family:var(--titulo);font-size:104px;line-height:.96;letter-spacing:-2px;color:var(--ink)}}
 h1 em{{color:var(--a1);font-style:normal}}
-.q{{position:absolute;top:480px;right:70px;width:470px;height:1010px;border-radius:40px;border:8px solid var(--a1);background-color:#fff}}
-.col{{position:absolute;top:520px;left:70px;width:440px}}
-.ps{{display:flex;gap:20px;margin-bottom:56px;color:var(--ink)}}
+.q{{position:absolute;top:440px;right:70px;width:520px;height:1180px;border-radius:40px;border:8px solid var(--a1);background-color:#fff}}
+.col{{position:absolute;top:520px;left:70px;width:400px}}
+.ps{{display:flex;gap:20px;margin-bottom:80px;color:var(--ink)}}
 .ps b{{flex:none;display:grid;place-items:center;width:72px;height:72px;border-radius:20px;background:var(--a1);color:var(--bg);font-size:38px}}
-.ps h3{{font-family:var(--titulo);font-size:40px;line-height:1.05;margin-bottom:6px}}.ps p{{font-size:27px;line-height:1.3;opacity:.85}}
+.ps h3{{font-family:var(--titulo);font-size:44px;line-height:1.05;margin-bottom:8px}}.ps p{{font-size:29px;line-height:1.3;opacity:.85}}
 .cta{{position:absolute;left:70px;bottom:120px;background:var(--a1);color:var(--bg)}}
 .nota{{position:absolute;left:70px;bottom:60px;font-size:20px;color:var(--ink);opacity:.7}}
 </style><div class=marcaw>{marca()}</div><h1>{p['titulo_html']}</h1>
@@ -237,15 +251,15 @@ def enquete(p, f):
     return f"""<style>
 .marcaw{{position:absolute;top:70px;left:70px}}
 .arco{{position:absolute;top:170px;left:90px;right:90px;height:900px;border-radius:450px 450px 40px 40px;border:10px solid var(--pap)}}
-.cred{{position:absolute;right:110px;top:1030px}}
-h1{{position:absolute;top:1110px;left:70px;right:70px;text-align:center;font-family:var(--titulo);font-size:84px;line-height:1;letter-spacing:-1px}}
+.cred{{position:absolute;right:90px;top:1080px}}
+h1{{position:absolute;top:1130px;left:70px;right:70px;text-align:center;font-family:var(--titulo);font-size:84px;line-height:1;letter-spacing:-1px}}
 .ops{{position:absolute;top:1330px;left:70px;right:70px;display:grid;grid-template-columns:1fr 1fr;gap:24px}}
 .op{{background:var(--pap);border:4px solid var(--ink);border-radius:30px;text-align:center;font-size:44px;font-weight:700;padding:28px}}
 .op.ok{{background:var(--a1);color:#fff;border-color:var(--a1)}}
 .r{{position:absolute;top:1500px;left:70px;right:70px;text-align:center;font-size:32px;line-height:1.3}}
 .cta{{position:absolute;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:var(--bg);white-space:nowrap}}
 </style><div class=marcaw>{marca()}</div>
-<div class="arco foto" style="background-image:url({ft['arquivo']})"></div>{credito(ft)}
+<div class="arco foto" style="background-image:url({ft['arquivo']});background-position:{p.get('foco','center')}"></div>{credito(ft,'var(--ink)',False)}
 <h1>{e(p['titulo'])}</h1><div class=ops>{ops}</div><div class=r>{e(p['resposta'])}</div><span class=cta>{e(p['cta'])}</span>"""
 
 
@@ -277,9 +291,9 @@ h2 em{{color:var(--a1);font-style:normal}}
 
 def cena_final(p, f):
     return f"""<style>body{{display:grid;place-items:center;text-align:center}}
-.w{{padding:0 80px}}.w img{{width:180px;height:180px}}
-h2{{font-family:var(--titulo);font-size:84px;line-height:1.02;margin:30px 0 26px;letter-spacing:-1px}}
-p{{font-size:36px;line-height:1.3;margin-bottom:50px}}.cta{{font-size:40px}}
+.w{{padding:0 90px}}.w img{{width:240px;height:240px}}
+h2{{font-family:var(--titulo);font-size:112px;line-height:1;margin:44px 0 34px;letter-spacing:-2px}}
+p{{font-size:44px;line-height:1.3;margin-bottom:64px}}.cta{{font-size:46px;padding:26px 46px}}
 </style><div class=w><img src="assets/simbolo.png"><h2>{e(p['titulo'])}</h2><p>{e(p['apoio'])}</p><span class=cta>{e(p['cta'])}</span></div>"""
 
 

@@ -25,8 +25,19 @@ def catalogo(repo):
     return {i["id"]: i for i in itens}
 
 
+EXTERNAS = json.loads((AQUI / "fotos/fotos.json").read_text()) if (AQUI / "fotos/fotos.json").exists() else {}
+
+
 def foto(cat, repo, dest, sid):
-    it = cat[sid]; ph = it.get("photo") or {}
+    """Foto da espécie: primeiro o registro de fotos em alta resolução (fotos/fotos.json, com licença e fonte),
+    senão a foto do banco botânico do app."""
+    it = cat[sid]
+    if sid in EXTERNAS:
+        x = EXTERNAS[sid]; nome = f"assets/{sid}.jpg"
+        shutil.copy(AQUI / x["arquivo"], dest / nome)
+        return {"arquivo": nome, "autor": x["autor"], "licenca": x["licenca"], "fonte": x["fonte"],
+                "especie": sid, "nome": it["labels"].get("pt"), "familia": it.get("family")}
+    ph = it.get("photo") or {}
     if not ph.get("url") or not ph.get("license"):
         raise SystemExit(f"{sid}: espécie sem foto licenciada no banco botânico")
     src = repo / "plantia" / ph["url"].lstrip("/")
@@ -124,7 +135,7 @@ def main():
         (d / "quadros").mkdir(exist_ok=True)
         for q in quadros:
             Image.open(q).convert("RGB").save(d / "quadros" / (q.stem + ".jpg"), quality=90)
-        Image.open(quadros[0]).convert("RGB").save(d / "capa.jpg", quality=92)
+        Image.open(quadros[peca.get("capa_cena", 1) - 1]).convert("RGB").save(d / "capa.jpg", quality=92)  # capa = cena escolhida
         montar_reel(quadros, [c.get("duracao", 3.0) for c in peca["cenas"]], d / "reel.mp4")
     for peca in lote["pecas"]:
         d = out / peca["id"]
