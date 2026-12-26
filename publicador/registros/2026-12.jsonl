@@ -341,3 +341,6 @@
 {"em": "2026-12-26T01:37:00-03:00", "evento": "publicado", "chave": "2026-12-26_0145_feed_girassol-revista", "rede": "instagram", "id": "17894391648624683", "permalink": "https://www.instagram.com/p/DhZgnWDnXvw/"}
 {"em": "2026-12-26T01:43:39-03:00", "evento": "publicado", "chave": "2026-12-26_0145_feed_girassol-revista", "rede": "facebook", "id": "1415332478340400_122109722193578106", "permalink": "https://www.facebook.com/122107069401578106/posts/122109722193578106"}
 {"em": "2026-12-26T06:51:30-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "bio": "https://planet.meuqi.ia.br", "cota": {"quota_usage": 1, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
+{"em": "2026-12-26T07:59:08-03:00", "evento": "publicado", "chave": "2026-12-26_0800_story_passos-inicio", "rede": "instagram", "id": "17927474610464321", "permalink": "https://www.instagram.com/stories/planetia.contato/4060612384632101450"}
+{"em": "2026-12-26T07:59:15-03:00", "evento": "publicado", "chave": "2026-12-26_0800_story_passos-inicio", "rede": "facebook", "id": "2108100590576929"}
+{"em": "2026-12-26T07:59:15-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
