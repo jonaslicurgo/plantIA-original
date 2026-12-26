@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T06:08:55+00:00",
+ "notas": {
+  "qualidade_visual": 5,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 5,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 5
+ },
+ "media": 4.75,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Construções levemente visíveis ao fundo no topo; não exige correção."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "arte.jpg": "8b7155255b6a54d396da1ca51b4d4ee9896b020382a07200f35bd83375cb50ea"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "formato": "feed",
+ "imagem": "arte.jpg",
+ "titulo": "O girassol só segue o sol enquanto é jovem.",
+ "usa_tela_app": false,
+ "legenda": "O girassol em crescimento acompanha o sol de leste a oeste durante o dia e se vira de volta à noite. Quando floresce, ele para, e a maioria das flores fica virada para o leste, onde aquece mais cedo e recebe mais visitas de abelhas.\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Experimente grátis: link na bio.\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#girassol #curiosidades #plantas #natureza",
+ "creditos": [
+  {
+   "autor": "Pavel Kacl",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/91082548",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://www.science.org/doi/10.1126/science.aaf9793",
+  "https://news.ucdavis.edu/news/sunflowers-move-sun-internal-clock"
+ ],
+ "data": "2026-12-29",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "origem": "teste da nova equipe (aguarda aprovação do proprietário)",
+ "legenda_facebook": "O girassol em crescimento acompanha o sol de leste a oeste durante o dia e se vira de volta à noite. Quando floresce, ele para, e a maioria das flores fica virada para o leste, onde aquece mais cedo e recebe mais visitas de abelhas.\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. 👉 Experimente grátis: https://planet.meuqi.ia.br\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#girassol #curiosidades #plantas #natureza",
+ "hora": "12:00",
+ "aprovacao": "autorização expressa do proprietário em 26/12/2026 (publicação das três artes do teste da nova equipe); auditoria criativa independente aprovada (auditoria.json)",
+ "regra_marketing": true
+}

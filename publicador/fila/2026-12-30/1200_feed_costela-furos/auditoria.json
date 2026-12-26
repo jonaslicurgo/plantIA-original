@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T06:08:55+00:00",
+ "notas": {
+  "qualidade_visual": 5,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 5,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.62,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Botão e texto lateral repetem o convite; opcional enxugar."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "arte.jpg": "219af9dcc8389705cb41a783ecfface0b93a8e0cebeee3a2ba42d3edd46d683f"
+ }
+}

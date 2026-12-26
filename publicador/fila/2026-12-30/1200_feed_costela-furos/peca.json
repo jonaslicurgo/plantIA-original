@@ -1,0 +1,30 @@
+{
+ "formato": "feed",
+ "imagem": "arte.jpg",
+ "titulo": "Os furos não são defeito.",
+ "usa_tela_app": false,
+ "legenda": "Os furos e recortes da costela-de-adão (Monstera deliciosa) não são praga nem defeito: as folhas jovens nascem inteiras, e os recortes aparecem conforme a planta amadurece.\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Experimente grátis: link na bio.\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#costeladeadao #monstera #plantasdeinterior",
+ "creditos": [
+  {
+   "autor": "avocat",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/110676646",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://botanicalgarden.berkeley.edu/learn/garden-stories/the-swiss-cheese-plant/",
+  "https://homegarden.cahnr.uconn.edu/factsheets/monstera-deliciosa"
+ ],
+ "data": "2026-12-30",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "origem": "teste da nova equipe (aguarda aprovação do proprietário)",
+ "legenda_facebook": "Os furos e recortes da costela-de-adão (Monstera deliciosa) não são praga nem defeito: as folhas jovens nascem inteiras, e os recortes aparecem conforme a planta amadurece.\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. 👉 Experimente grátis: https://planet.meuqi.ia.br\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#costeladeadao #monstera #plantasdeinterior",
+ "hora": "12:00",
+ "aprovacao": "autorização expressa do proprietário em 26/12/2026 (publicação das três artes do teste da nova equipe); auditoria criativa independente aprovada (auditoria.json)",
+ "regra_marketing": true
+}

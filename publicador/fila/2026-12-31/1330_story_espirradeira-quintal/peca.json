@@ -1,0 +1,30 @@
+{
+ "formato": "story",
+ "imagem": "story.jpg",
+ "titulo": "Tem espirradeira no quintal?",
+ "usa_tela_app": false,
+ "cta_na_arte": true,
+ "regra_marketing": true,
+ "creditos": [
+  {
+   "autor": "Tom Gulya",
+   "licenca": "CC0",
+   "fonte": "https://www.inaturalist.org/observations/35292274",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/oleander",
+  "https://pubmed.ncbi.nlm.nih.gov/8619248/"
+ ],
+ "data": "2026-12-31",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "origem": "teste da nova equipe (aguarda aprovação do proprietário)",
+ "hora": "13:30",
+ "aprovacao": "autorização expressa do proprietário em 26/12/2026 (publicação das três artes do teste da nova equipe); auditoria criativa independente aprovada (auditoria.json)",
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)"
+}

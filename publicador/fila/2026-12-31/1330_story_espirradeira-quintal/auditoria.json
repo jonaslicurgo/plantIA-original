@@ -1,0 +1,35 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T06:08:56+00:00",
+ "notas": {
+  "qualidade_visual": 3,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "media",
+   "texto": "Foto macia, com artefatos de compressão e flores meio murchas."
+  },
+  {
+   "severidade": "media",
+   "texto": "Flor branca atrás de '...radeira' reduz o contraste do título."
+  },
+  {
+   "severidade": "baixa",
+   "texto": "Faixa fixa do CTA perto da barra de resposta do story; só registro."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "a1922c33544d5225ee3601735c86c6f899388c90f1b141d95dc94af925dcac6b"
+ }
+}
