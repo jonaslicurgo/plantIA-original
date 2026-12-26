@@ -156,6 +156,16 @@ def liberar_lock(token):
         pass
 
 
+def origem_indisponivel(corpo):
+    """A Meta não conseguiu buscar o arquivo porque o servidor de mídia estava fora (5xx ou 429): falha passageira,
+    mesmo quando a resposta diz retriable=false."""
+    try:
+        d = json.loads(corpo).get("debug_info", {})
+    except Exception:
+        return False
+    return d.get("type") == "FileUrlProcessingError" and bool(re.search(r"status code: (5\d\d|429)", str(d.get("message", ""))))
+
+
 class ErroMeta(RuntimeError):
     def __init__(self, msg, temporario):
         super().__init__(msg)
@@ -182,7 +192,7 @@ def call(method, path, params=None, token=None, host=API, headers=None, tentativ
                 err = json.loads(corpo).get("error", {})
             except Exception:
                 err = {}
-            temp = e.code >= 500 or e.code == 429 or err.get("code") in TEMPORARIOS or err.get("is_transient")
+            temp = e.code >= 500 or e.code == 429 or err.get("code") in TEMPORARIOS or err.get("is_transient") or origem_indisponivel(corpo)
             erro = ErroMeta(f"{method} {path} -> HTTP {e.code}: {corpo[:500]}", bool(temp))
         except (urllib.error.URLError, TimeoutError) as e:
             erro = ErroMeta(f"{method} {path} -> rede: {e}", True)

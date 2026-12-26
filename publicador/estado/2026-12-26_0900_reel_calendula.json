@@ -17,6 +17,7 @@
   "iniciado_em": "2026-12-26T09:00:36-03:00",
   "erro": "POST /video-upload/v26.0/30112438661714196 -> HTTP 422: {\"debug_info\":{\"retriable\":false,\"type\":\"FileUrlProcessingError\",\"message\":\"Unable to fetch media from URL, got status code: 503 Service Unavailable\"}}",
   "rodadas": 1,
-  "permanente": true
+  "proxima_tentativa": null,
+  "nota": "erro reclassificado como passageiro (origem 503); liberado para nova tentativa em 26/12 09h20"
  }
 }
