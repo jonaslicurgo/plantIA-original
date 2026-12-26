@@ -1,0 +1,25 @@
+{
+ "instagram": {
+  "container": "18117202663923496",
+  "etapa": "publicado",
+  "iniciado_em": "2026-12-26T19:28:47-03:00",
+  "tentou_em": "2026-12-26T19:29:18.730664-03:00",
+  "id": "18033965414864380",
+  "permalink": "https://www.instagram.com/reel/DhbbUWOik7o/",
+  "publicado": true,
+  "erro": null,
+  "proxima_tentativa": null
+ },
+ "atualizado_em": "2026-12-26T19:30:00-03:00",
+ "facebook": {
+  "video_id": "1178614105068284",
+  "etapa": "publicado",
+  "iniciado_em": "2026-12-26T19:29:32-03:00",
+  "tentou_em": "2026-12-26T19:29:36.574648-03:00",
+  "id": "1178614105068284",
+  "permalink": "/reel/1178614105068284/",
+  "publicado": true,
+  "erro": null,
+  "proxima_tentativa": null
+ }
+}

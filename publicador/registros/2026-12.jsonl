@@ -373,3 +373,6 @@
 {"em": "2026-12-26T17:59:13-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-26T18:28:46-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-26T18:58:37-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-26T19:29:29-03:00", "evento": "publicado", "chave": "2026-12-26_1930_reel_duas-fichas", "rede": "instagram", "id": "18033965414864380", "permalink": "https://www.instagram.com/reel/DhbbUWOik7o/"}
+{"em": "2026-12-26T19:30:00-03:00", "evento": "publicado", "chave": "2026-12-26_1930_reel_duas-fichas", "rede": "facebook", "id": "1178614105068284", "permalink": "/reel/1178614105068284/"}
+{"em": "2026-12-26T19:30:00-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
