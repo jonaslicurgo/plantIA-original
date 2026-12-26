@@ -349,3 +349,5 @@
 {"em": "2026-12-26T09:00:36-03:00", "evento": "falha", "chave": "2026-12-26_0900_reel_calendula", "rede": "facebook", "erro": "POST /video-upload/v26.0/30112438661714196 -> HTTP 422: {\"debug_info\":{\"retriable\":false,\"type\":\"FileUrlProcessingError\",\"message\":\"Unable to fetch media from URL, got status code: 503 Service Unavailable\"}}", "rodada": 1, "classe": "permanente"}
 {"em": "2026-12-26T09:00:37-03:00", "evento": "alerta", "mensagem": "2026-12-26_0900_reel_calendula / facebook: POST /video-upload/v26.0/30112438661714196 -> HTTP 422: {\"debug_info\":{\"retriable\":false,\"type\":\"FileUrlProcessingError\",\"message\":\"Unable to fetch media from URL, got status code: 503 Service Unavailable\"}}"}
 {"em": "2026-12-26T09:00:37-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 1}
+{"em": "2026-12-26T09:29:35-03:00", "evento": "publicado", "chave": "2026-12-26_0900_reel_calendula", "rede": "facebook", "id": "1537091038374213", "permalink": "/reel/1537091038374213/"}
+{"em": "2026-12-26T09:29:35-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}

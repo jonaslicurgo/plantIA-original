@@ -10,14 +10,18 @@
   "erro": null,
   "proxima_tentativa": null
  },
- "atualizado_em": "2026-12-26T09:00:37-03:00",
+ "atualizado_em": "2026-12-26T09:29:35-03:00",
  "facebook": {
-  "video_id": "30112438661714196",
-  "etapa": "reel_iniciado",
-  "iniciado_em": "2026-12-26T09:00:36-03:00",
-  "erro": "POST /video-upload/v26.0/30112438661714196 -> HTTP 422: {\"debug_info\":{\"retriable\":false,\"type\":\"FileUrlProcessingError\",\"message\":\"Unable to fetch media from URL, got status code: 503 Service Unavailable\"}}",
+  "video_id": "1537091038374213",
+  "etapa": "publicado",
+  "iniciado_em": "2026-12-26T09:29:03-03:00",
+  "erro": null,
   "rodadas": 1,
   "proxima_tentativa": null,
-  "nota": "erro reclassificado como passageiro (origem 503); liberado para nova tentativa em 26/12 09h20"
+  "nota": "erro reclassificado como passageiro (origem 503); liberado para nova tentativa em 26/12 09h20",
+  "tentou_em": "2026-12-26T09:29:09.768547-03:00",
+  "id": "1537091038374213",
+  "permalink": "/reel/1537091038374213/",
+  "publicado": true
  }
 }
