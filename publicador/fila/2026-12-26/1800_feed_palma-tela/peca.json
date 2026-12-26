@@ -4,10 +4,11 @@
  "formato": "feed",
  "titulo": "Da foto à ficha completa",
  "redes": [
-  "instagram"
+  "instagram",
+  "facebook"
  ],
  "aprovada": true,
- "aprovacao": "autorização expressa do proprietário em 26/12/2026 (retomada orgânica do lote 002, com correções); auditoria: legendas, links, licenças e formatos conferidos",
+ "aprovacao": "autorização expressa do proprietário em 26/12/2026 (retomada orgânica do lote 002 no Instagram e no Facebook, com correções); auditoria: legendas, links, licenças e formatos conferidos",
  "regra_marketing": true,
  "origem": "propostas/lote-002/03-feed-palma-tela",
  "imagem": "arte.jpg",
