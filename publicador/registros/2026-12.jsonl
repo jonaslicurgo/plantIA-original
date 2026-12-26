@@ -368,3 +368,6 @@
 {"em": "2026-12-26T16:30:05-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-26T16:58:36-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-26T17:28:43-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-26T17:59:06-03:00", "evento": "publicado", "chave": "2026-12-26_1800_feed_palma-tela", "rede": "instagram", "id": "18113028709967895", "permalink": "https://www.instagram.com/p/DhbRAW5jfIB/"}
+{"em": "2026-12-26T17:59:13-03:00", "evento": "publicado", "chave": "2026-12-26_1800_feed_palma-tela", "rede": "facebook", "id": "1415332478340400_122109937611578106", "permalink": "https://www.facebook.com/122107069401578106/posts/122109937611578106"}
+{"em": "2026-12-26T17:59:13-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
