@@ -363,3 +363,6 @@
 {"em": "2026-12-26T14:58:46-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-26T15:29:01-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-26T15:58:56-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-26T16:29:10-03:00", "evento": "publicado", "chave": "2026-12-26_1630_story_manifesto-tipo", "rede": "instagram", "id": "18191272198421265", "permalink": "https://www.instagram.com/stories/planetia.contato/4060869014817646108"}
+{"em": "2026-12-26T16:30:05-03:00", "evento": "publicado", "chave": "2026-12-26_1630_story_manifesto-tipo", "rede": "facebook", "id": "1161751203316201"}
+{"em": "2026-12-26T16:30:05-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
