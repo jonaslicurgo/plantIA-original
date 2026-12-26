@@ -1,0 +1,22 @@
+{
+ "instagram": {
+  "container": "18117072586923496",
+  "etapa": "publicado",
+  "iniciado_em": "2026-12-26T08:59:45-03:00",
+  "tentou_em": "2026-12-26T09:00:17.763353-03:00",
+  "id": "18206653330387837",
+  "permalink": "https://www.instagram.com/reel/DhaTUsSs0Yj/",
+  "publicado": true,
+  "erro": null,
+  "proxima_tentativa": null
+ },
+ "atualizado_em": "2026-12-26T09:00:37-03:00",
+ "facebook": {
+  "video_id": "30112438661714196",
+  "etapa": "reel_iniciado",
+  "iniciado_em": "2026-12-26T09:00:36-03:00",
+  "erro": "POST /video-upload/v26.0/30112438661714196 -> HTTP 422: {\"debug_info\":{\"retriable\":false,\"type\":\"FileUrlProcessingError\",\"message\":\"Unable to fetch media from URL, got status code: 503 Service Unavailable\"}}",
+  "rodadas": 1,
+  "permanente": true
+ }
+}
