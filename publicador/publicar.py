@@ -479,8 +479,46 @@ def regra_marketing(p):
     return erros
 
 
+AUDITORIA_DESDE = "2026-12-29"  # peças a partir desta data só entram com auditoria criativa independente aprovada
+CRITERIOS_AUDITORIA = ("qualidade_visual", "legibilidade", "originalidade", "clareza", "interesse", "fidelidade_marca",
+                       "informacao_correta", "adequacao_plataforma")
+
+
+def regra_auditoria(p):
+    """Exige auditoria.json (skill auditoria-criativa): veredito APROVADA, auditor independente, notas 1–5 com média ≥ 4
+    e nenhuma < 3, e sha256 dos arquivos iguais aos auditados. Peças anteriores a AUDITORIA_DESDE não mudam."""
+    if str(p.get("data", "")) < AUDITORIA_DESDE:
+        return []
+    arq = p["_pasta"] / "auditoria.json"
+    if not arq.exists():
+        return ["sem auditoria criativa independente (auditoria.json)"]
+    try:
+        a = json.loads(arq.read_text())
+    except ValueError:
+        return ["auditoria.json ilegível"]
+    erros = []
+    if a.get("veredito") != "APROVADA":
+        erros.append(f"auditoria: veredito {a.get('veredito')!r}")
+    if not a.get("auditor") or a.get("auditor") == a.get("produzido_por"):
+        erros.append("auditoria: auditor ausente ou igual ao produtor")
+    notas = a.get("notas", {})
+    falta = [c for c in CRITERIOS_AUDITORIA if not isinstance(notas.get(c), (int, float))]
+    if p.get("formato") == "reel" and not isinstance(notas.get("edicao_video"), (int, float)):
+        falta.append("edicao_video")
+    if falta:
+        erros.append("auditoria: notas ausentes: " + ", ".join(falta))
+    elif min(notas.values()) < 3 or sum(notas.values()) / len(notas) < 4:
+        erros.append("auditoria: notas abaixo do mínimo (média 4, nenhuma < 3)")
+    import hashlib
+    for campo in ("imagem",) + (("video",) if p.get("formato") == "reel" else ()):
+        f = p["_pasta"] / str(p.get(campo, ""))
+        if f.is_file() and a.get("sha256", {}).get(p[campo]) != hashlib.sha256(f.read_bytes()).hexdigest():
+            erros.append(f"auditoria: {p[campo]} mudou depois da auditoria")
+    return erros
+
+
 def validar(p):
-    erros = regra_link(p) + regra_marketing(p) + regra_dimensoes(p)
+    erros = regra_link(p) + regra_marketing(p) + regra_dimensoes(p) + regra_auditoria(p)
     if p.get("formato") not in ("feed", "story", "reel"):
         erros.append("formato inválido")
     for campo in ("imagem",) + (("video",) if p.get("formato") == "reel" else ()):
