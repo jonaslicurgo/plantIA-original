@@ -10,5 +10,13 @@
   "erro": null,
   "proxima_tentativa": null
  },
- "atualizado_em": "2026-12-26T01:37:00-03:00"
+ "atualizado_em": "2026-12-26T01:43:39-03:00",
+ "facebook": {
+  "id": "1415332478340400_122109722193578106",
+  "permalink": "https://www.facebook.com/122107069401578106/posts/122109722193578106",
+  "publicado": true,
+  "erro": null,
+  "etapa": "publicado",
+  "proxima_tentativa": null
+ }
 }
