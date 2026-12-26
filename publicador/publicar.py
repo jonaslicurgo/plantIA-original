@@ -236,10 +236,26 @@ def _mesmo_texto(a, b):
     return bool(a) and (a or "").strip()[:60] == (b or "").strip()[:60]
 
 
+def ids_de_outras(p, rede):
+    """Ids já registrados por OUTRAS peças: um Story de outra peça não prova que este foi publicado."""
+    ids = set()
+    for arq in ESTADO.glob("*.json"):
+        if arq.stem == p.get("_chave"):
+            continue
+        try:
+            e = json.loads(arq.read_text(encoding="utf-8")).get(rede) or {}
+        except Exception:
+            continue
+        if isinstance(e, dict) and e.get("id"):
+            ids.add(str(e["id"]))
+    return ids
+
+
 def ig_existente(p):
     if p["formato"] == "story":
+        outras = ids_de_outras(p, "instagram")
         for s in call("GET", f"/{IG_ID}/stories", {"fields": "id,timestamp,permalink"}).get("data", []):
-            if _ts(s["timestamp"]) >= _janela(p):
+            if _ts(s["timestamp"]) >= _janela(p) and str(s["id"]) not in outras:
                 return s
         return None
     for m in call("GET", f"/{IG_ID}/media", {"fields": "id,caption,permalink", "limit": 25}).get("data", []):
@@ -251,10 +267,12 @@ def ig_existente(p):
 def fb_existente(p, pt):
     legenda = p.get("legenda_facebook") or p.get("legenda")
     if p["formato"] == "story":
+        outras = ids_de_outras(p, "facebook")
         for s in call("GET", f"/{PAGE_ID}/stories", {}, pt).get("data", []):
             t = s.get("creation_time") or s.get("created_time")
-            if t and _ts(t) >= _janela(p):
-                return {"id": s.get("post_id") or s.get("id")}
+            sid = s.get("post_id") or s.get("id")
+            if t and _ts(t) >= _janela(p) and str(sid) not in outras and str(s.get("id")) not in outras:
+                return {"id": sid}
         return None
     if p["formato"] == "reel":
         itens = call("GET", f"/{PAGE_ID}/video_reels", {"fields": "id,description,permalink_url", "limit": 25}, pt)

@@ -1,20 +1,15 @@
 {
  "instagram": {
-  "id": "18357088594253619",
-  "permalink": "https://www.instagram.com/stories/planetia.contato/4060778393676109810",
-  "obs": "já estava publicado",
-  "publicado": true,
-  "erro": null,
-  "etapa": "publicado",
-  "proxima_tentativa": null
+  "perdida": true,
+  "publicado": false,
+  "etapa": "nao_publicado",
+  "nota": "não publicado: a conferência antiduplicação tomou o Story da camomila (id 18357088594253619, 13:29) por este; falha corrigida em 26/12 (ids_de_outras)"
  },
- "atualizado_em": "2026-12-26T13:29:51-03:00",
+ "atualizado_em": "2026-12-26T20:15:00-03:00",
  "facebook": {
-  "id": "1161375640209893",
-  "obs": "já estava publicado",
-  "publicado": true,
-  "erro": null,
-  "etapa": "publicado",
-  "proxima_tentativa": null
+  "perdida": true,
+  "publicado": false,
+  "etapa": "nao_publicado",
+  "nota": "não publicado: a conferência antiduplicação tomou o Story da camomila (id 1161375640209893, 13:29) por este; falha corrigida em 26/12 (ids_de_outras)"
  }
 }
