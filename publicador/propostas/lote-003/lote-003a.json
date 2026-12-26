@@ -1,0 +1,347 @@
+{
+ "lote": "lote-003a — retomada orgânica, publicação em 27/12/2026 (Instagram e Facebook)",
+ "pecas": [
+  {
+   "id": "01-feed-dioneia-revista",
+   "slot": "1200",
+   "formato": "feed",
+   "layout": "revista",
+   "paleta": "menta-ameixa",
+   "fontes": "fraunces+space",
+   "foto": "dionaea-muscipula",
+   "foco": "center 55%",
+   "kicker": "Planta carnívora",
+   "titulo_html": "Ela caça. <i>E tem nome.</i>",
+   "fatos": [
+    "Dionaea muscipula",
+    "Família Droseraceae",
+    "Dioneia"
+   ],
+   "apoio": "Fotografe e veja a ficha da planta.",
+   "cta": "Experimente grátis",
+   "legenda": "Dioneia, nome científico Dionaea muscipula, da família Droseraceae. 🪴\n\nÉ uma planta carnívora: as folhas funcionam como armadilhas que se fecham quando pequenos insetos tocam os pelos sensíveis da parte interna.\n\nViu uma planta diferente? Tire uma foto com o aplicativo PLANET-IA: ele analisa a imagem, sugere a identificação e mostra a ficha com as fontes citadas.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#dioneia #plantacarnivora #botanica #identificarplantas #PLANETIA"
+  },
+  {
+   "id": "02-feed-macieira-tela",
+   "slot": "1800",
+   "formato": "feed",
+   "layout": "tela_diagonal",
+   "paleta": "rosa-vinho",
+   "fontes": "dmserif+plexmono",
+   "foto": "malus-domestica",
+   "tela": {
+    "arquivo": "malus-domestica_full.png",
+    "recorte": [
+     0,
+     0,
+     1170,
+     2400
+    ]
+   },
+   "titulo_html": "Da flor <em>à ficha.</em>",
+   "apoio": "Macieira, Malus domestica: família Rosaceae, a mesma das rosas.",
+   "rotulo_tela": "Tela real do app",
+   "cta": "Fotografe uma planta",
+   "legenda": "A flor da macieira e, no app, a ficha: Macieira, Malus domestica, família Rosaceae. 🍎🌸\n\nSim: a macieira é da mesma família das rosas, das pereiras e dos morangueiros.\n\nCom o PLANET-IA você tira uma foto da planta e o aplicativo sugere a identificação, com nome popular, nome científico, família e as fontes da ficha.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#macieira #flores #pomar #botanica #PLANETIA"
+  },
+  {
+   "id": "03-story-lavanda-polaroid",
+   "slot": "0800",
+   "formato": "story",
+   "layout": "polaroid",
+   "paleta": "papel-kraft",
+   "fontes": "fraunces+caveat",
+   "foto": "lavandula-angustifolia",
+   "titulo": "Lavanda ou alecrim?",
+   "legenda_mao": "Lavandula angustifolia",
+   "resposta_titulo": "É lavanda!",
+   "resposta": "Família Lamiaceae, a mesma do alecrim e da hortelã. Fotografe a sua no PLANET-IA.",
+   "cta": "Fotografe a sua",
+   "legenda": "Story: lavanda (Lavandula angustifolia) + chamada para o app."
+  },
+  {
+   "id": "04-story-dioneia-ficha",
+   "slot": "1330",
+   "formato": "story",
+   "layout": "ficha_zoom",
+   "paleta": "creme-laranja",
+   "fontes": "syne+space",
+   "tela": {
+    "arquivo": "dionaea-muscipula_full.png",
+    "recorte": [
+     0,
+     250,
+     1170,
+     2255
+    ]
+   },
+   "kicker": "Tela real",
+   "titulo_html": "A ficha da <em>dioneia.</em>",
+   "notas": [
+    [
+     660,
+     "Nome popular, científico e família"
+    ],
+    [
+     1030,
+     "Toxicidade e exposição"
+    ],
+    [
+     1320,
+     "Orientações de segurança"
+    ]
+   ],
+   "apoio": "A foto não confirma a espécie: o PLANET-IA sugere a identificação e mostra o que as fontes dizem.",
+   "cta": "Abra o app grátis",
+   "legenda": "Story: tela real da ficha da dioneia + chamada."
+  },
+  {
+   "id": "05-story-hortela-tipo",
+   "slot": "1630",
+   "formato": "story",
+   "layout": "tipografico",
+   "paleta": "limao-tinta",
+   "fontes": "bricolage+caveat",
+   "linhas": [
+    "Viu uma erva?",
+    "Fotografe.",
+    "Descubra."
+   ],
+   "foto": "mentha-spicata",
+   "foco": "center 40%",
+   "rotulo_visor": "Hortelã-verde · Mentha spicata",
+   "apoio": "Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA.",
+   "cta": "Teste grátis no link",
+   "legenda": "Story tipográfico com visor de câmera (hortelã-verde)."
+  },
+  {
+   "id": "06-story-jiboia-passos",
+   "slot": "2100",
+   "formato": "story",
+   "layout": "passos_tela",
+   "paleta": "ceu-marinho",
+   "fontes": "dmserif+space",
+   "tela": {
+    "arquivo": "epipremnum-aureum_full.png",
+    "recorte": [
+     0,
+     0,
+     1170,
+     2650
+    ]
+   },
+   "titulo_html": "A jiboia da sala<br><em>tem ficha</em>",
+   "passos": [
+    [
+     "Tire a foto",
+     "Pela câmera ou da galeria."
+    ],
+    [
+     "Veja a sugestão",
+     "Jiboia · Epipremnum aureum · Araceae."
+    ],
+    [
+     "Leia a ficha",
+     "Com avisos e fontes citadas."
+    ]
+   ],
+   "nota": "Tela real da ficha no aplicativo.",
+   "cta": "Comece grátis",
+   "legenda": "Story tutorial com a tela real da ficha da jiboia."
+  },
+  {
+   "id": "07-story-asteraceae-mosaico",
+   "slot": "1030",
+   "formato": "story",
+   "layout": "mosaico",
+   "paleta": "branco-vermelho",
+   "fontes": "playfair+space",
+   "fotos": [
+    "helianthus-annuus",
+    "calendula-officinalis",
+    "matricaria-chamomilla"
+   ],
+   "nomes": [
+    [
+     "Girassol",
+     "Helianthus annuus"
+    ],
+    [
+     "Calêndula",
+     "Calendula officinalis"
+    ],
+    [
+     "Camomila",
+     "Matricaria chamomilla"
+    ]
+   ],
+   "kicker": "Família Asteraceae",
+   "titulo_html": "Cada “flor” é <em>um buquê.</em>",
+   "apoio": "Nas Asteraceae, o que parece uma flor é um conjunto de florzinhas. O PLANET-IA mostra a família de cada planta.",
+   "cta": "Descubra a sua",
+   "legenda": "Story mosaico: três Asteraceae."
+  },
+  {
+   "id": "08-reel-jade",
+   "slot": "0900",
+   "formato": "reel",
+   "paleta": "coral-terracota",
+   "fontes": "archivo+space",
+   "trilha": "trilha-duas-fichas",
+   "cenas": [
+    {
+     "layout": "cena_gancho",
+     "foto": "crassula-ovata",
+     "titulo_html": "Folhas gordinhas <em>guardam água.</em>",
+     "tag": "Qual é?",
+     "duracao": 2.8
+    },
+    {
+     "layout": "cena_tela",
+     "tela": {
+      "arquivo": "crassula-ovata_full.png",
+      "recorte": [
+       0,
+       0,
+       1170,
+       1950
+      ]
+     },
+     "titulo_html": "Uma foto e o app <em>sugere o nome.</em>",
+     "destaque": [
+      830,
+      260
+     ],
+     "duracao": 3.4
+    },
+    {
+     "layout": "cena_gancho",
+     "titulo_html": "Planta-jade, <em>Crassula ovata</em>: suculenta da família Crassulaceae.",
+     "duracao": 3.2
+    },
+    {
+     "layout": "cena_final",
+     "titulo": "Tire uma foto. Descubra a planta.",
+     "apoio": "Experimente grátis o PLANET-IA.",
+     "cta": "Link na bio",
+     "duracao": 2.8
+    }
+   ],
+   "roteiro": [
+    "0–2,8 s · gancho com foto real da planta-jade",
+    "2,8–6,2 s · tela real da ficha",
+    "6,2–9,4 s · cartela com nome científico e família",
+    "9,4–12,2 s · chamada"
+   ],
+   "legenda": "Folhas grossas e brilhantes que guardam água: é a planta-jade, Crassula ovata, uma suculenta da família Crassulaceae. 🌿\n\nCom o PLANET-IA você tira uma foto da planta e o aplicativo sugere a identificação e mostra a ficha com as fontes citadas.\n\n🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#plantajade #suculentas #plantasdeinterior #botanica #PLANETIA"
+  },
+  {
+   "id": "09-reel-tomilho",
+   "slot": "1500",
+   "formato": "reel",
+   "paleta": "areia-petroleo",
+   "fontes": "syne+bricolage",
+   "trilha": "trilha-calendula",
+   "cenas": [
+    {
+     "layout": "cena_gancho",
+     "foto": "thymus-vulgaris",
+     "titulo_html": "Folhinhas miúdas, <em>perfume forte.</em>",
+     "tag": "Que erva é essa?",
+     "duracao": 2.8
+    },
+    {
+     "layout": "cena_tela",
+     "tela": {
+      "arquivo": "thymus-vulgaris_full.png",
+      "recorte": [
+       0,
+       0,
+       1170,
+       1950
+      ]
+     },
+     "titulo_html": "É tomilho: <em>Thymus vulgaris.</em>",
+     "destaque": [
+      830,
+      260
+     ],
+     "duracao": 3.4
+    },
+    {
+     "layout": "cena_gancho",
+     "titulo_html": "Família <em>Lamiaceae</em>, a mesma do alecrim, da lavanda e da hortelã.",
+     "duracao": 3.2
+    },
+    {
+     "layout": "cena_final",
+     "titulo": "Fotografe a sua erva. Descubra o nome.",
+     "apoio": "Experimente grátis o PLANET-IA.",
+     "cta": "Link na bio",
+     "duracao": 2.8
+    }
+   ],
+   "roteiro": [
+    "0–2,8 s · gancho com foto real do tomilho",
+    "2,8–6,2 s · tela real da ficha",
+    "6,2–9,4 s · cartela da família",
+    "9,4–12,2 s · chamada"
+   ],
+   "legenda": "Folhas pequenas e perfume marcante: tomilho, Thymus vulgaris, da família Lamiaceae, a mesma do alecrim, da lavanda e da hortelã. 🌿\n\nNa dúvida sobre uma erva da horta? Tire uma foto com o PLANET-IA: o app sugere a identificação e mostra a ficha com as fontes citadas.\n\n🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#tomilho #ervas #horta #botanica #PLANETIA"
+  },
+  {
+   "id": "10-reel-figueira",
+   "slot": "1930",
+   "formato": "reel",
+   "paleta": "amarelo-preto",
+   "fontes": "dmserif+bricolage",
+   "trilha": "trilha-duas-fichas",
+   "cenas": [
+    {
+     "layout": "cena_gancho",
+     "foto": "ficus-carica",
+     "titulo_html": "Onde estão <em>as flores</em> da figueira?",
+     "tag": "Curiosidade",
+     "duracao": 2.8
+    },
+    {
+     "layout": "cena_gancho",
+     "titulo_html": "Escondidas <em>dentro do figo.</em>",
+     "duracao": 2.6
+    },
+    {
+     "layout": "cena_tela",
+     "tela": {
+      "arquivo": "ficus-carica_full.png",
+      "recorte": [
+       0,
+       0,
+       1170,
+       1950
+      ]
+     },
+     "titulo_html": "Figueira, <em>Ficus carica</em> · Moraceae.",
+     "destaque": [
+      830,
+      260
+     ],
+     "duracao": 3.4
+    },
+    {
+     "layout": "cena_final",
+     "titulo": "Tire uma foto. Descubra a planta.",
+     "apoio": "Experimente grátis o PLANET-IA.",
+     "cta": "Link na bio",
+     "duracao": 2.8
+    }
+   ],
+   "roteiro": [
+    "0–2,8 s · pergunta com foto real da figueira",
+    "2,8–5,4 s · resposta",
+    "5,4–8,8 s · tela real da ficha",
+    "8,8–11,6 s · chamada"
+   ],
+   "legenda": "Onde estão as flores da figueira? Ficam escondidas dentro do figo, que é uma estrutura fechada cheia de florzinhas. 🌳\n\nFigueira, Ficus carica, família Moraceae.\n\nCom o PLANET-IA você tira uma foto da planta e o aplicativo sugere a identificação e abre a ficha com as fontes citadas.\n\n🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#figueira #figo #curiosidades #botanica #PLANETIA"
+  }
+ ]
+}

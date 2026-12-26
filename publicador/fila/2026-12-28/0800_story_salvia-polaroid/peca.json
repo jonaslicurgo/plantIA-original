@@ -1,0 +1,20 @@
+{
+ "data": "2026-12-28",
+ "hora": "08:00",
+ "formato": "story",
+ "titulo": "Que erva é essa?",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "aprovacao": "autorização expressa do proprietário em 26/12/2026 (ordem de retomada urgente: Instagram e Facebook, autonomia para peças auditadas); auditoria: variedade, legendas, links, licenças, formatos e chamada nos Stories conferidos",
+ "regra_marketing": true,
+ "origem": "propostas/lote-003/lote-003b/03-story-salvia-polaroid",
+ "imagem": "story.jpg",
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "creditos": [
+  "Sálvia (salvia-officinalis): Diego Rodríguez Hernández, CC BY 4.0, https://www.inaturalist.org/observations/216577400"
+ ]
+}

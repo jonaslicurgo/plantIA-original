@@ -1,0 +1,22 @@
+{
+ "data": "2026-12-27",
+ "hora": "10:30",
+ "formato": "story",
+ "titulo": "Cada “flor” é um buquê.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "aprovacao": "autorização expressa do proprietário em 26/12/2026 (ordem de retomada urgente: Instagram e Facebook, autonomia para peças auditadas); auditoria: variedade, legendas, links, licenças, formatos e chamada nos Stories conferidos",
+ "regra_marketing": true,
+ "origem": "propostas/lote-003/lote-003a/07-story-asteraceae-mosaico",
+ "imagem": "story.jpg",
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "creditos": [
+  "Calêndula (calendula-officinalis): Lauren Ware, CC BY 4.0, https://www.inaturalist.org/observations/161430040",
+  "Camomila (matricaria-chamomilla): Chris Taklis, CC BY 4.0, https://www.inaturalist.org/observations/75327720",
+  "Girassol (helianthus-annuus): Philippe Hornus, CC BY 4.0, https://www.inaturalist.org/observations/344471449"
+ ]
+}

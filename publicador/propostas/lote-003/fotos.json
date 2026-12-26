@@ -1,0 +1,222 @@
+{
+ "helianthus-annuus": {
+  "arquivo": "fotos/helianthus-annuus.jpg",
+  "autor": "Philippe Hornus",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/344471449",
+  "foto_id": 644651587,
+  "taxon_inat": "Helianthus annuus",
+  "grau": "research",
+  "w": 1503,
+  "h": 2000
+ },
+ "ocimum-basilicum": {
+  "arquivo": "fotos/ocimum-basilicum.jpg",
+  "autor": "iNaturalist",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/68201605",
+  "foto_id": 110372060,
+  "taxon_inat": "Ocimum basilicum",
+  "grau": "research",
+  "w": 2048,
+  "h": 1536
+ },
+ "salvia-rosmarinus": {
+  "arquivo": "fotos/salvia-rosmarinus.jpg",
+  "autor": "iNaturalist",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/106603616",
+  "foto_id": 179113899,
+  "taxon_inat": "Salvia rosmarinus",
+  "grau": "research",
+  "w": 1500,
+  "h": 1500
+ },
+ "salvia-officinalis": {
+  "arquivo": "fotos/salvia-officinalis.jpg",
+  "autor": "Diego Rodríguez Hernández",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/216577400",
+  "foto_id": 383039617,
+  "taxon_inat": "Salvia officinalis lavandulifolia",
+  "grau": "research",
+  "w": 1536,
+  "h": 2048
+ },
+ "opuntia-ficus-indica": {
+  "arquivo": "fotos/opuntia-ficus-indica.jpg",
+  "autor": "iNaturalist",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/261461072",
+  "foto_id": 469728811,
+  "taxon_inat": "Opuntia ficus-indica",
+  "grau": "research",
+  "w": 2048,
+  "h": 1542
+ },
+ "matricaria-chamomilla": {
+  "arquivo": "fotos/matricaria-chamomilla.jpg",
+  "autor": "Chris Taklis",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/75327720",
+  "foto_id": 123220951,
+  "taxon_inat": "Matricaria chamomilla",
+  "grau": "research",
+  "w": 2048,
+  "h": 1536
+ },
+ "kalanchoe-blossfeldiana": {
+  "arquivo": "fotos/kalanchoe-blossfeldiana.jpg",
+  "autor": "birdzilla",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/149770683",
+  "foto_id": 258127638,
+  "taxon_inat": "Kalanchoe blossfeldiana",
+  "grau": "research",
+  "w": 1536,
+  "h": 2048
+ },
+ "camellia-sinensis": {
+  "arquivo": "fotos/camellia-sinensis.jpg",
+  "autor": "iNaturalist",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/35671396",
+  "foto_id": 56275191,
+  "taxon_inat": "Camellia sinensis",
+  "grau": "research",
+  "w": 2048,
+  "h": 1536
+ },
+ "calendula-officinalis": {
+  "arquivo": "fotos/calendula-officinalis.jpg",
+  "autor": "Lauren Ware",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/161430040",
+  "foto_id": 279027215,
+  "taxon_inat": "Calendula officinalis",
+  "grau": "research",
+  "w": 1536,
+  "h": 2048
+ },
+ "aloe-vera": {
+  "arquivo": "fotos/aloe-vera.jpg",
+  "autor": "Jacek Pietruszewski",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/106550388",
+  "foto_id": 179012203,
+  "taxon_inat": "Aloe vera",
+  "grau": "research",
+  "w": 1536,
+  "h": 2048
+ },
+ "portulaca-oleracea": {
+  "arquivo": "fotos/portulaca-oleracea.jpg",
+  "autor": "iNaturalist",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/210634425",
+  "foto_id": 372539790,
+  "taxon_inat": "Portulaca oleracea",
+  "grau": "research",
+  "w": 2048,
+  "h": 2048
+ },
+ "lavandula-angustifolia": {
+  "arquivo": "fotos/lavandula-angustifolia.jpg",
+  "autor": "Philippe Hornus",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/372602401",
+  "foto_id": 680884607,
+  "taxon_inat": "Lavandula angustifolia",
+  "grau": "research",
+  "w": 2000,
+  "h": 1500
+ },
+ "mentha-spicata": {
+  "arquivo": "fotos/mentha-spicata.jpg",
+  "autor": "Jon Sullivan",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/954471",
+  "foto_id": 1186003,
+  "taxon_inat": "Mentha spicata",
+  "grau": "research",
+  "w": 1356,
+  "h": 2048
+ },
+ "dionaea-muscipula": {
+  "arquivo": "fotos/dionaea-muscipula.jpg",
+  "autor": "Rosario Douglas",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/179262536",
+  "foto_id": 312064314,
+  "taxon_inat": "Dionaea muscipula",
+  "grau": "research",
+  "w": 2048,
+  "h": 1365
+ },
+ "thymus-vulgaris": {
+  "arquivo": "fotos/thymus-vulgaris.jpg",
+  "autor": "John Barkla",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/321369885",
+  "foto_id": 581192709,
+  "taxon_inat": "Thymus vulgaris",
+  "grau": "research",
+  "w": 2048,
+  "h": 1365
+ },
+ "malus-domestica": {
+  "arquivo": "fotos/malus-domestica.jpg",
+  "autor": "Alexander Dubynin",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/273510153",
+  "foto_id": 491893168,
+  "taxon_inat": "Malus domestica",
+  "grau": "research",
+  "w": 2048,
+  "h": 2048
+ },
+ "ficus-carica": {
+  "arquivo": "fotos/ficus-carica.jpg",
+  "autor": "Daniel Cahen",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/57493297",
+  "foto_id": 91700261,
+  "taxon_inat": "Ficus carica",
+  "grau": "research",
+  "w": 2048,
+  "h": 1536
+ },
+ "crassula-ovata": {
+  "arquivo": "fotos/crassula-ovata.jpg",
+  "autor": "Christiaan Viljoen",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/96999983",
+  "foto_id": 161230628,
+  "taxon_inat": "Crassula ovata",
+  "grau": "research",
+  "w": 1536,
+  "h": 2048
+ },
+ "epipremnum-aureum": {
+  "arquivo": "fotos/epipremnum-aureum.jpg",
+  "autor": "natalie",
+  "licenca": "CC0 (domínio público)",
+  "fonte": "https://www.inaturalist.org/observations/104746694",
+  "foto_id": 175584548,
+  "taxon_inat": "Epipremnum aureum",
+  "grau": "research",
+  "w": 2022,
+  "h": 2048
+ },
+ "nerium-oleander": {
+  "arquivo": "fotos/nerium-oleander.jpg",
+  "autor": "Aleshka Quezada",
+  "licenca": "CC BY 4.0",
+  "fonte": "https://www.inaturalist.org/observations/144679084",
+  "foto_id": 248367657,
+  "taxon_inat": "Nerium oleander",
+  "grau": "research",
+  "w": 1536,
+  "h": 2048
+ }
+}

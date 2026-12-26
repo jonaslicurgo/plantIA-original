@@ -1,0 +1,347 @@
+{
+ "lote": "lote-003b — retomada orgânica, publicação em 28/12/2026 (Instagram e Facebook)",
+ "pecas": [
+  {
+   "id": "01-feed-cha-revista",
+   "slot": "1200",
+   "formato": "feed",
+   "layout": "revista",
+   "paleta": "noite-dourado",
+   "fontes": "dmserif+space",
+   "foto": "camellia-sinensis",
+   "foco": "center 30%",
+   "kicker": "Uma planta, vários chás",
+   "titulo_html": "Verde ou preto? <i>A mesma planta.</i>",
+   "fatos": [
+    "Camellia sinensis",
+    "Família Theaceae",
+    "Planta-do-chá"
+   ],
+   "apoio": "Fotografe e veja a ficha da planta.",
+   "cta": "Experimente grátis",
+   "legenda": "Chá verde e chá preto vêm da mesma planta: a Camellia sinensis, da família Theaceae. 🍃 O que muda é o processamento das folhas depois da colheita.\n\nQuer saber o nome de uma planta? Tire uma foto com o aplicativo PLANET-IA: ele sugere a identificação e mostra a ficha com as fontes citadas.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#cha #camelliasinensis #curiosidades #botanica #PLANETIA"
+  },
+  {
+   "id": "02-feed-manjericao-tela",
+   "slot": "1800",
+   "formato": "feed",
+   "layout": "tela_diagonal",
+   "paleta": "limao-tinta",
+   "fontes": "syne+space",
+   "foto": "ocimum-basilicum",
+   "tela": {
+    "arquivo": "ocimum-basilicum_full.png",
+    "recorte": [
+     0,
+     0,
+     1170,
+     2400
+    ]
+   },
+   "titulo_html": "Da horta <em>à ficha.</em>",
+   "apoio": "Manjericão, Ocimum basilicum: família Lamiaceae.",
+   "rotulo_tela": "Tela real do app",
+   "cta": "Fotografe uma planta",
+   "legenda": "Uma foto do manjericão e, no app, a ficha: Manjericão, Ocimum basilicum, família Lamiaceae. 🌿\n\nO PLANET-IA analisa a foto da planta, sugere a identificação e reúne nome popular, nome científico, família e as fontes citadas.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#manjericao #horta #ervas #botanica #PLANETIA"
+  },
+  {
+   "id": "03-story-salvia-polaroid",
+   "slot": "0800",
+   "formato": "story",
+   "layout": "polaroid",
+   "paleta": "menta-ameixa",
+   "fontes": "fraunces+caveat",
+   "foto": "salvia-officinalis",
+   "titulo": "Que erva é essa?",
+   "legenda_mao": "Salvia officinalis",
+   "resposta_titulo": "É sálvia!",
+   "resposta": "Folhas acinzentadas e aveludadas, família Lamiaceae. Fotografe a sua e veja a ficha no PLANET-IA.",
+   "cta": "Fotografe a sua",
+   "legenda": "Story: sálvia (Salvia officinalis) + chamada."
+  },
+  {
+   "id": "04-story-babosa-ficha",
+   "slot": "1330",
+   "formato": "story",
+   "layout": "ficha_zoom",
+   "paleta": "branco-vermelho",
+   "fontes": "archivo+plexmono",
+   "tela": {
+    "arquivo": "aloe-vera_full.png",
+    "recorte": [
+     0,
+     250,
+     1170,
+     2255
+    ]
+   },
+   "kicker": "Tela real",
+   "titulo_html": "A ficha da <em>babosa.</em>",
+   "notas": [
+    [
+     660,
+     "Nome popular, científico e família"
+    ],
+    [
+     1000,
+     "Foto com autor e licença"
+    ],
+    [
+     1320,
+     "Avisos com as fontes"
+    ]
+   ],
+   "apoio": "A foto não confirma a espécie: o PLANET-IA sugere a identificação e mostra o que as fontes dizem.",
+   "cta": "Abra o app grátis",
+   "legenda": "Story: tela real da ficha da babosa + chamada."
+  },
+  {
+   "id": "05-story-beldroega-tipo",
+   "slot": "1630",
+   "formato": "story",
+   "layout": "tipografico",
+   "paleta": "coral-terracota",
+   "fontes": "bricolage+caveat",
+   "linhas": [
+    "Nasceu na calçada?",
+    "Fotografe.",
+    "Tem nome."
+   ],
+   "foto": "portulaca-oleracea",
+   "foco": "center 50%",
+   "rotulo_visor": "Beldroega · Portulaca oleracea",
+   "apoio": "Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA.",
+   "cta": "Teste grátis no link",
+   "legenda": "Story tipográfico com visor de câmera (beldroega)."
+  },
+  {
+   "id": "06-story-limoeiro-passos",
+   "slot": "2100",
+   "formato": "story",
+   "layout": "passos_tela",
+   "paleta": "rosa-vinho",
+   "fontes": "dmserif+bricolage",
+   "tela": {
+    "arquivo": "citrus-limon_full.png",
+    "recorte": [
+     0,
+     0,
+     1170,
+     2650
+    ]
+   },
+   "titulo_html": "Do quintal<br><em>à ficha</em>",
+   "passos": [
+    [
+     "Tire a foto",
+     "Folha, flor ou fruto."
+    ],
+    [
+     "Veja a sugestão",
+     "Limoeiro · Citrus limon · Rutaceae."
+    ],
+    [
+     "Leia a ficha",
+     "Informações e fontes citadas."
+    ]
+   ],
+   "nota": "Tela real da ficha no aplicativo.",
+   "cta": "Comece grátis",
+   "legenda": "Story tutorial com a tela real da ficha do limoeiro."
+  },
+  {
+   "id": "07-story-suculentas-mosaico",
+   "slot": "1030",
+   "formato": "story",
+   "layout": "mosaico",
+   "paleta": "areia-petroleo",
+   "fontes": "playfair+space",
+   "fotos": [
+    "opuntia-ficus-indica",
+    "aloe-vera",
+    "kalanchoe-blossfeldiana"
+   ],
+   "nomes": [
+    [
+     "Palma",
+     "Opuntia ficus-indica"
+    ],
+    [
+     "Babosa",
+     "Aloe vera"
+    ],
+    [
+     "Flor-da-fortuna",
+     "Kalanchoe blossfeldiana"
+    ]
+   ],
+   "kicker": "Suculentas",
+   "titulo_html": "Três famílias, <em>a mesma estratégia.</em>",
+   "apoio": "Cactaceae, Asphodelaceae e Crassulaceae: todas guardam água nos tecidos. O PLANET-IA mostra a família de cada uma.",
+   "cta": "Descubra a sua",
+   "legenda": "Story mosaico: três suculentas de famílias diferentes."
+  },
+  {
+   "id": "08-reel-jiboia",
+   "slot": "0900",
+   "formato": "reel",
+   "paleta": "ceu-marinho",
+   "fontes": "archivo+space",
+   "trilha": "trilha-calendula",
+   "cenas": [
+    {
+     "layout": "cena_gancho",
+     "foto": "epipremnum-aureum",
+     "titulo_html": "A planta da sua sala <em>tem nome científico.</em>",
+     "tag": "Qual é?",
+     "duracao": 2.8
+    },
+    {
+     "layout": "cena_tela",
+     "tela": {
+      "arquivo": "epipremnum-aureum_full.png",
+      "recorte": [
+       0,
+       0,
+       1170,
+       1950
+      ]
+     },
+     "titulo_html": "Jiboia: <em>Epipremnum aureum.</em>",
+     "destaque": [
+      830,
+      260
+     ],
+     "duracao": 3.4
+    },
+    {
+     "layout": "cena_gancho",
+     "titulo_html": "Família <em>Araceae</em>. A ficha traz avisos de toxicidade com as fontes.",
+     "duracao": 3.2
+    },
+    {
+     "layout": "cena_final",
+     "titulo": "Tire uma foto. Descubra a planta.",
+     "apoio": "Experimente grátis o PLANET-IA.",
+     "cta": "Link na bio",
+     "duracao": 2.8
+    }
+   ],
+   "roteiro": [
+    "0–2,8 s · gancho com foto real da jiboia",
+    "2,8–6,2 s · tela real da ficha",
+    "6,2–9,4 s · cartela da família e avisos",
+    "9,4–12,2 s · chamada"
+   ],
+   "legenda": "A jiboia de tantas salas tem nome científico: Epipremnum aureum, da família Araceae. 🪴\n\nNa ficha do PLANET-IA aparecem também os avisos de toxicidade registrados pelas fontes citadas, úteis para quem tem crianças e animais em casa.\n\nTire uma foto de uma planta com o aplicativo e veja a ficha.\n\n🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#jiboia #plantasdeinterior #botanica #identificarplantas #PLANETIA"
+  },
+  {
+   "id": "09-reel-alecrim",
+   "slot": "1500",
+   "formato": "reel",
+   "paleta": "lilas-violeta",
+   "fontes": "fraunces+space",
+   "trilha": "trilha-duas-fichas",
+   "cenas": [
+    {
+     "layout": "cena_gancho",
+     "foto": "salvia-rosmarinus",
+     "titulo_html": "Você conhece <em>pelo cheiro.</em>",
+     "tag": "E pelo nome?",
+     "duracao": 2.8
+    },
+    {
+     "layout": "cena_tela",
+     "tela": {
+      "arquivo": "salvia-rosmarinus_full.png",
+      "recorte": [
+       0,
+       0,
+       1170,
+       1950
+      ]
+     },
+     "titulo_html": "Alecrim: <em>Salvia rosmarinus.</em>",
+     "destaque": [
+      830,
+      260
+     ],
+     "duracao": 3.4
+    },
+    {
+     "layout": "cena_gancho",
+     "titulo_html": "Hoje o alecrim é classificado no gênero <em>Salvia</em>, o mesmo da sálvia.",
+     "duracao": 3.2
+    },
+    {
+     "layout": "cena_final",
+     "titulo": "Fotografe a sua erva. Descubra o nome.",
+     "apoio": "Experimente grátis o PLANET-IA.",
+     "cta": "Link na bio",
+     "duracao": 2.8
+    }
+   ],
+   "roteiro": [
+    "0–2,8 s · gancho com foto real do alecrim",
+    "2,8–6,2 s · tela real da ficha",
+    "6,2–9,4 s · curiosidade da classificação",
+    "9,4–12,2 s · chamada"
+   ],
+   "legenda": "Você reconhece o alecrim pelo cheiro, mas sabia o nome científico? Hoje ele é Salvia rosmarinus, do mesmo gênero da sálvia, na família Lamiaceae. 🌿\n\nCom o PLANET-IA você tira uma foto da planta e o aplicativo sugere a identificação e mostra a ficha com as fontes citadas.\n\n🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#alecrim #ervas #horta #botanica #PLANETIA"
+  },
+  {
+   "id": "10-reel-espirradeira",
+   "slot": "1930",
+   "formato": "reel",
+   "paleta": "creme-laranja",
+   "fontes": "dmserif+plexmono",
+   "trilha": "trilha-calendula",
+   "cenas": [
+    {
+     "layout": "cena_gancho",
+     "foto": "nerium-oleander",
+     "titulo_html": "Bonita e comum <em>em jardins.</em>",
+     "tag": "Atenção",
+     "duracao": 2.8
+    },
+    {
+     "layout": "cena_tela",
+     "tela": {
+      "arquivo": "nerium-oleander_full.png",
+      "recorte": [
+       0,
+       0,
+       1170,
+       1950
+      ]
+     },
+     "titulo_html": "A ficha mostra <em>os avisos.</em>",
+     "destaque": [
+      830,
+      260
+     ],
+     "duracao": 3.6
+    },
+    {
+     "layout": "cena_gancho",
+     "titulo_html": "Espirradeira, <em>Nerium oleander</em>: as fontes registram toxicidade para pessoas e animais.",
+     "duracao": 3.4
+    },
+    {
+     "layout": "cena_final",
+     "titulo": "Conheça a planta antes de mexer nela.",
+     "apoio": "Experimente grátis o PLANET-IA.",
+     "cta": "Link na bio",
+     "duracao": 2.8
+    }
+   ],
+   "roteiro": [
+    "0–2,8 s · foto real da espirradeira",
+    "2,8–6,4 s · tela real da ficha (toxicidade, com fontes)",
+    "6,4–9,8 s · cartela de alerta com as fontes",
+    "9,8–12,6 s · chamada"
+   ],
+   "legenda": "Bonita e muito usada em jardins, a espirradeira (Nerium oleander, família Apocynaceae) tem toxicidade registrada para pessoas e para cães e gatos, segundo as fontes citadas na ficha do PLANET-IA. ⚠️\n\nA foto não confirma a espécie: o aplicativo sugere a identificação e mostra o que as fontes dizem. Em caso de suspeita de intoxicação, procure um serviço de emergência ou o veterinário.\n\nTire uma foto de uma planta e veja a ficha.\n\n🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#espirradeira #plantastoxicas #jardim #botanica #PLANETIA"
+  }
+ ]
+}

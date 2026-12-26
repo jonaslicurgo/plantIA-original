@@ -1,0 +1,23 @@
+{
+ "data": "2026-12-28",
+ "hora": "15:00",
+ "formato": "reel",
+ "titulo": "Você conhece pelo cheiro.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "aprovacao": "autorização expressa do proprietário em 26/12/2026 (ordem de retomada urgente: Instagram e Facebook, autonomia para peças auditadas); auditoria: variedade, legendas, links, licenças, formatos e chamada nos Stories conferidos",
+ "regra_marketing": true,
+ "origem": "propostas/lote-003/lote-003b/09-reel-alecrim",
+ "legenda": "Você reconhece o alecrim pelo cheiro, mas sabia o nome científico? Hoje ele é Salvia rosmarinus, do mesmo gênero da sálvia, na família Lamiaceae. 🌿\n\nCom o PLANET-IA você tira uma foto da planta e o aplicativo sugere a identificação e mostra a ficha com as fontes citadas.\n\n🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#alecrim #ervas #horta #botanica #PLANETIA",
+ "legenda_facebook": "Você reconhece o alecrim pelo cheiro, mas sabia o nome científico? Hoje ele é Salvia rosmarinus, do mesmo gênero da sálvia, na família Lamiaceae. 🌿\n\nCom o PLANET-IA você tira uma foto da planta e o aplicativo sugere a identificação e mostra a ficha com as fontes citadas.\n\n🎵 Trilha original.\n\n👉 Experimente grátis: https://planet.meuqi.ia.br\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#alecrim #ervas #horta #botanica #PLANETIA",
+ "creditos": [
+  "Alecrim (salvia-rosmarinus): iNaturalist, CC0 (domínio público), https://www.inaturalist.org/observations/106603616"
+ ],
+ "imagem": "capa.jpg",
+ "video": "reel.mp4",
+ "trilha": "Duas fichas (tema original) — obra própria; timbres do banco FluidR3_GM (licença MIT, pacote fluid-soundfont-gm)",
+ "narracao": "sem narração"
+}
