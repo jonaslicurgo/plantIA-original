@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T12:32:42+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.12,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Terceira flor sem marcação."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "17fefeb4fa05c46510c42fadf6e6f205dd98a53b202deb7ba6a023425c7814ac"
+ }
+}

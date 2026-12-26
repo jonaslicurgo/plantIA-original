@@ -1,0 +1,31 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T12:32:42+00:00",
+ "notas": {
+  "qualidade_visual": 3,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "media",
+   "texto": "Observação 418600722 needs_id: registrar grau no peca.json (feito)."
+  },
+  {
+   "severidade": "baixa",
+   "texto": "Mamangava de costas, asas tremidas."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "83daf3c29baa0e48c43e32112c5f1959622814d0f248b20fc8706df3ea2eaf6f"
+ }
+}

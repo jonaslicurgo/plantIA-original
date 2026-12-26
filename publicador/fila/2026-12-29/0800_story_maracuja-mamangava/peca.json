@@ -1,0 +1,31 @@
+{
+ "data": "2026-12-29",
+ "hora": "08:00",
+ "formato": "story",
+ "titulo": "Maracujá depende da mamangava.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 004 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "story.jpg",
+ "creditos": [
+  {
+   "autor": "The Great Walter",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/418600722",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1111129/1/BoletimAbelhas3488.pdf",
+  "https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1066842/1/Maracuja500perguntas500respostasCap.26ebookpdf2.pdf"
+ ],
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "observacao_foto": "iNaturalist 418600722: grau needs_id; gênero Xylocopa, 5 identificações concordantes; o autor descreve a visita à flor de Passiflora edulis f. flavicarpa",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}

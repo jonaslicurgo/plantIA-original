@@ -1,0 +1,30 @@
+{
+ "data": "2026-12-29",
+ "hora": "10:30",
+ "formato": "story",
+ "titulo": "A flor da primavera é a branquinha.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 004 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "story.jpg",
+ "creditos": [
+  {
+   "autor": "葉子",
+   "licenca": "CC0 (domínio público)",
+   "fonte": "https://www.inaturalist.org/observations/144605081",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://hgic.clemson.edu/factsheet/bougainvillea/",
+  "https://plants.ces.ncsu.edu/plants/bougainvillea"
+ ],
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}

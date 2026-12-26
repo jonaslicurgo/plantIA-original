@@ -1,0 +1,31 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T12:32:42+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 5,
+  "clareza": 5,
+  "interesse": 5,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.5,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Folha gigante ausente; rosa com motivo semântico."
+  },
+  {
+   "severidade": "baixa",
+   "texto": "Usar só a foto 570603476 (CC BY), nunca 570603576 (CC BY-NC)."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "5d5ade7cf87f1bc073745cac82ab50368376120f56fd015de2ec35a41498897c"
+ }
+}

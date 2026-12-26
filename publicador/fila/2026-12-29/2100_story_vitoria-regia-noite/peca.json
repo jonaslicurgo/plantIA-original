@@ -1,0 +1,30 @@
+{
+ "data": "2026-12-29",
+ "hora": "21:00",
+ "formato": "story",
+ "titulo": "Branca hoje, rosa amanhã.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 004 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "story.jpg",
+ "creditos": [
+  {
+   "autor": "Martin Klippel",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/315843827",
+   "uso": "foto 570603476 (CC BY; a outra foto da observação é CC BY-NC e não pode ser usada)"
+  }
+ ],
+ "fontes_fatos": [
+  "https://www.nparks.gov.sg/florafaunaweb/flora/2/5/2545",
+  "https://www.gardensbythebay.com.sg/en/learn-with-us/explore-resources/whats-blooming/victoria-water-lilies.html"
+ ],
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}
