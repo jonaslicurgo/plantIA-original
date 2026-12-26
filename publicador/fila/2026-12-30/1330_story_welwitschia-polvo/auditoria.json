@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T23:39:35+00:00",
+ "notas": {
+  "qualidade_visual": 3,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Texto só diz onde vive; foto de luz chapada."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "ef2e69d3a4d4a95db98f2de6715de6711f4cb48373e44fa769b8f4d41902abc9"
+ }
+}
