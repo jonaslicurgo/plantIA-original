@@ -378,3 +378,6 @@
 {"em": "2026-12-26T19:30:00-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-26T19:51:22-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "bio": "https://planet.meuqi.ia.br", "cota": {"quota_usage": 8, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
 {"em": "2026-12-26T19:58:51-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-26T20:28:57-03:00", "evento": "alerta", "mensagem": "2026-12-26_1330_story_ficha-zoom: horário 13:30 de 2026-12-26 passou há mais de 6 h sem publicação em instagram, facebook; marcada como perdida, não publicada automaticamente"}
+{"em": "2026-12-26T20:28:57-03:00", "evento": "perdida", "chave": "2026-12-26_1330_story_ficha-zoom", "redes": ["instagram", "facebook"]}
+{"em": "2026-12-26T20:28:57-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 1}
