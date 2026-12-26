@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T23:33:11+00:00",
+ "notas": {
+  "qualidade_visual": 5,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.5,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "CTA cobre a base da foto; aceitável."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "dd4d216f6c008660eeb99c61d55253689693db2ebc55fe06a77e7d51a94fee0f"
+ }
+}

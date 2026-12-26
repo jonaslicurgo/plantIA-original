@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T23:33:11+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.12,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Incluir api.inaturalist.org/v1/taxa/84779 (feito); foto um pouco macia."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "db9b6ea7a185b04f2c143a0c9d696b0e6650047d20d3053360f4dc0ef9c110b2"
+ }
+}

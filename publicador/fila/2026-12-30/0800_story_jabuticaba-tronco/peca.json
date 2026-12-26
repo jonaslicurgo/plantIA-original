@@ -1,0 +1,32 @@
+{
+ "data": "2026-12-30",
+ "hora": "08:00",
+ "formato": "story",
+ "titulo": "A flor nasce no tronco.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 005 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "story.jpg",
+ "creditos": [
+  {
+   "autor": "Tiago Lubiana",
+   "licenca": "CC0 (domínio público)",
+   "fonte": "https://www.inaturalist.org/observations/179529092",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://www.inaturalist.org/observations/179529092",
+  "https://www.inaturalist.org/observations/264018035",
+  "https://www.inaturalist.org/observations/397434455",
+  "https://api.inaturalist.org/v1/taxa/84779"
+ ],
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}

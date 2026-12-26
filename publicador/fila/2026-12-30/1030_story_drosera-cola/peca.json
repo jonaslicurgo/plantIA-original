@@ -1,0 +1,31 @@
+{
+ "data": "2026-12-30",
+ "hora": "10:30",
+ "formato": "story",
+ "titulo": "Cada gota é uma armadilha.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 005 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "story.jpg",
+ "creditos": [
+  {
+   "autor": "Don Loarie",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/202603644",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://api.inaturalist.org/v1/taxa/51935",
+  "https://www.nhm.ac.uk/discover/carnivorous-plants-meat-eaters-of-the-plant-world",
+  "https://askabiologist.asu.edu/plosable/carnivorous-sundew"
+ ],
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}
