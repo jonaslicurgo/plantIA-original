@@ -1,0 +1,31 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T12:35:18+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 3,
+  "clareza": 5,
+  "interesse": 5,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.12,
+ "apontamentos": [
+  {
+   "severidade": "media",
+   "texto": "Estrutura parecida com os outros stories do dia."
+  },
+  {
+   "severidade": "baixa",
+   "texto": "Foto muito saturada; degradê apaga pétalas de baixo; selo rente à pétala."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "e122481e69f92701080a1a5eb2752ae2552d10294061795ce42670560398bb57"
+ }
+}

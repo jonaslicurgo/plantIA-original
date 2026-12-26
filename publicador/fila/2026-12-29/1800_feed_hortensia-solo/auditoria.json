@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-26T12:35:18+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 5,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.38,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Crédito em 17 px; etiqueta Rosa cobre a base da inflorescência."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "arte.jpg": "69baa92e8bd6854ae6451aa0d9b22869627e6cf146c92fc4b46acc9b45a42455"
+ }
+}

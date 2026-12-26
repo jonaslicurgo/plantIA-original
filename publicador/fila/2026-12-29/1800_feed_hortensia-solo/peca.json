@@ -1,0 +1,36 @@
+{
+ "data": "2026-12-29",
+ "hora": "18:00",
+ "formato": "feed",
+ "titulo": "O solo muda a cor da hortênsia.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 004 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "arte.jpg",
+ "creditos": [
+  {
+   "autor": "Claude Kolwelter",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/245285472",
+   "uso": "foto"
+  },
+  {
+   "autor": "Amit Naik",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/363029000",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/growing-tips-hydrangeas-color-fertilizing",
+  "https://hgic.clemson.edu/factsheet/hydrangea/"
+ ],
+ "legenda": "Azul ou rosa: na hortênsia, a acidez do solo pesa na cor. Em solo ácido (pH abaixo de 5,5) as flores tendem ao azul; acima de 6,5, ao rosa; no meio, ao lilás. Variedades brancas não mudam, e algumas mantêm a própria cor. A mudança é lenta e começa por um teste do solo.\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Teste no seu jardim, é grátis: link na bio.\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#hortensia #jardinagem #jardim #curiosidades #plantas",
+ "legenda_facebook": "Azul ou rosa: na hortênsia, a acidez do solo pesa na cor. Em solo ácido (pH abaixo de 5,5) as flores tendem ao azul; acima de 6,5, ao rosa; no meio, ao lilás. Variedades brancas não mudam, e algumas mantêm a própria cor. A mudança é lenta e começa por um teste do solo.\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. 👉 Experimente grátis: https://planet.meuqi.ia.br\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#hortensia #jardinagem #jardim #curiosidades #plantas",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}
