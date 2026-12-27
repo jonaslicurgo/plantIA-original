@@ -10,10 +10,14 @@
   "erro": null,
   "proxima_tentativa": null
  },
- "atualizado_em": "2026-12-27T17:59:10-03:00",
+ "atualizado_em": "2026-12-27T18:28:55-03:00",
  "facebook": {
-  "erro": "POST /1415332478340400/photos -> HTTP 400: {\"error\":{\"message\":\"Missing or invalid image file\",\"type\":\"OAuthException\",\"code\":324,\"error_subcode\":2069019,\"is_transient\":true,\"error_user_title\":\"Imagem obrigat\\u00f3ria\",\"error_user_msg\":\"Verifique se seu post da P\\u00e1gina inclui uma imagem que pode ser usada em um an\\u00fancio.\",\"fbtrace_id\":\"Ani019RWx72JvcPvP7C1oRA\"}}",
+  "erro": null,
   "rodadas": 1,
-  "proxima_tentativa": "2026-12-27T18:04:10-03:00"
+  "proxima_tentativa": null,
+  "id": "1415332478340400_122110284045578106",
+  "permalink": "https://www.facebook.com/122107069401578106/posts/122110284045578106",
+  "publicado": true,
+  "etapa": "publicado"
  }
 }
