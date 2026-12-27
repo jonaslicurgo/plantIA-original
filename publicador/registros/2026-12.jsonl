@@ -415,3 +415,6 @@
 {"em": "2026-12-27T15:00:08-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-27T15:28:44-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-27T15:58:55-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-27T16:29:00-03:00", "evento": "publicado", "chave": "2026-12-27_1630_story_hortela-tipo", "rede": "instagram", "id": "18023209244743052", "permalink": "https://www.instagram.com/stories/planetia.contato/4061593718926186653"}
+{"em": "2026-12-27T16:29:08-03:00", "evento": "publicado", "chave": "2026-12-27_1630_story_hortela-tipo", "rede": "facebook", "id": "1214090771300769"}
+{"em": "2026-12-27T16:29:08-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
