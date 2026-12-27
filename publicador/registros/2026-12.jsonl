@@ -390,3 +390,6 @@
 {"em": "2026-12-27T07:59:11-03:00", "evento": "publicado", "chave": "2026-12-27_0800_story_lavanda-polaroid", "rede": "facebook", "id": "1148043258068098"}
 {"em": "2026-12-27T07:59:11-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-27T08:28:45-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-27T08:59:32-03:00", "evento": "publicado", "chave": "2026-12-27_0900_reel_jade", "rede": "instagram", "id": "17890140957626905", "permalink": "https://www.instagram.com/reel/Dhc4Aw7gDmd/"}
+{"em": "2026-12-27T09:00:03-03:00", "evento": "publicado", "chave": "2026-12-27_0900_reel_jade", "rede": "facebook", "id": "921961064312060", "permalink": "/reel/921961064312060/"}
+{"em": "2026-12-27T09:00:03-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
