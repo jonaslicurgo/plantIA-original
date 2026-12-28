@@ -1,0 +1,31 @@
+{
+ "data": "2026-12-30",
+ "hora": "18:00",
+ "formato": "feed",
+ "titulo": "Uma folha em caracol.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 005 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "arte.jpg",
+ "creditos": [
+  {
+   "autor": "Yoannis Domínguez",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/246712515",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://www.inaturalist.org/observations/246712515",
+  "https://api.inaturalist.org/v1/taxa/207501?locale=pt-BR",
+  "https://pt.wikipedia.org/wiki/Dicksonia_sellowiana"
+ ],
+ "legenda": "Este é o broto do xaxim, uma samambaia em forma de árvore, enrolado como um caracol. Nesta foto dá para ver que até as partes menores da folha estão enroladas, cobertas de pelos cor de ferrugem.\nEspécie ameaçada e de extração proibida no Brasil: admire na natureza e não compre xaxim de extração.\n\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Experimente grátis: link na bio.\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#xaxim #samambaia #plantas #natureza #brasil",
+ "legenda_facebook": "Este é o broto do xaxim, uma samambaia em forma de árvore, enrolado como um caracol. Nesta foto dá para ver que até as partes menores da folha estão enroladas, cobertas de pelos cor de ferrugem.\nEspécie ameaçada e de extração proibida no Brasil: admire na natureza e não compre xaxim de extração.\n\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Experimente grátis: https://planet.meuqi.ia.br\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#xaxim #samambaia #plantas #natureza #brasil",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}

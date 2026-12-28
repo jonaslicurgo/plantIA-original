@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-28T02:18:25+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Selo quase encosta na pétala; faixas vazias no topo e na base."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "b4689e8fffc42ae0b31eccf90b7ff849a1e1b1a45f3211cfced0997b0f0a66b9"
+ }
+}

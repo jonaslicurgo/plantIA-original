@@ -1,0 +1,32 @@
+{
+ "data": "2026-12-30",
+ "hora": "16:30",
+ "formato": "story",
+ "titulo": "Esta flor tem poleiro.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 005 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "story.jpg",
+ "creditos": [
+  {
+   "autor": "Jhonatan Matheus",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/322281469",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "Skead 1975, Ostrich 46:183",
+  "https://pza.sanbi.org/node/11343",
+  "https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/ST/Strelitzia",
+  "https://sbs.wsu.edu/ownbeyherbarium/?p=310"
+ ],
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}

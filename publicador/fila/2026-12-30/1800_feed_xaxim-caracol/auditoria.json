@@ -1,0 +1,31 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-28T02:18:26+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "media",
+   "texto": "Fonte botânica acrescentada (pt.wikipedia Dicksonia sellowiana, conferida em 27/12: samambaia arborescente, ameaçada, extração proibida)."
+  },
+  {
+   "severidade": "baixa",
+   "texto": "Linha de proteção da espécie acrescentada à legenda."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "arte.jpg": "23cc21fbd40c16a055c4aa6714411db5e37606e7655a4866158fa8ce3898fbc0"
+ }
+}
