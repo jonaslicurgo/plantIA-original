@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-28T02:37:18+00:00",
+ "notas": {
+  "qualidade_visual": 3,
+  "legibilidade": 4,
+  "originalidade": 3,
+  "clareza": 4,
+  "interesse": 5,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Centro levemente fora de foco; selo próximo ao círculo."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "1752fb0ba3f90009acbc625102ef9aeaceaf6040e088f3f592b43d7b85aaf70e"
+ }
+}

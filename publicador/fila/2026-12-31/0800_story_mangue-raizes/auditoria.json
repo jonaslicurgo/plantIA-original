@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-28T02:37:19+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.25,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Lama seca na foto; faixa vazia embaixo."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "7e4ccaf19c706b592b92e5b74d98ea05f03f2fff76d6198aca56667503d1ab6d"
+ }
+}

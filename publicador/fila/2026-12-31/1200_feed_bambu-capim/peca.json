@@ -1,0 +1,29 @@
+{
+ "data": "2026-12-31",
+ "hora": "12:00",
+ "formato": "feed",
+ "titulo": "O bambu é um capim.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 006 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "arte.jpg",
+ "creditos": [
+  {
+   "autor": "Jyotsna Nag",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/228789779",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Bamboo"
+ ],
+ "legenda": "O bambu parece árvore, e é um capim: pertence à família das gramíneas, a mesma da grama do jardim.\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Experimente grátis: link na bio.\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#bambu #plantas #natureza #jardim #curiosidades",
+ "legenda_facebook": "O bambu parece árvore, e é um capim: pertence à família das gramíneas, a mesma da grama do jardim.\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Experimente grátis: https://planet.meuqi.ia.br\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#bambu #plantas #natureza #jardim #curiosidades",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}

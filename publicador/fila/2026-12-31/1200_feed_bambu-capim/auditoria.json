@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-28T02:37:18+00:00",
+ "notas": {
+  "qualidade_visual": 3,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.25,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Foto carregada; colmo cinza no centro."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "arte.jpg": "095801590d4a0cac9dbd51747e81cbbad2490e81615b4bb4744e47319a37ac45"
+ }
+}
