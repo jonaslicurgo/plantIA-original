@@ -1,0 +1,481 @@
+{
+ "id": "0900_reel_amendoim-debaixo-da-terra",
+ "aprovada": true,
+ "gerado_em": "2026-12-28T18:32:31",
+ "duracao_s": 20.86,
+ "formato": "reel",
+ "trilha": "Roça (tema original PLANET-IA, composição própria; versão com batida e baixo; timbres FluidR3_GM, licença MIT), 104 BPM",
+ "audio": {
+  "razao_andamento": 1.0,
+  "inicio_na_trilha_s": 0.0,
+  "voz_sobre_musica_db": 17.5,
+  "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"
+ },
+ "narracao": "Voz sintética local Piper pt_BR-cadu-medium (dados de treino CC0); rotulada na legenda",
+ "legendas": [
+  {
+   "k": 0,
+   "a": 0.15,
+   "b": 2.53,
+   "dur": 2.259,
+   "y": 1300,
+   "txt": "A flor do amendoim abre acima da terra…",
+   "p": [
+    {
+     "w": "A",
+     "a": 0.15
+    },
+    {
+     "w": "flor",
+     "a": 0.286
+    },
+    {
+     "w": "do",
+     "a": 0.557
+    },
+    {
+     "w": "amendoim",
+     "a": 0.737
+    },
+    {
+     "w": "abre",
+     "a": 1.189
+    },
+    {
+     "w": "acima",
+     "a": 1.46
+    },
+    {
+     "w": "da",
+     "a": 1.777
+    },
+    {
+     "w": "terra…",
+     "a": 1.957
+    }
+   ]
+  },
+  {
+   "k": 1,
+   "a": 2.55,
+   "b": 4.630000000000001,
+   "dur": 1.895,
+   "y": 1300,
+   "txt": "mas o fruto se forma debaixo dela.",
+   "p": [
+    {
+     "w": "mas",
+     "a": 2.55
+    },
+    {
+     "w": "o",
+     "a": 2.765
+    },
+    {
+     "w": "fruto",
+     "a": 2.895
+    },
+    {
+     "w": "se",
+     "a": 3.196
+    },
+    {
+     "w": "forma",
+     "a": 3.368
+    },
+    {
+     "w": "debaixo",
+     "a": 3.67
+    },
+    {
+     "w": "dela.",
+     "a": 4.057
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "a": 4.65,
+   "b": 8.716,
+   "dur": 3.816,
+   "y": 1300,
+   "txt": "Depois da fecundação, o ginóforo se alonga e entra no solo.",
+   "p": [
+    {
+     "w": "Depois",
+     "a": 4.65
+    },
+    {
+     "w": "da",
+     "a": 5.057
+    },
+    {
+     "w": "fecundação,",
+     "a": 5.261
+    },
+    {
+     "w": "o",
+     "a": 6.024
+    },
+    {
+     "w": "ginóforo",
+     "a": 6.176
+    },
+    {
+     "w": "se",
+     "a": 6.685
+    },
+    {
+     "w": "alonga",
+     "a": 6.889
+    },
+    {
+     "w": "e",
+     "a": 7.296
+    },
+    {
+     "w": "entra",
+     "a": 7.448
+    },
+    {
+     "w": "no",
+     "a": 7.804
+    },
+    {
+     "w": "solo.",
+     "a": 8.008
+    }
+   ]
+  },
+  {
+   "k": 3,
+   "a": 8.75,
+   "b": 10.68,
+   "dur": 1.761,
+   "y": 1300,
+   "txt": "Lá embaixo, cresce a vagem.",
+   "p": [
+    {
+     "w": "Lá",
+     "a": 8.75
+    },
+    {
+     "w": "embaixo,",
+     "a": 8.94
+    },
+    {
+     "w": "cresce",
+     "a": 9.511
+    },
+    {
+     "w": "a",
+     "a": 9.892
+    },
+    {
+     "w": "vagem.",
+     "a": 10.035
+    }
+   ]
+  },
+  {
+   "k": 4,
+   "a": 10.7,
+   "b": 13.780000000000001,
+   "dur": 3.017,
+   "y": 1300,
+   "txt": "O epíteto hypogaea quer dizer: debaixo da terra.",
+   "p": [
+    {
+     "w": "O",
+     "a": 10.7
+    },
+    {
+     "w": "epíteto",
+     "a": 10.848
+    },
+    {
+     "w": "hypogaea",
+     "a": 11.293
+    },
+    {
+     "w": "quer",
+     "a": 11.788
+    },
+    {
+     "w": "dizer:",
+     "a": 12.085
+    },
+    {
+     "w": "debaixo",
+     "a": 12.579
+    },
+    {
+     "w": "da",
+     "a": 13.024
+    },
+    {
+     "w": "terra.",
+     "a": 13.222
+    }
+   ]
+  },
+  {
+   "k": 5,
+   "a": 13.8,
+   "b": 16.279,
+   "dur": 2.229,
+   "y": 1300,
+   "txt": "Aponte a câmera e pergunte ao PLANET-IA.",
+   "p": [
+    {
+     "w": "Aponte",
+     "a": 13.8
+    },
+    {
+     "w": "a",
+     "a": 14.164
+    },
+    {
+     "w": "câmera",
+     "a": 14.3
+    },
+    {
+     "w": "e",
+     "a": 14.664
+    },
+    {
+     "w": "pergunte",
+     "a": 14.801
+    },
+    {
+     "w": "ao",
+     "a": 15.256
+    },
+    {
+     "w": "PLANET-IA.",
+     "a": 15.437
+    }
+   ]
+  },
+  {
+   "k": 6,
+   "a": 16.3,
+   "b": 18.394,
+   "dur": 1.844,
+   "y": 4000,
+   "txt": "Comece grátis pelo link da bio.",
+   "p": [
+    {
+     "w": "Comece",
+     "a": 16.3
+    },
+    {
+     "w": "grátis",
+     "a": 16.669
+    },
+    {
+     "w": "pelo",
+     "a": 17.038
+    },
+    {
+     "w": "link",
+     "a": 17.314
+    },
+    {
+     "w": "da",
+     "a": 17.591
+    },
+    {
+     "w": "bio.",
+     "a": 17.775
+    }
+   ]
+  }
+ ],
+ "fotos": [
+  {
+   "arquivo": "fotos/amend-flor.jpg",
+   "autor": "Rich Sommer",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/46625884",
+   "foto_id": 73950320,
+   "taxon_inat": "Arachis hypogaea",
+   "grau": "research",
+   "w": 2048,
+   "h": 1365,
+   "nome": "Amendoim",
+   "familia": "Fabaceae"
+  },
+  {
+   "arquivo": "fotos/amend-pe2.jpg",
+   "autor": "Rich Sommer",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/46625884",
+   "foto_id": 73950216,
+   "taxon_inat": "Arachis hypogaea",
+   "grau": "research",
+   "w": 1365,
+   "h": 2048,
+   "nome": "Amendoim",
+   "familia": "Fabaceae"
+  },
+  {
+   "arquivo": "fotos/amend-ginoforo.jpg",
+   "autor": "F. Bemmerlein-Lux",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/217106566",
+   "foto_id": 384034516,
+   "taxon_inat": "Arachis hypogaea",
+   "grau": "research",
+   "w": 1843,
+   "h": 1260,
+   "nome": "Amendoim",
+   "familia": "Fabaceae"
+  },
+  {
+   "arquivo": "fotos/amend-ginoforo.jpg",
+   "autor": "F. Bemmerlein-Lux",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/217106566",
+   "foto_id": 384034516,
+   "taxon_inat": "Arachis hypogaea",
+   "grau": "research",
+   "w": 1843,
+   "h": 1260,
+   "nome": "Amendoim",
+   "familia": "Fabaceae"
+  },
+  {
+   "arquivo": "fotos/amend-vagens.jpg",
+   "autor": "Nico Hernandez",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/53944588",
+   "foto_id": 85813121,
+   "taxon_inat": "Arachis hypogaea",
+   "grau": "research",
+   "w": 2048,
+   "h": 1356,
+   "nome": "Amendoim",
+   "familia": "Fabaceae"
+  },
+  {
+   "arquivo": "fotos/amend-pe.jpg",
+   "autor": "lazarus",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/46315725",
+   "foto_id": 73455725,
+   "taxon_inat": "Arachis hypogaea",
+   "grau": "research",
+   "w": 2048,
+   "h": 1244,
+   "nome": "Amendoim",
+   "familia": "Fabaceae"
+  },
+  {
+   "arquivo": "fotos/amend-flor2.jpg",
+   "autor": "Rich Sommer",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/46625884",
+   "foto_id": 73950151,
+   "taxon_inat": "Arachis hypogaea",
+   "grau": "research",
+   "w": 1365,
+   "h": 2048,
+   "nome": "Amendoim",
+   "familia": "Fabaceae"
+  },
+  {
+   "arquivo": "fotos/amend-flor.jpg",
+   "autor": "Rich Sommer",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/46625884",
+   "foto_id": 73950320,
+   "taxon_inat": "Arachis hypogaea",
+   "grau": "research",
+   "w": 2048,
+   "h": 1365,
+   "nome": "Amendoim",
+   "familia": "Fabaceae"
+  }
+ ],
+ "verificacao": {
+  "falhas": [],
+  "alertas": [
+   "verificador da central ausente: só verificações básicas"
+  ],
+  "sincronia": "todos os cortes e efeitos no tempo da música",
+  "aprovado_tecnico": true
+ },
+ "fontes": "SIL Open Font License 1.1 (@fontsource)",
+ "efeitos": "sintetizados pelo estúdio (originais)",
+ "data": "2026-12-29",
+ "hora": "09:00",
+ "titulo": "Cadê o amendoim? O fruto se forma debaixo da terra.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "regra_marketing": true,
+ "origem": "nova equipe de marketing — produtor-reels (refação com roteiro conferido)",
+ "usa_tela_app": false,
+ "legenda": "Cadê o amendoim? 🥜 A flor amarela abre acima da terra, mas o fruto se forma debaixo dela. Depois da fecundação, o ginóforo se alonga e entra no solo, e lá embaixo a vagem se desenvolve. Por isso o epíteto da espécie é hypogaea: \"debaixo da terra\".\n\nViu uma planta e ficou com dúvida? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Música: A Manhã (feat. Jasyflor) — Kolektivo.\n\nAponte a câmera e comece grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\nFotos: Rich Sommer; F. Bemmerlein-Lux; Nico Hernandez; lazarus (CC BY 4.0, iNaturalist)\n\n#amendoim #horta #botanica #curiosidadesdanatureza #PLANETIA",
+ "legenda_facebook": "Cadê o amendoim? 🥜 A flor amarela abre acima da terra, mas o fruto se forma debaixo dela. Depois da fecundação, o ginóforo se alonga e entra no solo, e lá embaixo a vagem se desenvolve. Por isso o epíteto da espécie é hypogaea: \"debaixo da terra\".\n\nViu uma planta e ficou com dúvida? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nAponte a câmera e comece grátis.\n👉 Experimente grátis: https://planet.meuqi.ia.br\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\nFotos: Rich Sommer; F. Bemmerlein-Lux; Nico Hernandez; lazarus (CC BY 4.0, iNaturalist)\n\n#amendoim #horta #botanica #curiosidadesdanatureza #PLANETIA",
+ "imagem": "capa.jpg",
+ "video": "reel.mp4",
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Peanut",
+  "https://pt.wikipedia.org/wiki/Amendoim"
+ ],
+ "produzido_por": "produtor-reels",
+ "legenda_sem_musica": "Cadê o amendoim? 🥜 A flor amarela abre acima da terra, mas o fruto se forma debaixo dela. Depois da fecundação, o ginóforo se alonga e entra no solo, e lá embaixo a vagem se desenvolve. Por isso o epíteto da espécie é hypogaea: \"debaixo da terra\".\n\nViu uma planta e ficou com dúvida? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nAponte a câmera e comece grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\nFotos: Rich Sommer; F. Bemmerlein-Lux; Nico Hernandez; lazarus (CC BY 4.0, iNaturalist)\n\n#amendoim #horta #botanica #curiosidadesdanatureza #PLANETIA",
+ "video_instagram": "reel-ig.mp4",
+ "musica_instagram": {
+  "audio_id": "1050270299290917",
+  "titulo": "A Manhã (feat. Jasyflor)",
+  "artista": "Kolektivo",
+  "fonte": "biblioteca de músicas do Instagram liberada para contas comerciais (API ig_audio)",
+  "audio_volume": 30,
+  "video_volume": 100
+ },
+ "molde": {
+  "abertura": "pergunta escrita sobre a flor (\"Cadê o amendoim?\") com seta desenhada apontando para o chão",
+  "estrutura": "pergunta → resposta em ordem natural (flor acima da terra → ginóforo → vagem) → epíteto digitado",
+  "fechamento": "CTA falado com a câmera subindo da terra à flor; o convite brota do solo; a terra sobe e vira o cartão claro do kit"
+ },
+ "roteiro": [
+  {
+   "t": 0.15,
+   "fala": "A flor do amendoim abre acima da terra…"
+  },
+  {
+   "t": 2.55,
+   "fala": "mas o fruto se forma debaixo dela."
+  },
+  {
+   "t": 4.65,
+   "fala": "Depois da fecundação, o ginóforo se alonga e entra no solo."
+  },
+  {
+   "t": 8.75,
+   "fala": "Lá embaixo, cresce a vagem."
+  },
+  {
+   "t": 10.7,
+   "fala": "O epíteto hypogaea quer dizer: debaixo da terra."
+  },
+  {
+   "t": 13.8,
+   "fala": "Aponte a câmera e pergunte ao PLANET-IA."
+  },
+  {
+   "t": 16.3,
+   "fala": "Comece grátis pelo link da bio."
+  }
+ ],
+ "creditos": [
+  "Amendoim (Arachis hypogaea): Rich Sommer, CC BY 4.0, https://www.inaturalist.org/observations/46625884",
+  "Amendoim (Arachis hypogaea): F. Bemmerlein-Lux, CC BY 4.0, https://www.inaturalist.org/observations/217106566",
+  "Amendoim (Arachis hypogaea): Nico Hernandez, CC BY 4.0, https://www.inaturalist.org/observations/53944588",
+  "Amendoim (Arachis hypogaea): lazarus, CC BY 4.0, https://www.inaturalist.org/observations/46315725"
+ ]
+}

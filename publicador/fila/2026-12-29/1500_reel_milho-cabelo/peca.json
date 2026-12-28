@@ -1,0 +1,515 @@
+{
+ "id": "1500_reel_milho-cabelo",
+ "aprovada": true,
+ "gerado_em": "2026-12-28T18:46:43",
+ "duracao_s": 21.07,
+ "formato": "reel",
+ "trilha": "Ventania (tema original PLANET-IA, composição própria; versão com batida e baixo; timbres FluidR3_GM, licença MIT), 90 BPM",
+ "audio": {
+  "razao_andamento": 1.0,
+  "inicio_na_trilha_s": 0.0,
+  "voz_sobre_musica_db": 18.0,
+  "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"
+ },
+ "narracao": "Voz sintética local Piper pt_BR-cadu-medium (dados de treino CC0); rotulada na legenda",
+ "legendas": [
+  {
+   "k": 0,
+   "a": 0.15,
+   "b": 2.93,
+   "dur": 2.61,
+   "y": 430,
+   "txt": "Cada grão desta espiga teve um fio de cabelo só dele.",
+   "p": [
+    {
+     "w": "Cada",
+     "a": 0.15
+    },
+    {
+     "w": "grão",
+     "a": 0.384
+    },
+    {
+     "w": "desta",
+     "a": 0.617
+    },
+    {
+     "w": "espiga",
+     "a": 0.89
+    },
+    {
+     "w": "teve",
+     "a": 1.202
+    },
+    {
+     "w": "um",
+     "a": 1.435
+    },
+    {
+     "w": "fio",
+     "a": 1.591
+    },
+    {
+     "w": "de",
+     "a": 1.786
+    },
+    {
+     "w": "cabelo",
+     "a": 1.942
+    },
+    {
+     "w": "só",
+     "a": 2.253
+    },
+    {
+     "w": "dele.",
+     "a": 2.409
+    }
+   ]
+  },
+  {
+   "k": 1,
+   "a": 2.95,
+   "b": 6.78,
+   "dur": 3.641,
+   "y": 430,
+   "txt": "Volte no tempo: no alto da planta, o pendão solta o pólen.",
+   "p": [
+    {
+     "w": "Volte",
+     "a": 2.95
+    },
+    {
+     "w": "no",
+     "a": 3.281
+    },
+    {
+     "w": "tempo:",
+     "a": 3.47
+    },
+    {
+     "w": "no",
+     "a": 3.943
+    },
+    {
+     "w": "alto",
+     "a": 4.132
+    },
+    {
+     "w": "da",
+     "a": 4.416
+    },
+    {
+     "w": "planta,",
+     "a": 4.605
+    },
+    {
+     "w": "o",
+     "a": 5.125
+    },
+    {
+     "w": "pendão",
+     "a": 5.267
+    },
+    {
+     "w": "solta",
+     "a": 5.645
+    },
+    {
+     "w": "o",
+     "a": 5.976
+    },
+    {
+     "w": "pólen.",
+     "a": 6.118
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "a": 6.8,
+   "b": 9.43,
+   "dur": 2.399,
+   "y": 430,
+   "txt": "O vento leva o pólen até os fios da espiga.",
+   "p": [
+    {
+     "w": "O",
+     "a": 6.8
+    },
+    {
+     "w": "vento",
+     "a": 6.929
+    },
+    {
+     "w": "leva",
+     "a": 7.228
+    },
+    {
+     "w": "o",
+     "a": 7.485
+    },
+    {
+     "w": "pólen",
+     "a": 7.614
+    },
+    {
+     "w": "até",
+     "a": 7.914
+    },
+    {
+     "w": "os",
+     "a": 8.128
+    },
+    {
+     "w": "fios",
+     "a": 8.299
+    },
+    {
+     "w": "da",
+     "a": 8.556
+    },
+    {
+     "w": "espiga.",
+     "a": 8.728
+    }
+   ]
+  },
+  {
+   "k": 3,
+   "a": 9.45,
+   "b": 12.58,
+   "dur": 2.91,
+   "y": 430,
+   "txt": "Ali, o grão de pólen forma um tubo que desce pelo fio.",
+   "p": [
+    {
+     "w": "Ali,",
+     "a": 9.45
+    },
+    {
+     "w": "o",
+     "a": 9.778
+    },
+    {
+     "w": "grão",
+     "a": 9.901
+    },
+    {
+     "w": "de",
+     "a": 10.147
+    },
+    {
+     "w": "pólen",
+     "a": 10.311
+    },
+    {
+     "w": "forma",
+     "a": 10.598
+    },
+    {
+     "w": "um",
+     "a": 10.885
+    },
+    {
+     "w": "tubo",
+     "a": 11.049
+    },
+    {
+     "w": "que",
+     "a": 11.295
+    },
+    {
+     "w": "desce",
+     "a": 11.5
+    },
+    {
+     "w": "pelo",
+     "a": 11.786
+    },
+    {
+     "w": "fio.",
+     "a": 12.032
+    }
+   ]
+  },
+  {
+   "k": 4,
+   "a": 12.6,
+   "b": 14.58,
+   "dur": 1.9,
+   "y": 430,
+   "txt": "E a flor na base do fio vira um grão.",
+   "p": [
+    {
+     "w": "E",
+     "a": 12.6
+    },
+    {
+     "w": "a",
+     "a": 12.714
+    },
+    {
+     "w": "flor",
+     "a": 12.828
+    },
+    {
+     "w": "na",
+     "a": 13.056
+    },
+    {
+     "w": "base",
+     "a": 13.208
+    },
+    {
+     "w": "do",
+     "a": 13.436
+    },
+    {
+     "w": "fio",
+     "a": 13.588
+    },
+    {
+     "w": "vira",
+     "a": 13.778
+    },
+    {
+     "w": "um",
+     "a": 14.006
+    },
+    {
+     "w": "grão.",
+     "a": 14.158
+    }
+   ]
+  },
+  {
+   "k": 5,
+   "a": 14.6,
+   "b": 16.68,
+   "dur": 1.832,
+   "y": 430,
+   "txt": "Leve o PLANET-IA para a sua horta.",
+   "p": [
+    {
+     "w": "Leve",
+     "a": 14.6
+    },
+    {
+     "w": "o",
+     "a": 14.856
+    },
+    {
+     "w": "PLANET-IA",
+     "a": 14.983
+    },
+    {
+     "w": "para",
+     "a": 15.409
+    },
+    {
+     "w": "a",
+     "a": 15.665
+    },
+    {
+     "w": "sua",
+     "a": 15.793
+    },
+    {
+     "w": "horta.",
+     "a": 16.006
+    }
+   ]
+  },
+  {
+   "k": 6,
+   "a": 16.7,
+   "b": 18.644,
+   "dur": 1.694,
+   "y": 4000,
+   "txt": "É grátis: link na bio.",
+   "p": [
+    {
+     "w": "É",
+     "a": 16.7
+    },
+    {
+     "w": "grátis:",
+     "a": 16.859
+    },
+    {
+     "w": "link",
+     "a": 17.441
+    },
+    {
+     "w": "na",
+     "a": 17.759
+    },
+    {
+     "w": "bio.",
+     "a": 17.971
+    }
+   ]
+  }
+ ],
+ "fotos": [
+  {
+   "arquivo": "fotos/milho-espiga.jpg",
+   "autor": "Diogo Luiz",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/36434139",
+   "foto_id": 57590544,
+   "taxon_inat": "Zea mays",
+   "grau": "research",
+   "w": 2048,
+   "h": 1536,
+   "nome": "Milho",
+   "familia": "Poaceae"
+  },
+  {
+   "arquivo": "fotos/milho-pendao.jpg",
+   "autor": "Juan Carlos Fonseca Mata",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/59628687",
+   "foto_id": 95287731,
+   "taxon_inat": "Zea mays",
+   "grau": "research",
+   "w": 2048,
+   "h": 2048,
+   "nome": "Milho",
+   "familia": "Poaceae"
+  },
+  {
+   "arquivo": "fotos/milho-tufo.jpg",
+   "autor": "Gary Bowers",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/166164850",
+   "foto_id": 287718088,
+   "taxon_inat": "Zea mays",
+   "grau": "research",
+   "w": 2048,
+   "h": 1536,
+   "nome": "Milho",
+   "familia": "Poaceae"
+  },
+  {
+   "arquivo": "fotos/milho-cabelo.jpg",
+   "autor": "Sandy Wolkenberg",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/98152001",
+   "foto_id": 163360967,
+   "taxon_inat": "Zea mays",
+   "grau": "research",
+   "w": 1536,
+   "h": 2048,
+   "nome": "Milho",
+   "familia": "Poaceae"
+  },
+  {
+   "arquivo": "fotos/milho-espiga-verde.jpg",
+   "autor": "Diogo Luiz",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/36476126",
+   "foto_id": 57647332,
+   "taxon_inat": "Zea mays",
+   "grau": "research",
+   "w": 1536,
+   "h": 2048,
+   "nome": "Milho",
+   "familia": "Poaceae"
+  },
+  {
+   "arquivo": "fotos/milho-espiga.jpg",
+   "autor": "Diogo Luiz",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/36434139",
+   "foto_id": 57590544,
+   "taxon_inat": "Zea mays",
+   "grau": "research",
+   "w": 2048,
+   "h": 1536,
+   "nome": "Milho",
+   "familia": "Poaceae"
+  }
+ ],
+ "verificacao": {
+  "falhas": [],
+  "alertas": [
+   "verificador da central ausente: só verificações básicas"
+  ],
+  "sincronia": "todos os cortes e efeitos no tempo da música",
+  "aprovado_tecnico": true
+ },
+ "fontes": "SIL Open Font License 1.1 (@fontsource)",
+ "efeitos": "sintetizados pelo estúdio (originais)",
+ "data": "2026-12-29",
+ "hora": "15:00",
+ "titulo": "Cada grão da espiga teve um fio de cabelo só dele.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "regra_marketing": true,
+ "origem": "nova equipe de marketing — produtor-reels (refação com roteiro conferido)",
+ "usa_tela_app": false,
+ "legenda": "Cada grão desta espiga teve um fio de cabelo só dele. 🌽 No alto da planta, o pendão solta o pólen, e o vento o leva até os fios da espiga. Cada fio é o estilete de uma flor feminina: o grão de pólen que pousa nele forma um tubo que desce pelo fio, e a flor na base do fio vira um grão.\n\nTem milho na horta? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Música: Sunshine (feat. Brina & Klyverecords) — Tribal Global.\n\nLeve para a sua horta, grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\nFotos: Diogo Luiz; Juan Carlos Fonseca Mata; Gary Bowers; Sandy Wolkenberg, obs. 98152001 (CC BY 4.0, iNaturalist)\n\n#milho #espiga #horta #curiosidadesdanatureza #PLANETIA",
+ "legenda_facebook": "Cada grão desta espiga teve um fio de cabelo só dele. 🌽 No alto da planta, o pendão solta o pólen, e o vento o leva até os fios da espiga. Cada fio é o estilete de uma flor feminina: o grão de pólen que pousa nele forma um tubo que desce pelo fio, e a flor na base do fio vira um grão.\n\nTem milho na horta? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nLeve para a sua horta, grátis.\n👉 Experimente grátis: https://planet.meuqi.ia.br\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\nFotos: Diogo Luiz; Juan Carlos Fonseca Mata; Gary Bowers; Sandy Wolkenberg, obs. 98152001 (CC BY 4.0, iNaturalist)\n\n#milho #espiga #horta #curiosidadesdanatureza #PLANETIA",
+ "imagem": "capa.jpg",
+ "video": "reel.mp4",
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Corn_silk",
+  "https://en.wikipedia.org/wiki/Maize"
+ ],
+ "produzido_por": "produtor-reels",
+ "legenda_sem_musica": "Cada grão desta espiga teve um fio de cabelo só dele. 🌽 No alto da planta, o pendão solta o pólen, e o vento o leva até os fios da espiga. Cada fio é o estilete de uma flor feminina: o grão de pólen que pousa nele forma um tubo que desce pelo fio, e a flor na base do fio vira um grão.\n\nTem milho na horta? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nLeve para a sua horta, grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\nFotos: Diogo Luiz; Juan Carlos Fonseca Mata; Gary Bowers; Sandy Wolkenberg, obs. 98152001 (CC BY 4.0, iNaturalist)\n\n#milho #espiga #horta #curiosidadesdanatureza #PLANETIA",
+ "video_instagram": "reel-ig.mp4",
+ "musica_instagram": {
+  "audio_id": "284371202093305",
+  "titulo": "Sunshine (feat. Brina & Klyverecords)",
+  "artista": "Tribal Global",
+  "fonte": "biblioteca de músicas do Instagram liberada para contas comerciais (API ig_audio)",
+  "audio_volume": 30,
+  "video_volume": 100
+ },
+ "molde": {
+  "abertura": "espiga pronta em soco de zoom, grãos acendendo, e rebobinar (ícone + linhas de vídeo)",
+  "estrutura": "ordem inversa no tempo: grão pronto → pendão → vento → tubo polínico → grão",
+  "fechamento": "volta à espiga pronta com os grãos acendendo sob o CTA; o pólen se junta no centro e vira o cartão verde-escuro do kit"
+ },
+ "roteiro": [
+  {
+   "t": 0.15,
+   "fala": "Cada grão desta espiga teve um fio de cabelo só dele."
+  },
+  {
+   "t": 2.95,
+   "fala": "Volte no tempo: no alto da planta, o pendão solta o pólen."
+  },
+  {
+   "t": 6.8,
+   "fala": "O vento leva o pólen até os fios da espiga."
+  },
+  {
+   "t": 9.45,
+   "fala": "Ali, o grão de pólen forma um tubo que desce pelo fio."
+  },
+  {
+   "t": 12.6,
+   "fala": "E a flor na base do fio vira um grão."
+  },
+  {
+   "t": 14.6,
+   "fala": "Leve o PLANET-IA para a sua horta."
+  },
+  {
+   "t": 16.7,
+   "fala": "É grátis: link na bio."
+  }
+ ],
+ "creditos": [
+  "Milho (Zea mays): Diogo Luiz, CC BY 4.0, https://www.inaturalist.org/observations/36434139 e https://www.inaturalist.org/observations/36476126",
+  "Milho (Zea mays): Juan Carlos Fonseca Mata, CC BY 4.0, https://www.inaturalist.org/observations/59628687",
+  "Milho (Zea mays): Gary Bowers, CC BY 4.0, https://www.inaturalist.org/observations/166164850",
+  "Milho (Zea mays): Sandy Wolkenberg, CC BY 4.0, observação 98152001, https://www.inaturalist.org/observations/98152001"
+ ]
+}

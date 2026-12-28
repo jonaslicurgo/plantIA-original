@@ -1,0 +1,38 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "produtor-reels",
+ "quando": "2026-12-28T19:01:55+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4,
+  "edicao_video": 4
+ },
+ "media": 4.11,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "7,0–8,6 s foto do ginóforo ampliada demais"
+  },
+  {
+   "severidade": "baixa",
+   "texto": "16,2–16,4 s crédito Rich Sommer duplicado na íris"
+  },
+  {
+   "severidade": "baixa",
+   "texto": "16,5–18,1 s CTA a ~40 px da borda"
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "capa.jpg": "9d3f34053e1b41c38c2c76d13fe44ebbafdb7b761fdbd9813ef639740a5047de",
+  "reel.mp4": "1b857228141d1fc78206061f1ce72ac483b773c08c36a31df9f1471cb9c10894",
+  "reel-ig.mp4": "eca0507d7c18a508d04590e620a7443827a760b9924dd55e4e7b3079ebd248bb"
+ }
+}

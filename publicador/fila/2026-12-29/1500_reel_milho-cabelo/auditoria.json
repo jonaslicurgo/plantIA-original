@@ -1,0 +1,34 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "produtor-reels",
+ "quando": "2026-12-28T19:02:15+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4,
+  "edicao_video": 4
+ },
+ "media": 4.11,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "18,7–18,8 s anel de pólen passa sobre o logotipo ao surgir"
+  },
+  {
+   "severidade": "baixa",
+   "texto": "10,3–11,9 s curva do tubo não segue um fio real da foto"
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "capa.jpg": "157aaa7aec8267b841ab982b3fa3f54d729670d14409a538a5ea1ef0feff9ce1",
+  "reel.mp4": "4dc02b2ba4baed46b37c38d152ea40c1c08f1046550d3f374ba8672b000e9056",
+  "reel-ig.mp4": "b449d2c09920cab6748f4879708ba85e38a6c5dafffa8140f1486b3cd80b367f"
+ }
+}
