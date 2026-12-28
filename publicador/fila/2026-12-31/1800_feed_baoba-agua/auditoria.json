@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-28T02:30:20+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 3,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 5
+ },
+ "media": 4.38,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Fato conhecido; gancho poderia ser mais forte."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "arte.jpg": "46ad5738b453513a4feda4583c50501f8fc3fc105c5bd10f55af66896281e33e"
+ }
+}

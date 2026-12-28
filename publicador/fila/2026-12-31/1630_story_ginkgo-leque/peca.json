@@ -1,0 +1,29 @@
+{
+ "data": "2026-12-31",
+ "hora": "16:30",
+ "formato": "story",
+ "titulo": "Um fóssil vivo em leque.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 006 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "story.jpg",
+ "creditos": [
+  {
+   "autor": "Adam DeHollander",
+   "licenca": "CC0 (domínio público)",
+   "fonte": "https://www.inaturalist.org/observations/382797550",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Ginkgo_biloba"
+ ],
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}

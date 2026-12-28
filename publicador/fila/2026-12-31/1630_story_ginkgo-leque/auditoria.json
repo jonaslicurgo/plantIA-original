@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-28T02:30:20+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.38,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "'Fóssil vivo' não repetir nas próximas semanas; faixa amarela vazia sob o CTA."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "e79dc06e139b9f23f11f6a37c3d2e425943240faa89b47adc0c5b8b9ca3ff6aa"
+ }
+}

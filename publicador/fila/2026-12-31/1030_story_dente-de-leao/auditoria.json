@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-28T02:30:19+00:00",
+ "notas": {
+  "qualidade_visual": 5,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 3,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.38,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Gancho morno para fato conhecido; CTA 'calçada' ecoa 28/12."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "babe4280ed84ee87b777f795d0920a8d7a10d754735d2ce2a2d8e61db7fb8c62"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "data": "2026-12-31",
+ "hora": "18:00",
+ "formato": "feed",
+ "titulo": "O baobá guarda água no tronco.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 006 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "arte.jpg",
+ "creditos": [
+  {
+   "autor": "Jean-Paul Boerekamps",
+   "licenca": "CC0 (domínio público)",
+   "fonte": "https://www.inaturalist.org/observations/68413329",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Adansonia_digitata"
+ ],
+ "legenda": "Na época de seca, o baobá conta com a água armazenada no tronco e nos galhos.\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Experimente grátis: link na bio.\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#baoba #arvores #natureza #plantas #curiosidades",
+ "legenda_facebook": "Na época de seca, o baobá conta com a água armazenada no tronco e nos galhos.\nTire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Experimente grátis: https://planet.meuqi.ia.br\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n#baoba #arvores #natureza #plantas #curiosidades",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}
