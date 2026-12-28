@@ -1,0 +1,34 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "produtor-reels",
+ "quando": "2026-12-28T19:14:28+00:00",
+ "notas": {
+  "qualidade_visual": 3,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 5,
+  "adequacao_plataforma": 4,
+  "edicao_video": 4
+ },
+ "media": 4.11,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "0–7,5 s vídeo de origem 480p ampliado fica mole"
+  },
+  {
+   "severidade": "baixa",
+   "texto": "11,4–12,6 s folha vetorial sobre o botão floral"
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "capa.jpg": "f85228e9f277af9ce98e8ec57e8362213e37fae5b281e81d74b50df93c93d981",
+  "reel.mp4": "d3129f51ed04dfce1add2874910d95c3bc41a59c68926b99800fdcf3242c1e28",
+  "reel-ig.mp4": "48e9fc13e1d8d3cdfe63531b27ebc13a2ee320a0a364c38b6b2c8c26cf55919f"
+ }
+}
