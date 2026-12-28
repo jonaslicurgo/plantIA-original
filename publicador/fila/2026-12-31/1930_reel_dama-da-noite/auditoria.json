@@ -1,0 +1,30 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "produtor-reels",
+ "quando": "2026-12-28T19:12:33+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4,
+  "edicao_video": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "21,0–21,1 s legenda 'Experimente grátis' salta de y≈1240 para y≈900"
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "capa.jpg": "85e3d18204e0c5829db9ff474ccbcee120db1e23280127448658a3db92d3d688",
+  "reel.mp4": "69edc6f026a50d1012cb31a30e7b2a6d3dcf35b033ec496a4c2397d643ff3856",
+  "reel-ig.mp4": "020ac4aa128769283d31e6b41ed02a6ee00e4cd4f9661dd41327799cd300c7ea"
+ }
+}

@@ -1,0 +1,539 @@
+{
+ "data": "2026-12-31",
+ "hora": "19:30",
+ "formato": "reel",
+ "titulo": "A flor que dura uma noite só.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 008 — produtor-reels (só roteiro, preliminar)",
+ "estado": "renderizado; checar_video.py OK nos dois vídeos; aguardando auditor-criativo",
+ "usa_tela_app": false,
+ "molde": {
+  "abertura": "contagem regressiva '3' grande sobre o botão fechado no escuro, com a fala ligando a contagem à virada do ano",
+  "estrutura": "contagem regressiva 3 → 2 → 1 em tempo de noite: botão, flor abrindo, flor aberta (antes e depois em sequência, sem tela dividida)",
+  "fechamento": "virada: no '0' a flor aberta ocupa a tela, 'Feliz 2027' entra letra a letra e o logotipo oficial aparece centralizado numa placa clara com o slogan"
+ },
+ "legenda": "Faltam poucas horas para o ano acabar, e esta flor só tem uma noite. 🌙 A dama-da-noite (Epiphyllum oxypetalum) é um cacto: a flor abre no escuro, chega a 30 cm, tem perfume forte e murcha antes de amanhecer. Atenção: \"dama-da-noite\" é nome popular de várias plantas diferentes.\n\nPara saber qual é a sua, tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Feliz Ano Novo!\n\n🔊 Narração com voz sintética. 🎵 Música: Ficar Aqui — Che Robot.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#damadanoite #epiphyllum #floresnoturnas #reveillon #PLANETIA\n\nCréditos: fotos Daniel Pineda Vera (CC BY 4.0); Sandipan Das (CC BY 4.0); R K (CC BY 4.0); Diogo Luiz (CC BY 4.0); Nathasha K V (CC BY 4.0), via iNaturalist.",
+ "legenda_facebook": "Faltam poucas horas para o ano acabar, e esta flor só tem uma noite. 🌙 A dama-da-noite (Epiphyllum oxypetalum) é um cacto: a flor abre no escuro, chega a 30 cm, tem perfume forte e murcha antes de amanhecer. Atenção: \"dama-da-noite\" é nome popular de várias plantas diferentes.\n\nPara saber qual é a sua, tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Feliz Ano Novo!\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\n👉 Experimente grátis: https://planet.meuqi.ia.br\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#damadanoite #epiphyllum #floresnoturnas #reveillon #PLANETIA\n\nCréditos: fotos Daniel Pineda Vera (CC BY 4.0); Sandipan Das (CC BY 4.0); R K (CC BY 4.0); Diogo Luiz (CC BY 4.0); Nathasha K V (CC BY 4.0), via iNaturalist.",
+ "legenda_sem_musica": "Faltam poucas horas para o ano acabar, e esta flor só tem uma noite. 🌙 A dama-da-noite (Epiphyllum oxypetalum) é um cacto: a flor abre no escuro, chega a 30 cm, tem perfume forte e murcha antes de amanhecer. Atenção: \"dama-da-noite\" é nome popular de várias plantas diferentes.\n\nPara saber qual é a sua, tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas. Feliz Ano Novo!\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#damadanoite #epiphyllum #floresnoturnas #reveillon #PLANETIA\n\nCréditos: fotos Daniel Pineda Vera (CC BY 4.0); Sandipan Das (CC BY 4.0); R K (CC BY 4.0); Diogo Luiz (CC BY 4.0); Nathasha K V (CC BY 4.0), via iNaturalist.",
+ "musica_instagram": {
+  "audio_id": "782015449907985",
+  "titulo": "Ficar Aqui",
+  "artista": "Che Robot",
+  "audio_volume": 30,
+  "video_volume": 100,
+  "origem": "biblioteca comercial da Meta (ig_audio)",
+  "por_que": "título e clima em português, noite de verão; acompanha a contagem até a virada",
+  "obs": "anexada pela plataforma na publicação (audio_configuration); nada de música de terceiros no arquivo",
+  "fonte": "https://www.instagram.com/reels/audio/782015449907985/",
+  "conferido": "GET /v26.0/{audio_id}?user_id=… (biblioteca comercial liberada para a conta), 28/12/2026"
+ },
+ "trilha": {
+  "id": "trilha-dama-l8",
+  "titulo": "Meia-Noite (tema original)",
+  "autor": "PLANET-IA (composição própria)",
+  "origem": "composicao-propria",
+  "origem_descricao": "composição própria do estúdio",
+  "licenca": "obra própria; timbres do banco FluidR3_GM (licença MIT, pacote fluid-soundfont-gm)",
+  "comprovante": "musica_l8.py e trilhas/originais/*.mid (partitura)",
+  "plataformas": [
+   "instagram",
+   "facebook",
+   "tiktok",
+   "youtube",
+   "site"
+  ],
+  "uso_comercial": true,
+  "arquivo": "trilhas/originais/trilha-dama-l8.wav",
+  "sha256": "2bfebaa1b8be6459904536ceee2dece1de0ca2646e8a9c065a398f4a8ef10747",
+  "registrada_em": "2026-12-28",
+  "observacao": "lote 008: batida marcada, baixo em síncope, acordes com sétima",
+  "bpm": 96,
+  "primeira_batida_s": 0.0,
+  "duracao_s": 32.5
+ },
+ "narracao": {
+  "narracao": "Piper (local, gratuita)",
+  "voz": "pt_BR-cadu-medium",
+  "licenca_voz": {
+   "voz": "cadu (pt_BR, qualidade média)",
+   "programa": "Piper 1.9.2 (GPL-3.0-or-later; o áudio gerado não é coberto pela GPL)",
+   "dados_de_treino": "CC0 (https://github.com/OHF-Voice/voice-datasets)",
+   "modelo_base": "rdh (nl_BE, CC0)",
+   "fonte": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/MODEL_CARD",
+   "uso_comercial": true,
+   "credito_exigido": false,
+   "conferido_em": "2026-12-24"
+  }
+ },
+ "falas": [
+  "Faltam poucas horas pro ano acabar. Esta flor só tem uma noite.",
+  "É um cacto, a dama-da-noite. A flor abre no escuro e murcha antes de amanhecer.",
+  "Chega a trinta centímetros e tem um perfume forte.",
+  "Esse nome vale pra várias plantas. Pra saber qual é a sua, fotografe no Plânet I A.",
+  "Experimente grátis. O link está na bio. Feliz Ano Novo!"
+ ],
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Epiphyllum_oxypetalum",
+  "https://pt.wikipedia.org/wiki/Dama-da-noite",
+  "https://pt.wikipedia.org/wiki/Epiphyllum"
+ ],
+ "marca": {
+  "logotipo": "/home/user/plantIA-original/.claude/central/kit-marca/planet-ia/logotipo-cabecalho.png",
+  "aplicacao": "imagem sem alteração sobre placa clara, 300–600 px de largura",
+  "slogan": "PLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.",
+  "fonte_slogan": "Poppins"
+ },
+ "tecnica_planejada": {
+  "clarao": "nenhum clarão de tela cheia; brilho pontual com área ≤ 20% da tela (checar_video.py antes do auditor)",
+  "transicoes": "cortes secos ou empurrões em que a cena nova cobre 100% do quadro; sem sobra da foto anterior, sem fundo chapado exposto e sem transição em lâminas (fotos com folga de enquadramento ≥ 12% para o movimento de câmera)",
+  "tela_dividida": "não usada",
+  "fechamento": "logotipo oficial como imagem, sem alteração, sobre placa clara, 300–600 px de largura; slogan completo em Poppins; sem moldura de câmera e sem pílula",
+  "legendas": "até 2 linhas, faixa y 1180–1400, fora da zona da interface e sem cobrir título nem tela do app",
+  "checagem": "python3 /home/user/plantIA-original/.claude/skills/auditoria-criativa/checar_video.py reel.mp4 (clarão, sobras, tela dividida, logotipo ≥ 0,80)"
+ },
+ "duracao_planejada_s": 24.8,
+ "id": "1930_reel_dama-da-noite",
+ "gerado_em": "2026-12-28T19:10:07",
+ "duracao_s": 24.54,
+ "audio": {
+  "razao_andamento": 1.0,
+  "inicio_na_trilha_s": 0.0,
+  "voz_sobre_musica_db": 20.3,
+  "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"
+ },
+ "legendas": [
+  {
+   "k": 0,
+   "a": 0.2,
+   "b": 4.561,
+   "dur": 4.111,
+   "y": 1240,
+   "txt": "Faltam poucas horas pro ano acabar. Esta flor só tem uma noite.",
+   "p": [
+    {
+     "w": "Faltam",
+     "a": 0.2
+    },
+    {
+     "w": "poucas",
+     "a": 0.611
+    },
+    {
+     "w": "horas",
+     "a": 1.022
+    },
+    {
+     "w": "pro",
+     "a": 1.382
+    },
+    {
+     "w": "ano",
+     "a": 1.639
+    },
+    {
+     "w": "acabar.",
+     "a": 1.896
+    },
+    {
+     "w": "Esta",
+     "a": 2.461
+    },
+    {
+     "w": "flor",
+     "a": 2.77
+    },
+    {
+     "w": "só",
+     "a": 3.078
+    },
+    {
+     "w": "tem",
+     "a": 3.284
+    },
+    {
+     "w": "uma",
+     "a": 3.541
+    },
+    {
+     "w": "noite.",
+     "a": 3.798
+    }
+   ]
+  },
+  {
+   "k": 1,
+   "a": 4.6,
+   "b": 10.071,
+   "dur": 5.221,
+   "y": 1240,
+   "txt": "É um cacto, a dama-da-noite. A flor abre no escuro e murcha antes de amanhecer.",
+   "p": [
+    {
+     "w": "É",
+     "a": 4.6
+    },
+    {
+     "w": "um",
+     "a": 4.758
+    },
+    {
+     "w": "cacto,",
+     "a": 4.969
+    },
+    {
+     "w": "a",
+     "a": 5.497
+    },
+    {
+     "w": "dama-da-noite.",
+     "a": 5.655
+    },
+    {
+     "w": "A",
+     "a": 6.498
+    },
+    {
+     "w": "flor",
+     "a": 6.657
+    },
+    {
+     "w": "abre",
+     "a": 6.973
+    },
+    {
+     "w": "no",
+     "a": 7.29
+    },
+    {
+     "w": "escuro",
+     "a": 7.5
+    },
+    {
+     "w": "e",
+     "a": 7.922
+    },
+    {
+     "w": "murcha",
+     "a": 8.081
+    },
+    {
+     "w": "antes",
+     "a": 8.502
+    },
+    {
+     "w": "de",
+     "a": 8.872
+    },
+    {
+     "w": "amanhecer.",
+     "a": 9.083
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "a": 10.28,
+   "b": 13.363,
+   "dur": 2.833,
+   "y": 1240,
+   "txt": "Chega a 30 cm e tem um perfume forte.",
+   "p": [
+    {
+     "w": "Chega",
+     "a": 10.28
+    },
+    {
+     "w": "a",
+     "a": 10.685
+    },
+    {
+     "w": "30",
+     "a": 10.858
+    },
+    {
+     "w": "cm",
+     "a": 11.089
+    },
+    {
+     "w": "e",
+     "a": 11.321
+    },
+    {
+     "w": "tem",
+     "a": 11.494
+    },
+    {
+     "w": "um",
+     "a": 11.783
+    },
+    {
+     "w": "perfume",
+     "a": 12.014
+    },
+    {
+     "w": "forte.",
+     "a": 12.535
+    }
+   ]
+  },
+  {
+   "k": 3,
+   "a": 13.6,
+   "b": 19.474,
+   "dur": 5.623,
+   "y": 1240,
+   "txt": "Esse nome vale pra várias plantas. Pra saber qual é a sua, fotografe no PLANET‑IA.",
+   "p": [
+    {
+     "w": "Esse",
+     "a": 13.6
+    },
+    {
+     "w": "nome",
+     "a": 13.928
+    },
+    {
+     "w": "vale",
+     "a": 14.255
+    },
+    {
+     "w": "pra",
+     "a": 14.583
+    },
+    {
+     "w": "várias",
+     "a": 14.856
+    },
+    {
+     "w": "plantas.",
+     "a": 15.293
+    },
+    {
+     "w": "Pra",
+     "a": 15.948
+    },
+    {
+     "w": "saber",
+     "a": 16.221
+    },
+    {
+     "w": "qual",
+     "a": 16.603
+    },
+    {
+     "w": "é",
+     "a": 16.93
+    },
+    {
+     "w": "a",
+     "a": 17.094
+    },
+    {
+     "w": "sua,",
+     "a": 17.258
+    },
+    {
+     "w": "fotografe",
+     "a": 17.695
+    },
+    {
+     "w": "no",
+     "a": 18.295
+    },
+    {
+     "w": "PLANET‑IA.",
+     "a": 18.514
+    }
+   ]
+  },
+  {
+   "k": 4,
+   "a": 19.6,
+   "b": 24.159,
+   "dur": 4.309,
+   "y": 1240,
+   "txt": "Experimente grátis. O link está na bio. Feliz Ano Novo!",
+   "p": [
+    {
+     "w": "Experimente",
+     "a": 19.6
+    },
+    {
+     "w": "grátis.",
+     "a": 20.378
+    },
+    {
+     "w": "O",
+     "a": 21.036
+    },
+    {
+     "w": "link",
+     "a": 21.216
+    },
+    {
+     "w": "está",
+     "a": 21.575
+    },
+    {
+     "w": "na",
+     "a": 21.934
+    },
+    {
+     "w": "bio.",
+     "a": 22.173
+    },
+    {
+     "w": "Feliz",
+     "a": 22.652
+    },
+    {
+     "w": "Ano",
+     "a": 23.071
+    },
+    {
+     "w": "Novo!",
+     "a": 23.37
+    }
+   ]
+  }
+ ],
+ "fotos": [
+  {
+   "arquivo": "fotos/l8/l8-dama-botoes2.jpg",
+   "autor": "Daniel Pineda Vera",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/86232703",
+   "foto_id": 142018736,
+   "taxon_inat": "Epiphyllum oxypetalum",
+   "grau": "research",
+   "w": 707,
+   "h": 1283,
+   "obs_edicao": "recorte nos botões, sem a marca d'água"
+  },
+  {
+   "arquivo": "fotos/l8/l8-dama-perfil.jpg",
+   "autor": "Sandipan Das",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/412205649",
+   "foto_id": 758434488,
+   "taxon_inat": "Epiphyllum oxypetalum",
+   "grau": "research",
+   "w": 1536,
+   "h": 2048
+  },
+  {
+   "arquivo": "fotos/l8/l8-dama-frente.jpg",
+   "autor": "R K",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/85931815",
+   "foto_id": 141472668,
+   "taxon_inat": "Epiphyllum oxypetalum",
+   "grau": "research",
+   "w": 1152,
+   "h": 2048
+  },
+  {
+   "arquivo": "fotos/l8/l8-dama-br.jpg",
+   "autor": "Diogo Luiz",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/197069250",
+   "foto_id": 346997915,
+   "taxon_inat": "Epiphyllum oxypetalum",
+   "grau": "research",
+   "w": 1532,
+   "h": 2048
+  },
+  {
+   "arquivo": "fotos/l8/l8-dama-final.jpg",
+   "autor": "Nathasha K V",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/59349820",
+   "foto_id": 94823111,
+   "taxon_inat": "Epiphyllum oxypetalum",
+   "grau": "research",
+   "w": 1536,
+   "h": 2048
+  }
+ ],
+ "verificacao": {
+  "falhas": [],
+  "alertas": [
+   "verificador da central ausente: só verificações básicas",
+   "efeitos fora da grade de 96 BPM: [4.6, 4.7, 10.28, 10.38, 13.6, 19.6, 19.7, 21.1, 21.5]"
+  ],
+  "sincronia": "fora do tempo: [4.6, 4.7, 10.28, 10.38, 13.6, 19.6, 19.7, 21.1, 21.5]",
+  "aprovado_tecnico": true
+ },
+ "fontes": "SIL Open Font License 1.1 (@fontsource)",
+ "efeitos": "sintetizados pelo estúdio (originais)",
+ "formato_video": "1080x1920 H.264/AAC 30 qps",
+ "imagem": "capa.jpg",
+ "video": "reel.mp4",
+ "video_instagram": "reel-ig.mp4",
+ "legendas_srt": "legendas.srt",
+ "produzido_por": "produtor-reels",
+ "roteiro": [
+  {
+   "t": 0.2,
+   "fala": "Faltam poucas horas pro ano acabar. Esta flor só tem uma noite."
+  },
+  {
+   "t": 4.6,
+   "fala": "É um cacto, a dama-da-noite. A flor abre no escuro e murcha antes de amanhecer."
+  },
+  {
+   "t": 10.28,
+   "fala": "Chega a 30 cm e tem um perfume forte."
+  },
+  {
+   "t": 13.6,
+   "fala": "Esse nome vale pra várias plantas. Pra saber qual é a sua, fotografe no PLANET‑IA."
+  },
+  {
+   "t": 19.6,
+   "fala": "Experimente grátis. O link está na bio. Feliz Ano Novo!"
+  }
+ ],
+ "creditos": [
+  {
+   "autor": "Daniel Pineda Vera",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/86232703",
+   "foto_id": 142018736,
+   "uso": "foto (recorte nos botões, sem a marca d'água)"
+  },
+  {
+   "autor": "Sandipan Das",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/412205649",
+   "foto_id": 758434488,
+   "uso": "foto"
+  },
+  {
+   "autor": "R K",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/85931815",
+   "foto_id": 141472668,
+   "uso": "foto"
+  },
+  {
+   "autor": "Diogo Luiz",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/197069250",
+   "foto_id": 346997915,
+   "uso": "foto"
+  },
+  {
+   "autor": "Nathasha K V",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/59349820",
+   "foto_id": 94823111,
+   "uso": "foto"
+  }
+ ]
+}
