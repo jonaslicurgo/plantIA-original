@@ -1,0 +1,29 @@
+{
+ "data": "2027-01-01",
+ "hora": "21:00",
+ "formato": "story",
+ "titulo": "Uma lanterna de renda.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 006 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "story.jpg",
+ "creditos": [
+  {
+   "autor": "agujaceratops",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/34315175",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Alkekengi"
+ ],
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}

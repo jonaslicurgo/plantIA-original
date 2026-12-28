@@ -1,0 +1,27 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-28T02:49:39+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 5,
+  "originalidade": 3,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "Layout próximo do padrão da semana; crédito com editada e cartão descido 20 px conforme apontado (alteração só de crédito e posição, conferida pelo coordenador)."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "1b0d3f9beeea603d206a6165d7357d31b890e47f272a67c1274c9c6396a0eee1"
+ }
+}
