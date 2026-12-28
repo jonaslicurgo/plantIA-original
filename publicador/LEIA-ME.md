@@ -92,3 +92,10 @@ da nuvem, nunca em arquivo. O token da Página é obtido a cada execução.
 duplicidades) com: fila vazia ou abaixo da meta de 10 peças aprovadas para o dia seguinte, peças das próximas 48 h
 ainda não aprovadas, e links quebrados (imagens/vídeos no endereço público que a Meta baixa, página de vendas e
 links das legendas). Sai com código 1 quando há problema. Só faz requisições públicas de leitura (sem token).
+
+## Música nos Reels (desde 28/12/2026)
+Um Reel com `musica_instagram` (`audio_id`, `titulo`, `artista`, `fonte`, `audio_volume`, `video_volume`) sai no
+Instagram com a música da biblioteca comercial anexada pela plataforma (`audio_configuration`), sobre o
+`video_instagram` (narração e efeitos, sem trilha). Se a Meta recusar a música, o publicador publica o `video` com a
+trilha própria e a `legenda_sem_musica`, e emite um alerta. O Facebook sempre recebe o `video`. Padrão completo:
+`.claude/especialistas-projeto/padrao-musical-reels.md` no ramo de desenvolvimento. Teste: `testar_musica.py`.

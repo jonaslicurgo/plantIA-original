@@ -300,6 +300,13 @@ def publicar_ig(p, url, teste, est):
         params = {"video_url": url(p["video"]), "media_type": "REELS", "caption": p["legenda"], "share_to_feed": "true"}
         if p.get("imagem"):
             params["cover_url"] = url(p["imagem"])
+        m = p.get("musica_instagram")
+        if m and not est.get("sem_musica"):
+            # música da biblioteca comercial do Instagram anexada pela plataforma (não vai no arquivo);
+            # o vídeo enviado é a versão só com narração e efeitos
+            params["video_url"] = url(p.get("video_instagram") or p["video"])
+            params["audio_configuration"] = json.dumps({"audio_id": str(m["audio_id"]), "audio_volume": int(m.get("audio_volume", 30)),
+                                                        "video_volume": int(m.get("video_volume", 100))})
     cid = None if teste else est.get("container")
     if cid:  # retomada: reaproveita o container já criado em vez de criar outro
         s = call("GET", f"/{cid}", {"fields": "status_code"})
@@ -312,7 +319,19 @@ def publicar_ig(p, url, teste, est):
         else:
             log("retomada", chave=p["_chave"], rede="instagram", container=cid)
     if not cid:
-        cid = call("POST", f"/{IG_ID}/media", params)["id"]
+        try:
+            cid = call("POST", f"/{IG_ID}/media", params)["id"]
+        except ErroMeta as e:
+            if "audio_configuration" not in params or e.temporario:
+                raise
+            # música recusada (indisponível, região, conta): publica a versão com a trilha própria, sem música anexada
+            alerta(f"{p['_chave']}: música do Instagram recusada ({str(e)[:200]}); publicando com a trilha própria")
+            est["sem_musica"] = True
+            params.pop("audio_configuration")
+            params["video_url"] = url(p["video"])
+            if p.get("legenda_sem_musica"):
+                params["caption"] = p["legenda_sem_musica"]
+            cid = call("POST", f"/{IG_ID}/media", params)["id"]
         if not teste:
             est.update(container=cid, etapa="container_criado", iniciado_em=agora().isoformat(timespec="seconds"))
             PERSISTIR[0]()
@@ -538,7 +557,9 @@ def regra_auditoria(p):
     elif min(notas.values()) < 3 or sum(notas.values()) / len(notas) < 4:
         erros.append("auditoria: notas abaixo do mínimo (média 4, nenhuma < 3)")
     import hashlib
-    for campo in ("imagem",) + (("video",) if p.get("formato") == "reel" else ()):
+    for campo in ("imagem",) + (("video", "video_instagram") if p.get("formato") == "reel" else ()):
+        if not p.get(campo):
+            continue
         f = p["_pasta"] / str(p.get(campo, ""))
         if f.is_file() and a.get("sha256", {}).get(p[campo]) != hashlib.sha256(f.read_bytes()).hexdigest():
             erros.append(f"auditoria: {p[campo]} mudou depois da auditoria")
@@ -552,6 +573,16 @@ def validar(p):
     for campo in ("imagem",) + (("video",) if p.get("formato") == "reel" else ()):
         if not p.get(campo) or not (p["_pasta"] / p[campo]).exists():
             erros.append(f"arquivo ausente: {campo}")
+    m = p.get("musica_instagram")
+    if m is not None:
+        if p.get("formato") != "reel":
+            erros.append("musica_instagram só vale para Reel")
+        elif not str(m.get("audio_id", "")).isdigit():
+            erros.append("musica_instagram sem audio_id numérico")
+        elif not all(1 <= int(m.get(k, d)) <= 100 for k, d in (("audio_volume", 30), ("video_volume", 100))):
+            erros.append("musica_instagram com volume fora de 1–100")
+        if p.get("video_instagram") and not (p["_pasta"] / p["video_instagram"]).exists():
+            erros.append("arquivo ausente: video_instagram")
     if p.get("formato") != "story" and not p.get("legenda"):
         erros.append("legenda ausente")
     return erros
