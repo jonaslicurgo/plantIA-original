@@ -7,7 +7,7 @@
   "instagram",
   "facebook"
  ],
- "aprovada": true,
+ "aprovada": false,
  "regra_marketing": true,
  "origem": "lote 004 — nova equipe (Reel refeito após auditoria, v8)",
  "usa_tela_app": false,
@@ -72,5 +72,6 @@
    }
   ]
  },
- "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)",
+ "retida": "28/12/2026: retida pelas travas do proprietário (clarão de 91% da tela aos 12,1 s, limite 20%; logotipo fora do arquivo oficial; fechamento com moldura, clarão e pílula). Volta à fila só corrigida e reauditada."
 }
