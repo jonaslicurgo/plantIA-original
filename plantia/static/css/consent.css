@@ -1,0 +1,10 @@
+/* Sticky, not fixed: it takes its own place at the end of the page, so every line of content can be
+   scrolled clear of it and the footer is never hidden. RTL follows the document direction. */
+.consent { position: sticky; bottom: 0; z-index: 80; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: center; gap: .5rem 1rem; box-sizing: border-box; width: 100%;
+    padding: .6rem .75rem calc(.6rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-size: .85rem; line-height: 1.4; }
+.consent p { flex: 1 1 16rem; max-width: 44rem; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.consent form { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; flex: 0 1 18rem; min-width: min(16rem, 100%); margin: 0; }
+.consent .btn { width: 100%; min-height: 44px; justify-content: center; white-space: normal; }
+html { scroll-padding-bottom: 9rem; }

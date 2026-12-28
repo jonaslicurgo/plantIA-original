@@ -1104,5 +1104,15 @@
   "origin.status.off": "Sie haben die interne Messung auf diesem Gerät ausgeschaltet.",
   "origin.turn_on": "Einschalten",
   "origin.turn_off": "Ausschalten",
-  "ads.signup_optin": "Optional: Ich stimme der Anzeigenmessung durch eine Partner-Werbeplattform zu, um zu erfahren, welche Anzeigen Registrierungen und Abonnements bringen. Sie ist weder für das Konto noch für die Installation der App nötig und kann jederzeit unter Datenschutzeinstellungen geändert werden."
+  "trial.title": "Welche Pflanze ist das?",
+  "trial.lead": "Mach ein Foto und erfahre den Namen der Pflanze in weniger als einer Minute, ohne Konto.",
+  "trial.invite": "Erstelle dein kostenloses Konto, um sie in deinem Garten zu speichern und die vollständige Pflege zu sehen",
+  "trial.limit": "Der Test ohne Konto wurde bereits genutzt oder ist gerade nicht verfügbar.",
+  "trial.languages": "Sprachen",
+  "trial.privacy": "Ohne Konto werden Foto und Ergebnis innerhalb von {horas} Stunden gelöscht.",
+  "plans.no_card": "Keine Karte zum Start nötig",
+  "plans.cancel_anytime": "Jederzeit kündbar: Der Zugang bleibt bis zum Ende des bezahlten Zeitraums. Die Kündigung führt nicht automatisch zu einer Erstattung.",
+  "plans.monthly_equivalent": "Entspricht {valor} pro Monat",
+  "trial.cta": "Meine Pflanze gratis bestimmen",
+  "consent.text": "Wir verwenden Werbe-Cookies, um Anzeigen zu messen und den Dienst zu verbessern."
 }

@@ -1104,5 +1104,15 @@
   "origin.status.off": "您已在此设备上关闭内部衡量。",
   "origin.turn_on": "开启",
   "origin.turn_off": "关闭",
-  "ads.signup_optin": "可选：我同意由合作广告平台进行广告效果衡量，以了解哪些广告带来了注册和订阅。创建账户或安装应用都不需要此项，并可随时在“隐私偏好”中更改。"
+  "trial.title": "这是什么植物？",
+  "trial.lead": "拍一张照片，无需注册账户，一分钟内即可知道植物名称。",
+  "trial.invite": "创建免费账户，即可保存到您的花园并查看完整养护指南",
+  "trial.limit": "免注册试用已使用，或目前无法使用。",
+  "trial.languages": "种语言",
+  "trial.privacy": "如果您不创建账户，照片和结果将在 {horas} 小时内删除。",
+  "plans.no_card": "无需银行卡即可开始",
+  "plans.cancel_anytime": "随时取消：使用权限持续到已付费周期结束。取消不会自动退款。",
+  "plans.monthly_equivalent": "相当于每月 {valor}",
+  "trial.cta": "免费识别我的植物",
+  "consent.text": "我们使用广告 Cookie 来衡量广告效果并改进服务。"
 }

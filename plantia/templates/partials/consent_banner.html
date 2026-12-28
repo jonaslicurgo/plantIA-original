@@ -1,0 +1,11 @@
+{# Advertising choice at the entrance: a strip at the bottom, never over the whole page. Both answers
+   look the same and work without JavaScript. Nothing is loaded until "accept". #}
+<aside class="consent" aria-label="{{ tr('ads.title') }}">
+    <p>{{ tr("consent.text") }} <a href="/privacidade">{{ tr("privacy.title") }}</a></p>
+    <form method="post" action="/publicidade">
+        <input type="hidden" name="next" value="{{ ads_banner.next }}">
+        {% for name, value in ads_banner.carried.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+        <button class="btn btn-outline" name="choice" value="accept">{{ tr("ads.accept") }}</button>
+        <button class="btn btn-outline" name="choice" value="reject">{{ tr("ads.reject") }}</button>
+    </form>
+</aside>

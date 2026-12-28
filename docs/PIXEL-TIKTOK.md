@@ -9,6 +9,7 @@ Estado em 19/12/2026: implementado e testado **somente em desenvolvimento**. Est
 
 ## Consentimento (LGPD)
 - **Consentimento próprio:** "Publicidade", separado da medição de origem de primeira parte (`docs/RASTREAMENTO-ORIGEM.md`). Base legal: consentimento (art. 7º, I).
+- **Substituído em 28/12 (decisão do proprietário):** há um aviso na entrada com "Aceitar"/"Recusar" e a caixa do cadastro saiu; ver `docs/FUNIL-TRAFEGO-PAGO.md`. Registro anterior:
 - **Sem aviso, banner, caixa ou texto de consentimento nas telas de cadastro, login, instalação e checkout (decisão do proprietário, 19/12).** As informações ficam na Política de Privacidade; o único controle é a página **"Preferências de privacidade"** (`/preferencias-privacidade`), no rodapé do aplicativo e da página de vendas, com a seção "Publicidade" ("Recusar" e "Aceitar" com o mesmo destaque).
 - **Autorização válida:** só o "Aceitar" nas preferências. Cadastro, login (inclusive Google), instalação e pagamento nunca valem como consentimento. Sem escolha: nada é carregado, gravado ou enviado.
 - **Antes do aceite:** o `ttclid` do anúncio só viaja no endereço (página de vendas → escolha do plano → cadastro) e não é guardado. Depois do aceite, ele é guardado ao chegar ao aplicativo e segue nos eventos.

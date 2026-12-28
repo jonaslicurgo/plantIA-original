@@ -111,6 +111,7 @@
                     <p>{{ money(offer.amount) }} {{ tr("commercial.intro_renewal") }}</p>
                     {% else %}
                     <p class="plan-card-price">{{ money(offer.amount) }}</p>
+                    {% if offer.term == "annual" %}{% set phrase = tr("plans.monthly_equivalent").split("{valor}") %}<p class="plan-monthly-equivalent">{{ phrase[0] }}{{ money((offer.amount + 11) // 12) }}{{ phrase[1] }}</p>{% endif %}
                     <p>{{ tr("commercial.term." ~ offer.term) }}</p>
                     {% endif %}
                     {% if offer.methods %}

@@ -54,7 +54,9 @@
   }
 
   events.forEach(function (ev) {
-    if (ev && ev.name && ev.event_id) track(ev.name, {}, ev.event_id);
+    if (!ev || !ev.name || !ev.event_id) return;
+    if (!ev.custom) track(ev.name, {}, ev.event_id);
+    else if (metaId && window.fbq) window.fbq("trackCustom", ev.name, {}, { eventID: ev.event_id });
   });
 
   /* ViewContent (Meta): ao ver os planos, uma vez por visita. O valor só entra se a página mostra um

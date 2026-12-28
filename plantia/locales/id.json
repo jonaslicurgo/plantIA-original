@@ -1104,5 +1104,15 @@
   "origin.status.off": "Anda menonaktifkan pengukuran internal di perangkat ini.",
   "origin.turn_on": "Aktifkan",
   "origin.turn_off": "Nonaktifkan",
-  "ads.signup_optin": "Opsional: saya setuju dengan pengukuran iklan oleh platform iklan mitra, untuk mengetahui iklan mana yang menghasilkan pendaftaran dan langganan. Ini tidak diperlukan untuk membuat akun atau memasang aplikasi, dan dapat diubah kapan saja di Preferensi privasi."
+  "trial.title": "Tanaman apa ini?",
+  "trial.lead": "Ambil foto dan ketahui nama tanaman dalam waktu kurang dari satu menit, tanpa membuat akun.",
+  "trial.invite": "Buat akun gratis untuk menyimpannya di kebun Anda dan melihat perawatan lengkap",
+  "trial.limit": "Uji coba tanpa akun sudah digunakan atau sedang tidak tersedia.",
+  "trial.languages": "bahasa",
+  "trial.privacy": "Jika Anda tidak membuat akun, foto dan hasilnya dihapus dalam {horas} jam.",
+  "plans.no_card": "Tanpa kartu untuk memulai",
+  "plans.cancel_anytime": "Batalkan kapan saja: akses berlanjut hingga akhir periode yang dibayar. Pembatalan tidak otomatis menghasilkan pengembalian dana.",
+  "plans.monthly_equivalent": "Setara {valor} per bulan",
+  "trial.cta": "Identifikasi tanaman saya gratis",
+  "consent.text": "Kami menggunakan cookie iklan untuk mengukur iklan dan meningkatkan layanan."
 }

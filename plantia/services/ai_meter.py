@@ -40,6 +40,17 @@ def provider_attempt(model):
                        {"calls": entry[3], "model": model, "record": entry[5]})
 
 
+@contextmanager
+def collect():
+    """Usage of a call that has no account yet (trial): [input, output, reported, calls, model, 0]."""
+    entry = [0, 0, False, 0, None, 0]
+    token = _active.set(entry)
+    try:
+        yield entry
+    finally:
+        _active.reset(token)
+
+
 def capture(response):
     entry = _active.get()
     metadata = getattr(response, "usage_metadata", None)

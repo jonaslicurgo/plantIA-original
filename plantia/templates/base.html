@@ -35,6 +35,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/style.css">
     {% block styles %}{% endblock %}
+    {% if ads_banner %}<link rel="stylesheet" href="/static/css/consent.css">{% endif %}
     <script>
         (function () {
             // Tema: aplicar antes de pintar para evitar parpadeo.
@@ -84,6 +85,7 @@
                 <a href="/admin/central/custos" class="nav-link{% if p == '/admin/central/custos' %} active{% endif %}">Custos</a>
                 <a href="/admin/central/comercial" class="nav-link{% if p == '/admin/central/comercial' or p.startswith('/admin/comercial') %} active{% endif %}">Comercial</a>
                 <a href="/admin/central/marketing" class="nav-link{% if p == '/admin/central/marketing' %} active{% endif %}">Marketing</a>
+                <a href="/admin/central/funil" class="nav-link{% if p == '/admin/central/funil' %} active{% endif %}">Funil</a>
                 <a href="/admin/suporte" class="nav-link{% if p.startswith('/admin/suporte') or p == '/admin/central/suporte' %} active{% endif %}">{{ tr("support.title") }} <span data-support-count="/admin/suporte/notificacoes"></span></a>
                 <a href="/admin/central/tecnico" class="nav-link{% if p == '/admin/central/tecnico' %} active{% endif %}">Técnico</a>
                 {# Staff-only shortcut: installs the panel from its own origin, apart from the subscribers' app. #}
@@ -138,6 +140,7 @@
     </footer>
     {% endblock %}
 
+    {% if ads_banner %}{% include "partials/consent_banner.html" %}{% endif %}
     {% include "partials/install_dialog.html" %}
     <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
 

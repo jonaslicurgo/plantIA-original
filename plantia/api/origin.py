@@ -1,7 +1,7 @@
 """Privacy preferences (footer): internal campaign measurement and advertising measurement.
 
-The only place with these controls: no banner, box or text on the sign-up, login,
-install or checkout screens. Details are in the privacy policy.
+Where the choices can be changed at any time. The advertising choice is also offered by the
+entrance notice (templates/partials/consent_banner.html). Details are in the privacy policy.
 """
 
 from typing import Literal

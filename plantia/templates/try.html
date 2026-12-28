@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("trial.cta") }} · PLANET-IA{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/try.css">{% endblock %}
+{% block header %}
+<header class="header">
+    <div class="container header-inner">
+        <a href="{{ action_url }}" class="logo">
+            <img class="logo-img" src="/static/pwa/planet-ia-192.png" alt="PLANET-IA" width="34" height="34">
+            <span class="logo-text">PLANET-IA</span>
+        </a>
+        <a class="btn btn-outline header-quick-login" href="{{ login_url }}" style="display:inline-flex">{{ tr("Sign in") }}</a>
+        <div class="header-lang" style="display:block">{% include "partials/language_picker.html" %}</div>
+    </div>
+</header>
+{% endblock %}
+{% block quota_notice %}{% endblock %}
+{% block content %}
+<div class="try">
+    <h1>{{ tr("trial.title") }}</h1>
+    {% if message_key %}<p class="alert alert-error" role="alert">{{ tr(message_key) }}</p>{% endif %}
+    {% if result %}
+    <section class="try-card try-result" aria-live="polite">
+        {% if result.image %}<img src="{{ result.image }}" alt="{{ result.common_name }}">{% endif %}
+        <h2>{{ result.common_name }}</h2>
+        <p><em>{{ result.scientific_name }}</em></p>
+        {% if result.summary %}<p>{{ result.summary }}</p>{% endif %}
+        <p class="try-note">{{ tr("botany.notice.risk") }}</p>
+    </section>
+    <section class="try-invite">
+        <p>{{ tr("trial.invite") }}</p>
+        <a class="btn btn-primary try-cta" href="{{ signup_url }}">{{ tr("landing.signup_free") }}</a>
+    </section>
+    <ul class="try-proof"><li>✓ {{ tr("plans.no_card") }}</li></ul>
+    {% elif limited %}
+    <section class="try-invite" role="status">
+        <p>{{ tr("trial.limit") }}</p>
+        <p>{{ tr("trial.invite") }}</p>
+        <a class="btn btn-primary try-cta" href="{{ signup_url }}">{{ tr("landing.signup_free") }}</a>
+    </section>
+    <ul class="try-proof"><li>✓ {{ tr("plans.no_card") }}</li></ul>
+    {% else %}
+    <p class="try-lead">{{ tr("trial.lead") }}</p>
+    <form id="try-form" class="try-card" method="post" action="{{ action_url }}" enctype="multipart/form-data" data-invalid="{{ tr('Choose a JPEG, PNG or WebP image') }}">
+        <input type="file" id="try-file" class="try-input" name="file" accept="image/jpeg,image/png,image/webp" required aria-label="{{ tr('trial.cta') }}">
+        <label for="try-file" class="btn btn-primary try-cta try-pick">{{ tr("trial.cta") }}</label>
+        <button class="btn btn-primary try-cta try-submit">{{ tr("trial.cta") }}</button>
+        <p id="try-error" class="alert alert-error" role="alert" hidden></p>
+        <p class="try-note">{{ tr("JPEG, PNG o WebP — máximo 10 MB") }}</p>
+    </form>
+    <div id="try-loading" class="try-card" aria-live="polite" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p>{{ tr("Analizando tu planta con Gemini…") }}</p>
+    </div>
+    <ul class="try-proof">
+        <li>✓ {{ tr("plans.no_card") }}</li>
+        <li>✓ {{ languages|length }} {{ tr("trial.languages") }}</li>
+    </ul>
+    <p class="try-note">{{ tr("trial.privacy").replace("{horas}", ttl_hours|string) }} <a href="/privacidade">{{ tr("privacy.title") }}</a></p>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/try.js" defer></script><script src="/static/js/commercial.js" defer></script>{% endblock %}

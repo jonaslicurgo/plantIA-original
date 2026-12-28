@@ -1,5 +1,7 @@
 # Teste ponta a ponta do funil do pixel (local, sem gastos)
 
+> Desde 28/12 há aviso de consentimento na entrada; o roteiro abaixo descreve o comportamento anterior. Os três caminhos atuais estão em `tests/test_consent_banner.py`.
+
 O teste refaz o caminho completo do visitante, num navegador de verdade:
 - página de vendas (sem aviso) → "Preferências de privacidade" no rodapé → aceite em "Publicidade" → escolha do plano → cadastro;
 - cadastro, início do checkout e pagamento confirmado;

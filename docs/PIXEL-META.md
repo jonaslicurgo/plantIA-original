@@ -36,7 +36,7 @@ Estado em 20/12/2026: implementado e testado **somente em desenvolvimento** (bra
 - **Reverter só a Meta:** `DELETE FROM ads_events_sent WHERE event_id LIKE 'meta:%'; ALTER TABLE ads_consent DROP COLUMN fbp; ALTER TABLE ads_consent DROP COLUMN fbc;` (SQLite 3.35+). Exige autorização do proprietário.
 
 ## Consentimento e privacidade
-- **Mesma escolha** do TikTok, em `/preferencias-privacidade` ("Publicidade"). Sem banner, caixa ou texto novo nas telas de cadastro, login, instalação e checkout.
+- **Mesma escolha** do TikTok, em `/preferencias-privacidade` ("Publicidade"). Desde 28/12 (decisão do proprietário) há um aviso na entrada (faixa no rodapé, "Aceitar"/"Recusar" iguais, sem JavaScript também funciona); a caixa facultativa do cadastro saiu. Sem resposta = sem pixel e sem evento. `FirstIdentification` (evento personalizado, navegador + servidor, `fid-<conta>`) segue a mesma escolha.
 - **`NOTICE_VERSION` passou de `v1` para `v2`** (app e página de vendas). Motivo: entrou um novo destinatário dos dados (a Meta); um aceite `v1` foi dado só para o TikTok e por isso passa a contar como "não escolhido" (o visitante decide de novo, nas preferências). O app agora confere a versão do cookie (antes só a página de vendas conferia). Reverter a versão volta a valer os aceites antigos.
 - **Sem aceite:** nada é carregado, gravado ou enviado: nem `fbevents.js`, nem cookies, nem `fbclid`, nem evento do servidor.
 - **`<noscript>` do código-base da Meta não é usado:** ele carrega `https://www.facebook.com/tr?...ev=PageView` mesmo sem JavaScript e **sem consentimento**, o que violaria a escolha. O custo é não medir visitantes sem JavaScript.

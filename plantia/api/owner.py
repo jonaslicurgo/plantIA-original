@@ -7,19 +7,21 @@ integration records a value, the page says so and offers manual entry.
 """
 
 from datetime import date, datetime, timedelta, timezone
+import csv
 import io
 import os
 import re
 import shutil
 from time import time
 from xml.sax.saxutils import escape
+from urllib.parse import urlencode
 import zipfile
 
 from fastapi import APIRouter, Form, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import text
 
-from plantia import commercial as billing, origin, refunds
+from plantia import commercial as billing, funnel, origin, refunds
 from plantia.database import get_engine
 from plantia.services import pix, stripe_billing as stripe
 
@@ -626,6 +628,51 @@ def _xlsx(sheets):
         for i, name in enumerate(names, 1):
             archive.writestr(f"xl/worksheets/sheet{i}.xml", sheet_xml(sheets[name]))
     return buffer.getvalue()
+
+
+def _funnel(db, de, ate, utm_campaign, utm_content):
+    de, ate = funnel.period(de, ate)
+    campaign, content = origin.clean(utm_campaign) or "", origin.clean(utm_content) or ""
+    return ({"de": de, "ate": ate, "utm_campaign": campaign, "utm_content": content},
+            funnel.report(db, de, ate, campaign, content))
+
+
+@router.get("/admin/central/funil")
+def funnel_page(request: Request, de: str = "", ate: str = "", utm_campaign: str = "", utm_content: str = ""):
+    with get_engine().connect() as db:
+        role = _require(db, request, write=True)  # administrators only
+        filters, data = _funnel(db, de, ate, utm_campaign, utm_content)
+        options = funnel.filters(db)
+    query = urlencode({k: v for k, v in filters.items() if v})
+    return _render(request, "funil", {"role": role, "filters": filters, "funnel": data, "options": options,
+                                      "csv_url": "/admin/central/funil.csv?" + query})
+
+
+FUNNEL_COLUMNS = (("visits", "visitas_com_utm"), ("trials", "testes_sem_cadastro"), ("claimed", "testes_viraram_conta"),
+                  ("signups", "cadastros"), ("identified", "primeiras_identificacoes"),
+                  ("checkouts", "checkouts_iniciados"), ("purchases", "compras"))
+FUNNEL_RATE_COLUMNS = ("taxa_teste_por_visita", "taxa_cadastro_por_visita", "taxa_teste_que_virou_conta",
+                       "taxa_identificacao_por_cadastro", "taxa_checkout_por_identificacao",
+                       "taxa_compra_por_checkout")
+
+
+@router.get("/admin/central/funil.csv")
+def funnel_csv(request: Request, de: str = "", ate: str = "", utm_campaign: str = "", utm_content: str = ""):
+    with get_engine().connect() as db:
+        _require(db, request, write=True)
+        filters, data = _funnel(db, de, ate, utm_campaign, utm_content)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["data", "mercado", "utm_campaign", "utm_content", *[title for _, title in FUNNEL_COLUMNS],
+                     *FUNNEL_RATE_COLUMNS])
+    for row in data["detail"]:
+        writer.writerow([row["day"], row["market"], filters["utm_campaign"], filters["utm_content"],
+                         *[row[step] for step, _ in FUNNEL_COLUMNS],
+                         *["" if row["rates"][name] is None else f'{row["rates"][name]:.4f}'
+                           for name, _, _ in funnel.RATES]])
+    name = f'planet-ia-funil-{filters["de"]}-a-{filters["ate"]}.csv'
+    return Response("\ufeff" + buffer.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
 
 
 @router.get("/admin/central/financeiro/exportar.xlsx")

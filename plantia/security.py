@@ -34,10 +34,12 @@ def admin_origin():
 
 PUBLIC_PAGES = {"/conta/google", "/conta/google/callback", "/", "/inicio", "/assinatura/escolher", "/conta/entrar", "/conta/cadastro", "/conta/recuperar",
                 "/conta/redefinir", "/conta/verificar", "/conta/reenviar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/instalar", "/idioma", "/health",
-                "/mercado/BR", "/mercado/INTL", "/publicidade", "/medicao-origem", "/preferencias-privacidade"}
+                "/mercado/BR", "/mercado/INTL", "/experimentar", "/publicidade", "/medicao-origem", "/preferencias-privacidade"}
 AUTH_API = {"/api/auth/google/start", "/api/auth/google", "/api/auth/login", "/api/auth/register", "/api/auth/recover", "/api/auth/reset",
             "/api/auth/verify", "/api/auth/resend-verification"}
 UPLOAD_ROUTES = {"/identificar", "/api/plantas/identificar"}
+# Same size rules, but its own limits (plantia/trial.py): no account yet.
+TRIAL_UPLOAD = "/experimentar"
 # Starting or changing a paid plan needs a confirmed email; cancelling, undoing
 # a scheduled change and the billing portal stay open to protect subscribers.
 PURCHASE_ROUTES = {"/assinatura/checkout", "/assinatura/pix", "/assinatura/checkout/retomar",
@@ -144,14 +146,15 @@ async def _enforce(request, call_next):
             if f"{referer.scheme}://{referer.netloc}" not in accepted:
                 return _reject(request, "Request blocked", 403)
         health_upload = re.fullmatch(r"/(?:api/)?plantas/[0-9]+/saude/(?:avaliar|acompanhar)", path)
-        cap = MAX_IMAGE_SIZE_BYTES + 64 * 1024 if path in UPLOAD_ROUTES else 64 * 1024
+        image_upload = path in UPLOAD_ROUTES or path == TRIAL_UPLOAD
+        cap = MAX_IMAGE_SIZE_BYTES + 64 * 1024 if image_upload else 64 * 1024
         support_upload = path in {"/suporte", "/api/suporte"} or re.fullmatch(r"/(?:api/)?suporte/PI-[A-F0-9]{16}/mensagem", path)
         if support_upload:
             cap += 2 * 1024 * 1024
         if health_upload:
             cap += 2 * 1024 * 1024
         length = request.headers.get("content-length", "")
-        if (length or request.headers.get("transfer-encoding") or path in UPLOAD_ROUTES or health_upload or support_upload) and (not length.isdecimal() or len(length) > 12):
+        if (length or request.headers.get("transfer-encoding") or image_upload or health_upload or support_upload) and (not length.isdecimal() or len(length) > 12):
             return _reject(request, "Content-Length required", 411)
         if length and int(length) > cap:
             return _reject(request, "File or request too large", 413)

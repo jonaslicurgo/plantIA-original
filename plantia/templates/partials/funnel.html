@@ -1,0 +1,31 @@
+{% macro rate(value) %}{{ "—" if value is none else ("%.1f"|format(value * 100))|replace(".", ",") ~ "%" }}{% endmacro %}
+{% macro head(first) %}<thead><tr><th>{{ first }}</th><th>Visitas</th><th>Testes sem cadastro</th><th>Teste ÷ visita</th><th>Cadastros</th><th>Cadastro ÷ visita</th><th>Teste que virou conta</th><th>Primeiras identificações</th><th>Identificação ÷ cadastro</th><th>Checkouts</th><th>Checkout ÷ identificação</th><th>Compras</th><th>Compra ÷ checkout</th></tr></thead>{% endmacro %}
+{% macro line(label, r) %}<tr><th scope="row">{{ label }}</th><td>{{ r.visits }}</td><td>{{ r.trials }}</td><td>{{ rate(r.rates.visit_trial) }}</td><td>{{ r.signups }}</td><td>{{ rate(r.rates.visit_signup) }}</td><td>{{ r.claimed }} ({{ rate(r.rates.trial_signup) }})</td><td>{{ r.identified }}</td><td>{{ rate(r.rates.signup_identified) }}</td><td>{{ r.checkouts }}</td><td>{{ rate(r.rates.identified_checkout) }}</td><td>{{ r.purchases }}</td><td>{{ rate(r.rates.checkout_purchase) }}</td></tr>{% endmacro %}
+<form class="owner-filter" method="get" action="/admin/central/funil">
+    <label>De <input type="date" name="de" value="{{ filters.de }}"></label>
+    <label>Até <input type="date" name="ate" value="{{ filters.ate }}"></label>
+    <label>Campanha (utm_campaign) <select name="utm_campaign"><option value="">Todas</option>{% for item in options.campaign %}<option{% if filters.utm_campaign == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <label>Anúncio (utm_content) <select name="utm_content"><option value="">Todos</option>{% for item in options.content %}<option{% if filters.utm_content == item %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <button class="btn btn-outline">Aplicar</button>
+    <a class="btn btn-outline" href="{{ csv_url }}">Exportar CSV</a>
+</form>
+<section class="owner-panel"><h2>Total do período {{ tag("real") }}</h2>
+    <div class="owner-table"><table>{{ head("Período") }}<tbody>{{ line("Total", funnel.total) }}</tbody></table></div>
+</section>
+<section class="owner-panel"><h2>Por dia</h2>
+    {% if funnel.days %}<div class="owner-table"><table>{{ head("Dia") }}<tbody>{% for r in funnel.days %}{{ line(r.day[8:] ~ "/" ~ r.day[5:7] ~ "/" ~ r.day[:4], r) }}{% endfor %}</tbody></table></div>
+    {% else %}<p class="owner-empty">Sem registros no período.</p>{% endif %}
+</section>
+<section class="owner-panel"><h2>Por mercado</h2>
+    {% if funnel.markets %}<div class="owner-table"><table>{{ head("Mercado") }}<tbody>{% for r in funnel.markets %}{{ line({"BR": "Brasil", "INTL": "Internacional", "—": "Não registrado"}.get(r.market, r.market), r) }}{% endfor %}</tbody></table></div>
+    {% else %}<p class="owner-empty">Sem registros no período.</p>{% endif %}
+</section>
+<section class="owner-panel"><h2>Como ler</h2>
+    <ul>
+        <li>Visitas: chegadas ao aplicativo por um link com UTM (não são pessoas únicas). Visitas à página de vendas não entram aqui.</li>
+        <li>Cadastros: contas de usuários (equipe e contas excluídas ficam fora). Sem campanha = cadastro sem UTM ou com a medição desativada pela pessoa.</li>
+        <li>Cada taxa compara os eventos do período, não a mesma turma de pessoas, exceto "teste que virou conta". Pode passar de 100%.</li>
+        <li>Compras: somente a primeira cobrança paga de cada conta (renovações ficam fora). Checkouts: contas por dia.</li>
+        <li>Checkouts e mercado passam a ser registrados a partir desta versão; identificações anteriores aparecem com a data original.</li>
+    </ul>
+</section>

@@ -10,6 +10,7 @@ Off only with PLANET_ORIGIN_TRACKING=0. See docs/RASTREAMENTO-ORIGEM.md.
 """
 
 from datetime import datetime, timedelta, timezone
+import hashlib
 import os
 import re
 import time
@@ -17,6 +18,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from sqlalchemy import text
 
+from plantia import markets
 from plantia.database import get_engine
 from plantia.security import secure_cookie
 
@@ -100,38 +102,80 @@ def init():
             content TEXT NOT NULL DEFAULT '', ref TEXT NOT NULL DEFAULT '',
             first_visit TEXT NOT NULL, signed_up_at INTEGER NOT NULL)""")
         db.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_account_origin_signup ON account_origin(signed_up_at)")
+        # Same aggregated counters, split by commercial market (funnel report).
+        db.exec_driver_sql("""CREATE TABLE IF NOT EXISTS origin_visits_market (
+            day TEXT NOT NULL, source TEXT NOT NULL DEFAULT '', campaign TEXT NOT NULL DEFAULT '',
+            content TEXT NOT NULL DEFAULT '', market TEXT NOT NULL,
+            visits INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,source,campaign,content,market))""")
+        # Campaign of a "Continue with Google" in progress: server side, a few minutes, no cookie.
+        db.exec_driver_sql("""CREATE TABLE IF NOT EXISTS origin_login_flows (
+            state_digest TEXT PRIMARY KEY, params TEXT NOT NULL, expires INTEGER NOT NULL)""")
 
 
-def _columns(found):
+def columns(found):
     return {"source": found.get("utm_source", ""), "medium": found.get("utm_medium", ""),
             "campaign": found.get("utm_campaign", ""), "content": found.get("utm_content", ""),
             "ref": found.get("ref", "")}
 
 
-def count_visit(day, found):
+def count_visit(day, found, market=None):
     """Aggregate counter by day and campaign: no personal identifier is stored."""
-    values = {**_columns(found), "day": day}
+    values = {**columns(found), "day": day}
     with get_engine().begin() as db:
         db.execute(text("""INSERT INTO origin_visits_daily(day,source,medium,campaign,content,ref,visits)
             VALUES (:day,:source,:medium,:campaign,:content,:ref,1)
             ON CONFLICT(day,source,medium,campaign,content,ref) DO UPDATE SET visits=visits+1"""), values)
+        if market:
+            db.execute(text("""INSERT INTO origin_visits_market(day,source,campaign,content,market,visits)
+                VALUES (:day,:source,:campaign,:content,:market,1)
+                ON CONFLICT(day,source,campaign,content,market) DO UPDATE SET visits=visits+1"""),
+                       {**values, "market": market})
 
 
-def record_signup(request, account_id):
+def _digest(state):
+    return hashlib.sha256(state.encode()).hexdigest()
+
+
+def keep_for_login(request, state):
+    """Before leaving for an external sign-in: remember the campaign of the link for the way back."""
+    try:
+        found = from_request(request) if active(request) else {}
+        if not found:
+            return
+        now = int(time.time())
+        with get_engine().begin() as db:
+            db.execute(text("DELETE FROM origin_login_flows WHERE expires<=:now"), {"now": now})
+            db.execute(text("INSERT OR REPLACE INTO origin_login_flows VALUES (:s,:p,:e)"),
+                       {"s": _digest(state), "p": urlencode(found), "e": now + 600})
+    except Exception:  # noqa: BLE001 - signing in must never depend on this
+        pass
+
+
+def kept_for_login(state):
+    try:
+        with get_engine().begin() as db:
+            value = db.execute(text("""DELETE FROM origin_login_flows WHERE state_digest=:s AND expires>:now
+                RETURNING params"""), {"s": _digest(state), "now": int(time.time())}).scalar()
+        return parse(parse_qsl(value or ""))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def record_signup(request, account_id, found=None):
     """Link the campaign of the sign-up link (carried in the form address) to the new account.
 
     Never raises: a sign-up must not depend on this."""
     try:
         if not active(request):
             return False
-        found = from_request(request)
+        found = found or from_request(request)
         if not found:
             return False
         with get_engine().begin() as db:
             db.execute(text("""INSERT OR IGNORE INTO account_origin
                 (account_id,source,medium,campaign,content,ref,first_visit,signed_up_at)
                 VALUES (:id,:source,:medium,:campaign,:content,:ref,:first,:now)"""),
-                       {"id": account_id, **_columns(found), "first": today(), "now": int(time.time())})
+                       {"id": account_id, **columns(found), "first": today(), "now": int(time.time())})
         return True
     except Exception:  # noqa: BLE001 - measurement is optional
         return False
@@ -141,6 +185,8 @@ def withdraw(account_id):
     """Consent revoked while signed in: delete the origin linked to the account."""
     with get_engine().begin() as db:
         db.execute(text("DELETE FROM account_origin WHERE account_id=:id"), {"id": account_id})
+        db.execute(text("""UPDATE trials SET source='', medium='', campaign='', content='', ref=''
+            WHERE account_id=:id"""), {"id": account_id})
 
 
 def safe_next(value):
@@ -206,13 +252,14 @@ async def middleware(request, call_next):
     found = from_request(request)
     if not found:
         return response
+    internal = urlsplit(request.headers.get("referer", "")).netloc == request.url.netloc
     if 300 <= response.status_code < 400 and "location" in response.headers:
         # Counted once, on the page the redirect leads to.
         response.headers["location"] = with_params(response.headers["location"], found)
-    elif response.status_code == 200 and response.headers.get("content-type", "").startswith("text/html"):
+    elif not internal and response.status_code == 200 and response.headers.get("content-type", "").startswith("text/html"):
         from starlette.concurrency import run_in_threadpool
         try:
-            await run_in_threadpool(count_visit, today(), found)
+            await run_in_threadpool(count_visit, today(), found, markets.for_request(request))
         except Exception:  # noqa: BLE001 - measurement must never break a page
             pass
     return response

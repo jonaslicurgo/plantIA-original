@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% set titles = {"visao": "Visão geral", "financeiro": "Financeiro", "custos": "Custos operacionais", "comercial": "Gestão comercial",
-                 "marketing": "Marketing", "suporte": "Suporte", "tecnico": "Gestão técnica e segurança"} %}
+                 "marketing": "Marketing", "funil": "Funil de conversão", "suporte": "Suporte", "tecnico": "Gestão técnica e segurança"} %}
 {% block title %}{{ titles[section] }} · PLANET-IA ADMIN{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/admin.css">{% endblock %}
 {% macro tag(kind) %}<span class="origin-tag origin-{{ kind }}">{{ {"real": "real", "estimado": "estimado", "projetado": "projetado", "manual": "registro manual"}[kind] }}</span>{% endmacro %}
@@ -41,7 +41,9 @@
 {% set notices = {"despesa_salva": "Despesa salva.", "despesa_paga": "Despesa marcada como paga.", "despesa_excluida": "Despesa excluída."} %}
 {% if request.query_params.get("aviso") in notices %}<p class="flash-notice" role="status">{{ notices[request.query_params.get("aviso")] }}</p>{% endif %}
 
-{% if section == "visao" %}
+{% if section == "funil" %}
+{% include "partials/funnel.html" %}
+{% elif section == "visao" %}
 <section class="owner-cards" aria-label="Indicadores">
     <article><h2>Usuários</h2><strong>{{ o.users }}</strong><p>{{ o.verified }} com e-mail confirmado</p></article>
     <article><h2>Gratuitos</h2><strong>{{ o.free }}</strong></article>

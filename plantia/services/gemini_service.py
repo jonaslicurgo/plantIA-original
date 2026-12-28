@@ -21,6 +21,7 @@ from plantia.config import (
     get_gemini_model,
 )
 from plantia.schemas.planta import IdentificacionGemini
+from plantia.utils.taxon import species_name
 
 PROMPT = """Eres un botánico experto. Analiza la imagen de esta planta e identifícala.
 
@@ -283,3 +284,9 @@ class GeminiService:
         raise GeminiUnavailable(
             f"Error al identificar la planta: {GeminiService._friendly_error(last_error or Exception('Error desconocido'))}"
         )
+
+
+def is_conclusive(result):
+    """A safe result: anything else is refused and never counts against the allowance."""
+    return not (result.estado_identificacion == "inconclusive" or result.confianza == "bajo"
+                or not result.nombre_comun.strip() or not species_name(result.nombre_cientifico))

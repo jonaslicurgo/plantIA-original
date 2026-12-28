@@ -1104,5 +1104,15 @@
   "origin.status.off": "You turned internal measurement off for this device.",
   "origin.turn_on": "Turn on",
   "origin.turn_off": "Turn off",
-  "ads.signup_optin": "Optional: I agree to ad measurement by a partner advertising platform, to learn which ads bring sign-ups and subscriptions. It is not required to create the account or install the app, and can be changed at any time in Privacy preferences."
+  "trial.title": "What plant is this?",
+  "trial.lead": "Take a photo and get the plant's name in under a minute, without creating an account.",
+  "trial.invite": "Create your free account to save it to your garden and see the full care guide",
+  "trial.limit": "The try-without-account has already been used or is not available right now.",
+  "trial.languages": "languages",
+  "trial.privacy": "If you do not create an account, the photo and the result are deleted within {horas} hours.",
+  "plans.no_card": "No card needed to start",
+  "plans.cancel_anytime": "Cancel anytime: access continues until the end of the paid period. Cancelling does not give an automatic refund.",
+  "plans.monthly_equivalent": "Equivalent to {valor} per month",
+  "trial.cta": "Identify my plant for free",
+  "consent.text": "We use advertising cookies to measure ads and improve the service."
 }

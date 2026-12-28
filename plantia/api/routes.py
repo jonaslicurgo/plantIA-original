@@ -22,10 +22,11 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import text
 
-from plantia import accounts, ads_pixel, commercial, markets, origin, refunds, support
+from plantia import accounts, ads_pixel, commercial, funnel, markets, origin, refunds, support, trial
 from plantia.admin_auth import router as admin_router
 from plantia.api.origin import router as origin_router
 from plantia.api.ads import router as ads_router
+from plantia.api.trial import router as trial_router
 from plantia.api.owner import router as owner_router
 from plantia.api.auth import router as auth_router
 from plantia.api.commercial import router as commercial_router
@@ -38,9 +39,8 @@ from plantia.i18n import LANGUAGES, catalog, format_date, locale_for, translatio
 from plantia.security import admin_origin, enforce_security, secure_cookie
 from plantia.database import get_engine, init_database
 from plantia.schemas.planta import PlantaListResponse, PlantaResponse, PlantaUpdate
-from plantia.utils.taxon import species_name
 from plantia.services import ai_meter, pix, stripe_billing
-from plantia.services.gemini_service import GeminiService, GeminiUnavailable, PROMPT, calibrar_confianza
+from plantia.services.gemini_service import GeminiService, GeminiUnavailable, PROMPT, calibrar_confianza, is_conclusive
 from plantia.services.planta_service import PlantaService
 from plantia.utils.jinja_filters import detalle_json_fields
 
@@ -171,8 +171,7 @@ def _identify(content, mime_type, owner, locale):
         with ai_meter.measure(owner, "identify"):
             result = calibrar_confianza(
                 GeminiService.identificar(prepared, actual_type, LANGUAGES[locale][1], already_prepared=True))
-            if (result.estado_identificacion == "inconclusive" or result.confianza == "bajo"
-                    or not result.nombre_comun.strip() or not species_name(result.nombre_cientifico)):
+            if not is_conclusive(result):
                 raise HTTPException(422, "botany.inconclusive")
             path = PlantaService.guardar_imagen(prepared, PlantaService.extension_desde_mime(actual_type))
             try:
@@ -207,7 +206,7 @@ def set_language(request: Request, language: str = Form(...), page: str = Form("
         raise HTTPException(400, "Invalid language")
     allowed = {"/", "/inicio", "/plantas", "/enciclopedia", "/enciclopedia/pessoal", "/jardim", "/assinatura", "/admin/comercial", "/conta/entrar", "/conta/cadastro", "/conta/recuperar", "/conta/redefinir", "/conta/verificar", "/privacidade", "/termos", "/cancelamento-e-reembolso", "/instalar", "/suporte", "/admin/suporte", "/admin/suporte/modelos", "/admin/entrar", "/admin/verificar"}
     allowed.update(f"/assinatura?plano={plan}" for plan in commercial.PAID)
-    response = RedirectResponse(page if page in allowed or re.fullmatch(r"/(?:(?:plantas|enciclopedia|jardim)/[0-9]+|plantas/[0-9]+/saude|enciclopedia/especies/[a-z0-9-]+|(?:admin/suporte/ficha|suporte)/PI-[A-F0-9]{16})", page) else "/", 303)
+    response = RedirectResponse(page if page in allowed or re.fullmatch(r"/experimentar(\?[A-Za-z0-9._~%&=+-]{0,900})?", page) or re.fullmatch(r"/(?:(?:plantas|enciclopedia|jardim)/[0-9]+|plantas/[0-9]+/saude|enciclopedia/especies/[a-z0-9-]+|(?:admin/suporte/ficha|suporte)/PI-[A-F0-9]{16})", page) else "/", 303)
     response.set_cookie("planet_language", language, max_age=31536000, httponly=True,
                         secure=secure_cookie(), samesite="lax")
     return response
@@ -305,6 +304,7 @@ async def identificar_planta(request: Request, file: UploadFile = File(...)):
     try:
         content, mime_type = await _leer_imagen(file)
         planta = await run_in_threadpool(_identify, content, mime_type, request.state.account_id, locale_for(request))
+        await run_in_threadpool(funnel.identified, request, request.state.account_id)
         return templates.TemplateResponse(
             request, "index.html", {"planta": planta, "focus_cuaderno": True, "identify_available": True,
              "introduction_video": await run_in_threadpool(_introduction_video)}
@@ -398,6 +398,7 @@ async def api_identificar(request: Request, file: UploadFile = File(...)):
     try:
         content, mime_type = await _leer_imagen(file)
         planta = await run_in_threadpool(_identify, content, mime_type, request.state.account_id, locale_for(request))
+        await run_in_threadpool(funnel.identified, request, request.state.account_id)
         return _planta_to_response(planta)
     except ValueError:
         raise HTTPException(400, "Could not identify this image") from None
@@ -476,12 +477,15 @@ def create_app():
     refunds.init()
     origin.init()
     ads_pixel.init()
+    trial.init()
+    funnel.init()
     accounts.clean_deleted_photos()
     async def retry_support_mail():
         while True:
             await asyncio.sleep(60)
             try:
                 await run_in_threadpool(support.notify_due)
+                await run_in_threadpool(trial.purge)
             except Exception:
                 logging.getLogger(__name__).warning("Support outbox retry unavailable")
 
@@ -568,12 +572,14 @@ def create_app():
     app.add_exception_handler(RequestValidationError, error_handler)
     app.middleware("http")(enforce_security)
     app.middleware("http")(origin.middleware)
+    app.middleware("http")(funnel.middleware)
     app.middleware("http")(ads_pixel.middleware)
     app.include_router(admin_router)
     app.include_router(owner_router)
     app.include_router(auth_router)
     app.include_router(origin_router)
     app.include_router(ads_router)
+    app.include_router(trial_router)
     app.include_router(commercial_router)
     app.include_router(support_router)
     app.include_router(health_router)

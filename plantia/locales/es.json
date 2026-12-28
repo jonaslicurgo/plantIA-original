@@ -1104,5 +1104,15 @@
   "origin.status.off": "Desactivaste la medición interna en este dispositivo.",
   "origin.turn_on": "Activar",
   "origin.turn_off": "Desactivar",
-  "ads.signup_optin": "Opcional: acepto la medición de anuncios por una plataforma de anuncios asociada, para saber qué anuncios traen registros y suscripciones. No es necesaria para crear la cuenta ni para instalar la aplicación, y puede cambiarse en cualquier momento en Preferencias de privacidad."
+  "trial.title": "¿Qué planta es esta?",
+  "trial.lead": "Haz una foto y descubre el nombre de la planta en menos de un minuto, sin crear una cuenta.",
+  "trial.invite": "Crea tu cuenta gratis para guardarla en tu jardín y ver los cuidados completos",
+  "trial.limit": "La prueba sin registro ya se usó o no está disponible ahora.",
+  "trial.languages": "idiomas",
+  "trial.privacy": "Si no creas la cuenta, la foto y el resultado se borran en un máximo de {horas} horas.",
+  "plans.no_card": "Sin tarjeta para empezar",
+  "plans.cancel_anytime": "Cancela cuando quieras: el acceso continúa hasta el final del periodo pagado. La cancelación no genera un reembolso automático.",
+  "plans.monthly_equivalent": "Equivale a {valor} al mes",
+  "trial.cta": "Identificar mi planta gratis",
+  "consent.text": "Usamos cookies publicitarias para medir anuncios y mejorar el servicio."
 }
