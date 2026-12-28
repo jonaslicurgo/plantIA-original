@@ -1,14 +1,15 @@
 /* PLANET-IA — página de vendas — medição de publicidade com consentimento.
-   Desligada enquanto config.js não tiver adsPixel.enabled = true.
-   Sem banner, caixa ou texto de consentimento: a escolha é feita só nas "Preferências de
-   privacidade" do aplicativo (link no rodapé, aqui e lá) e fica num cookie comum à página e ao
-   aplicativo (adsPixel.cookieDomain). Esta página só lê a escolha: o pixel é carregado apenas se
-   o visitante aceitou; sem aceite, nada é carregado nem gravado.
+   Desligada enquanto config.js não tiver adsPixel.enabled = true (ou adsPixel.meta.enabled = true).
+   Aviso na primeira visita (faixa no rodapé, "Recusar" e "Aceitar" com o mesmo destaque), que não
+   bloqueia o conteúdo. A escolha fica num cookie comum à página e ao aplicativo
+   (adsPixel.cookieDomain), por 180 dias, e pode ser mudada nas "Preferências de privacidade" do
+   aplicativo (link no rodapé, aqui e lá). O pixel só é carregado depois do aceite; sem resposta ou
+   com recusa, nada é carregado nem enviado às plataformas, e recusar apaga os identificadores delas.
    Plataformas: TikTok (adsPixel.id/enabled) e Meta (adsPixel.meta.id/enabled), cada uma desligada por
    padrão e com a MESMA escolha. Eventos desta página: visita (page / PageView) e, na Meta,
-   ViewContent quando a seção de planos entra na tela (uma vez por visita). Cadastro, início de
-   checkout e compra são medidos no aplicativo, com a mesma escolha. Sem a tag noscript do código-base: ela
-   dispararia a visita sem consentimento. */
+   ViewContent (seção de planos ou, na versão curta, botão principal; uma vez por visita). Cadastro,
+   início de checkout e compra são medidos no aplicativo, com a mesma escolha. Sem a tag noscript do
+   código-base: ela dispararia a visita sem consentimento. */
 (function () {
   "use strict";
   var cfg = (window.PLANET_CONFIG || {}).adsPixel || {};
@@ -80,8 +81,12 @@
     window.fbq("init", meta.id);
     window.fbq("track", "PageView");
     /* ViewContent: a seção de planos entrou na tela, uma vez por visita. Sem valor (os preços
-       dependem do mercado escolhido e não são inventados aqui). */
-    var plans = document.getElementById("planos");
+       dependem do mercado escolhido e não são inventados aqui). Na versão curta (/comece/), o
+       alvo é o elemento com data-view-content: o botão principal. */
+    var short = document.querySelector("[data-view-content]");
+    var plans = short || document.getElementById("planos");
+    var view = short ? short.getAttribute("data-view-content") : "planos";
+    var viewName = short ? "Comece" : "Planos";
     var seen = false;
     try { seen = sessionStorage.getItem("planet_meta_vc") === "1"; } catch (e) {}
     if (plans && !seen && "IntersectionObserver" in window) {
@@ -89,7 +94,7 @@
         if (!items.some(function (i) { return i.isIntersecting; })) return;
         watcher.disconnect();
         try { sessionStorage.setItem("planet_meta_vc", "1"); } catch (e) {}
-        window.fbq("track", "ViewContent", { content_type: "product", content_ids: ["planos"], content_name: "Planos" });
+        window.fbq("track", "ViewContent", { content_type: "product", content_ids: [view], content_name: viewName });
       }, { threshold: 0.25 });
       watcher.observe(plans);
     }
@@ -112,7 +117,7 @@
       if (!a) return;
       var u; try { u = new URL(a.href, location.href); } catch (err) { return; }
       if (u.origin !== location.origin && u.origin !== app) return;
-      if (!/^\/(assinatura|conta\/)/.test(u.pathname)) return;
+      if (!/^\/(assinatura|conta\/|experimentar)/.test(u.pathname)) return;
       if (ttOn && arrival) u.searchParams.set("ttclid", arrival);
       var ttp = ttOn && read() === true ? cookie("_ttp") : "";
       if (/^[A-Za-z0-9._-]{8,128}$/.test(ttp)) u.searchParams.set("ttp", ttp);
@@ -124,10 +129,8 @@
   }
   carryClick();
 
-  var choice = read();
-  if (choice === true) load();
-  else if (choice === false) {
-    /* Recusou depois de ter aceitado: apaga os identificadores das plataformas também aqui. */
+  /* Recusa: apaga os identificadores das plataformas, também no domínio compartilhado. */
+  function forget() {
     var shared = (cfg.cookieDomain || "").replace(/^\./, "");
     ["_ttp", "_fbp", "_fbc"].forEach(function (name) {
       if (!cookie(name)) return;
@@ -136,4 +139,76 @@
       if (shared) document.cookie = name + "=; Max-Age=0; Path=/; Domain=" + shared;
     });
   }
+
+  /* Grava a escolha no formato do aplicativo. O domínio comum só é usado quando a página está nele. */
+  function save(accepted) {
+    var d = new Date(), two = function (n) { return (n < 10 ? "0" : "") + n; };
+    var value = (accepted ? "1" : "0") + "." + VERSION + "." + d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate());
+    var shared = (cfg.cookieDomain || "").replace(/^\./, ""), host = location.hostname;
+    var inside = !!shared && (host === shared || host.slice(-shared.length - 1) === "." + shared);
+    if (inside) document.cookie = KEY + "=; Max-Age=0; Path=/; Secure; SameSite=Lax"; /* cópia antiga só deste endereço */
+    document.cookie = KEY + "=" + value + "; Max-Age=" + 180 * 86400 + "; Path=/; SameSite=Lax; Secure" +
+      (inside ? "; Domain=" + shared : "");
+  }
+
+  /* Faixa do aviso: fixa no rodapé, sem camada sobre a página. O espaço dela é reservado no fim do
+     documento para nada ficar inacessível. */
+  function ask() {
+    var css = document.createElement("style");
+    css.textContent = "#ads-notice{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#0A1F18;border-top:1px solid rgba(156,255,210,.26);color:#ECF5EF;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));font-size:.84rem;line-height:1.4}" +
+      "#ads-notice .in{max-width:1040px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 20px}" +
+      "#ads-notice p{margin:0;flex:1 1 300px;max-width:none;color:#ECF5EF}" +
+      "#ads-notice a{color:#9CFFD2;text-decoration:underline;display:inline-block}" +
+      "#ads-notice .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 1 340px;min-width:min(100%,260px)}" +
+      "#ads-notice button{min-height:44px;margin:0;padding:6px 12px;border-radius:999px;border:1px solid #ECF5EF;background:#ECF5EF;color:#02130B;font:600 .92rem/1.2 inherit;font-family:inherit;cursor:pointer}" +
+      "#ads-notice button:focus-visible{outline:2px solid #9CFFD2;outline-offset:3px}" +
+      "@media (max-height:500px){#ads-notice{padding:6px 12px;font-size:.76rem;line-height:1.3}#ads-notice .in{gap:6px 14px}#ads-notice p{flex:1 1 220px}#ads-notice .bt{flex:0 1 240px;min-width:220px}}" +
+      /* Telas baixas, só enquanto o aviso está aberto: a abertura da página completa fica mais
+         compacta para o botão principal não ficar atrás da faixa. */
+      "@media (max-height:620px){html.ads-open .hero{align-items:start;padding-top:80px}html.ads-open .hero .wrap{align-items:start}" +
+      "html.ads-open .hero h1{font-size:clamp(1.5rem,6vh,2.2rem);line-height:1.1;max-width:18ch}html.ads-open .hero .slogan{margin-top:8px;font-size:.95rem;line-height:1.3;max-width:44ch}" +
+      "html.ads-open .hero .hero-ctas{margin-top:12px}}" +
+      "@media (max-height:620px) and (max-width:680px){html.ads-open main .hero{padding-top:108px}}" +
+      "@media (max-height:400px){html.ads-open .hero .wrap>div:first-child{display:flex;flex-direction:column;align-items:flex-start}html.ads-open .hero .slogan{order:1}}";
+    var box = document.createElement("div");
+    box.id = "ads-notice";
+    box.setAttribute("role", "region");
+    box.innerHTML = '<div class="in"><p><span></span> <a target="_blank" rel="noopener"></a></p><div class="bt"><button type="button" data-choice="0"></button><button type="button" data-choice="1"></button></div></div>';
+    var buttons = box.querySelectorAll("button"), privacy = box.querySelector("a");
+    function label() {
+      box.setAttribute("aria-label", tr("label"));
+      box.querySelector("span").textContent = tr("text");
+      privacy.textContent = tr("policy");
+      privacy.href = (location.origin === app ? "" : app) + "/privacidade?lang=" + encodeURIComponent(root.lang || "pt-BR");
+      buttons[0].textContent = tr("reject");
+      buttons[1].textContent = tr("accept");
+      reserve();
+    }
+    function reserve() { if (box.isConnected) document.body.style.paddingBottom = box.offsetHeight + "px"; }
+    document.head.appendChild(css);
+    var skip = document.querySelector("body > a.skip");
+    document.body.insertBefore(box, skip ? skip.nextSibling : document.body.firstChild);
+    var watcher = new MutationObserver(label);
+    watcher.observe(root, { attributes: true, attributeFilter: ["lang"] });
+    window.addEventListener("resize", reserve);
+    root.classList.add("ads-open");
+    label();
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      var accepted = b.getAttribute("data-choice") === "1";
+      save(accepted);
+      watcher.disconnect();
+      window.removeEventListener("resize", reserve);
+      box.remove();
+      root.classList.remove("ads-open");
+      document.body.style.paddingBottom = "";
+      if (accepted) load(); else forget();
+    });
+  }
+
+  var choice = read();
+  if (choice === true) load();
+  else if (choice === false) forget(); /* recusou (aqui ou no aplicativo) */
+  else ask();
 }());

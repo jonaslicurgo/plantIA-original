@@ -23,7 +23,7 @@
 	header @vtt Content-Type "text/vtt; charset=utf-8"
 	@media path /assets/* /videos/*
 	header @media Cache-Control "public, max-age=604800"
-	@pages path / /index.html /config.js /i18n/* /robots.txt
+	@pages path / /index.html /comece /comece/ /comece/index.html /ads.js /config.js /i18n/* /robots.txt
 	header @pages Cache-Control "public, max-age=300"
 	file_server
 }
