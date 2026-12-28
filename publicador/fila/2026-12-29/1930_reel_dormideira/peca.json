@@ -1,0 +1,76 @@
+{
+ "data": "2026-12-29",
+ "hora": "19:30",
+ "formato": "reel",
+ "titulo": "Encostou, fechou: a dormideira.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 004 — nova equipe (Reel refeito após auditoria, v8)",
+ "usa_tela_app": false,
+ "legenda": "Encostou, fechou. 🌿 A dormideira (Mimosa pudica), também chamada de sensitiva, dobra os folíolos em segundos quando é tocada e, minutos depois, abre tudo de novo.\n\nViu uma planta curiosa por aí? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#dormideira #sensitiva #mimosapudica #plantascuriosas #PLANETIA\n\nCréditos: vídeo Mem's (CC BY 3.0, editado); fotos Giselle Sterry e Ricard Busquets Reverte (CC BY 4.0), via iNaturalist.",
+ "legenda_facebook": "Encostou, fechou. 🌿 A dormideira (Mimosa pudica), também chamada de sensitiva, dobra os folíolos em segundos quando é tocada e, minutos depois, abre tudo de novo.\n\nViu uma planta curiosa por aí? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\n👉 Experimente grátis: https://planet.meuqi.ia.br\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#dormideira #sensitiva #mimosapudica #plantascuriosas #PLANETIA\n\nCréditos: vídeo Mem's (CC BY 3.0, editado); fotos Giselle Sterry e Ricard Busquets Reverte (CC BY 4.0), via iNaturalist.",
+ "creditos": [
+  "Dormideira (Mimosa pudica): Giselle Sterry, CC BY 4.0, https://www.inaturalist.org/observations/324627751",
+  "Dormideira (Mimosa pudica): Ricard Busquets Reverte, CC BY 4.0, https://www.inaturalist.org/observations/101762068",
+  "Vídeo da folha se fechando: Mem's (vimeo), CC BY 3.0, editado (câmera lenta, quadro congelado, recorte), https://commons.wikimedia.org/wiki/File:Mimosa_pudica_(Sensitive_Plant)_vimeo.webm"
+ ],
+ "imagem": "capa.jpg",
+ "video": "reel.mp4",
+ "trilha": "Duas fichas (tema original) — obra própria; timbres do banco FluidR3_GM (licença MIT, pacote fluid-soundfont-gm)",
+ "narracao": "voz sintética local (Piper pt_BR-cadu-medium), rotulada na legenda",
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Mimosa_pudica",
+  "https://commons.wikimedia.org/wiki/File:Mimosa_pudica_(Sensitive_Plant)_vimeo.webm"
+ ],
+ "estudio": {
+  "gerado_em": "2026-12-28T02:40:14",
+  "duracao_s": 16.44,
+  "formato": "1080x1920 H.264/AAC 30 qps",
+  "audio": {
+   "razao_andamento": 0.9286,
+   "inicio_na_trilha_s": 0.0,
+   "voz_sobre_musica_db": 16.0,
+   "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"
+  },
+  "verificacao": {
+   "falhas": [],
+   "alertas": [
+    "verificador da central ausente: só verificações básicas",
+    "efeitos fora da grade de 104 BPM: [6.1]"
+   ],
+   "sincronia": "fora do tempo: [6.1]",
+   "aprovado_tecnico": true
+  },
+  "roteiro": [
+   {
+    "t": 0.2,
+    "fala": "Encoste o dedo nesta planta."
+   },
+   {
+    "t": 2.0,
+    "fala": "Em segundos, as folhinhas se fecham."
+   },
+   {
+    "t": 4.75,
+    "fala": "É a dormideira, também chamada de sensitiva."
+   },
+   {
+    "t": 7.65,
+    "fala": "Minutos depois, ela abre tudo de novo."
+   },
+   {
+    "t": 10.5,
+    "fala": "Achou uma planta curiosa?"
+   },
+   {
+    "t": 12.8,
+    "fala": "Descubra com uma foto no PLANET-IA. É grátis."
+   }
+  ]
+ },
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}

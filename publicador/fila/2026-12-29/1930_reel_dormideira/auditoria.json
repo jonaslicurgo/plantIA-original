@@ -1,0 +1,33 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "produtor-reels",
+ "quando": "2026-12-28T02:45:18+00:00",
+ "notas": {
+  "qualidade_visual": 3,
+  "legibilidade": 5,
+  "originalidade": 4,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4,
+  "edicao_video": 3
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "media",
+   "texto": "Fonte 480p ampliada ~1,9x ainda mole; fechamento sutil (folíolo da esquerda). 720p do Commons segue com HTTP 429."
+  },
+  {
+   "severidade": "baixa",
+   "texto": "Segunda metade com fotos e cartão; créditos no limite da zona de legenda; efeito fora da grade em 6,1 s."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "capa.jpg": "efd3d9ed88323f262e17ab8c6745c4f4b02e7786c9154a5f104149bda7816bc8",
+  "reel.mp4": "410cea27ba0ec81d24e59e2fdadef982ca11784ae7d69590a8fb8728862d2e61"
+ }
+}
