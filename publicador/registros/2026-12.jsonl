@@ -477,3 +477,6 @@
 {"em": "2026-12-28T17:59:32-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-28T18:29:10-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-28T18:59:07-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-28T19:29:41-03:00", "evento": "publicado", "chave": "2026-12-28_1930_reel_espirradeira", "rede": "instagram", "id": "17893211502488208", "permalink": "https://www.instagram.com/reel/Dhgk7F-hD3C/"}
+{"em": "2026-12-28T19:30:02-03:00", "evento": "publicado", "chave": "2026-12-28_1930_reel_espirradeira", "rede": "facebook", "id": "1973602647336037", "permalink": "/reel/1973602647336037/"}
+{"em": "2026-12-28T19:30:02-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
