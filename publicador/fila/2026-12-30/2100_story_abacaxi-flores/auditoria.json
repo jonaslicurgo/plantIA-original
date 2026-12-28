@@ -1,0 +1,31 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "designer-grafico",
+ "quando": "2026-12-28T02:52:05+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 3,
+  "clareza": 5,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "media",
+   "texto": "Faixa igual à da estrelícia: resolvida com faixa índigo #1E2460 (cor ausente em 30/12), conforme alternativa indicada pelo auditor; conferido pelo coordenador."
+  },
+  {
+   "severidade": "baixa",
+   "texto": "Foto subida 25 px, círculo 230 px, CTA 30 px e fonte pt.wikipedia Abacaxi acrescentada."
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "story.jpg": "af152ef3ee9dc091d83e06311b0952d09ede2a13e1a7b3838c8be600eb3d6008"
+ }
+}

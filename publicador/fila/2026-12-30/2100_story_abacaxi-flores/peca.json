@@ -1,0 +1,30 @@
+{
+ "data": "2026-12-30",
+ "hora": "21:00",
+ "formato": "story",
+ "titulo": "Este abacaxi ainda está florindo.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 006 — nova equipe",
+ "usa_tela_app": false,
+ "imagem": "story.jpg",
+ "creditos": [
+  {
+   "autor": "Arthur Bitar Marinho Colares",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/333144896",
+   "uso": "foto"
+  }
+ ],
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Pineapple",
+  "https://pt.wikipedia.org/wiki/Abacaxi"
+ ],
+ "cta_na_arte": true,
+ "link_destino": "https://planet.meuqi.ia.br (link da bio)",
+ "aprovacao": "autonomia do proprietário para peças auditadas (ordem de 26/12/2026); auditoria criativa independente aprovada (auditoria.json)"
+}
