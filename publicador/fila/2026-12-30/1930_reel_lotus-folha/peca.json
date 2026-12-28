@@ -1,0 +1,549 @@
+{
+ "data": "2026-12-30",
+ "hora": "19:30",
+ "formato": "reel",
+ "titulo": "Lótus responde: por que a água não me molha?",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 008 — produtor-reels (só roteiro, preliminar)",
+ "estado": "renderizado; checar_video.py OK nos dois vídeos; aguardando auditor-criativo",
+ "usa_tela_app": true,
+ "molde": {
+  "abertura": "pergunta do público escrita na tela, dirigida à planta, sobre gota rolando na folha",
+  "estrutura": "entrevista em primeira pessoa: 3 perguntas do público em cartela, a planta responde na narração",
+  "fechamento": "a planta devolve a pergunta ao espectador; folha com gotas desfocada ao fundo e o logotipo sobe numa placa clara arredondada, slogan abaixo"
+ },
+ "legenda": "A água não molha o lótus. 💧 A folha tem saliências minúsculas cobertas de cera: a gota rola e leva a sujeira junto. E tem mais: as flores ficam entre 30 e 35 °C mesmo com o ar frio, e uma semente de cerca de 1.300 anos já germinou.\n\nTem perguntas para outra planta? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Música: Nature (feat. Roopa Mahadevan) — Mike Block.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#lotus #flordelotus #efeitolotus #plantascuriosas #PLANETIA\n\nCréditos: fotos Татьяна Максимова (CC BY 4.0); João D'Andretta (CC BY 4.0); Radek Walkowiak (CC BY 4.0); mikami-kun (CC BY 4.0); Marco Mussita (CC BY 4.0), via iNaturalist.",
+ "legenda_facebook": "A água não molha o lótus. 💧 A folha tem saliências minúsculas cobertas de cera: a gota rola e leva a sujeira junto. E tem mais: as flores ficam entre 30 e 35 °C mesmo com o ar frio, e uma semente de cerca de 1.300 anos já germinou.\n\nTem perguntas para outra planta? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\n👉 Experimente grátis: https://planet.meuqi.ia.br\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#lotus #flordelotus #efeitolotus #plantascuriosas #PLANETIA\n\nCréditos: fotos Татьяна Максимова (CC BY 4.0); João D'Andretta (CC BY 4.0); Radek Walkowiak (CC BY 4.0); mikami-kun (CC BY 4.0); Marco Mussita (CC BY 4.0), via iNaturalist.",
+ "legenda_sem_musica": "A água não molha o lótus. 💧 A folha tem saliências minúsculas cobertas de cera: a gota rola e leva a sujeira junto. E tem mais: as flores ficam entre 30 e 35 °C mesmo com o ar frio, e uma semente de cerca de 1.300 anos já germinou.\n\nTem perguntas para outra planta? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#lotus #flordelotus #efeitolotus #plantascuriosas #PLANETIA\n\nCréditos: fotos Татьяна Максимова (CC BY 4.0); João D'Andretta (CC BY 4.0); Radek Walkowiak (CC BY 4.0); mikami-kun (CC BY 4.0); Marco Mussita (CC BY 4.0), via iNaturalist.",
+ "musica_instagram": {
+  "audio_id": "383164558902423",
+  "titulo": "Nature (feat. Roopa Mahadevan)",
+  "artista": "Mike Block",
+  "audio_volume": 30,
+  "video_volume": 100,
+  "origem": "biblioteca comercial da Meta (ig_audio)",
+  "por_que": "vocal feminino sobre groove calmo e atual, clima de lago ao entardecer; combina com a planta falando em primeira pessoa e deixa espaço para a voz",
+  "obs": "anexada pela plataforma na publicação (audio_configuration); nada de música de terceiros no arquivo",
+  "fonte": "https://www.instagram.com/reels/audio/383164558902423/",
+  "conferido": "GET /v26.0/{audio_id}?user_id=… (biblioteca comercial liberada para a conta), 28/12/2026"
+ },
+ "trilha": {
+  "id": "trilha-lotus-l8",
+  "titulo": "Lago (tema original)",
+  "autor": "PLANET-IA (composição própria)",
+  "origem": "composicao-propria",
+  "origem_descricao": "composição própria do estúdio",
+  "licenca": "obra própria; timbres do banco FluidR3_GM (licença MIT, pacote fluid-soundfont-gm)",
+  "comprovante": "musica_l8.py e trilhas/originais/*.mid (partitura)",
+  "plataformas": [
+   "instagram",
+   "facebook",
+   "tiktok",
+   "youtube",
+   "site"
+  ],
+  "uso_comercial": true,
+  "arquivo": "trilhas/originais/trilha-lotus-l8.wav",
+  "sha256": "0cbf9fb3d279e81bf53f13c62c342ab4adae0df6e928ee62f82725e818a865d6",
+  "registrada_em": "2026-12-28",
+  "observacao": "lote 008: batida marcada, baixo em síncope, acordes com sétima",
+  "bpm": 100,
+  "primeira_batida_s": 0.0,
+  "duracao_s": 31.2
+ },
+ "narracao": {
+  "narracao": "Piper (local, gratuita)",
+  "voz": "pt_BR-cadu-medium",
+  "licenca_voz": {
+   "voz": "cadu (pt_BR, qualidade média)",
+   "programa": "Piper 1.9.2 (GPL-3.0-or-later; o áudio gerado não é coberto pela GPL)",
+   "dados_de_treino": "CC0 (https://github.com/OHF-Voice/voice-datasets)",
+   "modelo_base": "rdh (nl_BE, CC0)",
+   "fonte": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/MODEL_CARD",
+   "uso_comercial": true,
+   "credito_exigido": false,
+   "conferido_em": "2026-12-24"
+  }
+ },
+ "falas": [
+  "Eu sou o lótus. A água não me molha.",
+  "Minha folha tem saliências minúsculas com cera. A gota rola e leva a sujeira.",
+  "Minhas flores ficam entre trinta e trinta e cinco graus, mesmo com o ar frio.",
+  "E uma semente minha, de uns mil e trezentos anos, ainda germinou.",
+  "Tem perguntas pra outra planta? Fotografe no Plânet I A. É grátis: o link está na bio."
+ ],
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Lotus_effect",
+  "https://en.wikipedia.org/wiki/Nelumbo_nucifera"
+ ],
+ "marca": {
+  "logotipo": "/home/user/plantIA-original/.claude/central/kit-marca/planet-ia/logotipo-cabecalho.png",
+  "aplicacao": "imagem sem alteração sobre placa clara, 300–600 px de largura",
+  "slogan": "PLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.",
+  "fonte_slogan": "Poppins"
+ },
+ "tecnica_planejada": {
+  "clarao": "nenhum clarão de tela cheia; brilho pontual com área ≤ 20% da tela (checar_video.py antes do auditor)",
+  "transicoes": "cortes secos ou empurrões em que a cena nova cobre 100% do quadro; sem sobra da foto anterior, sem fundo chapado exposto e sem transição em lâminas (fotos com folga de enquadramento ≥ 12% para o movimento de câmera)",
+  "tela_dividida": "não usada",
+  "fechamento": "logotipo oficial como imagem, sem alteração, sobre placa clara, 300–600 px de largura; slogan completo em Poppins; sem moldura de câmera e sem pílula",
+  "legendas": "até 2 linhas, faixa y 1180–1400, fora da zona da interface e sem cobrir título nem tela do app",
+  "checagem": "python3 /home/user/plantIA-original/.claude/skills/auditoria-criativa/checar_video.py reel.mp4 (clarão, sobras, tela dividida, logotipo ≥ 0,80)",
+  "tela_app": "1 cena de tela real (2 s), tela cheia, sem moldura"
+ },
+ "duracao_planejada_s": 25.4,
+ "id": "1930_reel_lotus-folha",
+ "gerado_em": "2026-12-28T18:49:06",
+ "duracao_s": 24.9,
+ "audio": {
+  "razao_andamento": 1.0,
+  "inicio_na_trilha_s": 0.0,
+  "voz_sobre_musica_db": 18.4,
+  "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"
+ },
+ "legendas": [
+  {
+   "k": 0,
+   "a": 0.2,
+   "b": 3.034,
+   "dur": 2.584,
+   "y": 1240,
+   "txt": "Eu sou o lótus. A água não me molha.",
+   "p": [
+    {
+     "w": "Eu",
+     "a": 0.2
+    },
+    {
+     "w": "sou",
+     "a": 0.407
+    },
+    {
+     "w": "o",
+     "a": 0.665
+    },
+    {
+     "w": "lótus.",
+     "a": 0.82
+    },
+    {
+     "w": "A",
+     "a": 1.337
+    },
+    {
+     "w": "água",
+     "a": 1.492
+    },
+    {
+     "w": "não",
+     "a": 1.802
+    },
+    {
+     "w": "me",
+     "a": 2.06
+    },
+    {
+     "w": "molha.",
+     "a": 2.267
+    }
+   ]
+  },
+  {
+   "k": 1,
+   "a": 3.25,
+   "b": 8.452,
+   "dur": 4.952,
+   "y": 1240,
+   "txt": "Minha folha tem saliências minúsculas com cera. A gota rola e leva a sujeira.",
+   "p": [
+    {
+     "w": "Minha",
+     "a": 3.25
+    },
+    {
+     "w": "folha",
+     "a": 3.611
+    },
+    {
+     "w": "tem",
+     "a": 3.972
+    },
+    {
+     "w": "saliências",
+     "a": 4.23
+    },
+    {
+     "w": "minúsculas",
+     "a": 4.849
+    },
+    {
+     "w": "com",
+     "a": 5.468
+    },
+    {
+     "w": "cera.",
+     "a": 5.726
+    },
+    {
+     "w": "A",
+     "a": 6.191
+    },
+    {
+     "w": "gota",
+     "a": 6.345
+    },
+    {
+     "w": "rola",
+     "a": 6.655
+    },
+    {
+     "w": "e",
+     "a": 6.964
+    },
+    {
+     "w": "leva",
+     "a": 7.119
+    },
+    {
+     "w": "a",
+     "a": 7.429
+    },
+    {
+     "w": "sujeira.",
+     "a": 7.583
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "a": 8.6,
+   "b": 13.267,
+   "dur": 4.417,
+   "y": 1240,
+   "txt": "Minhas flores ficam de 30 a 35 °C, mesmo com o ar frio.",
+   "p": [
+    {
+     "w": "Minhas",
+     "a": 8.6
+    },
+    {
+     "w": "flores",
+     "a": 9.091
+    },
+    {
+     "w": "ficam",
+     "a": 9.582
+    },
+    {
+     "w": "de",
+     "a": 10.011
+    },
+    {
+     "w": "30",
+     "a": 10.256
+    },
+    {
+     "w": "a",
+     "a": 10.502
+    },
+    {
+     "w": "35",
+     "a": 10.686
+    },
+    {
+     "w": "°C,",
+     "a": 10.931
+    },
+    {
+     "w": "mesmo",
+     "a": 11.299
+    },
+    {
+     "w": "com",
+     "a": 11.729
+    },
+    {
+     "w": "o",
+     "a": 12.035
+    },
+    {
+     "w": "ar",
+     "a": 12.219
+    },
+    {
+     "w": "frio.",
+     "a": 12.465
+    }
+   ]
+  },
+  {
+   "k": 3,
+   "a": 13.54,
+   "b": 17.657,
+   "dur": 3.867,
+   "y": 1240,
+   "txt": "E uma semente minha, de uns 1.300 anos, ainda germinou.",
+   "p": [
+    {
+     "w": "E",
+     "a": 13.54
+    },
+    {
+     "w": "uma",
+     "a": 13.703
+    },
+    {
+     "w": "semente",
+     "a": 13.976
+    },
+    {
+     "w": "minha,",
+     "a": 14.466
+    },
+    {
+     "w": "de",
+     "a": 15.011
+    },
+    {
+     "w": "uns",
+     "a": 15.228
+    },
+    {
+     "w": "1.300",
+     "a": 15.501
+    },
+    {
+     "w": "anos,",
+     "a": 15.828
+    },
+    {
+     "w": "ainda",
+     "a": 16.318
+    },
+    {
+     "w": "germinou.",
+     "a": 16.699
+    }
+   ]
+  },
+  {
+   "k": 4,
+   "a": 17.79,
+   "b": 24.516,
+   "dur": 6.476,
+   "y": 1240,
+   "txt": "Tem perguntas pra outra planta? Fotografe no PLANET‑IA. É grátis: o link está na bio.",
+   "p": [
+    {
+     "w": "Tem",
+     "a": 17.79
+    },
+    {
+     "w": "perguntas",
+     "a": 18.09
+    },
+    {
+     "w": "pra",
+     "a": 18.749
+    },
+    {
+     "w": "outra",
+     "a": 19.049
+    },
+    {
+     "w": "planta?",
+     "a": 19.469
+    },
+    {
+     "w": "Fotografe",
+     "a": 20.129
+    },
+    {
+     "w": "no",
+     "a": 20.788
+    },
+    {
+     "w": "PLANET‑IA.",
+     "a": 21.028
+    },
+    {
+     "w": "É",
+     "a": 21.808
+    },
+    {
+     "w": "grátis:",
+     "a": 21.987
+    },
+    {
+     "w": "o",
+     "a": 22.647
+    },
+    {
+     "w": "link",
+     "a": 22.827
+    },
+    {
+     "w": "está",
+     "a": 23.187
+    },
+    {
+     "w": "na",
+     "a": 23.547
+    },
+    {
+     "w": "bio.",
+     "a": 23.786
+    }
+   ]
+  }
+ ],
+ "fotos": [
+  {
+   "arquivo": "fotos/l8/l8-lotus-gotas.jpg",
+   "autor": "Татьяна Максимова",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/194301062",
+   "foto_id": 341500993,
+   "taxon_inat": "Nelumbo nucifera",
+   "grau": "research",
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "arquivo": "fotos/l8/l8-lotus-folhas.jpg",
+   "autor": "João D'Andretta",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/399110554",
+   "foto_id": 732189655,
+   "taxon_inat": "Nelumbo nucifera",
+   "grau": "research",
+   "w": 2048,
+   "h": 1365
+  },
+  {
+   "arquivo": "fotos/l8/l8-lotus-flor.jpg",
+   "autor": "Radek Walkowiak",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/30360142",
+   "foto_id": 47429442,
+   "taxon_inat": "Nelumbo nucifera",
+   "grau": "research",
+   "w": 1440,
+   "h": 1080
+  },
+  {
+   "arquivo": "fotos/l8/l8-lotus-recept.jpg",
+   "autor": "mikami-kun",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/234227665",
+   "foto_id": 416361838,
+   "taxon_inat": "Nelumbo nucifera",
+   "grau": "research",
+   "w": 2048,
+   "h": 2048
+  },
+  {
+   "arquivo": "fotos/l8/l8-lotus-botao.jpg",
+   "autor": "Marco Mussita",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/177925806",
+   "foto_id": 309521167,
+   "taxon_inat": "Nelumbo nucifera",
+   "grau": "research",
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "arquivo": "fotos/l8/l8-lotus-gotas.jpg",
+   "autor": "Татьяна Максимова",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/194301062",
+   "foto_id": 341500993,
+   "taxon_inat": "Nelumbo nucifera",
+   "grau": "research",
+   "w": 2048,
+   "h": 1536
+  }
+ ],
+ "verificacao": {
+  "falhas": [],
+  "alertas": [
+   "verificador da central ausente: só verificações básicas",
+   "efeitos fora da grade de 100 BPM: [3.25, 8.6, 13.54, 15.94, 17.79, 19.34, 21.14]"
+  ],
+  "sincronia": "fora do tempo: [3.25, 8.6, 13.54, 15.94, 17.79, 19.34, 21.14]",
+  "aprovado_tecnico": true
+ },
+ "fontes": "SIL Open Font License 1.1 (@fontsource)",
+ "efeitos": "sintetizados pelo estúdio (originais)",
+ "imagem": "capa.jpg",
+ "video": "reel.mp4",
+ "video_instagram": "reel-ig.mp4",
+ "legendas_srt": "legendas.srt",
+ "produzido_por": "produtor-reels",
+ "formato_video": "1080x1920 H.264/AAC 30 qps",
+ "roteiro": [
+  {
+   "t": 0.2,
+   "fala": "Eu sou o lótus. A água não me molha."
+  },
+  {
+   "t": 3.25,
+   "fala": "Minha folha tem saliências minúsculas com cera. A gota rola e leva a sujeira."
+  },
+  {
+   "t": 8.6,
+   "fala": "Minhas flores ficam de 30 a 35 °C, mesmo com o ar frio."
+  },
+  {
+   "t": 13.54,
+   "fala": "E uma semente minha, de uns 1.300 anos, ainda germinou."
+  },
+  {
+   "t": 17.79,
+   "fala": "Tem perguntas pra outra planta? Fotografe no PLANET‑IA. É grátis: o link está na bio."
+  }
+ ],
+ "creditos": [
+  {
+   "autor": "Татьяна Максимова",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/194301062",
+   "foto_id": 341500993,
+   "uso": "foto"
+  },
+  {
+   "autor": "João D'Andretta",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/399110554",
+   "foto_id": 732189655,
+   "uso": "foto"
+  },
+  {
+   "autor": "Radek Walkowiak",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/30360142",
+   "foto_id": 47429442,
+   "uso": "foto"
+  },
+  {
+   "autor": "mikami-kun",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/234227665",
+   "foto_id": 416361838,
+   "uso": "foto"
+  },
+  {
+   "autor": "Marco Mussita",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/177925806",
+   "foto_id": 309521167,
+   "uso": "foto"
+  }
+ ]
+}

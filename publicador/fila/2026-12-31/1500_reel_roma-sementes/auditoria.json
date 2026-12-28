@@ -1,0 +1,30 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "produtor-reels",
+ "quando": "2026-12-28T19:06:23+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4,
+  "edicao_video": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "19,5–23,2 s última linha do slogan perto de y=1580"
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "capa.jpg": "b8922099720b95eafc59633c5bd57f12ff13c61a80dd203ed77e58f1b842b25b",
+  "reel.mp4": "15ccf866e9fb4e5a5cdd96d3b887aeb4ffc0d1a2e23b45e1e3f0e0010e519572",
+  "reel-ig.mp4": "eca73bc4ace51ab478b902c320aa3281cbb5e7a25367d9bd357e70c119b45330"
+ }
+}

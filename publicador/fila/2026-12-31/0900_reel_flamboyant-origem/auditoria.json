@@ -1,0 +1,30 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "produtor-reels",
+ "quando": "2026-12-28T19:06:09+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 5,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4,
+  "edicao_video": 4
+ },
+ "media": 4.11,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "12,2–16,4 s vagem ainda sob céu cinza"
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "capa.jpg": "400d4b13b839d998ae3b82e61cfcab0f5dcd1ab419c0e1bae082846736077c13",
+  "reel.mp4": "fb0dd7beaf0d46d50269b93d04893feeee2e11d534d761d262b679d200b10b31",
+  "reel-ig.mp4": "92fcda6b74911e718869c6a5e47f353c3d9c21e4d222173e70e0a76272f1a0d3"
+ }
+}

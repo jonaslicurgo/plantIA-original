@@ -1,0 +1,30 @@
+{
+ "veredito": "APROVADA",
+ "auditor": "auditor-criativo",
+ "produzido_por": "produtor-reels",
+ "quando": "2026-12-28T19:05:55+00:00",
+ "notas": {
+  "qualidade_visual": 4,
+  "legibilidade": 4,
+  "originalidade": 4,
+  "clareza": 4,
+  "interesse": 4,
+  "fidelidade_marca": 4,
+  "informacao_correta": 4,
+  "adequacao_plataforma": 4,
+  "edicao_video": 4
+ },
+ "media": 4.0,
+ "apontamentos": [
+  {
+   "severidade": "baixa",
+   "texto": "8,6–13,2 s legenda 'de 30 a 35 °C' vs fala 'entre trinta e trinta e cinco'"
+  }
+ ],
+ "checagens_objetivas": [],
+ "sha256": {
+  "capa.jpg": "46115691e3705cfed915f59a85a9c8a74c89b983bbb84c1866be0e4a4401267e",
+  "reel.mp4": "e513591e7edd9c5fd4032025ffbfd50a5b37df7c98ba99917c10c9a2d7eb5ede",
+  "reel-ig.mp4": "4aaf3b2c94426ebbdcb7747f7d71f8a8a641a130029b69f08d1878391f3f358b"
+ }
+}

@@ -1,0 +1,501 @@
+{
+ "data": "2026-12-31",
+ "hora": "15:00",
+ "formato": "reel",
+ "titulo": "Romã: mito ou fato?",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 008 — produtor-reels (só roteiro, preliminar)",
+ "estado": "renderizado; checar_video.py OK nos dois vídeos; aguardando auditor-criativo",
+ "usa_tela_app": false,
+ "molde": {
+  "abertura": "carimbo 'MITO' batendo sobre a frase popular '613 sementes', com a romã aberta ao fundo",
+  "estrutura": "quiz mito × fato em 3 rodadas, cada uma com veredito carimbado e placar no canto",
+  "fechamento": "placar final 'MITO 1 · FATO 2' encolhe para o topo e uma faixa clara sobe da base com o logotipo oficial e o slogan, sobre os frutos inteiros"
+ },
+ "legenda": "Toda romã tem 613 sementes? Mito. 🔎 O número varia de umas 200 a cerca de 1.400. Cada grão vermelho é uma semente inteira, envolvida numa capa carnosa. E, para a botânica, a romã é uma baga, como a uva.\n\nFicou na dúvida sobre uma fruta ou planta? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Música: Quirky Bossa (Vocals) — Scott Dugdale.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#roma #punicagranatum #mitooufato #frutas #PLANETIA\n\nCréditos: fotos F. Bemmerlein-Lux (CC BY 4.0); David Rankin (CC BY 4.0); zebedeugalinha (CC BY 4.0); Proteros (CC BY 4.0); Conway Hawn (CC0 1.0), via iNaturalist.",
+ "legenda_facebook": "Toda romã tem 613 sementes? Mito. 🔎 O número varia de umas 200 a cerca de 1.400. Cada grão vermelho é uma semente inteira, envolvida numa capa carnosa. E, para a botânica, a romã é uma baga, como a uva.\n\nFicou na dúvida sobre uma fruta ou planta? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\n👉 Experimente grátis: https://planet.meuqi.ia.br\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#roma #punicagranatum #mitooufato #frutas #PLANETIA\n\nCréditos: fotos F. Bemmerlein-Lux (CC BY 4.0); David Rankin (CC BY 4.0); zebedeugalinha (CC BY 4.0); Proteros (CC BY 4.0); Conway Hawn (CC0 1.0), via iNaturalist.",
+ "legenda_sem_musica": "Toda romã tem 613 sementes? Mito. 🔎 O número varia de umas 200 a cerca de 1.400. Cada grão vermelho é uma semente inteira, envolvida numa capa carnosa. E, para a botânica, a romã é uma baga, como a uva.\n\nFicou na dúvida sobre uma fruta ou planta? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#roma #punicagranatum #mitooufato #frutas #PLANETIA\n\nCréditos: fotos F. Bemmerlein-Lux (CC BY 4.0); David Rankin (CC BY 4.0); zebedeugalinha (CC BY 4.0); Proteros (CC BY 4.0); Conway Hawn (CC0 1.0), via iNaturalist.",
+ "musica_instagram": {
+  "audio_id": "150504705576125",
+  "titulo": "Quirky Bossa (Vocals)",
+  "artista": "Scott Dugdale",
+  "audio_volume": 30,
+  "video_volume": 100,
+  "origem": "biblioteca comercial da Meta (ig_audio)",
+  "por_que": "bossa brincalhona com vocal, combina com o jogo de mito × fato e com a tarde de véspera",
+  "obs": "anexada pela plataforma na publicação (audio_configuration); nada de música de terceiros no arquivo",
+  "fonte": "https://www.instagram.com/reels/audio/150504705576125/",
+  "conferido": "GET /v26.0/{audio_id}?user_id=… (biblioteca comercial liberada para a conta), 28/12/2026"
+ },
+ "trilha": {
+  "id": "trilha-roma-l8",
+  "titulo": "Grão a Grão (tema original)",
+  "autor": "PLANET-IA (composição própria)",
+  "origem": "composicao-propria",
+  "origem_descricao": "composição própria do estúdio",
+  "licenca": "obra própria; timbres do banco FluidR3_GM (licença MIT, pacote fluid-soundfont-gm)",
+  "comprovante": "musica_l8.py e trilhas/originais/*.mid (partitura)",
+  "plataformas": [
+   "instagram",
+   "facebook",
+   "tiktok",
+   "youtube",
+   "site"
+  ],
+  "uso_comercial": true,
+  "arquivo": "trilhas/originais/trilha-roma-l8.wav",
+  "sha256": "bd150f840a14f87ba358adee722c9f72f74bf2d10507ce71edd1654bce7121b4",
+  "registrada_em": "2026-12-28",
+  "observacao": "lote 008: batida marcada, baixo em síncope, acordes com sétima",
+  "bpm": 112,
+  "primeira_batida_s": 0.0,
+  "duracao_s": 34.29
+ },
+ "narracao": {
+  "narracao": "Piper (local, gratuita)",
+  "voz": "pt_BR-cadu-medium",
+  "licenca_voz": {
+   "voz": "cadu (pt_BR, qualidade média)",
+   "programa": "Piper 1.9.2 (GPL-3.0-or-later; o áudio gerado não é coberto pela GPL)",
+   "dados_de_treino": "CC0 (https://github.com/OHF-Voice/voice-datasets)",
+   "modelo_base": "rdh (nl_BE, CC0)",
+   "fonte": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/MODEL_CARD",
+   "uso_comercial": true,
+   "credito_exigido": false,
+   "conferido_em": "2026-12-24"
+  }
+ },
+ "falas": [
+  "Dizem que toda romã tem seiscentas e treze sementes. Mito.",
+  "Varia de umas duzentas a cerca de mil e quatrocentas.",
+  "Cada grão vermelho é uma semente inteira, numa capa carnosa. Fato.",
+  "E a romã é uma baga, como a uva. Fato também.",
+  "Na dúvida, fotografe e confira no Plânet I A. Teste grátis: o link está na bio."
+ ],
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Grape",
+  "https://en.wikipedia.org/wiki/Pomegranate"
+ ],
+ "marca": {
+  "logotipo": "/home/user/plantIA-original/.claude/central/kit-marca/planet-ia/logotipo-cabecalho.png",
+  "aplicacao": "imagem sem alteração sobre placa clara, 300–600 px de largura",
+  "slogan": "PLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.",
+  "fonte_slogan": "Poppins"
+ },
+ "tecnica_planejada": {
+  "clarao": "nenhum clarão de tela cheia; brilho pontual com área ≤ 20% da tela (checar_video.py antes do auditor)",
+  "transicoes": "cortes secos ou empurrões em que a cena nova cobre 100% do quadro; sem sobra da foto anterior, sem fundo chapado exposto e sem transição em lâminas (fotos com folga de enquadramento ≥ 12% para o movimento de câmera)",
+  "tela_dividida": "não usada",
+  "fechamento": "logotipo oficial como imagem, sem alteração, sobre placa clara, 300–600 px de largura; slogan completo em Poppins; sem moldura de câmera e sem pílula",
+  "legendas": "até 2 linhas, faixa y 1180–1400, fora da zona da interface e sem cobrir título nem tela do app",
+  "checagem": "python3 /home/user/plantIA-original/.claude/skills/auditoria-criativa/checar_video.py reel.mp4 (clarão, sobras, tela dividida, logotipo ≥ 0,80)"
+ },
+ "duracao_planejada_s": 23.6,
+ "id": "1500_reel_roma-sementes",
+ "gerado_em": "2026-12-28T18:54:58",
+ "duracao_s": 23.23,
+ "audio": {
+  "razao_andamento": 1.0,
+  "inicio_na_trilha_s": 0.0,
+  "voz_sobre_musica_db": 19.1,
+  "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"
+ },
+ "legendas": [
+  {
+   "k": 0,
+   "a": 0.2,
+   "b": 4.778,
+   "dur": 4.328,
+   "y": 1240,
+   "txt": "Dizem que toda romã tem 613 sementes. Mito.",
+   "p": [
+    {
+     "w": "Dizem",
+     "a": 0.2
+    },
+    {
+     "w": "que",
+     "a": 0.741
+    },
+    {
+     "w": "toda",
+     "a": 1.128
+    },
+    {
+     "w": "romã",
+     "a": 1.591
+    },
+    {
+     "w": "tem",
+     "a": 2.055
+    },
+    {
+     "w": "613",
+     "a": 2.441
+    },
+    {
+     "w": "sementes.",
+     "a": 2.828
+    },
+    {
+     "w": "Mito.",
+     "a": 3.833
+    }
+   ]
+  },
+  {
+   "k": 1,
+   "a": 4.92,
+   "b": 8.184,
+   "dur": 3.014,
+   "y": 1240,
+   "txt": "Varia de umas 200 a cerca de 1.400.",
+   "p": [
+    {
+     "w": "Varia",
+     "a": 4.92
+    },
+    {
+     "w": "de",
+     "a": 5.389
+    },
+    {
+     "w": "umas",
+     "a": 5.657
+    },
+    {
+     "w": "200",
+     "a": 6.059
+    },
+    {
+     "w": "a",
+     "a": 6.393
+    },
+    {
+     "w": "cerca",
+     "a": 6.594
+    },
+    {
+     "w": "de",
+     "a": 7.063
+    },
+    {
+     "w": "1.400.",
+     "a": 7.331
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "a": 8.35,
+   "b": 13.1,
+   "dur": 4.5,
+   "y": 1240,
+   "txt": "Cada grão vermelho é uma semente inteira, numa capa carnosa. Fato.",
+   "p": [
+    {
+     "w": "Cada",
+     "a": 8.35
+    },
+    {
+     "w": "grão",
+     "a": 8.671
+    },
+    {
+     "w": "vermelho",
+     "a": 8.993
+    },
+    {
+     "w": "é",
+     "a": 9.529
+    },
+    {
+     "w": "uma",
+     "a": 9.689
+    },
+    {
+     "w": "semente",
+     "a": 9.957
+    },
+    {
+     "w": "inteira,",
+     "a": 10.439
+    },
+    {
+     "w": "numa",
+     "a": 11.082
+    },
+    {
+     "w": "capa",
+     "a": 11.404
+    },
+    {
+     "w": "carnosa.",
+     "a": 11.725
+    },
+    {
+     "w": "Fato.",
+     "a": 12.368
+    }
+   ]
+  },
+  {
+   "k": 3,
+   "a": 13.25,
+   "b": 16.938,
+   "dur": 3.438,
+   "y": 1240,
+   "txt": "E a romã é uma baga, como a uva. Fato também.",
+   "p": [
+    {
+     "w": "E",
+     "a": 13.25
+    },
+    {
+     "w": "a",
+     "a": 13.414
+    },
+    {
+     "w": "romã",
+     "a": 13.577
+    },
+    {
+     "w": "é",
+     "a": 13.905
+    },
+    {
+     "w": "uma",
+     "a": 14.069
+    },
+    {
+     "w": "baga,",
+     "a": 14.342
+    },
+    {
+     "w": "como",
+     "a": 14.833
+    },
+    {
+     "w": "a",
+     "a": 15.16
+    },
+    {
+     "w": "uva.",
+     "a": 15.324
+    },
+    {
+     "w": "Fato",
+     "a": 15.76
+    },
+    {
+     "w": "também.",
+     "a": 16.088
+    }
+   ]
+  },
+  {
+   "k": 4,
+   "a": 16.99,
+   "b": 22.815,
+   "dur": 5.575,
+   "y": 1240,
+   "txt": "Na dúvida, fotografe e confira no PLANET‑IA. Teste grátis: o link está na bio.",
+   "p": [
+    {
+     "w": "Na",
+     "a": 16.99
+    },
+    {
+     "w": "dúvida,",
+     "a": 17.213
+    },
+    {
+     "w": "fotografe",
+     "a": 17.826
+    },
+    {
+     "w": "e",
+     "a": 18.439
+    },
+    {
+     "w": "confira",
+     "a": 18.607
+    },
+    {
+     "w": "no",
+     "a": 19.108
+    },
+    {
+     "w": "PLANET‑IA.",
+     "a": 19.331
+    },
+    {
+     "w": "Teste",
+     "a": 20.056
+    },
+    {
+     "w": "grátis:",
+     "a": 20.446
+    },
+    {
+     "w": "o",
+     "a": 21.06
+    },
+    {
+     "w": "link",
+     "a": 21.227
+    },
+    {
+     "w": "está",
+     "a": 21.561
+    },
+    {
+     "w": "na",
+     "a": 21.896
+    },
+    {
+     "w": "bio.",
+     "a": 22.119
+    }
+   ]
+  }
+ ],
+ "fotos": [
+  {
+   "arquivo": "fotos/l8/l8-roma-aberta.jpg",
+   "autor": "F. Bemmerlein-Lux",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/188232480",
+   "foto_id": 329386969,
+   "taxon_inat": "Punica granatum",
+   "grau": "research",
+   "w": 1506,
+   "h": 1312
+  },
+  {
+   "arquivo": "fotos/l8/l8-roma-galho.jpg",
+   "autor": "David Rankin",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/195699874",
+   "foto_id": 344353283,
+   "taxon_inat": "Punica granatum",
+   "grau": "research",
+   "w": 2048,
+   "h": 1365
+  },
+  {
+   "arquivo": "fotos/l8/l8-roma-rachada.jpg",
+   "autor": "zebedeugalinha",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/266985647",
+   "foto_id": 479739970,
+   "taxon_inat": "Punica granatum",
+   "grau": "research",
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "arquivo": "fotos/l8/l8-roma-flor.jpg",
+   "autor": "Proteros",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/143838780",
+   "foto_id": 246755925,
+   "taxon_inat": "Punica granatum",
+   "grau": "research",
+   "w": 2048,
+   "h": 1365
+  },
+  {
+   "arquivo": "fotos/l8/l8-roma-mao.jpg",
+   "autor": "Conway Hawn",
+   "licenca": "CC0 1.0",
+   "fonte": "https://www.inaturalist.org/observations/142967563",
+   "foto_id": 245176542,
+   "taxon_inat": "Punica granatum",
+   "grau": "research",
+   "w": 1974,
+   "h": 1818
+  }
+ ],
+ "verificacao": {
+  "falhas": [],
+  "alertas": [
+   "verificador da central ausente: só verificações básicas",
+   "efeitos fora da grade de 112 BPM: [4.07, 4.92, 6.12, 8.35, 9.75, 12.45, 13.25, 15.69, 16.99, 19.59]"
+  ],
+  "sincronia": "fora do tempo: [4.07, 4.92, 6.12, 8.35, 9.75, 12.45, 13.25, 15.69, 16.99, 19.59]",
+  "aprovado_tecnico": true
+ },
+ "fontes": "SIL Open Font License 1.1 (@fontsource)",
+ "efeitos": "sintetizados pelo estúdio (originais)",
+ "formato_video": "1080x1920 H.264/AAC 30 qps",
+ "imagem": "capa.jpg",
+ "video": "reel.mp4",
+ "video_instagram": "reel-ig.mp4",
+ "legendas_srt": "legendas.srt",
+ "produzido_por": "produtor-reels",
+ "roteiro": [
+  {
+   "t": 0.2,
+   "fala": "Dizem que toda romã tem 613 sementes. Mito."
+  },
+  {
+   "t": 4.92,
+   "fala": "Varia de umas 200 a cerca de 1.400."
+  },
+  {
+   "t": 8.35,
+   "fala": "Cada grão vermelho é uma semente inteira, numa capa carnosa. Fato."
+  },
+  {
+   "t": 13.25,
+   "fala": "E a romã é uma baga, como a uva. Fato também."
+  },
+  {
+   "t": 16.99,
+   "fala": "Na dúvida, fotografe e confira no PLANET‑IA. Teste grátis: o link está na bio."
+  }
+ ],
+ "creditos": [
+  {
+   "autor": "F. Bemmerlein-Lux",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/188232480",
+   "foto_id": 329386969,
+   "uso": "foto"
+  },
+  {
+   "autor": "David Rankin",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/195699874",
+   "foto_id": 344353283,
+   "uso": "foto"
+  },
+  {
+   "autor": "zebedeugalinha",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/266985647",
+   "foto_id": 479739970,
+   "uso": "foto"
+  },
+  {
+   "autor": "Proteros",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/143838780",
+   "foto_id": 246755925,
+   "uso": "foto"
+  },
+  {
+   "autor": "Conway Hawn",
+   "licenca": "CC0 1.0",
+   "fonte": "https://www.inaturalist.org/observations/142967563",
+   "foto_id": 245176542,
+   "uso": "foto"
+  }
+ ]
+}

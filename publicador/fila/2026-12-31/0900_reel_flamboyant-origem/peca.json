@@ -1,0 +1,548 @@
+{
+ "data": "2026-12-31",
+ "hora": "09:00",
+ "formato": "reel",
+ "titulo": "O flamboyant pinta o fim de ano, mas veio de longe.",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "aprovada": true,
+ "regra_marketing": true,
+ "origem": "lote 008 — produtor-reels (só roteiro, preliminar)",
+ "estado": "renderizado; checar_video.py OK nos dois vídeos; aguardando auditor-criativo",
+ "usa_tela_app": false,
+ "molde": {
+  "abertura": "afirmação contrária ao senso comum sobre a copa vermelha em sangria, câmera subindo pelo tronco",
+  "estrutura": "mapa e origem: rota animada de Madagascar ao Brasil com 3 paradas (origem, achado de 1932, parentesco e vagem)",
+  "fechamento": "cartão-postal: a foto da rua brasileira vira um postal que gira, com o logotipo oficial numa placa clara no lugar do remetente e o slogan na linha do endereço"
+ },
+ "legenda": "O flamboyant pinta o fim de ano de vermelho, mas não é daqui. 🌳 É nativo de Madagascar, foi plantado no mundo todo por séculos e só em 1932 encontraram uma população dele na natureza. É da família do feijão, e a vagem chega a 60 cm.\n\nViu uma árvore diferente no caminho? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Música: Sun, Love And Laughter — Makana.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#flamboyant #delonixregia #arvoresdobrasil #plantascuriosas #PLANETIA\n\nCréditos: fotos Frank Dietze (CC BY 4.0); Barry Stewart (CC BY 4.0); Louis Aureglia (CC BY 4.0); Ane Hos (CC BY 4.0); Lucas Kaminski (CC BY 4.0), via iNaturalist; mapa Natural Earth (domínio público).",
+ "legenda_facebook": "O flamboyant pinta o fim de ano de vermelho, mas não é daqui. 🌳 É nativo de Madagascar, foi plantado no mundo todo por séculos e só em 1932 encontraram uma população dele na natureza. É da família do feijão, e a vagem chega a 60 cm.\n\nViu uma árvore diferente no caminho? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\n👉 Experimente grátis: https://planet.meuqi.ia.br\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#flamboyant #delonixregia #arvoresdobrasil #plantascuriosas #PLANETIA\n\nCréditos: fotos Frank Dietze (CC BY 4.0); Barry Stewart (CC BY 4.0); Louis Aureglia (CC BY 4.0); Ane Hos (CC BY 4.0); Lucas Kaminski (CC BY 4.0), via iNaturalist; mapa Natural Earth (domínio público).",
+ "legenda_sem_musica": "O flamboyant pinta o fim de ano de vermelho, mas não é daqui. 🌳 É nativo de Madagascar, foi plantado no mundo todo por séculos e só em 1932 encontraram uma população dele na natureza. É da família do feijão, e a vagem chega a 60 cm.\n\nViu uma árvore diferente no caminho? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nExperimente grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\n#flamboyant #delonixregia #arvoresdobrasil #plantascuriosas #PLANETIA\n\nCréditos: fotos Frank Dietze (CC BY 4.0); Barry Stewart (CC BY 4.0); Louis Aureglia (CC BY 4.0); Ane Hos (CC BY 4.0); Lucas Kaminski (CC BY 4.0), via iNaturalist; mapa Natural Earth (domínio público).",
+ "musica_instagram": {
+  "audio_id": "1871878147048702",
+  "titulo": "Sun, Love And Laughter",
+  "artista": "Makana",
+  "audio_volume": 30,
+  "video_volume": 100,
+  "origem": "biblioteca comercial da Meta (ig_audio)",
+  "por_que": "manhã de verão, violão e voz solares; energia de rua florida em dezembro",
+  "obs": "anexada pela plataforma na publicação (audio_configuration); nada de música de terceiros no arquivo",
+  "fonte": "https://www.instagram.com/reels/audio/1871878147048702/",
+  "conferido": "GET /v26.0/{audio_id}?user_id=… (biblioteca comercial liberada para a conta), 28/12/2026"
+ },
+ "trilha": {
+  "id": "trilha-flamboyant-l8",
+  "titulo": "Rua Vermelha (tema original)",
+  "autor": "PLANET-IA (composição própria)",
+  "origem": "composicao-propria",
+  "origem_descricao": "composição própria do estúdio",
+  "licenca": "obra própria; timbres do banco FluidR3_GM (licença MIT, pacote fluid-soundfont-gm)",
+  "comprovante": "musica_l8.py e trilhas/originais/*.mid (partitura)",
+  "plataformas": [
+   "instagram",
+   "facebook",
+   "tiktok",
+   "youtube",
+   "site"
+  ],
+  "uso_comercial": true,
+  "arquivo": "trilhas/originais/trilha-flamboyant-l8.wav",
+  "sha256": "05c490cce6355c2f5d789a9b50b31021a81ecfa3ac8b9282b3e2d277830d5995",
+  "registrada_em": "2026-12-28",
+  "observacao": "lote 008: batida marcada, baixo em síncope, acordes com sétima",
+  "bpm": 108,
+  "primeira_batida_s": 0.0,
+  "duracao_s": 31.11
+ },
+ "narracao": {
+  "narracao": "Piper (local, gratuita)",
+  "voz": "pt_BR-cadu-medium",
+  "licenca_voz": {
+   "voz": "cadu (pt_BR, qualidade média)",
+   "programa": "Piper 1.9.2 (GPL-3.0-or-later; o áudio gerado não é coberto pela GPL)",
+   "dados_de_treino": "CC0 (https://github.com/OHF-Voice/voice-datasets)",
+   "modelo_base": "rdh (nl_BE, CC0)",
+   "fonte": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/MODEL_CARD",
+   "uso_comercial": true,
+   "credito_exigido": false,
+   "conferido_em": "2026-12-24"
+  }
+ },
+ "falas": [
+  "Ele pinta o fim de ano de vermelho. E não é daqui.",
+  "O flamboyant é nativo da ilha de Madagascar.",
+  "Era plantado havia séculos, mas só em mil novecentos e trinta e dois acharam ele na natureza.",
+  "É da família do feijão, e a vagem chega a sessenta centímetros.",
+  "Viu uma árvore diferente no caminho? Descubra grátis com uma foto no Plânet I A. O link está na bio."
+ ],
+ "fontes_fatos": [
+  "https://en.wikipedia.org/wiki/Delonix_regia",
+  "https://pt.wikipedia.org/wiki/Flamboyant"
+ ],
+ "marca": {
+  "logotipo": "/home/user/plantIA-original/.claude/central/kit-marca/planet-ia/logotipo-cabecalho.png",
+  "aplicacao": "imagem sem alteração sobre placa clara, 300–600 px de largura",
+  "slogan": "PLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.",
+  "fonte_slogan": "Poppins"
+ },
+ "tecnica_planejada": {
+  "clarao": "nenhum clarão de tela cheia; brilho pontual com área ≤ 20% da tela (checar_video.py antes do auditor)",
+  "transicoes": "cortes secos ou empurrões em que a cena nova cobre 100% do quadro; sem sobra da foto anterior, sem fundo chapado exposto e sem transição em lâminas (fotos com folga de enquadramento ≥ 12% para o movimento de câmera)",
+  "tela_dividida": "não usada",
+  "fechamento": "logotipo oficial como imagem, sem alteração, sobre placa clara, 300–600 px de largura; slogan completo em Poppins; sem moldura de câmera e sem pílula",
+  "legendas": "até 2 linhas, faixa y 1180–1400, fora da zona da interface e sem cobrir título nem tela do app",
+  "checagem": "python3 /home/user/plantIA-original/.claude/skills/auditoria-criativa/checar_video.py reel.mp4 (clarão, sobras, tela dividida, logotipo ≥ 0,80)"
+ },
+ "duracao_planejada_s": 23.7,
+ "id": "0900_reel_flamboyant-origem",
+ "gerado_em": "2026-12-28T18:48:14",
+ "duracao_s": 23.31,
+ "audio": {
+  "razao_andamento": 1.0,
+  "inicio_na_trilha_s": 0.0,
+  "voz_sobre_musica_db": 18.4,
+  "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"
+ },
+ "legendas": [
+  {
+   "k": 0,
+   "a": 0.2,
+   "b": 3.595,
+   "dur": 3.145,
+   "y": 1240,
+   "txt": "Ele pinta o fim de ano de vermelho. E não é daqui.",
+   "p": [
+    {
+     "w": "Ele",
+     "a": 0.2
+    },
+    {
+     "w": "pinta",
+     "a": 0.435
+    },
+    {
+     "w": "o",
+     "a": 0.763
+    },
+    {
+     "w": "fim",
+     "a": 0.904
+    },
+    {
+     "w": "de",
+     "a": 1.139
+    },
+    {
+     "w": "ano",
+     "a": 1.326
+    },
+    {
+     "w": "de",
+     "a": 1.561
+    },
+    {
+     "w": "vermelho.",
+     "a": 1.749
+    },
+    {
+     "w": "E",
+     "a": 2.359
+    },
+    {
+     "w": "não",
+     "a": 2.5
+    },
+    {
+     "w": "é",
+     "a": 2.735
+    },
+    {
+     "w": "daqui.",
+     "a": 2.875
+    }
+   ]
+  },
+  {
+   "k": 1,
+   "a": 3.75,
+   "b": 6.266,
+   "dur": 2.266,
+   "y": 1240,
+   "txt": "O flamboyant é nativo da ilha de Madagascar.",
+   "p": [
+    {
+     "w": "O",
+     "a": 3.75
+    },
+    {
+     "w": "flamboyant",
+     "a": 3.874
+    },
+    {
+     "w": "é",
+     "a": 4.368
+    },
+    {
+     "w": "nativo",
+     "a": 4.492
+    },
+    {
+     "w": "da",
+     "a": 4.821
+    },
+    {
+     "w": "ilha",
+     "a": 4.986
+    },
+    {
+     "w": "de",
+     "a": 5.233
+    },
+    {
+     "w": "Madagascar.",
+     "a": 5.398
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "a": 6.47,
+   "b": 12.092,
+   "dur": 5.372,
+   "y": 1240,
+   "txt": "Era plantado havia séculos, mas só em 1932 acharam ele na natureza.",
+   "p": [
+    {
+     "w": "Era",
+     "a": 6.47
+    },
+    {
+     "w": "plantado",
+     "a": 6.79
+    },
+    {
+     "w": "havia",
+     "a": 7.429
+    },
+    {
+     "w": "séculos,",
+     "a": 7.877
+    },
+    {
+     "w": "mas",
+     "a": 8.644
+    },
+    {
+     "w": "só",
+     "a": 8.964
+    },
+    {
+     "w": "em",
+     "a": 9.22
+    },
+    {
+     "w": "1932",
+     "a": 9.475
+    },
+    {
+     "w": "acharam",
+     "a": 9.859
+    },
+    {
+     "w": "ele",
+     "a": 10.435
+    },
+    {
+     "w": "na",
+     "a": 10.754
+    },
+    {
+     "w": "natureza.",
+     "a": 11.01
+    }
+   ]
+  },
+  {
+   "k": 3,
+   "a": 12.12,
+   "b": 16.111,
+   "dur": 3.741,
+   "y": 1240,
+   "txt": "É da família do feijão, e a vagem chega a 60 cm.",
+   "p": [
+    {
+     "w": "É",
+     "a": 12.12
+    },
+    {
+     "w": "da",
+     "a": 12.293
+    },
+    {
+     "w": "família",
+     "a": 12.523
+    },
+    {
+     "w": "do",
+     "a": 13.041
+    },
+    {
+     "w": "feijão,",
+     "a": 13.271
+    },
+    {
+     "w": "e",
+     "a": 13.904
+    },
+    {
+     "w": "a",
+     "a": 14.077
+    },
+    {
+     "w": "vagem",
+     "a": 14.25
+    },
+    {
+     "w": "chega",
+     "a": 14.653
+    },
+    {
+     "w": "a",
+     "a": 15.056
+    },
+    {
+     "w": "60",
+     "a": 15.228
+    },
+    {
+     "w": "cm.",
+     "a": 15.458
+    }
+   ]
+  },
+  {
+   "k": 4,
+   "a": 16.37,
+   "b": 23.158,
+   "dur": 6.538,
+   "y": 1240,
+   "txt": "Viu uma árvore diferente no caminho? Descubra grátis com uma foto no PLANET‑IA. O link está na bio.",
+   "p": [
+    {
+     "w": "Viu",
+     "a": 16.37
+    },
+    {
+     "w": "uma",
+     "a": 16.636
+    },
+    {
+     "w": "árvore",
+     "a": 16.902
+    },
+    {
+     "w": "diferente",
+     "a": 17.327
+    },
+    {
+     "w": "no",
+     "a": 17.911
+    },
+    {
+     "w": "caminho?",
+     "a": 18.124
+    },
+    {
+     "w": "Descubra",
+     "a": 18.762
+    },
+    {
+     "w": "grátis",
+     "a": 19.293
+    },
+    {
+     "w": "com",
+     "a": 19.719
+    },
+    {
+     "w": "uma",
+     "a": 19.984
+    },
+    {
+     "w": "foto",
+     "a": 20.25
+    },
+    {
+     "w": "no",
+     "a": 20.569
+    },
+    {
+     "w": "PLANET‑IA.",
+     "a": 20.782
+    },
+    {
+     "w": "O",
+     "a": 21.473
+    },
+    {
+     "w": "link",
+     "a": 21.632
+    },
+    {
+     "w": "está",
+     "a": 21.951
+    },
+    {
+     "w": "na",
+     "a": 22.27
+    },
+    {
+     "w": "bio.",
+     "a": 22.483
+    }
+   ]
+  }
+ ],
+ "fotos": [
+  {
+   "arquivo": "fotos/l8/l8-flamb-copa.jpg",
+   "autor": "Frank Dietze",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/41000880",
+   "foto_id": 65005804,
+   "taxon_inat": "Delonix regia",
+   "grau": "research",
+   "w": 2048,
+   "h": 1365
+  },
+  {
+   "arquivo": "fotos/l8/l8-flamb-mdg.jpg",
+   "autor": "Barry Stewart",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/421543088",
+   "foto_id": 777287277,
+   "taxon_inat": "Delonix regia",
+   "grau": "research",
+   "w": 2048,
+   "h": 922
+  },
+  {
+   "arquivo": "fotos/l8/l8-flamb-mdg-arvore.jpg",
+   "autor": "Louis Aureglia",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/252757793",
+   "foto_id": 452503146,
+   "taxon_inat": "Delonix regia",
+   "grau": "research",
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "arquivo": "fotos/l8/l8-flamb-vagem-clara.jpg",
+   "autor": "Ane Hos",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/34011547",
+   "foto_id": 53480366,
+   "taxon_inat": "Delonix regia",
+   "grau": "research",
+   "w": 1536,
+   "h": 2048,
+   "obs_edicao": "sombras clareadas (curva gama 0,72, cerca de +0,5 EV nas sombras)"
+  },
+  {
+   "arquivo": "fotos/l8/l8-flamb-poa.jpg",
+   "autor": "Lucas Kaminski",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/102367314",
+   "foto_id": 171100257,
+   "taxon_inat": "Delonix regia",
+   "grau": "research",
+   "w": 1536,
+   "h": 2048
+  }
+ ],
+ "verificacao": {
+  "falhas": [],
+  "alertas": [
+   "verificador da central ausente: só verificações básicas",
+   "efeitos fora da grade de 108 BPM: [3.75, 4.15, 12.12, 14.32, 16.37, 17.37, 18.27, 19.17]"
+  ],
+  "sincronia": "fora do tempo: [3.75, 4.15, 12.12, 14.32, 16.37, 17.37, 18.27, 19.17]",
+  "aprovado_tecnico": true
+ },
+ "fontes": "SIL Open Font License 1.1 (@fontsource)",
+ "efeitos": "sintetizados pelo estúdio (originais)",
+ "formato_video": "1080x1920 H.264/AAC 30 qps",
+ "imagem": "capa.jpg",
+ "video": "reel.mp4",
+ "video_instagram": "reel-ig.mp4",
+ "legendas_srt": "legendas.srt",
+ "produzido_por": "produtor-reels",
+ "roteiro": [
+  {
+   "t": 0.2,
+   "fala": "Ele pinta o fim de ano de vermelho. E não é daqui."
+  },
+  {
+   "t": 3.75,
+   "fala": "O flamboyant é nativo da ilha de Madagascar."
+  },
+  {
+   "t": 6.47,
+   "fala": "Era plantado havia séculos, mas só em 1932 acharam ele na natureza."
+  },
+  {
+   "t": 12.12,
+   "fala": "É da família do feijão, e a vagem chega a 60 cm."
+  },
+  {
+   "t": 16.37,
+   "fala": "Viu uma árvore diferente no caminho? Descubra grátis com uma foto no PLANET‑IA. O link está na bio."
+  }
+ ],
+ "creditos": [
+  {
+   "autor": "Frank Dietze",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/41000880",
+   "foto_id": 65005804,
+   "uso": "foto"
+  },
+  {
+   "autor": "Barry Stewart",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/421543088",
+   "foto_id": 777287277,
+   "uso": "foto"
+  },
+  {
+   "autor": "Louis Aureglia",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/252757793",
+   "foto_id": 452503146,
+   "uso": "foto"
+  },
+  {
+   "autor": "Ane Hos",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/34011547",
+   "foto_id": 53480366,
+   "uso": "foto (sombras clareadas (curva gama 0,72, cerca de +0,5 EV nas sombras))"
+  },
+  {
+   "autor": "Lucas Kaminski",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/102367314",
+   "foto_id": 171100257,
+   "uso": "foto"
+  },
+  {
+   "autor": "Natural Earth",
+   "licenca": "domínio público",
+   "fonte": "https://www.naturalearthdata.com/",
+   "uso": "mapa"
+  }
+ ]
+}
