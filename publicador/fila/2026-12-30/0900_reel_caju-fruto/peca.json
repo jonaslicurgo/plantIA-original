@@ -1,0 +1,389 @@
+{
+ "id": "0900_reel_caju-fruto",
+ "aprovada": true,
+ "gerado_em": "2026-12-28T18:07:42",
+ "duracao_s": 16.69,
+ "formato": "reel",
+ "trilha": "Cajueiro, versão curta (tema original PLANET-IA, composição própria; versão com batida e baixo; timbres FluidR3_GM, licença MIT), 96 BPM",
+ "audio": {
+  "razao_andamento": 1.05,
+  "inicio_na_trilha_s": 0.0,
+  "voz_sobre_musica_db": 17.6,
+  "loudness_alvo": "−14 LUFS, pico ≤ −2 dBFS"
+ },
+ "narracao": "Voz sintética local Piper pt_BR-cadu-medium (dados de treino CC0); rotulada na legenda",
+ "legendas": [
+  {
+   "k": 0,
+   "a": 0.15,
+   "b": 2.175,
+   "dur": 1.775,
+   "y": 350,
+   "txt": "Qual parte do caju é o fruto?",
+   "p": [
+    {
+     "w": "Qual",
+     "a": 0.15
+    },
+    {
+     "w": "parte",
+     "a": 0.423
+    },
+    {
+     "w": "do",
+     "a": 0.742
+    },
+    {
+     "w": "caju",
+     "a": 0.924
+    },
+    {
+     "w": "é",
+     "a": 1.197
+    },
+    {
+     "w": "o",
+     "a": 1.333
+    },
+    {
+     "w": "fruto?",
+     "a": 1.47
+    }
+   ]
+  },
+  {
+   "k": 1,
+   "a": 2.2,
+   "b": 4.08,
+   "dur": 1.794,
+   "y": 350,
+   "txt": "A castanha é o fruto do cajueiro.",
+   "p": [
+    {
+     "w": "A",
+     "a": 2.2
+    },
+    {
+     "w": "castanha",
+     "a": 2.325
+    },
+    {
+     "w": "é",
+     "a": 2.742
+    },
+    {
+     "w": "o",
+     "a": 2.867
+    },
+    {
+     "w": "fruto",
+     "a": 2.993
+    },
+    {
+     "w": "do",
+     "a": 3.285
+    },
+    {
+     "w": "cajueiro.",
+     "a": 3.451
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "a": 4.1,
+   "b": 6.034,
+   "dur": 1.684,
+   "y": 350,
+   "txt": "A parte suculenta é o pedúnculo,",
+   "p": [
+    {
+     "w": "A",
+     "a": 4.1
+    },
+    {
+     "w": "parte",
+     "a": 4.223
+    },
+    {
+     "w": "suculenta",
+     "a": 4.511
+    },
+    {
+     "w": "é",
+     "a": 4.963
+    },
+    {
+     "w": "o",
+     "a": 5.086
+    },
+    {
+     "w": "pedúnculo,",
+     "a": 5.209
+    }
+   ]
+  },
+  {
+   "k": 3,
+   "a": 6.1,
+   "b": 8.23,
+   "dur": 1.88,
+   "y": 350,
+   "txt": "que incha quando a castanha amadurece.",
+   "p": [
+    {
+     "w": "que",
+     "a": 6.1
+    },
+    {
+     "w": "incha",
+     "a": 6.3
+    },
+    {
+     "w": "quando",
+     "a": 6.58
+    },
+    {
+     "w": "a",
+     "a": 6.9
+    },
+    {
+     "w": "castanha",
+     "a": 7.02
+    },
+    {
+     "w": "amadurece.",
+     "a": 7.42
+    }
+   ]
+  },
+  {
+   "k": 4,
+   "a": 8.45,
+   "b": 11.83,
+   "dur": 3.179,
+   "y": 350,
+   "txt": "Descubra mais sobre as plantas com uma foto no PLANET-IA.",
+   "p": [
+    {
+     "w": "Descubra",
+     "a": 8.45
+    },
+    {
+     "w": "mais",
+     "a": 8.911
+    },
+    {
+     "w": "sobre",
+     "a": 9.187
+    },
+    {
+     "w": "as",
+     "a": 9.51
+    },
+    {
+     "w": "plantas",
+     "a": 9.694
+    },
+    {
+     "w": "com",
+     "a": 10.109
+    },
+    {
+     "w": "uma",
+     "a": 10.339
+    },
+    {
+     "w": "foto",
+     "a": 10.57
+    },
+    {
+     "w": "no",
+     "a": 10.846
+    },
+    {
+     "w": "PLANET-IA.",
+     "a": 11.03
+    }
+   ]
+  },
+  {
+   "k": 5,
+   "a": 11.85,
+   "b": 13.34,
+   "dur": 1.24,
+   "y": 4000,
+   "txt": "Comece grátis hoje.",
+   "p": [
+    {
+     "w": "Comece",
+     "a": 11.85
+    },
+    {
+     "w": "grátis",
+     "a": 12.247
+    },
+    {
+     "w": "hoje.",
+     "a": 12.644
+    }
+   ]
+  }
+ ],
+ "fotos": [
+  {
+   "arquivo": "fotos/caju-ceu.jpg",
+   "autor": "M. Whitson",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/188848433",
+   "foto_id": 330651410,
+   "taxon_inat": "Anacardium occidentale",
+   "grau": "research",
+   "w": 1500,
+   "h": 1500,
+   "nome": "Cajueiro",
+   "familia": "Anacardiaceae"
+  },
+  {
+   "arquivo": "fotos/caju-split.jpg",
+   "autor": "Lucas Kaminski",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/195082453",
+   "foto_id": 343100198,
+   "taxon_inat": "Anacardium occidentale",
+   "grau": "research",
+   "w": 1536,
+   "h": 2048,
+   "nome": "Cajueiro",
+   "familia": "Anacardiaceae"
+  },
+  {
+   "arquivo": "fotos/caju-amarelo.jpg",
+   "autor": "Diogo Luiz",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/28122692",
+   "foto_id": 43817126,
+   "taxon_inat": "Anacardium occidentale",
+   "grau": "research",
+   "w": 2048,
+   "h": 1536,
+   "nome": "Cajueiro",
+   "familia": "Anacardiaceae"
+  },
+  {
+   "arquivo": "fotos/caju-amarelo.jpg",
+   "autor": "Diogo Luiz",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/28122692",
+   "foto_id": 43817126,
+   "taxon_inat": "Anacardium occidentale",
+   "grau": "research",
+   "w": 2048,
+   "h": 1536,
+   "nome": "Cajueiro",
+   "familia": "Anacardiaceae"
+  },
+  {
+   "arquivo": "fotos/caju-ceu.jpg",
+   "autor": "M. Whitson",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/188848433",
+   "foto_id": 330651410,
+   "taxon_inat": "Anacardium occidentale",
+   "grau": "research",
+   "w": 1500,
+   "h": 1500,
+   "nome": "Cajueiro",
+   "familia": "Anacardiaceae"
+  },
+  {
+   "arquivo": "fotos/caju-jovem.jpg",
+   "autor": "Luis G Restrepo",
+   "licenca": "CC BY 4.0",
+   "fonte": "https://www.inaturalist.org/observations/395994533",
+   "foto_id": 726154043,
+   "taxon_inat": "Anacardium occidentale",
+   "grau": "research",
+   "w": 1536,
+   "h": 2048,
+   "nome": "Cajueiro",
+   "familia": "Anacardiaceae"
+  }
+ ],
+ "verificacao": {
+  "falhas": [],
+  "alertas": [
+   "verificador da central ausente: só verificações básicas"
+  ],
+  "sincronia": "todos os cortes e efeitos no tempo da música",
+  "aprovado_tecnico": true
+ },
+ "fontes": "SIL Open Font License 1.1 (@fontsource)",
+ "efeitos": "sintetizados pelo estúdio (originais)",
+ "data": "2026-12-30",
+ "hora": "09:00",
+ "titulo": "Qual parte do caju é o fruto?",
+ "redes": [
+  "instagram",
+  "facebook"
+ ],
+ "regra_marketing": true,
+ "origem": "nova equipe de marketing — produtor-reels (refação com roteiro conferido)",
+ "usa_tela_app": false,
+ "legenda": "Qual parte do caju é o fruto? 🌰 A castanha é o fruto do cajueiro. A parte suculenta é o pedúnculo, que incha quando a castanha amadurece.\n\nCuidado em casa: a casca da castanha crua tem um óleo cáustico; ela só é consumida depois de processada.\n\nViu uma planta curiosa por aí? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Música: Ô Mama (feat. Diana Purim & Jasyflor) — Kolektivo.\n\nDescubra mais sobre as plantas com uma foto e comece grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\nFotos: M. Whitson; Diogo Luiz; Lucas Kaminski; Luis G Restrepo (CC BY 4.0, iNaturalist)\n\n#caju #cajueiro #castanhadecaju #curiosidadesdanatureza #PLANETIA",
+ "legenda_facebook": "Qual parte do caju é o fruto? 🌰 A castanha é o fruto do cajueiro. A parte suculenta é o pedúnculo, que incha quando a castanha amadurece.\n\nCuidado em casa: a casca da castanha crua tem um óleo cáustico; ela só é consumida depois de processada.\n\nViu uma planta curiosa por aí? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nDescubra mais sobre as plantas com uma foto e comece grátis.\n👉 Experimente grátis: https://planet.meuqi.ia.br\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\nFotos: M. Whitson; Diogo Luiz; Lucas Kaminski; Luis G Restrepo (CC BY 4.0, iNaturalist)\n\n#caju #cajueiro #castanhadecaju #curiosidadesdanatureza #PLANETIA",
+ "imagem": "capa.jpg",
+ "video": "reel.mp4",
+ "fontes_fatos": [
+  "https://ask.ifas.ufl.edu/publication/HS377",
+  "https://pt.wikipedia.org/wiki/Caju"
+ ],
+ "roteiro": [
+  {
+   "t": 0.15,
+   "fala": "Qual parte do caju é o fruto?"
+  },
+  {
+   "t": 2.2,
+   "fala": "A castanha é o fruto do cajueiro."
+  },
+  {
+   "t": 4.1,
+   "fala": "A parte suculenta é o pedúnculo,"
+  },
+  {
+   "t": 6.1,
+   "fala": "que incha quando a castanha amadurece."
+  },
+  {
+   "t": 8.45,
+   "fala": "Descubra mais sobre as plantas com uma foto no PLANET-IA."
+  },
+  {
+   "t": 11.85,
+   "fala": "Comece grátis hoje."
+  }
+ ],
+ "produzido_por": "produtor-reels",
+ "legenda_sem_musica": "Qual parte do caju é o fruto? 🌰 A castanha é o fruto do cajueiro. A parte suculenta é o pedúnculo, que incha quando a castanha amadurece.\n\nCuidado em casa: a casca da castanha crua tem um óleo cáustico; ela só é consumida depois de processada.\n\nViu uma planta curiosa por aí? Tire uma foto de uma planta e descubra tudo sobre ela com o PLANET-IA, o aplicativo que analisa fotos de plantas.\n\n🔊 Narração com voz sintética. 🎵 Trilha original.\n\nDescubra mais sobre as plantas com uma foto e comece grátis: link na bio.\n\nPLANET-IA — Tudo o que gostaria de saber sobre as plantas na palma da mão.\n\nFotos: M. Whitson; Diogo Luiz; Lucas Kaminski; Luis G Restrepo (CC BY 4.0, iNaturalist)\n\n#caju #cajueiro #castanhadecaju #curiosidadesdanatureza #PLANETIA",
+ "creditos": [
+  "Caju (Anacardium occidentale): M. Whitson, CC BY 4.0, https://www.inaturalist.org/observations/188848433",
+  "Caju (Anacardium occidentale): Diogo Luiz, CC BY 4.0, https://www.inaturalist.org/observations/28122692",
+  "Caju (Anacardium occidentale): Lucas Kaminski, CC BY 4.0, https://www.inaturalist.org/observations/195082453",
+  "Caju (Anacardium occidentale): Luis G Restrepo, CC BY 4.0, https://www.inaturalist.org/observations/395994533"
+ ],
+ "video_instagram": "reel-ig.mp4",
+ "musica_instagram": {
+  "audio_id": "3327145757536553",
+  "titulo": "Ô Mama (feat. Diana Purim & Jasyflor)",
+  "artista": "Kolektivo",
+  "fonte": "biblioteca de músicas do Instagram liberada para contas comerciais (API ig_audio)",
+  "audio_volume": 30,
+  "video_volume": 100
+ },
+ "molde": {
+  "abertura": "castanha coberta por um cartão \"?\" que vira no tempo e revela a etiqueta com seta",
+  "estrutura": "revelação única seguida de tela dividida pedúnculo × fruto (duas fotos) e do pedúnculo maduro com brilho",
+  "fechamento": "CTA falado sobre a própria revelação; convite escrito com sublinhado verde; cartão do kit em duas metades que se encontram"
+ }
+}
