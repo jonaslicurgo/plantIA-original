@@ -25,6 +25,10 @@
         "Tratamos datos de cuenta y sesión, fotos, registros de plantas, tareas y referencias de suscripción, pago y uso para prestar el servicio, autenticar, enviar mensajes operativos, prevenir abusos y conservar registros necesarios. Cuando correspondan, la LGPD y el RGPD exigen una base legal por finalidad, como contrato, obligación legal, interés legítimo permitido o consentimiento cuando se requiera."
       ],
       [
+        "Prueba sin registro",
+        "En la página «Probar» puedes identificar una planta sin crear una cuenta. La foto enviada y el resultado se guardan hasta 24 horas para que, si creas una cuenta en ese plazo, la planta pase a tu jardín; después se eliminan. Para evitar abusos y limitar el número de pruebas, usamos una cookie técnica (planet_trial, válida durante 30 días) y un resumen cifrado de la dirección IP, generado con una clave que cambia cada día y se elimina al día siguiente; la dirección IP en sí no se guarda. Estos datos no se usan para publicidad."
+      ],
+      [
         "Proveedores, almacenamiento y transferencias",
         "Contratamos proveedores de servicios especializados, sujetos a obligaciones de confidencialidad y seguridad, para alojamiento y almacenamiento, análisis automatizado de imágenes mediante inteligencia artificial, procesamiento de pagos y envío de mensajes operativos. Cada proveedor recibe solo los datos necesarios para su finalidad. Los datos completos de la tarjeta los trata directamente el procesador de pagos y no se almacenan en PLANET-IA. Si eliges iniciar sesión con una cuenta de Google, recibimos de ella los datos de identidad verificados. La aplicación usa cookies esenciales para la sesión y el idioma. El tratamiento puede involucrar otros países, con las garantías que exige la ley aplicable. Puedes solicitar la lista actualizada de proveedores a través del contacto de atención."
       ],

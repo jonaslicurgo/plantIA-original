@@ -25,6 +25,10 @@
         "Kami memproses data akun dan sesi, foto, catatan tanaman, tugas, serta referensi langganan, pembayaran, dan penggunaan untuk menyediakan layanan, autentikasi, pesan operasional, pencegahan penyalahgunaan, dan pencatatan yang diperlukan. Jika berlaku, LGPD dan GDPR mewajibkan dasar hukum per tujuan, seperti pelaksanaan kontrak, kewajiban hukum, kepentingan sah yang diizinkan, atau persetujuan yang diwajibkan."
       ],
       [
+        "Coba tanpa akun",
+        "Di halaman “Coba”, Anda dapat mengidentifikasi tanaman tanpa membuat akun. Foto yang dikirim dan hasilnya disimpan hingga 24 jam agar, jika Anda membuat akun dalam waktu itu, tanaman masuk ke kebun Anda; setelah itu keduanya dihapus. Untuk mencegah penyalahgunaan dan membatasi jumlah percobaan, kami menggunakan cookie teknis (planet_trial, berlaku 30 hari) dan ringkasan terenkripsi dari alamat IP, dibuat dengan kunci yang berganti setiap hari dan dihapus keesokan harinya; alamat IP itu sendiri tidak disimpan. Data ini tidak digunakan untuk iklan."
+      ],
+      [
         "Penyedia, penyimpanan, dan transfer",
         "Kami menggunakan penyedia layanan khusus yang terikat kewajiban kerahasiaan dan keamanan untuk hosting dan penyimpanan, analisis gambar otomatis dengan kecerdasan buatan, pemrosesan pembayaran, serta pengiriman pesan operasional. Setiap penyedia hanya menerima data yang diperlukan untuk tujuannya. Data kartu lengkap ditangani langsung oleh pemroses pembayaran dan tidak disimpan oleh PLANET-IA. Jika Anda memilih masuk dengan akun Google, kami menerima data identitas terverifikasi darinya. Aplikasi memakai cookie esensial untuk sesi dan bahasa. Pemrosesan dapat melibatkan negara lain, dengan perlindungan yang diwajibkan hukum yang berlaku. Daftar penyedia terbaru dapat diminta melalui kontak dukungan."
       ],

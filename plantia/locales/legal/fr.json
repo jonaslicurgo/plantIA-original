@@ -25,6 +25,10 @@
         "Nous traitons les données de compte et de session, les photos, fiches, tâches et références d’abonnement, de paiement et d’utilisation pour fournir le service, authentifier, envoyer des communications opérationnelles, prévenir les abus et conserver les éléments nécessaires. La LGPD et le RGPD, lorsqu’ils s’appliquent, exigent une base juridique par finalité, notamment le contrat, une obligation légale, l’intérêt légitime autorisé ou le consentement requis."
       ],
       [
+        "Essai sans inscription",
+        "Sur la page « Essayer », vous pouvez identifier une plante sans créer de compte. La photo envoyée et le résultat sont conservés jusqu’à 24 heures afin que, si vous créez un compte pendant ce délai, la plante rejoigne votre jardin ; ils sont ensuite supprimés. Pour éviter les abus et limiter le nombre d’essais, nous utilisons un cookie technique (planet_trial, valable 30 jours) et une empreinte chiffrée de l’adresse IP, calculée avec une clé qui change chaque jour et est supprimée le lendemain ; l’adresse IP elle-même n’est pas conservée. Ces données ne sont pas utilisées à des fins publicitaires."
+      ],
+      [
         "Prestataires, stockage et transferts",
         "Nous faisons appel à des prestataires spécialisés, soumis à des obligations de confidentialité et de sécurité, pour l’hébergement et le stockage, l’analyse automatisée d’images par intelligence artificielle, le traitement des paiements et l’envoi de messages opérationnels. Chaque prestataire ne reçoit que les données nécessaires à sa finalité. Les données complètes de carte sont traitées directement par le prestataire de paiement et ne sont pas conservées par PLANET-IA. Si vous choisissez de vous connecter avec un compte Google, nous recevons de celui-ci des données d’identité vérifiées. L’application utilise des cookies essentiels pour la session et la langue. Le traitement peut impliquer d’autres pays, avec les garanties exigées par la loi applicable. La liste à jour des prestataires peut être demandée via le contact du support."
       ],

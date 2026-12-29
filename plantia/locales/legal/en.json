@@ -25,6 +25,10 @@
         "We process account and session data, photos, plant records, tasks, and subscription, payment and usage references. We use them to provide the service, authenticate users, send operational messages, prevent abuse and keep necessary records. Where applicable, LGPD and GDPR require a lawful basis for each purpose, such as contract performance, legal obligation, permitted legitimate interests or consent where required."
       ],
       [
+        "Try without an account",
+        "On the “Try it” page you can identify a plant without creating an account. The photo you send and the result are kept for up to 24 hours so that, if you create an account in that time, the plant goes to your garden; after that they are deleted. To prevent abuse and limit the number of tries, we use a technical cookie (planet_trial, valid for 30 days) and an encrypted digest of the IP address, made with a key that changes every day and is deleted the next day; the IP address itself is not stored. This data is not used for advertising."
+      ],
+      [
         "Providers, storage and transfers",
         "We engage specialized service providers, bound by confidentiality and security obligations, for hosting and storage, automated image analysis by artificial intelligence, payment processing and operational messages. Each provider receives only the data needed for its purpose. Full card details are handled directly by the payment processor and are not stored by PLANET-IA. If you choose to sign in with a Google account, we receive verified identity data from it. The app uses essential cookies for session and language. Processing may involve other countries, with the safeguards required by applicable law. The current list of providers is available on request through the support contact."
       ],

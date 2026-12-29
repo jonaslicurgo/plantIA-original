@@ -25,6 +25,10 @@
         "Wir verarbeiten Konto- und Sitzungsdaten, Fotos, Pflanzenaufzeichnungen, Aufgaben und Angaben zu Abo, Zahlung und Nutzung zur Leistungserbringung, Anmeldung, betrieblichen Kommunikation, Missbrauchsprävention und erforderlichen Dokumentation. Soweit anwendbar, verlangen LGPD und DSGVO eine Grundlage je Zweck, etwa Vertrag, gesetzliche Pflicht, zulässiges berechtigtes Interesse oder erforderliche Einwilligung."
       ],
       [
+        "Testen ohne Konto",
+        "Auf der Seite „Ausprobieren“ können Sie eine Pflanze bestimmen, ohne ein Konto anzulegen. Das gesendete Foto und das Ergebnis werden bis zu 24 Stunden gespeichert, damit die Pflanze in Ihren Garten übernommen wird, wenn Sie in dieser Zeit ein Konto anlegen; danach werden sie gelöscht. Um Missbrauch zu verhindern und die Zahl der Tests zu begrenzen, verwenden wir ein technisches Cookie (planet_trial, 30 Tage gültig) und einen verschlüsselten Hashwert der IP-Adresse, der mit einem täglich wechselnden und am Folgetag gelöschten Schlüssel gebildet wird; die IP-Adresse selbst wird nicht gespeichert. Diese Daten werden nicht für Werbung verwendet."
+      ],
+      [
         "Anbieter, Speicherung und Übermittlung",
         "Wir setzen spezialisierte Dienstleister ein, die zu Vertraulichkeit und Sicherheit verpflichtet sind: für Hosting und Speicherung, die automatisierte Bildanalyse durch künstliche Intelligenz, die Zahlungsabwicklung und den Versand betrieblicher Nachrichten. Jeder Dienstleister erhält nur die Daten, die für seinen Zweck erforderlich sind. Vollständige Kartendaten verarbeitet direkt der Zahlungsdienstleister; PLANET-IA speichert sie nicht. Wenn Sie sich mit einem Google-Konto anmelden, erhalten wir von dort verifizierte Identitätsdaten. Die App verwendet notwendige Cookies für Sitzung und Sprache. Die Verarbeitung kann andere Länder betreffen, mit den gesetzlich vorgeschriebenen Garantien. Die aktuelle Liste der Dienstleister erhalten Sie auf Anfrage über den Support-Kontakt."
       ],
