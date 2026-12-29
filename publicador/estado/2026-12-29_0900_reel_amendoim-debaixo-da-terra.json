@@ -1,0 +1,25 @@
+{
+ "instagram": {
+  "container": "18117820372923496",
+  "etapa": "publicado",
+  "iniciado_em": "2026-12-29T08:59:06-03:00",
+  "tentou_em": "2026-12-29T08:59:39.627241-03:00",
+  "id": "18199213909409406",
+  "permalink": "https://www.instagram.com/reel/DhiBozeOuAV/",
+  "publicado": true,
+  "erro": null,
+  "proxima_tentativa": null
+ },
+ "atualizado_em": "2026-12-29T09:00:21-03:00",
+ "facebook": {
+  "video_id": "1852325899333994",
+  "etapa": "publicado",
+  "iniciado_em": "2026-12-29T08:59:53-03:00",
+  "tentou_em": "2026-12-29T08:59:57.527175-03:00",
+  "id": "1852325899333994",
+  "permalink": "/reel/1852325899333994/",
+  "publicado": true,
+  "erro": null,
+  "proxima_tentativa": null
+ }
+}
