@@ -533,3 +533,4 @@
 {"em": "2026-12-29T19:30:23-03:00", "evento": "publicado", "chave": "2026-12-29_1930_reel_dormideira-v9", "rede": "facebook", "id": "1062863793531209", "permalink": "/reel/1062863793531209/"}
 {"em": "2026-12-29T19:30:23-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-29T19:51:51-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "bio": "https://planet.meuqi.ia.br", "cota": {"quota_usage": 10, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
+{"em": "2026-12-29T19:59:28-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
