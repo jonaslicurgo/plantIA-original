@@ -542,3 +542,6 @@
 {"em": "2026-12-29T21:58:56-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-29T22:29:05-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-30T06:51:41-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "bio": "https://planet.meuqi.ia.br", "cota": {"quota_usage": 10, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
+{"em": "2026-12-30T07:59:39-03:00", "evento": "publicado", "chave": "2026-12-30_0800_story_jabuticaba-tronco", "rede": "instagram", "id": "18123545660091918", "permalink": "https://www.instagram.com/stories/planetia.contato/4063511755036039993"}
+{"em": "2026-12-30T07:59:45-03:00", "evento": "publicado", "chave": "2026-12-30_0800_story_jabuticaba-tronco", "rede": "facebook", "id": "1816492009462972"}
+{"em": "2026-12-30T07:59:45-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
