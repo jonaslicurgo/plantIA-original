@@ -546,3 +546,6 @@
 {"em": "2026-12-30T07:59:45-03:00", "evento": "publicado", "chave": "2026-12-30_0800_story_jabuticaba-tronco", "rede": "facebook", "id": "1816492009462972"}
 {"em": "2026-12-30T07:59:45-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-30T08:29:04-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-30T08:59:54-03:00", "evento": "publicado", "chave": "2026-12-30_0900_reel_caju-fruto", "rede": "instagram", "id": "18119494217207657", "permalink": "https://www.instagram.com/reel/DhkmcnbqvNx/"}
+{"em": "2026-12-30T09:00:29-03:00", "evento": "publicado", "chave": "2026-12-30_0900_reel_caju-fruto", "rede": "facebook", "id": "1068683989588411", "permalink": "/reel/1068683989588411/"}
+{"em": "2026-12-30T09:00:29-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
