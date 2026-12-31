@@ -601,3 +601,6 @@
 {"em": "2026-12-31T09:00:21-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-31T09:29:13-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-31T09:59:16-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-31T10:29:42-03:00", "evento": "publicado", "chave": "2026-12-31_1030_story_dente-de-leao", "rede": "instagram", "id": "18040288628856156", "permalink": "https://www.instagram.com/stories/planetia.contato/4064311976641029921"}
+{"em": "2026-12-31T10:29:49-03:00", "evento": "publicado", "chave": "2026-12-31_1030_story_dente-de-leao", "rede": "facebook", "id": "1747376150268245"}
+{"em": "2026-12-31T10:29:49-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
