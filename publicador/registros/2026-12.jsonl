@@ -621,3 +621,6 @@
 {"em": "2026-12-31T15:00:32-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-31T15:29:26-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-31T15:59:12-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-31T16:29:19-03:00", "evento": "publicado", "chave": "2026-12-31_1630_story_ginkgo-leque", "rede": "instagram", "id": "18136255723834188", "permalink": "https://www.instagram.com/stories/planetia.contato/4064493068527082054"}
+{"em": "2026-12-31T16:29:25-03:00", "evento": "publicado", "chave": "2026-12-31_1630_story_ginkgo-leque", "rede": "facebook", "id": "1671109270989295"}
+{"em": "2026-12-31T16:29:25-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
