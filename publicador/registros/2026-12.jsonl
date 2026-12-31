@@ -606,3 +606,6 @@
 {"em": "2026-12-31T10:29:49-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
 {"em": "2026-12-31T10:59:17-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-31T11:29:44-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
+{"em": "2026-12-31T11:59:29-03:00", "evento": "publicado", "chave": "2026-12-31_1200_feed_bambu-capim", "rede": "instagram", "id": "18154064767568152", "permalink": "https://www.instagram.com/p/Dhnf2E7jMqK/"}
+{"em": "2026-12-31T11:59:34-03:00", "evento": "publicado", "chave": "2026-12-31_1200_feed_bambu-capim", "rede": "facebook", "id": "1415332478340400_122111547993578106", "permalink": "https://www.facebook.com/122107069401578106/posts/122111547993578106"}
+{"em": "2026-12-31T11:59:34-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}
