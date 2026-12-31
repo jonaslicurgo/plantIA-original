@@ -592,3 +592,6 @@
 {"em": "2026-12-30T21:59:22-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-30T22:29:23-03:00", "evento": "execucao", "modo": "real", "pecas": 0, "alertas": 0}
 {"em": "2026-12-31T06:52:02-03:00", "evento": "saude", "usuario": "planetia-api", "instagram": "planetia.contato", "bio": "https://planet.meuqi.ia.br", "cota": {"quota_usage": 9, "config": {"quota_total": 100, "quota_duration": 86400}}, "permissoes_faltando": []}
+{"em": "2026-12-31T07:59:24-03:00", "evento": "publicado", "chave": "2026-12-31_0800_story_mangue-raizes", "rede": "instagram", "id": "18124212814951949", "permalink": "https://www.instagram.com/stories/planetia.contato/4064236407312309258"}
+{"em": "2026-12-31T07:59:30-03:00", "evento": "publicado", "chave": "2026-12-31_0800_story_mangue-raizes", "rede": "facebook", "id": "4702513716699912"}
+{"em": "2026-12-31T07:59:30-03:00", "evento": "execucao", "modo": "real", "pecas": 1, "alertas": 0}

@@ -1,0 +1,21 @@
+{
+ "instagram": {
+  "container": "18118369726923496",
+  "etapa": "publicado",
+  "iniciado_em": "2026-12-31T07:59:19-03:00",
+  "tentou_em": "2026-12-31T07:59:20.197227-03:00",
+  "id": "18124212814951949",
+  "permalink": "https://www.instagram.com/stories/planetia.contato/4064236407312309258",
+  "publicado": true,
+  "erro": null,
+  "proxima_tentativa": null
+ },
+ "atualizado_em": "2026-12-31T07:59:30-03:00",
+ "facebook": {
+  "id": "4702513716699912",
+  "publicado": true,
+  "erro": null,
+  "etapa": "publicado",
+  "proxima_tentativa": null
+ }
+}
