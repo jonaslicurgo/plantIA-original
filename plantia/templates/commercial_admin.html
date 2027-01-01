@@ -115,6 +115,12 @@
     <details><summary>{{ tr("commercial.details") }}</summary><code>{{ entry.details }}</code></details>
 </li>{% else %}<li>—</li>{% endfor %}</ul>
 </details>
+{% if evaluations %}
+<section class="commercial-panel">
+    <ul class="commercial-list">{% for entry in evaluations %}
+    <li>#{{ entry.id }} · {% if editable %}{{ entry.email }} · {% endif %}{{ tr("commercial.evaluation_admin").replace("{data}", format_date(entry.until)) }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
 <details class="botany-group"><summary>{{ tr("commercial.accounts") }}</summary>
     <ul class="commercial-list">{% for account in users %}
     <li>#{{ account.id }} · {% if editable %}{{ account.email }} · {% endif %}{{ tr("commercial.role." ~ account.commercial_role) }}

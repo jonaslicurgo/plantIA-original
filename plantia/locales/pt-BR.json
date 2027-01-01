@@ -1114,5 +1114,9 @@
   "plans.cancel_anytime": "Cancele quando quiser: o acesso continua até o fim do período pago. O cancelamento não gera reembolso automático.",
   "plans.monthly_equivalent": "Equivale a {valor} por mês",
   "trial.cta": "Identificar minha planta grátis",
-  "consent.text": "Usamos cookies de publicidade para medir anúncios e melhorar o serviço."
+  "consent.text": "Usamos cookies de publicidade para medir anúncios e melhorar o serviço.",
+  "commercial.plan.evaluation": "Acesso de avaliação",
+  "commercial.evaluation_until": "Acesso de avaliação até {data}",
+  "commercial.evaluation_admin": "Avaliação (até {data})",
+  "commercial.evaluation_no_purchase": "O acesso de avaliação não inclui compras nem alterações de plano."
 }

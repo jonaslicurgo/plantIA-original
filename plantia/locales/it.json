@@ -1114,5 +1114,9 @@
   "plans.cancel_anytime": "Disdici quando vuoi: l’accesso continua fino alla fine del periodo pagato. La disdetta non comporta un rimborso automatico.",
   "plans.monthly_equivalent": "Equivale a {valor} al mese",
   "trial.cta": "Identifica la mia pianta gratis",
-  "consent.text": "Usiamo cookie pubblicitari per misurare gli annunci e migliorare il servizio."
+  "consent.text": "Usiamo cookie pubblicitari per misurare gli annunci e migliorare il servizio.",
+  "commercial.plan.evaluation": "Accesso di valutazione",
+  "commercial.evaluation_until": "Accesso di valutazione fino al {data}",
+  "commercial.evaluation_admin": "Valutazione (fino al {data})",
+  "commercial.evaluation_no_purchase": "L’accesso di valutazione non include acquisti né cambi di piano."
 }

@@ -13,7 +13,7 @@
             <a class="btn btn-primary" href="/conta/verificar">{{ tr("account.confirm") }}</a>{% endif %}</dd>
         {% if google_linked %}<dt>Google</dt><dd>{{ tr("account.google") }}</dd>{% endif %}
         <dt>{{ tr("account.plan") }}</dt>
-        <dd>{{ tr("commercial.plan." ~ plan) }}{% if period_end %} · {{ tr("commercial.period_end") }}
+        <dd>{% if evaluation_until %}{{ tr("commercial.evaluation_until").replace("{data}", format_date(evaluation_until)) }}{% else %}{{ tr("commercial.plan." ~ plan) }}{% endif %}{% if period_end %} · {{ tr("commercial.period_end") }}
             <time class="billing-date" datetime="{{ period_end }}">{{ period_end }}</time>{% endif %}
             <a class="btn btn-outline" href="/assinatura">{{ tr("account.see_plan") }}</a></dd>
     </dl>

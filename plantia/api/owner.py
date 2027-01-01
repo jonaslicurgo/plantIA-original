@@ -21,7 +21,7 @@ from fastapi import APIRouter, Form, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import text
 
-from plantia import commercial as billing, funnel, origin, refunds
+from plantia import commercial as billing, evaluation, funnel, origin, refunds
 from plantia.database import get_engine
 from plantia.services import pix, stripe_billing as stripe
 
@@ -202,7 +202,7 @@ def overview(db):
     now = int(time())
     active = _active(db, now)
     users = db.execute(text("""SELECT count(*) total, coalesce(sum(email_verified),0) verified,
-        count(created_at) dated FROM accounts""")).mappings().one()
+        count(created_at) dated FROM accounts WHERE """ + evaluation.excluding(db, "id"))).mappings().one()
     paying = len(active)
     mrr = sum(_monthly(r) for r in active if r["currency"] == "BRL")
     plans = {}
@@ -213,7 +213,8 @@ def overview(db):
     last30 = now - 30 * 86400
     first_paid = _first_paid(db)
     new_paying = sum(1 for r in first_paid if r["at"] >= last30)
-    new_users = db.execute(text("SELECT count(*) FROM accounts WHERE created_at>=:t"), {"t": last30}).scalar()
+    new_users = db.execute(text("SELECT count(*) FROM accounts WHERE created_at>=:t AND " + evaluation.excluding(db, "id")),
+                           {"t": last30}).scalar()
     cancellations = db.execute(text("""SELECT count(DISTINCT account_id) FROM billing_events
         WHERE kind='customer.subscription.deleted' AND received_at>=:t"""), {"t": last30}).scalar()
     year_start = _months_back(12)
@@ -473,7 +474,7 @@ def commercial_page(request: Request, de: str = "", ate: str = ""):
     with get_engine().connect() as db:
         role = _require(db, request)
         data = commercial_view(db, start, end)
-        users = db.execute(text("SELECT count(*) FROM accounts")).scalar()
+        users = db.execute(text("SELECT count(*) FROM accounts WHERE " + evaluation.excluding(db, "id"))).scalar()
     return _render(request, "comercial", {"role": role, "c": data, "filters": filters, "users": users})
 
 

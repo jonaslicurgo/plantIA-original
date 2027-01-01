@@ -1114,5 +1114,9 @@
   "plans.cancel_anytime": "Jederzeit kündbar: Der Zugang bleibt bis zum Ende des bezahlten Zeitraums. Die Kündigung führt nicht automatisch zu einer Erstattung.",
   "plans.monthly_equivalent": "Entspricht {valor} pro Monat",
   "trial.cta": "Meine Pflanze gratis bestimmen",
-  "consent.text": "Wir verwenden Werbe-Cookies, um Anzeigen zu messen und den Dienst zu verbessern."
+  "consent.text": "Wir verwenden Werbe-Cookies, um Anzeigen zu messen und den Dienst zu verbessern.",
+  "commercial.plan.evaluation": "Testzugang zur Prüfung",
+  "commercial.evaluation_until": "Testzugang zur Prüfung bis {data}",
+  "commercial.evaluation_admin": "Prüfung (bis {data})",
+  "commercial.evaluation_no_purchase": "Der Testzugang zur Prüfung umfasst keine Käufe oder Tarifwechsel."
 }

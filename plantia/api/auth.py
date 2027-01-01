@@ -476,9 +476,11 @@ def _my_account(request, error=None, status=200):
                                    {"id": owner}).first() is not None
         usage = commercial.allowance(db, owner)
         subscription = commercial.current_subscription(db, owner)
+        evaluation_day = commercial.evaluation_until(db, owner)
     return templates.TemplateResponse(request, "my_account.html", {
         "email": email, "email_verified": accounts.verified(owner), "google_linked": google_linked,
         "plan": usage.get("plan") or "free",
+        "evaluation_until": evaluation_day.isoformat() if evaluation_day else None,
         "period_end": datetime.fromtimestamp(subscription["period_end"], timezone.utc).date().isoformat()
         if commercial.entitled(subscription) and subscription["period_end"] else None,
         "error": error}, status_code=status)

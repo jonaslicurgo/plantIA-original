@@ -1114,5 +1114,9 @@
   "plans.cancel_anytime": "いつでも解約できます。支払い済みの期間の終わりまで利用できます。解約しても自動的な返金はありません。",
   "plans.monthly_equivalent": "月あたり{valor}相当",
   "trial.cta": "植物を無料で調べる",
-  "consent.text": "広告の効果測定とサービス改善のために、広告 Cookie を使用します。"
+  "consent.text": "広告の効果測定とサービス改善のために、広告 Cookie を使用します。",
+  "commercial.plan.evaluation": "評価用アクセス",
+  "commercial.evaluation_until": "評価用アクセス（{data}まで）",
+  "commercial.evaluation_admin": "評価（{data}まで）",
+  "commercial.evaluation_no_purchase": "評価用アクセスでは購入やプラン変更はできません。"
 }

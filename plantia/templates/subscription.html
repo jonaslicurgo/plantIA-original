@@ -20,7 +20,7 @@
 {% if operator %}<p><a href="/admin/comercial">{{ tr("commercial.dashboard") }}</a></p>{% endif %}
 <section class="commercial-panel subscription-current">
     <p class="subscription-current-label">{{ tr("commercial.current") }}</p>
-    <h2>{{ tr("commercial.plan." ~ usage.plan) }}</h2>
+    <h2>{% if evaluation_until %}{{ tr("commercial.evaluation_until").replace("{data}", format_date(evaluation_until)) }}{% else %}{{ tr("commercial.plan." ~ usage.plan) }}{% endif %}</h2>
     <div class="subscription-quota">
         <p>{{ tr("quota.used") }} <strong>{{ usage.used }}</strong></p>
         {% if usage.limit is none %}
@@ -93,7 +93,8 @@
     </details>
     {% endif %}
 </section>
-{% if selected_plan %}
+{% if evaluation_until %}
+{% elif selected_plan %}
 <p><a href="/assinatura#planos">{{ tr("quota.plans") }}</a></p>
 {% else %}
 <form class="plant-garden-filter" method="get" action="/assinatura"{% if not request.cookies.get("planet_market") %} data-market-auto="{{ market }}"{% endif %}>
@@ -119,6 +120,7 @@
 {% for method in price.payment_methods %}<strong>{{ tr("commercial.method.card") if method == "card" else "Pix" }}</strong>{% if not loop.last %} · {% endif %}{% endfor %}</p>
 {% endmacro %}
 <p><a href="/termos">{{ tr("commercial.terms") }}</a></p>
+{% if not evaluation_until %}
 {% if payment_attempt and payment_attempt.method == "card" and payment_attempt.status in ("creating", "reconciling") and not purchase_blocked %}
 <p role="status">{{ tr("commercial.status.incomplete") }} · {{ tr("commercial.pay_card") }}</p>
 {% endif %}
@@ -249,6 +251,7 @@
         {% endfor %}
     </div>
 </section>
+{% endif %}
 {% if history %}
 <details class="botany-group"><summary>{{ tr("commercial.history") }}</summary>
 <ul class="commercial-list">{% for event in history %}<li>

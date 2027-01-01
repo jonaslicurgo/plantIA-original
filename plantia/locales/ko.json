@@ -1114,5 +1114,9 @@
   "plans.cancel_anytime": "언제든지 해지하세요. 결제한 기간이 끝날 때까지 이용할 수 있습니다. 해지해도 자동 환불은 되지 않습니다.",
   "plans.monthly_equivalent": "월 {valor} 수준",
   "trial.cta": "내 식물 무료로 알아보기",
-  "consent.text": "광고 성과를 측정하고 서비스를 개선하기 위해 광고 쿠키를 사용합니다."
+  "consent.text": "광고 성과를 측정하고 서비스를 개선하기 위해 광고 쿠키를 사용합니다.",
+  "commercial.plan.evaluation": "평가용 액세스",
+  "commercial.evaluation_until": "평가용 액세스 ({data}까지)",
+  "commercial.evaluation_admin": "평가 ({data}까지)",
+  "commercial.evaluation_no_purchase": "평가용 액세스에는 구매나 요금제 변경이 포함되지 않습니다."
 }

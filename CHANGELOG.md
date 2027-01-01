@@ -1,5 +1,10 @@
 # Changelog
 
+## Acesso de avaliação (Premium sem cobrança)
+
+- Variável `PLANET_EVALUATION_ACCOUNTS` (`email:AAAA-MM-DD`, separados por vírgula; data obrigatória, inclusive, no máximo 120 dias à frente; lida na inicialização). Conta de membro com e-mail confirmado usa o Premium até a data, sem assinatura, pagamento ou papel administrativo.
+- Essas contas ficam fora do funil, dos totais de contas dos painéis e dos eventos de anúncio. Para revogar, retire a entrada (ou deixe uma data passada, que mantém a conta fora das métricas) e reinicie.
+
 ## Missão final: financeiro, IA e e-mails
 
 - Painel financeiro: a receita de cartão passa a usar o valor efetivamente cobrado em cada fatura (promoção, cobrança proporcional de upgrade), sem contar duas vezes a mesma fatura reenviada pelo Stripe. Antes, todo pagamento antigo era estimado pelo preço atual da assinatura.

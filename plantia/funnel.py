@@ -11,7 +11,7 @@ import time
 
 from sqlalchemy import text
 
-from plantia import ads_pixel, markets
+from plantia import ads_pixel, evaluation, markets
 from plantia.database import get_engine
 
 TZ = timezone(timedelta(hours=-3))
@@ -150,11 +150,13 @@ def report(db, first_day, last_day, campaign="", content=""):
         if n > 0 and wanted({"campaign": camp, "content": cont}):
             add(day, "", "visits", n)
     for r in db.execute(text("""SELECT day,market,campaign,content,claimed_at FROM trials
-            WHERE state='done' AND day BETWEEN :a AND :b"""), params).mappings():
+            WHERE state='done' AND day BETWEEN :a AND :b AND """ + evaluation.excluding(db, "account_id")),
+                        params).mappings():
         if wanted(r):
             add(r["day"], r["market"], "trials")
             if r["claimed_at"]:
                 add(r["day"], r["market"], "claimed")
+    listed = set(evaluation.listed_ids(db))
     for step, table, ident, at in (("signups", "accounts x", "x.id", "x.created_at"),
                                    ("identified", "account_first_identification x", "x.account_id", "x.at"),
                                    ("checkouts", "checkout_starts x", "x.account_id", "x.at")):
@@ -165,14 +167,14 @@ def report(db, first_day, last_day, campaign="", content=""):
             WHERE a.commercial_role='member' AND {at}>=:s AND {at}<:e"""
         for r in db.execute(text(query), params).mappings():
             key = (step, r["account_id"], _day(r["at"]))
-            if wanted(r) and key not in seen:
+            if wanted(r) and key not in seen and r["account_id"] not in listed:
                 seen.add(key)
                 add(key[2], r["market"], step)
     for r in db.execute(text("""SELECT p.account_id, min(p.at) at, p.utm_campaign campaign,
                 p.utm_content content, p.market
             FROM purchase_origin p JOIN accounts a ON a.id=p.account_id WHERE a.commercial_role='member'
             GROUP BY p.account_id HAVING min(p.at)>=:s AND min(p.at)<:e"""), params).mappings():
-        if wanted(r):
+        if wanted(r) and r["account_id"] not in listed:
             add(_day(r["at"]), r["market"], "purchases")
 
     def merged(index):

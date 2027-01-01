@@ -1114,5 +1114,9 @@
   "plans.cancel_anytime": "随时取消：使用权限持续到已付费周期结束。取消不会自动退款。",
   "plans.monthly_equivalent": "相当于每月 {valor}",
   "trial.cta": "免费识别我的植物",
-  "consent.text": "我们使用广告 Cookie 来衡量广告效果并改进服务。"
+  "consent.text": "我们使用广告 Cookie 来衡量广告效果并改进服务。",
+  "commercial.plan.evaluation": "评估访问权限",
+  "commercial.evaluation_until": "评估访问权限有效期至 {data}",
+  "commercial.evaluation_admin": "评估（至 {data}）",
+  "commercial.evaluation_no_purchase": "评估访问权限不包含购买或套餐变更。"
 }

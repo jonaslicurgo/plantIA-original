@@ -1114,5 +1114,9 @@
   "plans.cancel_anytime": "Résiliez quand vous voulez : l’accès continue jusqu’à la fin de la période payée. La résiliation n’entraîne pas de remboursement automatique.",
   "plans.monthly_equivalent": "Soit {valor} par mois",
   "trial.cta": "Identifier ma plante gratuitement",
-  "consent.text": "Nous utilisons des cookies publicitaires pour mesurer les annonces et améliorer le service."
+  "consent.text": "Nous utilisons des cookies publicitaires pour mesurer les annonces et améliorer le service.",
+  "commercial.plan.evaluation": "Accès d’évaluation",
+  "commercial.evaluation_until": "Accès d’évaluation jusqu’au {data}",
+  "commercial.evaluation_admin": "Évaluation (jusqu’au {data})",
+  "commercial.evaluation_no_purchase": "L’accès d’évaluation n’inclut ni achats ni changements de formule."
 }

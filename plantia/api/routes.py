@@ -237,6 +237,8 @@ def _public_home(owner=None, request=None):
         sub = commercial.current_subscription(db, owner) if owner else None
         paid_subscription = commercial.entitled(sub)
         current_plan = sub["plan"] if paid_subscription else ("free" if owner else None)
+        if owner and commercial.evaluation_until(db, owner):
+            current_plan = "evaluation"
         # Visitors and unconfirmed accounts see the promotion they would get as new
         # subscribers; it stays hidden only where a new subscription is not possible.
         ready = stripe_billing.ready()

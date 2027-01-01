@@ -45,6 +45,7 @@ from urllib.parse import urlsplit
 
 from sqlalchemy import text
 
+from plantia import evaluation
 from plantia.database import get_engine
 from plantia.security import secure_cookie
 
@@ -517,12 +518,17 @@ def sweep_payments(now=None):
         _sweeping.release()
 
 
+def _evaluation_account(owner):
+    with get_engine().connect() as db:
+        return owner in evaluation.listed_ids(db)
+
+
 def registered(response, request, owner, accepted=None, click="", ttp="", fbclid="", fbp=""):
     """Called right after a new account is created (email or Google sign-up)."""
     try:
         if accepted is None:
             accepted = consent(request) is True
-        if not enabled() or not accepted or not owner:
+        if not enabled() or not accepted or not owner or _evaluation_account(owner):
             return
         event_id = f"reg-{owner}"
         _cookie(response, PENDING_COOKIE, event_id, 600)
@@ -537,7 +543,7 @@ def first_identification(request, owner, consented, response=None):
 
     consented follows the other events: this browser accepted, or (at sign-up) the account did.
     response: given when the event must reach the page after a redirect."""
-    if not meta_enabled() or not consented or not owner:
+    if not meta_enabled() or not consented or not owner or _evaluation_account(owner):
         return
     event_id = f"fid-{owner}"
     if response is None:

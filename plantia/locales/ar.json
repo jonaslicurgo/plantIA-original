@@ -1114,5 +1114,9 @@
   "plans.cancel_anytime": "يمكنك الإلغاء متى شئت: يستمر الوصول حتى نهاية الفترة المدفوعة. لا يترتب على الإلغاء استرداد تلقائي.",
   "plans.monthly_equivalent": "ما يعادل {valor} شهريًا",
   "trial.cta": "تعرّف على نبتتي مجانًا",
-  "consent.text": "نستخدم ملفات تعريف الارتباط الإعلانية لقياس الإعلانات وتحسين الخدمة."
+  "consent.text": "نستخدم ملفات تعريف الارتباط الإعلانية لقياس الإعلانات وتحسين الخدمة.",
+  "commercial.plan.evaluation": "وصول للتقييم",
+  "commercial.evaluation_until": "وصول للتقييم حتى {data}",
+  "commercial.evaluation_admin": "تقييم (حتى {data})",
+  "commercial.evaluation_no_purchase": "لا يشمل وصول التقييم عمليات الشراء أو تغيير الخطة."
 }

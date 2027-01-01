@@ -9,6 +9,7 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
+from plantia import evaluation
 from plantia.database import get_engine
 
 FEATURES = ("identify", "diagnosis", "assistant")
@@ -59,6 +60,7 @@ def transaction():
 
 
 def init():
+    evaluation.load()
     with transaction() as db:
         columns = {row[1] for row in db.exec_driver_sql("PRAGMA table_info(accounts)")}
         if "commercial_role" not in columns:
@@ -200,7 +202,7 @@ def month_start():
 
 
 def tier(plan):
-    if plan in {"monthly", "annual"}:
+    if plan in {"monthly", "annual", evaluation.PLAN}:
         return "premium"
     if plan in {"plus_monthly", "plus_annual"}:
         return "plus"
@@ -212,9 +214,17 @@ def defer_plan_change(source, target):
             or (tier(source) == "premium" and tier(target) == "plus"))
 
 
+def evaluation_until(db, owner):
+    """Evaluation access in force; a paid subscription always comes first."""
+    day = evaluation.until(db, owner)
+    return day if day and not entitled(current_subscription(db, owner)) else None
+
+
 def active_plan(db, owner):
     sub = current_subscription(db, owner)
-    return sub["plan"] if entitled(sub) else "free"
+    if entitled(sub):
+        return sub["plan"]
+    return evaluation.PLAN if evaluation.until(db, owner) else "free"
 
 
 def benefits(config, level):

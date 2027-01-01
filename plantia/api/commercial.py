@@ -13,7 +13,7 @@ from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import RedirectResponse
 
-from plantia import accounts, commercial as billing, markets, refunds
+from plantia import accounts, commercial as billing, evaluation, markets, refunds
 from plantia.database import get_engine
 from plantia.i18n import catalog, legal_catalog, locale_for
 from plantia.security import admin_origin, secure_cookie
@@ -172,6 +172,7 @@ def subscription(request: Request, market: str | None = Query(None, pattern=mark
         offer_ready = bool(stripe.premium_intro_coupon(market))
         pending = stripe.card_attempt(db, owner, int(time()))
         staff = billing.role(db, owner) in {"admin", "auditor"}
+        evaluation_day = billing.evaluation_until(db, owner)
         data = {"usage": billing.allowance(db, owner), "market": market, "markets": available,
                 "prices": [_offer_view(p, config, current=current, manageable=manageable, ready=ready,
                                       blocked=blocked, coupon=offer_ready, pix_ready=pix_ready, pix_pending=pix_pending,
@@ -212,13 +213,21 @@ def subscription(request: Request, market: str | None = Query(None, pattern=mark
                                  "status": "expired" if sub["status"] in billing.ACTIVE and not billing.entitled(sub) else sub["status"],
                                  "cancel_pending": bool(sub["cancel_pending"]),
                                  "period_end": _timestamp(sub["period_end"])} if sub else None,
-                "history": [{**row, "date": _timestamp(row["received_at"])} for row in history]}
+                "history": [{**row, "date": _timestamp(row["received_at"])} for row in history],
+                "evaluation_until": evaluation_day.isoformat() if evaluation_day else None}
+    if evaluation_day:
+        # Nothing to offer: no prices, checkout, change, pending payment or billing portal.
+        data.update(prices=[], portal=False, manageable=False, purchase_blocked=True, email_unverified=False,
+                    payment_attempt=None, checkout_pending=None, pix_pending=False, pix_order=None,
+                    scheduled_pix=None, scheduled_change=None, self_service_renewal=False,
+                    subscription=None, pix_issues=[])
     if request.url.path.startswith("/api/"):
         messages = catalog(locale_for(request))
         data["labels"] = {key: value for key, value in messages.items() if key.startswith("commercial.") and (
             key.startswith(("commercial.plan.", "commercial.status.", "commercial.feature.", "commercial.checkout_reason.")) or key in {
                 "commercial.title", "commercial.remaining", "commercial.cancel_pending", "commercial.unlimited", "commercial.credits", "commercial.fair_policy",
-                "commercial.intro_period", "commercial.intro_renewal", "commercial.intro_accept"
+                "commercial.intro_period", "commercial.intro_renewal", "commercial.intro_accept",
+                "commercial.evaluation_until"
             })}
     if plano:
         data["prices"] = [price for price in data["prices"] if price["plan"] == plano]
@@ -237,7 +246,15 @@ def _scheduled_card(owner):
         return None
 
 
+def _no_evaluation(owner):
+    """Evaluation access has nothing to buy, change or manage."""
+    with get_engine().connect() as db:
+        if billing.evaluation_until(db, owner):
+            raise HTTPException(403, "commercial.evaluation_no_purchase")
+
+
 def _payment(function, *args):
+    _no_evaluation(args[0])
     try:
         return RedirectResponse(function(*args), 303)
     except stripe.BillingConflict as error:
@@ -275,6 +292,7 @@ def cancel_checkout(request: Request):
 
 
 def _change_result(request, operation, *args):
+    _no_evaluation(request.state.account_id)
     try:
         return operation(request.state.account_id, *args)
     except stripe.BillingConflict:
@@ -401,7 +419,7 @@ def dashboard(request: Request, page: int = Query(1, ge=1, le=100_000)):
             coalesce(sum(suspended),0) suspended,
             count(*) FILTER (WHERE suspended=0 AND EXISTS
             (SELECT 1 FROM account_tokens t WHERE t.account_id=accounts.id AND t.purpose='session' AND t.expires>:now)) active
-            FROM accounts"""), params).mappings().one())
+            FROM accounts WHERE """ + evaluation.excluding(db, "id")), params).mappings().one())
         paid_counts = db.execute(text("""SELECT
             count(DISTINCT CASE WHEN plan IN ('monthly','annual') THEN account_id END) premium,
             count(DISTINCT CASE WHEN plan IN ('plus_monthly','plus_annual') THEN account_id END) plus
@@ -442,8 +460,11 @@ def dashboard(request: Request, page: int = Query(1, ge=1, le=100_000)):
             GROUP BY a.target ORDER BY recorded DESC LIMIT 40""")).mappings().all()
         introduction_video = billing.introduction_video(db) if role == "admin" else None
         pix_diagnostics = pix.diagnostics(db)
+        evaluations = [{"id": i, "until": day.isoformat(),
+                        "email": db.execute(text("SELECT email FROM accounts WHERE id=:id"), {"id": i}).scalar()}
+                       for i in evaluation.listed_ids(db) if (day := billing.evaluation_until(db, i))]
     return _render(request, "commercial_admin.html", {
-        "editable": role == "admin", "introduction_video": introduction_video, "stats": stats, "revenue": revenue, "usage": usage, "cost_brl": costs / 1e6,
+        "editable": role == "admin", "evaluations": evaluations, "introduction_video": introduction_video, "stats": stats, "revenue": revenue, "usage": usage, "cost_brl": costs / 1e6,
         "margin_brl": None if buying_other_currency else brl - costs / 1e6,
         "margin_percent": (brl - costs / 1e6) / brl if brl > 0 and not buying_other_currency else None,
         "users": users[:40], "history": history, "pix_conflicts": pix_conflicts,

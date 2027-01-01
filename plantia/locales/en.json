@@ -1114,5 +1114,9 @@
   "plans.cancel_anytime": "Cancel anytime: access continues until the end of the paid period. Cancelling does not give an automatic refund.",
   "plans.monthly_equivalent": "Equivalent to {valor} per month",
   "trial.cta": "Identify my plant for free",
-  "consent.text": "We use advertising cookies to measure ads and improve the service."
+  "consent.text": "We use advertising cookies to measure ads and improve the service.",
+  "commercial.plan.evaluation": "Evaluation access",
+  "commercial.evaluation_until": "Evaluation access until {data}",
+  "commercial.evaluation_admin": "Evaluation (until {data})",
+  "commercial.evaluation_no_purchase": "Evaluation access does not include purchases or plan changes."
 }

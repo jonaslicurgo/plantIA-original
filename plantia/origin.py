@@ -18,7 +18,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from sqlalchemy import text
 
-from plantia import markets
+from plantia import evaluation, markets
 from plantia.database import get_engine
 from plantia.security import secure_cookie
 
@@ -228,7 +228,8 @@ def report(db, start, end, paying):
             WHERE day BETWEEN :a AND :b GROUP BY source,campaign,content"""), {"a": first_day, "b": last_day}).mappings():
         line(r["source"], r["campaign"], r["content"])["visits"] += r["n"]
     for r in db.execute(text("""SELECT account_id,source,campaign,content FROM account_origin
-            WHERE signed_up_at>=:a AND signed_up_at<:b"""), {"a": start, "b": end}).mappings():
+            WHERE signed_up_at>=:a AND signed_up_at<:b AND """ + evaluation.excluding(db, "account_id")),
+                        {"a": start, "b": end}).mappings():
         item = line(r["source"], r["campaign"], r["content"])
         item["signups"] += 1
         item["subscribers"] += r["account_id"] in paying
